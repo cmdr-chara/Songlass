@@ -63,6 +63,7 @@ Per scelta dell'utente si usano le **ultime versioni**, anche dove superano la m
 | JDK | 17+ | — | Richiesto da AGP 9 |
 | Xcode | 26.4 | — | Indicato per Kotlin 2.4.20–2.4.21 |
 | compileSdk / targetSdk | 37 / 36 | — | Google Play richiede targetSdk 36 dal 31/08/2026 |
+| **minSdk** | **33** (Android 13) | — | Deciso il 2026-10-17: blur e rifrazione ovunque senza fallback, solo `READ_MEDIA_AUDIO` per i permessi, lingua per app nativa |
 | Lifecycle/ViewModel (`org.jetbrains.androidx.lifecycle`) | 2.11.0 | 2.11.0 | Abbinata a CMP 1.12.2 |
 | Navigation (`org.jetbrains.androidx.navigation`) | da decidere | 2.9.2 stabile | CMP 1.12.2 è abbinato a 2.10.0-rc01; valutare anche Navigation3 (1.1.2 stabile) |
 | Media3 (ExoPlayer) | 1.11.1 | 1.11.1 | minSdk 23 |
