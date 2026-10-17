@@ -174,6 +174,12 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
   Le notifiche delle sessioni multimediali sono esenti da `POST_NOTIFICATIONS`.
   Peso: APK release con R8 ≈ 3,9 MB (2026-10-17); l'APK debug (≈ 33 MB) non è indicativo.
   Limiti attuali: niente gapless (un brano alla volta), niente copertine reali, preferiti solo in memoria.
+- Emulatore: AVD `songlass_api37` in `~/.config/.android/avd` (percorso XDG, serve `ANDROID_AVD_HOME`).
+  Avviarlo con la GPU del PC (Intel Iris Xe): `ANDROID_AVD_HOME=$HOME/.config/.android/avd
+  ~/Android/Sdk/emulator/emulator -avd songlass_api37 -gpu host`. L'avviso "Your GPU cannot be used" è
+  infondato (il renderer risulta Mesa Iris Xe). **Non usare `swiftshader_indirect`**: con gli shader del
+  vetro l'app va in ANR all'avvio. Misura del 2026-10-17 (release, griglia album): avvio 2,1 s,
+  frame mediano 16 ms, 99° percentile 21 ms.
 - Prova sull'emulatore: file generati con ffmpeg in `/sdcard/Music/SonglassTest`, scansione con
   `adb shell content call --uri content://media --method scan_volume --arg external_primary`.
 - iOS: AVFoundation (es. AVPlayer) + controlli di sistema (Now Playing / comandi remoti).
