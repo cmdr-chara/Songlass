@@ -356,8 +356,11 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
   infondato (il renderer risulta Mesa Iris Xe). **Non usare `swiftshader_indirect`**: con gli shader del
   vetro l'app va in ANR all'avvio. Misura del 2026-10-17 (release, griglia album): avvio 2,1 s,
   frame mediano 16 ms, 99° percentile 21 ms.
-- Prova sull'emulatore: file generati con ffmpeg in `/sdcard/Music/SonglassTest`, scansione con
-  `adb shell content call --uri content://media --method scan_volume --arg external_primary`.
+- Prova sull'emulatore: la musica del PC (`~/Music`, ~14 GB, 640 brani) è in `/sdcard/Music/PC`, una cartella
+  per playlist; le cartelle presenti solo sull'emulatore (Altri, OST - [Destination]) hanno una copia in
+  `~/Android/songlass-emulator-backup`. Partizione dati dell'AVD: 32 GB (cambiarla richiede `-wipe-data`).
+  Android rifiuta `? : * " < > | \` nei nomi dei file: `adb push` si interrompe, quindi rinominarli prima.
+  Scansione con `adb shell content call --uri content://media --method scan_volume --arg external_primary`.
 - iOS: AVFoundation (es. AVPlayer) + controlli di sistema (Now Playing / comandi remoti).
 - Da verificare: formati supportati, gapless/crossfade, ReplayGain, Android Auto / CarPlay (fase successiva).
 
