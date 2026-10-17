@@ -6,7 +6,8 @@ Confronto con l'implementazione al commit `3c90ad3`.
 
 **Aggiornamento:** applicati Cerca separato, minimizzazione della tab bar, mini player con copertina
 quadrata, tab non selezionate in grigio, vetro più trasparente, sfondo morbido e barra di stato chiara
-in In riproduzione. Restano: pulsanti tondi preferiti/altro, "…" sui brani, riordino della coda.
+in In riproduzione; poi pulsanti tondi preferiti/altro, menu "…" sui brani (foglio azioni) e riordino della coda
+trascinando la maniglia. Preferiti solo in memoria finché non si sceglie come salvare i dati.
 
 ## Apple Music — tab bar e mini player (video WWDC25)
 
