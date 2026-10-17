@@ -182,6 +182,8 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
   Album: solo con tag album e almeno 2 brani in libreria (`MusicLibrary.MIN_ALBUM_TRACKS`); singoli e file
   senza tag restano brani. Se manca l'artista e l'album coincide col nome della cartella, è il ripiego di
   MediaStore e viene ignorato.
+  Playlist = cartelle (`MusicLibrary.playlists`, cartella da `RELATIVE_PATH`), sezione predefinita della Libreria;
+  la radice comune (es. `Music/`) è tolta dai nomi, le sottocartelle vanno nel sottotitolo.
   Limiti attuali: niente gapless (un brano alla volta).
 - Emulatore: AVD `songlass_api37` in `~/.config/.android/avd` (percorso XDG, serve `ANDROID_AVD_HOME`).
   Avviarlo con la GPU del PC (Intel Iris Xe): `ANDROID_AVD_HOME=$HOME/.config/.android/avd
