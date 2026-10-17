@@ -168,6 +168,112 @@ Mai `if (stile == ...)` sparso nelle schermate.
 
 Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impostazioni (con "UI Style").
 
+## Impostazioni e accessibilità (2026-10-17)
+
+- Impostazioni si apre dall’ingranaggio nella testata della Libreria, anche senza permesso audio o brani.
+- `core/settings/AppSettings` conserva `AppPreferences` nello stesso `KeyValueStore` dei preferiti,
+  con chiavi separate. Aspetto **Sistema** (predefinito), **Chiaro** o **Scuro**; **Riduci movimento** e
+  **Riduci trasparenza** sono disattivati per impostazione predefinita. Valori sconosciuti tornano ai default.
+- Le preferenze hanno effetto immediato, sopravvivono al riavvio e non ricreano il player o la coda.
+- `UiAccessibility` è un token del design system; gli stili ricevono le preferenze effettive, senza
+  condizioni sullo stile dentro le schermate. Le primitive aggiunte sono `SettingsGroup`,
+  `SettingsChoiceRow` e `SettingsToggleRow`; le righe espongono semantica radio/switch e testo multilinea.
+- Riduci trasparenza sostituisce il vetro delle barre con superfici opache ed esclude sia `hazeSource`
+  sia `hazeGlass`. Riduci movimento mantiene le barre espanse, elimina scale alla pressione e sulle
+  copertine, e sostituisce le transizioni scorrevoli dei pannelli con dissolvenze brevi.
+- Le impostazioni del dispositivo hanno precedenza: su Android si osserva `ValueAnimator` (API 33)
+  per le animazioni disattivate; su iOS si osservano Reduce Motion e Reduce Transparency di UIKit.
+  Quando il dispositivo impone una riduzione, il relativo controllo risulta attivo e non modificabile.
+- Lo stile attualmente disponibile è **Liquid Glass**, mostrato come informazione; Miuix e Material Glass
+  restano futuri. I testi delle impostazioni sono in italiano e inglese.
+- Le icone delle barre di sistema seguono l’aspetto scelto e lo sfondo di In riproduzione. Su iOS
+  un controller contenitore gestisce lo status bar senza alterare l’aspetto di sistema osservato da Compose.
+- Verifica su Linux: `./gradlew :core:testAndroidHostTest :androidApp:assembleDebug :androidApp:lintDebug`.
+  Non usare `:core:allTests` per la sola verifica JVM: include anche gli artefatti iOS.
+- **Limite di verifica:** gli hook UIKit e il contenitore iOS richiedono ancora compilazione e prova su
+  macOS/Xcode; iOS continua a usare la libreria demo e il player muto.
+
+## Animazioni dell’interfaccia (2026-10-17)
+
+- `ScreenTransition` è una primitiva del design system. Lo stile Liquid Glass usa una traslazione
+  direzionale breve per aprire/tornare dalle pagine e una dissolvenza per cambiare scheda o mostrare la coda.
+  Il contenuto uscente mantiene uno snapshot di scheda, percorso e profondità; non riceve tocchi,
+  tasti o azioni di accessibilità durante l’uscita.
+- `LiquidGlassMotion` centralizza le durate: feedback 120 ms, dissolvenze 160 ms, navigazione 320 ms,
+  ingresso pannelli 360 ms. Interruttori, selettore della Libreria e pulsanti usano molle smorzate;
+  l’area di tocco dei pulsanti rimane fissa. Il vetro non viene ricalcolato tramite un’animazione del blur.
+- Il menu di un brano anima anche la prima apertura. In riproduzione conserva la coda durante la chiusura
+  e torna alla copertina alla successiva apertura. Le transizioni tra coda e copertina lasciano montati
+  i controlli di riproduzione e la barra di avanzamento.
+- Il trascinamento per chiudere In riproduzione parte dalla testata con la maniglia (44 dp), così non
+  intercetta scorrimento/riordino della coda o ricerca nella traccia. Un trascinamento breve torna indietro
+  con una molla interrompibile; lo sfondo del pannello blocca i tocchi verso la libreria sottostante.
+- Riduci movimento usa dissolvenze da 100 ms per pagine/pannelli e aggiornamenti immediati per i controlli;
+  elimina traslazioni, scale e restringimento delle barre. Il gesto di chiusura rimane disponibile.
+- I colori dello sfondo di In riproduzione cambiano gradualmente con la copertina, senza animare il blur.
+  Seguono l’aspetto scelto: tinte chiare degli stessi colori con testo/controlli scuri in modalità Chiaro,
+  sfumature profonde con contenuti bianchi in modalità Scuro. Anche le barre di sistema seguono l’aspetto;
+  l’immagine della copertina conserva i suoi colori originali.
+
+## Testi dei brani (2026-10-17)
+
+- Il pulsante **Testo** in In riproduzione alterna copertina e testi; la coda resta una vista separata.
+  I controlli di riproduzione rimangono montati. Testi sincronizzati: riga corrente evidenziata, scorrimento
+  automatico e tocco per cercare il relativo istante senza cambiare lo stato pausa/riproduzione.
+  Durante la riproduzione lo scorrimento prepara la riga successiva fino a 800 ms prima del suo timestamp,
+  dopo la fine della stima corrente; enfasi e parole restano legate al timestamp reale. Nessun anticipo
+  attraverso righe vuote/segnaposto musicali, in pausa o con Riduci movimento.
+  Lo scorrimento manuale sospende il seguito; **Segui il testo** lo riprende. Riduci movimento elimina
+  lo scorrimento animato e le dissolvenze delle righe. Testi non sincronizzati restano leggibili e scorrevoli.
+- La vista testi riprende il riferimento video fornito dall’utente: caratteri grandi in grassetto,
+  tinta chiara/scura ricavata dalla copertina, bordi sfumati e righe successive nitide. Su scelta esplicita
+  dell’utente, l’evidenziazione progressiva **stima** i tempi delle parole fra i timestamp delle righe;
+  non rappresenta una sincronizzazione parola per parola verificata. La didascalia lo indica.
+  La stima termina entro il 70% dell’intervallo, anticipa di 150 ms e limita le pause lunghe in base
+  alla lunghezza della frase. La primitiva interpola in avanti dal campione corrente per evitare ritardi.
+  `lineProgressAt` nel core calcola la frazione; la primitiva usa le posizioni reali dei glifi anche con
+  ritorni a capo e testo RTL. Riduci movimento evidenzia subito l’intera riga; Riduci trasparenza rimuove
+  le dissolvenze ai bordi. La fonte del testo e i controlli conservano i propri colori.
+- `core/lyrics`: modello, parser LRC/testo e repository su richiesta. Priorità: file importato per URI,
+  tag incorporati, poi LRCLIB. Nessuna ricerca in rete durante la scansione della libreria; parte solo
+  aprendo Testo. Testi italiani/inglesi per caricamento, assenza, errore recuperabile e brani strumentali.
+- Android legge i metadati del player Media3 già preparato: MP3 ID3 USLT e SYLT con timestamp in millisecondi,
+  commenti Vorbis FLAC/Ogg e M4A ©lyr. SYLT in frame MPEG non è interpretato come millisecondi.
+  Nessun secondo player o decoder audio. Il cambio di brano annulla le richieste della vista precedente.
+- **Importa file di testo** usa il selettore documenti Android per `.lrc`/`.txt` fino a 128 KiB (UTF-8 o UTF-16
+  con BOM); il testo viene conservato nella memoria privata per il brano che ha aperto il selettore.
+  `READ_MEDIA_AUDIO` non autorizza i file di testo accanto ai brani: nessuna scansione automatica dei sidecar.
+- Parser comune: timestamp multipli, frazioni, offset, ordine stabile, tag di metadati, tempi di parola
+  enhanced LRC rimossi dal testo e righe vuote temporizzate per le pause. Limiti: 128 Ki caratteri/5.000 righe;
+  dati binari non validi rifiutati. Le righe di testo normale conservano i paragrafi.
+- LRCLIB usa HTTPS nativo e `/api/get` con titolo, artista, album/durata disponibili, senza ricerca approssimativa.
+  Vengono inviati solo questi metadati; mai file audio. `INTERNET` aggiunto al manifest; nessuna dipendenza nuova.
+  Timeout, dimensione massima della risposta, cancellazione e `Retry-After`; cache privata fino a 32 risposte
+  per 30 giorni (Android può svuotarla) e cache in memoria per evitare richieste ripetute. I testi trovati
+  nella cache sono disponibili anche offline. Fonte mostrata sotto il testo: incorporato/importato/LRCLIB.
+- **Limite iOS:** modello e vista sono condivisi; la libreria/player iOS rimangono demo. Lettura dei tag,
+  ricerca online e selettore file nativi attendono l’integrazione della libreria iOS; nessuna verifica Xcode qui.
+
+## In riproduzione immersivo (2026-10-17)
+
+- Il riferimento fornito dall’utente guida la nuova vista: copertina a tutta larghezza, sfumata verso
+  un fondo ricavato dai suoi colori; titolo/artista, preferito e stato locale; trasporto grande,
+  shuffle/ripetizione, tempi e formato sopra il cursore sottile, uscita audio/testi/coda/menu in basso.
+  Si usano le copertine dei file dell’utente: nessun asset del riferimento distribuito nell’app.
+- Trascinando la copertina esposta, questa si inclina leggermente sotto il dito con un riflesso mobile
+  e torna a riposo al rilascio. Nessun sensore o movimento continuo; Riduci movimento mantiene la
+  copertina ferma e Riduci trasparenza elimina il riflesso. Un tocco produce una breve inclinazione
+  con riflesso e ritorno elastico, restando nel player; la pressione prolungata apre la vista senza
+  ritaglio. Il feedback del tocco funziona anche nelle finestre corte con contenuto scorrevole.
+  Tocco, pulsante Chiudi, indietro o trascinamento verso il basso chiudono la vista espansa senza
+  chiudere il player. Riduci movimento disattiva il feedback decorativo; la pressione prolungata resta disponibile.
+- Il segno di spunta indica un file già sul dispositivo e apre informazioni leggibili/scorrevoli;
+  non simula download o aggiunta a una libreria cloud. Preferiti, coda, testi e menu restano operativi.
+- Il formato è quello d’ingresso segnalato dal player: codec, frequenza e profondità quando conosciuti.
+  I dati ignoti sono omessi; nessuna promessa sul formato effettivo dell’uscita Bluetooth/DAC.
+- Android usa il selettore uscita nativo da API 34; se non disponibile (inclusa API 33), apre il pannello
+  volume/impostazioni audio. iOS non mostra un’uscita fittizia finché usa il player demo.
+
 ## Audio
 
 - Android (**implementato**, Media3 1.11.1): `Media3AudioPlayer` (ExoPlayer, un brano alla volta: la coda è
