@@ -288,6 +288,10 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
   dispositivo (Android: `getAudioDevicesForAttributes`, API 33).
 - Album e playlist: `ArtworkHeader` (copertina a tutta larghezza che sfuma nella tinta), `Tag`, titolo grande,
   casuale + `ProminentButton` play, `FloatingBackButton` sopra la copertina.
+- Impostazione **Copertina**: *A tutta larghezza* (predefinita) o *Riquadro* (card arrotondata), per In riproduzione
+  e pagine album/playlist (`ArtworkStyle` nel core → `LocalArtworkPresentation`). A tutta larghezza la tinta segue
+  il **bordo inferiore della copertina** (chiara/scura e luminosità dello sfondo), non l'aspetto dell'app, così la
+  sfumatura è continua; anche le icone della barra di sistema seguono quella tinta. Riquadro segue l'aspetto.
 - Rimandati su scelta dell'utente: navigazione in basso (indietro/altro come cerchi, tab solo icone) e font
   arrotondato.
 
