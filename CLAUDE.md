@@ -292,6 +292,8 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
   e pagine album/playlist (`ArtworkStyle` nel core → `LocalArtworkPresentation`). A tutta larghezza la tinta segue
   il **bordo inferiore della copertina** (chiara/scura e luminosità dello sfondo), non l'aspetto dell'app, così la
   sfumatura è continua; anche le icone della barra di sistema seguono quella tinta. Riquadro segue l'aspetto.
+- Il vetro di tab bar e mini player segue la tinta della pagina sotto (`LocalNavigationTint`): vetro scuro con
+  contenuti chiari sopra pagine scure e viceversa, come in iOS.
 - Rimandati su scelta dell'utente: navigazione in basso (indietro/altro come cerchi, tab solo icone) e font
   arrotondato.
 
