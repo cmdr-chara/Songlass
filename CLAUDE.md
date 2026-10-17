@@ -304,6 +304,18 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
 - Rimandati su scelta dell'utente: navigazione in basso (indietro/altro come cerchi, tab solo icone) e font
   arrotondato.
 
+## Home (2026-10-17)
+
+- Prima tab (Home, Libreria + Cerca separato). Sezioni ispirate ad Apple Music, Plexamp e Symfonium, adattate
+  alla musica locale: **In evidenza** (Preferiti, Casuale su tutto, Riscopri = album non ascoltato da 30+ giorni),
+  **Ascoltati di recente** (raggruppati per contesto: album, playlist, artista, preferiti), **Aggiunti di recente**
+  (`DATE_ADDED` di MediaStore), **Più ascoltati**, **Cambia ritmo** (brani poco ascoltati con una frase specifica:
+  artista dominante negli ultimi 20 ascolti → altri artisti; molti mai ascoltati → conteggio; altrimenti "da un po'"),
+  **Le tue playlist**. Sezioni vuote nascoste; le scelte casuali usano il giorno come seme (stabili in una giornata).
+- `core/history`: `ListeningHistory` (solo sul dispositivo, in `KeyValueStore`), `PlayCounter` (ascolto contato dopo
+  30 s o metà brano, una volta per voce di coda), `PlayContext` passato a `playTracks`/`shuffleTracks`.
+  `core/home/HomeFeed.build` calcola tutte le sezioni (testato).
+
 ## Audio
 
 - Android (**implementato**, Media3 1.11.1): `Media3AudioPlayer` (ExoPlayer, un brano alla volta: la coda è
