@@ -137,6 +137,9 @@ Moduli (indicativi):
   implementazione delle primitive, scelta tramite `CompositionLocal` e un'impostazione salvata "UI Style".
 - `shared` — schermate (Libreria, Album, Artista, Cerca, In riproduzione), `AppState` (solo navigazione),
   dati demo; esporta il framework iOS `Shared`.
+- `AppGraph` (in `shared`): oggetti che vivono quanto il processo, non quanto l'interfaccia —
+  libreria, `PlaybackController`, preferiti. Su Android lo crea `SonglassApplication` con il player
+  Media3; su iOS per ora `AppGraph.demo` (libreria finta, player muto).
 - Stato attuale: `core`, `designsystem` (interfaccia `UiStyle` + wrapper in `Components.kt`, token, icone),
   `theme-liquidglass` (unico stile implementato), `shared`, `androidApp`, `iosApp`.
 
@@ -164,7 +167,14 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
 
 ## Audio
 
-- Android: Jetpack Media3 (ExoPlayer + MediaSession) per riproduzione in background, notifica, schermata di blocco.
+- Android (**implementato**, Media3 1.11.1): `Media3AudioPlayer` (ExoPlayer, un brano alla volta: la coda è
+  nel `core`), `PlaybackService` (MediaSessionService) con `QueueForwardingPlayer` che inoltra avanti/indietro
+  di notifica, cuffie e Bluetooth al `PlaybackController`. Focus audio e pausa allo scollegamento delle cuffie
+  gestiti da ExoPlayer. Libreria da MediaStore (`MediaStoreMusicSource`, permesso `READ_MEDIA_AUDIO`).
+  Le notifiche delle sessioni multimediali sono esenti da `POST_NOTIFICATIONS`.
+  Limiti attuali: niente gapless (un brano alla volta), niente copertine reali, preferiti solo in memoria.
+- Prova sull'emulatore: file generati con ffmpeg in `/sdcard/Music/SonglassTest`, scansione con
+  `adb shell content call --uri content://media --method scan_volume --arg external_primary`.
 - iOS: AVFoundation (es. AVPlayer) + controlli di sistema (Now Playing / comandi remoti).
 - Da verificare: formati supportati, gapless/crossfade, ReplayGain, Android Auto / CarPlay (fase successiva).
 
