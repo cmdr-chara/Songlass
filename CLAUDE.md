@@ -93,7 +93,10 @@ Per la documentazione aggiornata delle librerie usare il server MCP **Context7**
 - **kyant.backdrop**: libreria per sfondo sfocato/vetro con rifrazione, ora 2.0.1 stabile e multiplatform.
 - Esistono anche librerie KMP "liquid glass" con rifrazione, riflessi e ombre (molto giovani, versioni alpha/0.x):
   valutarle caso per caso, senza dipenderne ciecamente.
-- Persistenza impostazioni: DataStore o una libreria multiplatform equivalente (da scegliere).
+- Persistenza (decisa il 2026-10-17): **nessuna libreria**. `KeyValueStore` nel `core`, implementato con
+  `SharedPreferences` (Android) e `NSUserDefaults` (iOS). Basta per preferiti e impostazioni; valutare
+  DataStore/SQLite solo se servono dati strutturati (playlist, cronologia). I preferiti sono salvati per id
+  MediaStore: se un file viene rimosso e reindicizzato, l'id può cambiare.
 
 ## I tre stili
 
@@ -176,8 +179,7 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
   Copertine: `MediaStoreArtworkLoader` legge la copertina incorporata (`loadThumbnail`), cache LRU in memoria;
   lo sfondo di In riproduzione usa i colori della copertina.
   Notifica e schermata di blocco mostrano la copertina tramite `EmbeddedArtworkBitmapLoader` (BitmapLoader Media3).
-  Limiti attuali: niente gapless (un brano alla volta),
-  preferiti solo in memoria.
+  Limiti attuali: niente gapless (un brano alla volta).
 - Emulatore: AVD `songlass_api37` in `~/.config/.android/avd` (percorso XDG, serve `ANDROID_AVD_HOME`).
   Avviarlo con la GPU del PC (Intel Iris Xe): `ANDROID_AVD_HOME=$HOME/.config/.android/avd
   ~/Android/Sdk/emulator/emulator -avd songlass_api37 -gpu host`. L'avviso "Your GPU cannot be used" è
