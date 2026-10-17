@@ -1,6 +1,11 @@
 package dev.cmdrchara.songlass.theme.liquidglass
 
 import androidx.compose.animation.core.Animatable
+import kotlin.math.max
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.animation.core.AnimationVector2D
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -33,7 +38,12 @@ import kotlin.math.tanh
  * @param reach farthest the element travels toward the finger.
  */
 @Composable
-internal fun Modifier.liquidPress(grow: Float = 0.08f, reach: Dp = 5.dp): Modifier {
+internal fun Modifier.liquidPress(
+    grow: Float = 0.08f,
+    reach: Dp = 5.dp,
+    link: LiquidLink? = null,
+    side: LinkSide = LinkSide.Start,
+): Modifier {
     if (AppTheme.accessibility.reduceMotion) return this
     val scope = rememberCoroutineScope()
     val press = remember { Animatable(0f) }
@@ -41,6 +51,12 @@ internal fun Modifier.liquidPress(grow: Float = 0.08f, reach: Dp = 5.dp): Modifi
     val squash = remember { Animatable(0f) }
     val pull = remember { Animatable(Offset.Zero, Offset.VectorConverter) }
     val reachPx = with(LocalDensity.current) { reach.toPx() }
+    if (link != null) {
+        DisposableEffect(link, side) {
+            link.pulls[side] = pull
+            onDispose { link.pulls.remove(side) }
+        }
+    }
     return pointerInput(reachPx) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
@@ -63,7 +79,10 @@ internal fun Modifier.liquidPress(grow: Float = 0.08f, reach: Dp = 5.dp): Modifi
         }
     }.graphicsLayer {
         val p = press.value
-        val o = pull.value
+        // A linked neighbour pulled toward this element drags it along, like two drops
+        // attracting each other.
+        val attraction = link?.attractionTo(side) ?: 0f
+        val o = pull.value + Offset(side.towardNeighbour * attraction * ATTRACTION, 0f)
         // Swell and squash, then stretch along the pull while keeping the area roughly constant.
         // The pull is short, so the stretch is strong: the shape deforms more than it travels.
         val stretchX = 1f + abs(o.x) / size.width.coerceAtLeast(1f) * 1.6f
@@ -79,3 +98,29 @@ internal fun Modifier.liquidPress(grow: Float = 0.08f, reach: Dp = 5.dp): Modifi
 
 /** How much wider/flatter the element gets while pressed. */
 private const val SQUASH = 0.07f
+
+internal enum class LinkSide(val towardNeighbour: Float) { Start(1f), End(-1f) }
+
+/**
+ * Two neighbouring glass elements that react to each other: pulling one toward the other makes
+ * the other lean in, and [neck] tells how far their facing edges have closed in, for drawing a
+ * liquid bridge between them.
+ */
+@Stable
+internal class LiquidLink {
+    internal val pulls = mutableStateMapOf<LinkSide, Animatable<Offset, AnimationVector2D>>()
+
+    private fun pullX(side: LinkSide): Float = pulls[side]?.value?.x ?: 0f
+
+    /** How far the other element is pulled toward [side], in px (0 when pulled away). */
+    fun attractionTo(side: LinkSide): Float = when (side) {
+        LinkSide.Start -> max(0f, -pullX(LinkSide.End))
+        LinkSide.End -> max(0f, pullX(LinkSide.Start))
+    }
+
+    /** Combined pull of both elements toward each other, in px. */
+    val neck: Float get() = max(0f, pullX(LinkSide.Start)) + max(0f, -pullX(LinkSide.End))
+}
+
+/** Share of a neighbour's pull that the other element follows. */
+private const val ATTRACTION = 0.6f

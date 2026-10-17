@@ -295,6 +295,9 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
 - `liquidPress` (theme): i controlli di vetro si gonfiano, seguono il dito con effetto elastico (si stirano
   nella direzione del trascinamento) e tornano con un rimbalzo; vetro e contenuto si muovono insieme.
   Disattivato con Riduci movimento. In Haze `lightingIntensity` accetta 0–1 e `refractionMultiplier` 0–2.
+  Pillola delle tab e cerchio della ricerca sono collegati (`LiquidLink`): tirandone uno verso l'altro, il
+  vicino si sporge e nello spazio compare un collo di vetro (`LiquidNeck`) che li fa sembrare due gocce che
+  si fondono. Haze non unisce forme: il collo è un elemento di vetro senza bordo disegnato sotto le bolle.
 - Il vetro di tab bar e mini player segue la tinta della pagina sotto (`LocalNavigationTint`): vetro scuro con
   contenuti chiari sopra pagine scure e viceversa, come in iOS.
 - Rimandati su scelta dell'utente: navigazione in basso (indietro/altro come cerchi, tab solo icone) e font

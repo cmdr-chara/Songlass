@@ -37,6 +37,7 @@ internal val LocalGlassSource = staticCompositionLocalOf<HazeState?> { null }
 internal fun Modifier.liquidGlass(
     shape: RoundedCornerShape,
     interactionSource: InteractionSource? = null,
+    rim: Boolean = true,
 ): Modifier {
     val colors = AppTheme.colors
     val accessibility = AppTheme.accessibility
@@ -71,7 +72,7 @@ internal fun Modifier.liquidGlass(
         }
     }
     // Hairline inner rim, lit from above, that defines the edge like on iOS.
-    val rim = Brush.verticalGradient(
+    val rimBrush = Brush.verticalGradient(
         listOf(Color.White.copy(alpha = if (colors.isDark) 0.28f else 0.6f), Color.White.copy(alpha = if (colors.isDark) 0.06f else 0.15f)),
     )
     // Soft light from above inside the body gives the curved, raised look of iOS glass.
@@ -79,7 +80,6 @@ internal fun Modifier.liquidGlass(
         0f to Color.White.copy(alpha = if (colors.isDark) 0.09f else 0.22f),
         0.55f to Color.White.copy(alpha = 0f),
     )
-    return hazeGlass(input = HazeInput.Sources(source), style = style, interactionSource = interactionSource)
-        .background(sheen, shape)
-        .border(0.75.dp, rim, shape)
+    val glass = hazeGlass(input = HazeInput.Sources(source), style = style, interactionSource = interactionSource)
+    return if (!rim) glass else glass.background(sheen, shape).border(0.75.dp, rimBrush, shape)
 }
