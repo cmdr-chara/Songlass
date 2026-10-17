@@ -175,7 +175,8 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
   Peso: APK release con R8 ≈ 3,9 MB (2026-10-17); l'APK debug (≈ 33 MB) non è indicativo.
   Copertine: `MediaStoreArtworkLoader` legge la copertina incorporata (`loadThumbnail`), cache LRU in memoria;
   lo sfondo di In riproduzione usa i colori della copertina.
-  Limiti attuali: niente gapless (un brano alla volta), niente copertina in notifica/schermata di blocco,
+  Notifica e schermata di blocco mostrano la copertina tramite `EmbeddedArtworkBitmapLoader` (BitmapLoader Media3).
+  Limiti attuali: niente gapless (un brano alla volta),
   preferiti solo in memoria.
 - Emulatore: AVD `songlass_api37` in `~/.config/.android/avd` (percorso XDG, serve `ANDROID_AVD_HOME`).
   Avviarlo con la GPU del PC (Intel Iris Xe): `ANDROID_AVD_HOME=$HOME/.config/.android/avd
