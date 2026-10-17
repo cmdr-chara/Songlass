@@ -69,8 +69,9 @@ internal fun Modifier.liquidGlass(
             whitePoint(if (colors.isDark) -0.12f else 0.25f)
             chromaMultiplier(1.2f)
             // Legibility over busy, colourful content (covers scrolling under the bars): pull the
-            // material toward the page colour, more in light mode where grey labels sit on it.
-            tint(colors.background.copy(alpha = if (colors.isDark) 0.22f else 0.5f))
+            // material toward the page colour, enough that labels stay readable even over a dark
+            // cover in light mode; colour still shows through.
+            tint(colors.background.copy(alpha = if (colors.isDark) 0.4f else 0.72f))
             // Light the glass from its own shape only. Haze derives part of the normals from the
             // content underneath by default, which scatters highlights over text and covers.
             contentNormalBlend(0f)
