@@ -238,8 +238,6 @@ private fun NavigationLayer(
                 accessory?.invoke()
                 val link = remember { LiquidLink() }
                 Box(contentAlignment = Alignment.CenterEnd) {
-                    // Drawn first, under both bubbles: only the part in the gap shows.
-                    if (searchIndex >= 0) LiquidNeck(link, Modifier.padding(end = TabBarHeight - NeckOverlap))
                     Row(horizontalArrangement = Arrangement.spacedBy(BarSpacing), verticalAlignment = Alignment.CenterVertically) {
                         TabPill(tabs, selectedTab, onTabSelected, Modifier.weight(1f), link)
                         if (searchIndex >= 0) {
@@ -432,22 +430,4 @@ internal fun LiquidGlassIconButton(
             )
         }
     }
-}
-
-private val NeckOverlap = 14.dp
-
-/**
- * Liquid bridge in the gap between two linked bubbles: it appears and thickens as they are
- * pulled toward each other, so they seem to merge like drops, and retracts on release.
- */
-@Composable
-private fun LiquidNeck(link: LiquidLink, modifier: Modifier) {
-    val fullNeckPx = with(LocalDensity.current) { 6.dp.toPx() }
-    val t = (link.neck / fullNeckPx).coerceIn(0f, 1f)
-    if (t < 0.05f) return
-    Box(
-        modifier
-            .size(width = BarSpacing + NeckOverlap * 2, height = TabBarHeight * (0.3f + 0.5f * t))
-            .liquidGlass(Capsule, rim = false),
-    )
 }
