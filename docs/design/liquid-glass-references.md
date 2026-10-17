@@ -4,6 +4,10 @@ Analisi dei file in `references/` (2026-10-17): video ufficiale Apple della tab 
 (iOS 26), schermate testi di Apple Music, schermate Poweramp e Doppler.
 Confronto con l'implementazione al commit `3c90ad3`.
 
+**Aggiornamento:** applicati Cerca separato, minimizzazione della tab bar, mini player con copertina
+quadrata, tab non selezionate in grigio, vetro più trasparente, sfondo morbido e barra di stato chiara
+in In riproduzione. Restano: pulsanti tondi preferiti/altro, "…" sui brani, riordino della coda.
+
 ## Apple Music — tab bar e mini player (video WWDC25)
 
 | Riferimento | Songlass oggi | Da fare |
