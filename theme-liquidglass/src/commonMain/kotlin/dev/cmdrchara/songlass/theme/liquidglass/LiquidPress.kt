@@ -33,7 +33,7 @@ import kotlin.math.tanh
  * @param reach farthest the element travels toward the finger.
  */
 @Composable
-internal fun Modifier.liquidPress(grow: Float = 0.12f, reach: Dp = 14.dp): Modifier {
+internal fun Modifier.liquidPress(grow: Float = 0.08f, reach: Dp = 10.dp): Modifier {
     if (AppTheme.accessibility.reduceMotion) return this
     val scope = rememberCoroutineScope()
     val press = remember { Animatable(0f) }
@@ -46,23 +46,23 @@ internal fun Modifier.liquidPress(grow: Float = 0.12f, reach: Dp = 14.dp): Modif
             // Rubber band: follows closely near the element, saturates at [reach].
             fun rubber(d: Float) = reachPx * tanh(d / (reachPx * 3f))
             fun pullFor(position: Offset) = (position - center).let { Offset(rubber(it.x), rubber(it.y)) }
-            scope.launch { press.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 700f)) }
-            scope.launch { pull.animateTo(pullFor(down.position) * 0.35f, spring(dampingRatio = 0.7f, stiffness = 900f)) }
+            scope.launch { press.animateTo(1f, spring(dampingRatio = 0.7f, stiffness = 700f)) }
+            scope.launch { pull.animateTo(pullFor(down.position) * 0.25f, spring(dampingRatio = 0.7f, stiffness = 900f)) }
             while (true) {
                 val event = awaitPointerEvent(PointerEventPass.Initial)
                 val change = event.changes.firstOrNull { it.id == down.id } ?: break
                 if (!change.pressed) break
-                scope.launch { pull.animateTo(pullFor(change.position), spring(dampingRatio = 0.75f, stiffness = 1500f)) }
+                scope.launch { pull.animateTo(pullFor(change.position), spring(dampingRatio = 0.85f, stiffness = 1500f)) }
             }
-            scope.launch { press.animateTo(0f, spring(dampingRatio = 0.42f, stiffness = 380f)) }
-            scope.launch { pull.animateTo(Offset.Zero, spring(dampingRatio = 0.38f, stiffness = 300f)) }
+            scope.launch { press.animateTo(0f, spring(dampingRatio = 0.6f, stiffness = 420f)) }
+            scope.launch { pull.animateTo(Offset.Zero, spring(dampingRatio = 0.58f, stiffness = 380f)) }
         }
     }.graphicsLayer {
         val p = press.value
         val o = pull.value
         // Swell, then stretch along the pull while keeping the area roughly constant.
-        val stretchX = 1f + abs(o.x) / size.width.coerceAtLeast(1f) * 0.9f
-        val stretchY = 1f + abs(o.y) / size.height.coerceAtLeast(1f) * 0.9f
+        val stretchX = 1f + abs(o.x) / size.width.coerceAtLeast(1f) * 0.45f
+        val stretchY = 1f + abs(o.y) / size.height.coerceAtLeast(1f) * 0.45f
         val swell = 1f + grow * p
         scaleX = swell * stretchX / sqrt(stretchY)
         scaleY = swell * stretchY / sqrt(stretchX)
