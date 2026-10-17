@@ -33,10 +33,12 @@ import kotlin.math.tanh
  * @param reach farthest the element travels toward the finger.
  */
 @Composable
-internal fun Modifier.liquidPress(grow: Float = 0.08f, reach: Dp = 10.dp): Modifier {
+internal fun Modifier.liquidPress(grow: Float = 0.08f, reach: Dp = 5.dp): Modifier {
     if (AppTheme.accessibility.reduceMotion) return this
     val scope = rememberCoroutineScope()
     val press = remember { Animatable(0f) }
+    // Jelly squash: wider and flatter while pressed, wobbling through the rest shape on release.
+    val squash = remember { Animatable(0f) }
     val pull = remember { Animatable(Offset.Zero, Offset.VectorConverter) }
     val reachPx = with(LocalDensity.current) { reach.toPx() }
     return pointerInput(reachPx) {
@@ -47,6 +49,7 @@ internal fun Modifier.liquidPress(grow: Float = 0.08f, reach: Dp = 10.dp): Modif
             fun rubber(d: Float) = reachPx * tanh(d / (reachPx * 3f))
             fun pullFor(position: Offset) = (position - center).let { Offset(rubber(it.x), rubber(it.y)) }
             scope.launch { press.animateTo(1f, spring(dampingRatio = 0.7f, stiffness = 700f)) }
+            scope.launch { squash.animateTo(1f, spring(dampingRatio = 0.4f, stiffness = 600f)) }
             scope.launch { pull.animateTo(pullFor(down.position) * 0.25f, spring(dampingRatio = 0.7f, stiffness = 900f)) }
             while (true) {
                 val event = awaitPointerEvent(PointerEventPass.Initial)
@@ -55,18 +58,24 @@ internal fun Modifier.liquidPress(grow: Float = 0.08f, reach: Dp = 10.dp): Modif
                 scope.launch { pull.animateTo(pullFor(change.position), spring(dampingRatio = 0.85f, stiffness = 1500f)) }
             }
             scope.launch { press.animateTo(0f, spring(dampingRatio = 0.6f, stiffness = 420f)) }
+            scope.launch { squash.animateTo(0f, spring(dampingRatio = 0.28f, stiffness = 520f)) }
             scope.launch { pull.animateTo(Offset.Zero, spring(dampingRatio = 0.58f, stiffness = 380f)) }
         }
     }.graphicsLayer {
         val p = press.value
         val o = pull.value
-        // Swell, then stretch along the pull while keeping the area roughly constant.
-        val stretchX = 1f + abs(o.x) / size.width.coerceAtLeast(1f) * 0.45f
-        val stretchY = 1f + abs(o.y) / size.height.coerceAtLeast(1f) * 0.45f
+        // Swell and squash, then stretch along the pull while keeping the area roughly constant.
+        // The pull is short, so the stretch is strong: the shape deforms more than it travels.
+        val stretchX = 1f + abs(o.x) / size.width.coerceAtLeast(1f) * 1.6f
+        val stretchY = 1f + abs(o.y) / size.height.coerceAtLeast(1f) * 1.6f
         val swell = 1f + grow * p
-        scaleX = swell * stretchX / sqrt(stretchY)
-        scaleY = swell * stretchY / sqrt(stretchX)
+        val q = squash.value * SQUASH
+        scaleX = swell * (1f + q) * stretchX / sqrt(stretchY)
+        scaleY = swell * (1f - q) * stretchY / sqrt(stretchX)
         translationX = o.x
         translationY = o.y
     }
 }
+
+/** How much wider/flatter the element gets while pressed. */
+private const val SQUASH = 0.07f
