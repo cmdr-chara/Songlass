@@ -292,13 +292,17 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
   e pagine album/playlist (`ArtworkStyle` nel core → `LocalArtworkPresentation`). A tutta larghezza la tinta segue
   il **bordo inferiore della copertina** (chiara/scura e luminosità dello sfondo), non l'aspetto dell'app, così la
   sfumatura è continua; anche le icone della barra di sistema seguono quella tinta. Riquadro segue l'aspetto.
-- `liquidPress` (theme): i controlli di vetro si gonfiano, seguono il dito con effetto elastico (si stirano
-  nella direzione del trascinamento) e tornano con un rimbalzo; vetro e contenuto si muovono insieme.
-  Disattivato con Riduci movimento. In Haze `lightingIntensity` accetta 0–1 e `refractionMultiplier` 0–2.
-  Pillola delle tab e cerchio della ricerca sono collegati (`LiquidLink`) come bolle di sapone: spingendone
-  uno contro l'altro, il vicino arretra e si schiaccia; pressione e rilascio gli trasmettono un tremolio;
-  mentre si tocca, il bordo mostra un riflesso iridescente che ruota col dito. (Un "collo" di vetro tra le
-  bolle è stato provato e scartato: Haze ne disegna il bordo e sembra una terza bolla.)
+- `liquidPress` (theme), sobrio come chiedono le HIG ("use Liquid Glass effects sparingly"): al tocco il
+  controllo cresce poco (pillola 1,5%, cerchio 5%), si sporge di 2–3 dp verso il dito e si illumina
+  morbidamente dal punto toccato; al rilascio torna con una molla leggera. Niente gelatina, stiramento o
+  arcobaleno (provati e scartati perché esagerati). Disattivato con Riduci movimento. In Haze
+  `lightingIntensity` accetta 0–1 e `refractionMultiplier` 0–2.
+- Pillola delle tab e cerchio della ricerca si **fondono** come le forme in un `GlassEffectContainer`:
+  premendone uno (di più se ci si sporge verso l'altro) nasce tra loro un ponte di vetro a collo
+  (`metaballNeck`, `LiquidBridge`) che al rilascio si assottiglia e si stacca. Haze accetta solo
+  `RoundedCornerShape`, quindi il ponte è vetro "nudo" (`liquidGlass(edges = false)`, senza lente né luce
+  sul bordo) ritagliato a collo e disegnato **sotto** le due forme; disegnarlo sopra i bordi lasciava
+  stacchi di luminosità.
 - Selezione delle tab: una sola bolla che scorre tra le tab. Come in iOS 26 si può trascinare lungo la pillola:
   si solleva (più grande della barra, bordo chiaro), segue il dito e al rilascio seleziona la tab sotto.
   Il tocco seleziona direttamente; Riduci movimento elimina sollevamento e animazioni.
