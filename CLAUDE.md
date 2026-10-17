@@ -135,7 +135,18 @@ Moduli (indicativi):
   `MiniPlayer`, `NowPlayingSheet`, `TransportControls`, `SeekBar`, `AlbumArt` (con sfondo sfocato).
 - `theme-miuix`, `theme-liquidglass`, `theme-materialglass` — ogni stile fornisce la propria
   implementazione delle primitive, scelta tramite `CompositionLocal` e un'impostazione salvata "UI Style".
-- `shared` — per ora contiene `App()` ed esporta il framework iOS `Shared`; verrà diviso in `core`/`designsystem`/`theme-*`.
+- `shared` — schermate (Libreria, Album, Artista, Cerca, In riproduzione), `AppState` (solo navigazione),
+  dati demo; esporta il framework iOS `Shared`.
+- Stato attuale: `core`, `designsystem` (interfaccia `UiStyle` + wrapper in `Components.kt`, token, icone),
+  `theme-liquidglass` (unico stile implementato), `shared`, `androidApp`, `iosApp`.
+
+Note tecniche (Haze 2.0.1, imparate sul campo):
+- Lo sfondo va messo **dentro** `hazeSource` (`.hazeSource(state).background(...)`), altrimenti il vetro
+  campiona pixel trasparenti e il contenuto sotto resta nitido.
+- `GlassStyle.regular` lascia parzialmente nitidi i controlli bassi (depth ~0.65 a 64 dp): per le barre
+  si usa `optics(depth = 1f, blurRadius = 20.dp)`.
+- In `pressed { scale(...) }` Haze accetta solo valori ≤ 1.
+- Le risorse Compose accettano solo segnaposto posizionali (`%1$d`, `%1$s`), non `%d`.
 - `androidApp` (Android) e `iosApp` (progetto Xcode) — solo il collegamento alla piattaforma.
 
 Struttura imposta da **AGP 9** (doc ufficiale "recommended project structure" e "AGP 9 migration" su kotlinlang.org):
