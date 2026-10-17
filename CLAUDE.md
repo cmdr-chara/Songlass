@@ -172,6 +172,7 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
   di notifica, cuffie e Bluetooth al `PlaybackController`. Focus audio e pausa allo scollegamento delle cuffie
   gestiti da ExoPlayer. Libreria da MediaStore (`MediaStoreMusicSource`, permesso `READ_MEDIA_AUDIO`).
   Le notifiche delle sessioni multimediali sono esenti da `POST_NOTIFICATIONS`.
+  Peso: APK release con R8 ≈ 3,9 MB (2026-10-17); l'APK debug (≈ 33 MB) non è indicativo.
   Limiti attuali: niente gapless (un brano alla volta), niente copertine reali, preferiti solo in memoria.
 - Prova sull'emulatore: file generati con ffmpeg in `/sdcard/Music/SonglassTest`, scansione con
   `adb shell content call --uri content://media --method scan_volume --arg external_primary`.
