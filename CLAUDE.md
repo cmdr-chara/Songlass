@@ -274,6 +274,23 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
 - Android usa il selettore uscita nativo da API 34; se non disponibile (inclusa API 33), apre il pannello
   volume/impostazioni audio. iOS non mostra un’uscita fittizia finché usa il player demo.
 
+## Tinta dalla copertina (2026-10-17, ispirazione: Joi Tunes)
+
+- Riferimenti forniti dall'utente (Joi Tunes): **solo ispirazione**, nessun asset, icona o layout copiato.
+- `designsystem/theme/ArtworkTint`: dalla copertina un colore seme (`seedOf`: tonalità più caratterizzante,
+  non la media) e una palette tonale nella stessa tinta: sfondo, contenuto (contrasto ≥ 7:1, testato),
+  secondario, riempimento e riempimento attivo. Chiaro = sfondo pastello e contenuti scuri; Scuro = l'inverso.
+  Semi quasi grigi danno una tinta neutra. `rememberArtworkTint` la calcola da copertina o segnaposto.
+- `ArtworkTint.applyTo(AppColors)`: dentro `ProvideArtworkTint` tutte le primitive seguono la tinta senza
+  condizioni nelle schermate. Usata da In riproduzione e da `ArtworkTintedPage` (pagine album e playlist).
+- In riproduzione: stati attivi (preferito, sul dispositivo, testi, coda, casuale, ripeti) come **cerchi pieni**
+  nella tinta; nei testi trasporto compatto su una riga; uscita audio con icona altoparlante nostra e nome del
+  dispositivo (Android: `getAudioDevicesForAttributes`, API 33).
+- Album e playlist: `ArtworkHeader` (copertina a tutta larghezza che sfuma nella tinta), `Tag`, titolo grande,
+  casuale + `ProminentButton` play, `FloatingBackButton` sopra la copertina.
+- Rimandati su scelta dell'utente: navigazione in basso (indietro/altro come cerchi, tab solo icone) e font
+  arrotondato.
+
 ## Audio
 
 - Android (**implementato**, Media3 1.11.1): `Media3AudioPlayer` (ExoPlayer, un brano alla volta: la coda è
