@@ -299,6 +299,9 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
   uno contro l'altro, il vicino arretra e si schiaccia; pressione e rilascio gli trasmettono un tremolio;
   mentre si tocca, il bordo mostra un riflesso iridescente che ruota col dito. (Un "collo" di vetro tra le
   bolle è stato provato e scartato: Haze ne disegna il bordo e sembra una terza bolla.)
+- Selezione delle tab: una sola bolla che scorre tra le tab. Come in iOS 26 si può trascinare lungo la pillola:
+  si solleva (più grande della barra, bordo chiaro), segue il dito e al rilascio seleziona la tab sotto.
+  Il tocco seleziona direttamente; Riduci movimento elimina sollevamento e animazioni.
 - Il vetro di tab bar e mini player segue la tinta della pagina sotto (`LocalNavigationTint`): vetro scuro con
   contenuti chiari sopra pagine scure e viceversa, come in iOS.
 - Rimandati su scelta dell'utente: navigazione in basso (indietro/altro come cerchi, tab solo icone) e font
