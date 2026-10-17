@@ -205,6 +205,12 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
 - Il menu di un brano anima anche la prima apertura. In riproduzione conserva la coda durante la chiusura
   e torna alla copertina alla successiva apertura. Le transizioni tra coda e copertina lasciano montati
   i controlli di riproduzione e la barra di avanzamento.
+- In riproduzione **nasce dal mini player** (`PlayerMorph`): la forma visibile cresce dalla capsula a tutto schermo,
+  lo sfondo del pannello compare nel primo quarto (si vede ancora il mini player vero), la copertina vola dalla
+  miniatura alla posizione grande e i controlli arrivano in dissolvenza alla fine. La pagina sotto si ritira come una
+  scheda impilata (più piccola, arrotondata, scurita, su fondo nero) e torna mentre si trascina giù. La chiusura fa
+  il percorso inverso e rientra nel mini player. Riduci movimento: solo dissolvenza.
+- Copertina del mini player alta quanto la capsula meno 4 dp, lato sinistro concentrico con la capsula.
 - Il trascinamento per chiudere In riproduzione parte dalla testata con la maniglia (44 dp), così non
   intercetta scorrimento/riordino della coda o ricerca nella traccia. Un trascinamento breve torna indietro
   con una molla interrompibile; lo sfondo del pannello blocca i tocchi verso la libreria sottostante.
