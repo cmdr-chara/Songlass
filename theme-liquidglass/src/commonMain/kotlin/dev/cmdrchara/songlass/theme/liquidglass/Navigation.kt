@@ -467,7 +467,7 @@ private fun LiquidBridge(link: LiquidLink) {
 @Composable
 private fun tabTint(selected: Boolean): Color {
     val tint by animateColorAsState(
-        targetValue = if (selected) AppTheme.colors.accent else AppTheme.colors.label.copy(alpha = 0.72f),
+        targetValue = if (selected) AppTheme.colors.accent else AppTheme.colors.label.copy(alpha = 0.85f),
         animationSpec = if (AppTheme.accessibility.reduceMotion) snap() else tween(LiquidGlassMotion.FeedbackMillis),
         label = "tabSelectionTint",
     )
