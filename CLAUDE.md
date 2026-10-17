@@ -111,18 +111,18 @@ Per la documentazione aggiornata delle librerie usare il server MCP **Context7**
 ### 3. Material Glass (da "Google Sea Glass", file Figma Community)
 Il file contiene: barra a schede a pillola (Photos / Collections / Create), campo "Ask Gemini",
 pallini di colore pastello, barra strumenti con icone e pulsante "+", pulsante "Compose".
-- Stile: **gradienti pastello** (rosa→lilla, lilla→azzurro), forme molto arrotondate (pillole),
-  **bagliore/bordo chiaro interno** e **ombra morbida** sotto che dà un aspetto "gonfio" e rialzato.
-- È fatto soprattutto di gradienti, bordi ed ombre, **non di blur reale**: in Compose si ottiene con
-  `Brush` a gradiente, bordo a gradiente e ombra morbida. È più leggero degli altri due stili.
-- Palette approssimativa (campionata da una miniatura, NON usare come token finali):
-  corallo `#FFB4B4`, pesca `#FFD4B9`, giallo burro `#F4FFB7`, menta `#BBFFCD`, azzurro `#C6DDFF`,
-  più lilla e viola; superficie chiara lilla ≈ `#F3EDF7`.
+- **Token esatti estratti dal file `.fig`: vedi [docs/design/material-glass.md](docs/design/material-glass.md).**
+- Stile: superfici colorate traslucide, forme a pillola, luce interna, riflesso dal basso,
+  **bagliore colorato sotto** (screen blend) che dà l'aspetto "gonfio", più grana/rumore.
+- **Usa vetro reale**: ogni elemento ha l'effetto GLASS di Figma (blur 47, rifrazione 23 / 0.42,
+  aberrazione cromatica 0.5). Quindi serve la stessa libreria di backdrop dello stile Apple
+  (una sola libreria per tutti gli stili, per evitare bloat). Senza blur resta un fallback dignitoso.
+- Palette: rosso, arancio, lime, verde, blu, azzurro, viola, magenta, ciascuno con bagliore chiaro e
+  testo scuro abbinati; sfondi `#F3EDF7`, `#F8FAFD`, bianco.
 - Font nel file: **Google Sans Flex** (variabile: peso, larghezza, optical size, slant, grade, roundness).
   Verificare la licenza prima di includerlo; fallback: un font variabile libero come Roboto Flex.
 - **Non usare** il logo "G" di Google né il marchio Gemini. Rispettare la licenza del file Figma Community.
-- I valori esatti (stop dei gradienti, ombre, raggi, spaziature) vanno presi da Figma (Dev Mode)
-  o da screenshot più grandi: non sono stati estratti dal file.
+- Le misure del file sono su una tavola da 912 px: il fattore di conversione in dp è ancora da decidere.
 
 ## Architettura proposta
 
