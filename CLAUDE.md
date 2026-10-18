@@ -473,6 +473,39 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
   +3 dB a 1 kHz e −7 dB a 8 kHz la differenza misurata acceso/spento è −0,7 / −6,7 / −16,5 dB, cioè la curva
   attesa più il preamp di circa −10 dB.
 
+## Integrazioni Android (blocco 5, 2026-10-18)
+
+- **Android Auto**: `PlaybackService` è un `MediaLibraryService` (intent `MediaLibraryService` + `MediaBrowserService`,
+  `automotive_app_desc.xml`). Albero in `core/browse/BrowseTree` (testato): schede Home (Casuale su tutto, Preferiti,
+  ascolti recenti), Playlist (dell'utente + cartelle, con sottocartelle), Album, Artisti; id `c:<PlayContext.key>`
+  per le raccolte e `t:<contesto>\u001F<id>` per i brani (scegliere un brano suona la sua raccolta da lì), ricerca,
+  `resolveQuery` per "riproduci …" a voce, `resume` per la ripresa. `QueueForwardingPlayer` ignora gli item impostati
+  dai browser (la coda è del core). Copertine per Auto: `ArtworkProvider` (non esportato, permesso di lettura concesso
+  al pacchetto del browser con prefisso) che serve la copertina incorporata o quella generativa
+  (`CoverImages`, `drawGenerativeCover` pubblica nel design system).
+  **Verifica**: senza Android Auto (servirebbe l'accesso Google) c'è un probe solo debug,
+  `adb shell am broadcast -a dev.cmdrchara.songlass.debug.BROWSE_PROBE -n dev.cmdrchara.songlass/.debug.BrowseProbeReceiver --es query X --ez play true`
+  (log `BrowseProbe`): schede, ricerca, copertine e riproduzione verificate. Da app in background Android blocca
+  l'avvio del servizio in primo piano: è un limite del probe, non di Auto.
+- **Assistente vocale**: `MainActivity` gestisce `MEDIA_PLAY_FROM_SEARCH` (artista → suoi brani, album, brano nel suo album,
+  vuoto → casuale). Verificato a freddo e con app aperta.
+- **Tasto delle cuffie** (`HeadsetButtons` nel servizio): 1 pressione play/pausa, 2 successivo, 3 precedente
+  (finestra 400 ms); gli altri tasti multimediali restano quelli predefiniti. Verificato con `KEYCODE_HEADSETHOOK`.
+- **Riprendi al ricollegamento** (impostazione in Suono, predefinita spenta; `core/playback/OutputResume`, testato):
+  se la musica si è fermata per disconnessione dell'uscita (`PlayerEvent.PausedByDisconnect`, motivo "becoming noisy"
+  di ExoPlayer) e entro un'ora si collegano cuffie/auto (`AudioDeviceCallback`: A2DP, LE, cablate, USB, apparecchi
+  acustici), riparte. **Non verificabile sull'emulatore**: da provare su telefono reale (cuffie e auto dell'utente);
+  da controllare se Android consente l'avvio in primo piano in quel momento.
+- **Ripresa** (`onPlaybackResumption`, solo per riproduzione): Play da auto/Bluetooth/widget dopo che Android ha chiuso
+  l'app riprende l'ultima raccolta dall'ultimo brano.
+- **Widget** (`widget/NowPlayingWidget.kt`, RemoteViews, **nessuna dipendenza**: Glance scartato per non aggiungerne):
+  piccolo e largo (layout responsivi). Segue lo stile scelto: Liquid = card nel colore della copertina (`ArtworkTint`
+  calcolata da 64 campioni), Material = widget Material You con colori dinamici di sistema e raggi di sistema.
+  Pulsanti come tasti multimediali al servizio (come la notifica). Stato al 2026-10-18: compilato, aggiunta al
+  launcher in corso di verifica.
+- Leggibilità Material Glass: vetro di navigazione più opaco (tinta 50–55%, blur 36 dp) ed etichette piene.
+- Auto dell'utente: **Hyundai i10** (domanda aperta su funzioni dedicate: vedi conversazione).
+
 ## Audio
 
 - Android (**implementato**, Media3 1.11.1): `Media3AudioPlayer` (ExoPlayer, un brano alla volta: la coda è

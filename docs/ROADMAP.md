@@ -40,10 +40,10 @@ Ogni blocco si chiude con test nel `core`, verifica sull'emulatore e una nota in
 - [ ] Import da File/iCloud Drive (selettore documenti, cartella condivisa), lettura dei tag.
 - [ ] Riproduzione con AVFoundation, Now Playing e comandi remoti.
 
-### 5. Integrazioni Android
-- [ ] Android Auto (`MediaLibraryService`).
-- [ ] Widget (Glance).
-- [ ] Ripresa automatica con le cuffie Bluetooth, gesti dei tasti delle cuffie.
+### 5. Integrazioni Android (2026-10-18)
+- [x] Android Auto (`MediaLibraryService`), ricerca e "riproduci …" a voce.
+- [x] Widget (RemoteViews, due stili) — verifica sul launcher in corso.
+- [x] Gesti del tasto delle cuffie; [x] ripresa al ricollegamento (da verificare su telefono e auto reali).
 
 ### 6. Libreria avanzata
 - [ ] Più artisti per brano (separatori, tag ARTISTS).
