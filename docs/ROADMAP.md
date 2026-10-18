@@ -25,10 +25,10 @@ Ogni blocco si chiude con test nel `core`, verifica sull'emulatore e una nota in
 - [x] **Timer di spegnimento** e "ferma dopo questo brano".
 - [x] **Cursore del volume** in In riproduzione.
 
-### 2. Playlist dell'utente
-- [ ] Crea, rinomina, aggiungi dal menu del brano, riordina, elimina.
-- [ ] Import/export **M3U/M3U8**.
-- [ ] Salvare l'ordinamento delle cartelle e le altre scelte della Libreria.
+### 2. Playlist dell'utente ✅ (2026-10-18)
+- [x] Crea, rinomina, aggiungi dal menu del brano, riordina, elimina.
+- [x] Import/export **M3U/M3U8**.
+- [x] Salvare l'ordinamento delle cartelle.
 
 ### 3. Equalizzatore
 - [ ] EQ grafico (Android `audiofx.Equalizer` o `AudioProcessor`; iOS `AVAudioUnitEQ`).

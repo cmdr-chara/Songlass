@@ -385,7 +385,7 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
   massimo 8, chiave `library.pins`, testato); poi le **categorie come tessere** 2×2 (`CollectionTile`: icona, conteggio
   e un ventaglio di copertine, tonde per gli artisti), ognuna con la sua pagina (`Route.LibraryPage`; Brani e Preferiti
   con Riproduci/Casuale); poi le **Cartelle** in griglia con mosaico 2×2 e ordinamento A–Z / Recenti / Più ascoltati
-  (`core/library/FolderSort`, testato; scelta non salvata).
+  (`core/library/FolderSort`, testato; salvato in `library.folder_sort`).
 - Le cartelle si navigano come cartelle: `core/library/Folder` (albero sotto la radice comune, comprese le cartelle
   intermedie senza file propri, testato). `FolderScreen`: intestazione nella tinta della copertina, Riproduci/Casuale
   su tutto il contenuto (`allTracks`), sottocartelle in griglia, poi i brani propri. Le playlist (Home, ricerca,
@@ -394,6 +394,23 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
   composizioni astratte (sole e orizzonte, onde, dischi sovrapposti, archi concentrici) in tre colori armonici più un
   accento, con le iniziali del titolo; dipendono dal seme (`Artwork.seed`), quindi sono sempre uguali per lo stesso
   album o brano. Anche le tinte delle pagine derivano dagli stessi colori.
+
+## Playlist dell'utente (2026-10-18)
+
+- `core/playlists/UserPlaylists` (testato): playlist create dall'utente nel `KeyValueStore` (`playlists.index`,
+  `playlists.<id>.name/.created/.tracks`), id `p<ms>`, più recenti prima. Crea, rinomina, elimina, aggiungi (salta
+  i duplicati), rimuovi, sposta. Sono salvate per id MediaStore, come i preferiti.
+- Interfaccia: sezione **Playlist** nella Libreria (tessere "Nuova playlist" e "Importa M3U", poi le playlist),
+  pagina `UserPlaylistScreen` (copertina composta o generativa), menu del brano "Aggiungi a una playlist" /
+  "Rimuovi dalla playlist", opzioni Modifica (riordino trascinando e rimozione), Rinomina, Esporta, Elimina.
+  Il nome si chiede con la primitiva `PromptSheet`.
+- **M3U/M3U8** (`core/playlists/M3u`, testato): l'export scrive `#EXTINF` e percorsi relativi alla memoria
+  (`Track.path`, da `RELATIVE_PATH` + `DISPLAY_NAME`); l'import ignora URL non locali e associa i file per la
+  coda di percorso comune più lunga, poi per titolo/artista (così funziona anche con playlist di altri dispositivi
+  o del PC). Le voci non trovate sono scartate. Android: selettore documenti (max 1 MB) e `CreateDocument`;
+  iOS non ancora (le funzioni tornano null).
+- Verificato sull'emulatore: creazione, aggiunta dal menu, export in Download, import con un percorso assoluto
+  diverso (trovato per titolo), un percorso relativo, un URL e una voce mancante.
 
 ## Audio
 
