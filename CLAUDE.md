@@ -369,6 +369,10 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
   infondato (il renderer risulta Mesa Iris Xe). **Non usare `swiftshader_indirect`**: con gli shader del
   vetro l'app va in ANR all'avvio. Misura del 2026-10-17 (release, griglia album): avvio 2,1 s,
   frame mediano 16 ms, 99° percentile 21 ms.
+  Su Hyprland/Wayland (XWayland, scala 1,25): l'emulatore va **flottante** (`o.window("^Emulator$", { float = true })`
+  in `~/.config/hypr/hyprland.lua`) e senza cornice (`showDeviceFrame=no` nel `config.ini` dell'AVD); affiancato,
+  la finestra viene stirata e lo schermo resta in alto a sinistra su fondo grigio. Le regole valgono solo per finestre
+  aperte dopo: riavviare l'emulatore. `screenrecord` ha preceduto un crash del renderer GPU: preferire `screencap`.
 - Prova sull'emulatore: la musica del PC (`~/Music`, ~14 GB, 640 brani) è in `/sdcard/Music/PC`, una cartella
   per playlist; le cartelle presenti solo sull'emulatore (Altri, OST - [Destination]) hanno una copia in
   `~/Android/songlass-emulator-backup`. Partizione dati dell'AVD: 32 GB (cambiarla richiede `-wipe-data`).
