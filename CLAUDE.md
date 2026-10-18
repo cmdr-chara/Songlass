@@ -412,6 +412,29 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
 - Verificato sull'emulatore: creazione, aggiunta dal menu, export in Download, import con un percorso assoluto
   diverso (trovato per titolo), un percorso relativo, un URL e una voce mancante.
 
+## Equalizzatore (2026-10-18)
+
+- `core/equalizer` (testato): filtri biquad (Audio EQ Cookbook: picco, shelf basso/alto), risposta in frequenza,
+  `EqChain.withHeadroom` (preamp negativo pari al rinforzo massimo della curva, così non c'è clipping),
+  10 bande d'ottava 31 Hz–16 kHz (±12 dB, passi di 0,5 dB, Q 1,41), 7 preimpostazioni nostre, profili cuffie.
+  `Equalizer` salva tutto nel `KeyValueStore` (`equalizer.*`). Spento per impostazione predefinita.
+- **AutoEQ**: si importa il file parametrico di Equalizer APO che autoeq.app esporta (`… ParametricEQ.txt`);
+  filtri PK/LSC/HSC (anche LS/HS/PEQ), massimo 20, quelli spenti o di altro tipo sono scartati, il Preamp del file
+  è ignorato (lo calcola `withHeadroom`). La correzione delle cuffie precede le bande grafiche. Nessun database
+  incluso: le misure hanno licenze diverse e peserebbero; nessuna rete.
+- Android: `EqualizerProcessor` (`BaseAudioProcessor` di Media3) dentro `DefaultAudioSink` tramite un
+  `DefaultRenderersFactory` personalizzato: PCM 16 bit e float, calcolo in double, forma diretta II trasposta;
+  le altre codifiche passano invariate. Il cambio di curva arriva al thread audio con un riferimento volatile e
+  mantiene la memoria dei filtri (niente clic trascinando). Non usa `android.media.audiofx.Equalizer`, che dipende
+  dal produttore. `AudioPlayer.setEqualizer` (predefinito vuoto, iOS demo lo ignora).
+- Interfaccia: Impostazioni → Suono → Equalizzatore (`Route.Equalizer`). Primitiva `EqualizerEditor`: curva di
+  risposta (senza preamp) su griglia in dB, un punto per banda trascinabile in verticale (relativo al punto di
+  partenza, con soglia di movimento: un tocco non cambia nulla), fumetto col valore; ogni banda è un elemento
+  regolabile per i lettori di schermo. Modificare una banda o scegliere una preimpostazione accende l'equalizzatore.
+- Verificato sull'emulatore con rumore rosa registrato da un sink nullo di PipeWire: con +10,5 dB a 62 Hz,
+  +3 dB a 1 kHz e −7 dB a 8 kHz la differenza misurata acceso/spento è −0,7 / −6,7 / −16,5 dB, cioè la curva
+  attesa più il preamp di circa −10 dB.
+
 ## Audio
 
 - Android (**implementato**, Media3 1.11.1): `Media3AudioPlayer` (ExoPlayer, un brano alla volta: la coda è

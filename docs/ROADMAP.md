@@ -30,9 +30,10 @@ Ogni blocco si chiude con test nel `core`, verifica sull'emulatore e una nota in
 - [x] Import/export **M3U/M3U8**.
 - [x] Salvare l'ordinamento delle cartelle.
 
-### 3. Equalizzatore
-- [ ] EQ grafico (Android `audiofx.Equalizer` o `AudioProcessor`; iOS `AVAudioUnitEQ`).
-- [ ] Parametrico con preset AutoEQ per cuffie.
+### 3. Equalizzatore ✅ (2026-10-18, Android)
+- [x] EQ grafico a 10 bande con preimpostazioni (`AudioProcessor` di Media3; iOS `AVAudioUnitEQ` nel blocco 4).
+- [x] Parametrico: import dei profili AutoEQ (`ParametricEQ.txt`) per le cuffie.
+- [ ] Da valutare: database AutoEQ incluso nell'app (licenze delle misure e peso da verificare).
 
 ### 4. iOS reale (serve un Mac con Xcode 26.4)
 - [ ] Prima esecuzione e verifica di tutto ciò che è condiviso (hook UIKit, barre di sistema).
