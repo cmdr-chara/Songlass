@@ -136,6 +136,16 @@ Per la documentazione aggiornata delle librerie usare il server MCP **Context7**
   button, `SettingsToggleRow` con switch M3 (traccia contornata e pallino piccolo da spento, pieno con spunta da
   acceso), `SegmentedControl` come button group connesso con spunta, e `pressIndication` = `MaterialRipple`
   (strato di stato + onda dal punto toccato, scritto con foundation: nessuna dipendenza Material).
+- **Regola (2026-10-18, dall'utente): ogni componente nuovo o rifatto va progettato per entrambi gli stili**, Liquid
+  in idioma iOS 26 e Material in idioma M3 Expressive: aggancio in `GlassLook` (predefinito Liquid) + override in
+  `theme-materialglass`, verificati entrambi in chiaro e scuro.
+- **Mini player e volume** (2026-10-18, entrambi gli stili): il mini player si scorre di lato per cambiare brano
+  (sinistra = successivo, destra = precedente con `skipToPreviousTrack`, che ignora la soglia dei 3 s; azioni
+  di accessibilità equivalenti; parti comuni in `MiniPlayerParts.kt`). Liquid: capsula iOS 26 invariata. Material:
+  copertina a quadrato arrotondato, Play in cerchio primario con indicatore di avanzamento circolare, Avanti con
+  ripple. Volume Liquid: trascinamento relativo, binario che si ispessisce e si allunga come gomma oltre gli estremi
+  (l'altoparlante da quel lato si gonfia) e torna con una molla. Volume Material: slider M3 Expressive (traccia
+  24 dp, maniglia verticale con spazi ai lati che si assottiglia tenuta, icona dentro la traccia, punto di fine).
 - **Ruoli tonali** (2026-10-18, dopo il confronto con i riferimenti in `references/material-glass/`): dalla tonalità
   si ricavano sfondo quasi neutro, card un tono sotto, primario saturo (azione principale, Play), contenitore primario
   tenue (azioni secondarie, brano attivo) e testo pieno. Il vetro con bagliore e grana resta **solo nello strato di
