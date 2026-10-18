@@ -376,14 +376,20 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
 
 ## Libreria (2026-10-18)
 
-- Sul modello della Libreria di Apple Music: titolo con ingranaggio, **categorie** in un gruppo arrotondato (Artisti,
-  Album, Brani, Preferiti) con icona, conteggio e freccia, ognuna con la sua pagina (`Route.LibraryPage`; Brani e
-  Preferiti con Riproduci/Casuale affiancati); sotto, le **Cartelle** in griglia a 2 colonne con mosaico 2×2 quando
-  coprono almeno 4 album diversi.
+- Struttura scelta in base alle richieste raccolte (`docs/research/features-2026-10-18.md`): in cima i **Fissati**
+  (album, cartelle e artisti fissati con il pulsante a puntina nelle loro pagine, come i Pin di iOS 26; `core/library/Pins`,
+  massimo 8, chiave `library.pins`, testato); poi le **categorie come tessere** 2×2 (`CollectionTile`: icona, conteggio
+  e un ventaglio di copertine, tonde per gli artisti), ognuna con la sua pagina (`Route.LibraryPage`; Brani e Preferiti
+  con Riproduci/Casuale); poi le **Cartelle** in griglia con mosaico 2×2 e ordinamento A–Z / Recenti / Più ascoltati
+  (`core/library/FolderSort`, testato; scelta non salvata).
 - Le cartelle si navigano come cartelle: `core/library/Folder` (albero sotto la radice comune, comprese le cartelle
   intermedie senza file propri, testato). `FolderScreen`: intestazione nella tinta della copertina, Riproduci/Casuale
   su tutto il contenuto (`allTracks`), sottocartelle in griglia, poi i brani propri. Le playlist (Home, ricerca,
   cronologia) aprono la cartella corrispondente (`AppState.openPlaylist`).
+- **Copertine generative** per la musica senza copertina (`designsystem/foundation/GenerativeCover`): una di quattro
+  composizioni astratte (sole e orizzonte, onde, dischi sovrapposti, archi concentrici) in tre colori armonici più un
+  accento, con le iniziali del titolo; dipendono dal seme (`Artwork.seed`), quindi sono sempre uguali per lo stesso
+  album o brano. Anche le tinte delle pagine derivano dagli stessi colori.
 
 ## Audio
 
