@@ -120,7 +120,7 @@ Per la documentazione aggiornata delle librerie usare il server MCP **Context7**
   ricetta del file: tinta al 33%, blur, rifrazione e aberrazione cromatica (Haze), luce interna dall'alto,
   riflesso dal basso, bordo chiaro, grana statica e bagliore colorato sotto (solo controlli tra 56 dp di larghezza
   e 96 dp di altezza: sotto i pulsanti piccoli sembrava una goccia). I controlli nei contenuti non campionano lo
-  sfondo (stessa ricetta senza blur). Selezione delle tab: pillola bianca al 50%. Raggi ×1,6.
+  sfondo (stessa ricetta senza blur). La selezione della barra è descritta nella nota di leggibilità sotto. Raggi ×1,6.
 - **Componenti espressivi** (ispirazione: screenshot di PixelPlayer, licenza proprietaria, solo idee):
   `MaterialLook` ridefinisce barra di avanzamento **ondulata** (l'onda scorre
   mentre suona e si appiattisce in pausa o trascinando; ferma con Riduci movimento), **trasporto a pillole** con Play
@@ -139,6 +139,14 @@ Per la documentazione aggiornata delle librerie usare il server MCP **Context7**
 - **Regola (2026-10-18, dall'utente): ogni componente nuovo o rifatto va progettato per entrambi gli stili**, Liquid
   in idioma iOS 26 e Material in idioma M3 Expressive: aggancio in `GlassLook` (predefinito Liquid) + override in
   `theme-materialglass`, verificati entrambi in chiaro e scuro.
+- **Leggibilità della navigation bar** (2026-10-18, richiesta utente): in Material la capsula selezionata
+  comprende **icona ed etichetta**, entrambe in `onPrimaryContainer`, con bordo leggero e ripple sulla stessa
+  sagoma. È una variante voluta della selezione M3 limitata all'icona; mantenere le etichette. Nuovo aggancio
+  `GlassLook.navigationBarSurface` con default Liquid e override Material: profilo ottico e contrasto della sola
+  barra, separati da `navigationSurface` del mini player. Material: base tonale, lente più forte e meno
+  aberrazione; Liquid: lente più forte, base più stabile, selezione contornata e accento più leggibile su icona
+  e testo. Restano ricerca separata e trascinamento Liquid; superfici solide con Riduci trasparenza, transizioni
+  immediate con Riduci movimento. Verifica: `docs/verification/navigation-2026-10-18.md`.
 - **Mini player e volume** (2026-10-18, entrambi gli stili): il mini player si scorre di lato per cambiare brano
   (sinistra = successivo, destra = precedente con `skipToPreviousTrack`, che ignora la soglia dei 3 s; azioni
   di accessibilità equivalenti; parti comuni in `MiniPlayerParts.kt`). Liquid: capsula iOS 26 invariata. Material:
