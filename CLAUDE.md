@@ -126,6 +126,10 @@ Per la documentazione aggiornata delle librerie usare il server MCP **Context7**
   mentre suona e si appiattisce in pausa o trascinando; ferma con Riduci movimento), **trasporto a pillole** con Play
   più largo nel colore vivo (squadrato mentre suona, tondo in pausa) e **righe come card** separate (non dentro i
   gruppi delle Impostazioni/categorie). `SeekBar` ha ora il parametro `isPlaying`.
+- **Ruoli tonali** (2026-10-18, dopo il confronto con i riferimenti in `references/material-glass/`): dalla tonalità
+  si ricavano sfondo quasi neutro, card un tono sotto, primario saturo (azione principale, Play), contenitore primario
+  tenue (azioni secondarie, brano attivo) e testo pieno. Il vetro con bagliore e grana resta **solo nello strato di
+  navigazione**; card e controlli sono superfici tonali pulite (un unico pastello ovunque risultava slavato).
 - **Colori dalla copertina** (scelta dell'utente): una sola tonalità, dalla copertina in riproduzione
   (`LocalAmbientArtwork`, fornita dall'app) o, nelle pagine tinte (album, cartelle, player), da quella della pagina;
   viola #9500FF quando non suona niente. Regola del file: superficie `C` = S100 L50, bagliore L89, testo S48 L35.
