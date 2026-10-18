@@ -443,6 +443,9 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
 
 ## Ordine di lavoro suggerito
 
+Roadmap aggiornata con lo stato e i prossimi blocchi: **[docs/ROADMAP.md](docs/ROADMAP.md)**. L'ordine qui sotto è quello iniziale.
+
+
 1. Creare il progetto Kotlin Multiplatform (Android + iOS) e far partire un'app vuota su entrambi.
 2. Scrivere `core` con un `AudioPlayer` finto e test automatici (libreria, coda, shuffle/repeat).
 3. Creare `designsystem` e il sistema di selezione dello stile; implementare **per primo Liquid Glass**

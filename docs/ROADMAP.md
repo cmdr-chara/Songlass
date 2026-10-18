@@ -1,0 +1,61 @@
+# Roadmap di Songlass
+
+Aggiornata il 2026-10-18. Le priorità vengono dalle richieste degli utenti raccolte in
+[research/features-2026-10-18.md](research/features-2026-10-18.md) e dalle decisioni in `CLAUDE.md`.
+Ogni blocco si chiude con test nel `core`, verifica sull'emulatore e una nota in `CLAUDE.md`.
+
+## Stato attuale
+
+| Area | Stato |
+|---|---|
+| Progetto Android + iOS (KMP, AGP 9) | ✅ fatto; iOS solo compilato, mai avviato in Xcode |
+| Core con test (libreria, coda, casuale/ripeti, cronologia, Home, cartelle, fissati) | ✅ fatto |
+| Liquid Glass: Home, Libreria, cartelle, album, artisti, ricerca, In riproduzione, testi, Impostazioni | ✅ fatto |
+| Audio reale Android (Media3, notifica, schermata di blocco) | ✅ fatto |
+| Audio reale iOS | ❌ libreria demo e player muto |
+| Rifinitura (animazioni, accessibilità, prestazioni) | 🟡 a buon punto; manca la prova su un dispositivo lento |
+| Material Glass | ✅ fatto (selezionabile in Impostazioni) |
+| Miuix | ❌ |
+
+## Prossimi blocchi
+
+### 1. Riproduzione completa
+- [ ] **Gapless**: la coda del `core` rispecchiata in una playlist ExoPlayer (oggi un brano alla volta).
+- [ ] **ReplayGain** brano/album dai tag (verificare cosa espone Media3), con impostazione.
+- [ ] **Timer di spegnimento** e "ferma dopo questo brano".
+- [ ] **Cursore del volume** in In riproduzione.
+
+### 2. Playlist dell'utente
+- [ ] Crea, rinomina, aggiungi dal menu del brano, riordina, elimina.
+- [ ] Import/export **M3U/M3U8**.
+- [ ] Salvare l'ordinamento delle cartelle e le altre scelte della Libreria.
+
+### 3. Equalizzatore
+- [ ] EQ grafico (Android `audiofx.Equalizer` o `AudioProcessor`; iOS `AVAudioUnitEQ`).
+- [ ] Parametrico con preset AutoEQ per cuffie.
+
+### 4. iOS reale (serve un Mac con Xcode 26.4)
+- [ ] Prima esecuzione e verifica di tutto ciò che è condiviso (hook UIKit, barre di sistema).
+- [ ] Import da File/iCloud Drive (selettore documenti, cartella condivisa), lettura dei tag.
+- [ ] Riproduzione con AVFoundation, Now Playing e comandi remoti.
+
+### 5. Integrazioni Android
+- [ ] Android Auto (`MediaLibraryService`).
+- [ ] Widget (Glance).
+- [ ] Ripresa automatica con le cuffie Bluetooth, gesti dei tasti delle cuffie.
+
+### 6. Libreria avanzata
+- [ ] Più artisti per brano (separatori, tag ARTISTS).
+- [ ] Escludere cartelle e file brevi.
+- [ ] Statistiche tipo "Replay" (serve una cronologia con date oltre gli ultimi 50 ascolti).
+- [ ] "In questo giorno" (serve leggere l'anno dai tag).
+
+### 7. Identità e pubblicazione
+- [ ] Verifica del nome (EUIPO, WIPO, Play Store, App Store, dominio, package).
+- [ ] Icona definitiva e varianti (chiara/scura/a tema).
+- [ ] Privacy policy (rete usata solo per LRCLIB), schede degli store, build di release firmata.
+
+### 8. Miuix
+- [ ] Terzo stile con `miuix-kmp` (verificare versione e licenza prima di aggiungerlo).
+
+L'ordine dal blocco 4 in poi è flessibile: senza un Mac a disposizione, anticipare i blocchi 5 e 6.
