@@ -370,7 +370,8 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
   vetro l'app va in ANR all'avvio. Misura del 2026-10-17 (release, griglia album): avvio 2,1 s,
   frame mediano 16 ms, 99° percentile 21 ms.
   Su Hyprland/Wayland (XWayland, scala 1,25): l'emulatore va **flottante** (`o.window("^Emulator$", { float = true })`
-  in `~/.config/hypr/hyprland.lua`) e senza cornice (`showDeviceFrame=no` nel `config.ini` dell'AVD); affiancato,
+  in `~/.config/hypr/hyprland.lua`) e senza cornice (`showDeviceFrame=no` nel `config.ini` dell'AVD; serve anche `hw.keyboard=yes`, altrimenti i tasti
+  volume/Home della barra laterale non arrivano ad Android); affiancato,
   la finestra viene stirata e lo schermo resta in alto a sinistra su fondo grigio. Le regole valgono solo per finestre
   aperte dopo: riavviare l'emulatore. `screenrecord` ha preceduto un crash del renderer GPU: preferire `screencap`.
 - Prova sull'emulatore: la musica del PC (`~/Music`, ~14 GB, 640 brani) è in `/sdcard/Music/PC`, una cartella
