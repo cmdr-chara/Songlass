@@ -146,6 +146,15 @@ Per la documentazione aggiornata delle librerie usare il server MCP **Context7**
   ripple. Volume Liquid: trascinamento relativo, binario che si ispessisce e si allunga come gomma oltre gli estremi
   (l'altoparlante da quel lato si gonfia) e torna con una molla. Volume Material: slider M3 Expressive (traccia
   24 dp, maniglia verticale con spazi ai lati che si assottiglia tenuta, icona dentro la traccia, punto di fine).
+- **Home e Libreria Material** (2026-10-18): nuova primitiva `ArtworkShelf` (`ShelfItem`, `ShelfStyle.Carousel`/`Pins`)
+  per le file orizzontali (Aggiunti di recente, Le tue playlist, Fissati, Playlist della Libreria); `PosterCard`,
+  `ShortcutTile`, `CollectionTile` passano da `GlassLook`. Liquid: invariato (scaffali di Apple Music). Material:
+  **carosello multi-browse M3** (`MaterialCarousel.kt`: elementi grandi, poi uno medio e uno piccolo che crescono
+  entrando, quello che esce all'inizio si restringe; maschere su copertina di misura fissa, titolo sulla copertina
+  che svanisce restringendosi, fling che si ferma su un elemento, scorrimento accessibile), azioni come pulsanti
+  tonali sopra il carosello, **forme espressive** nostre (`MaterialShapes.kt`: cookie, trifoglio, sole, arco, fiore;
+  formule polari, nessun asset) per Fissati, artisti, icone delle categorie e pile di copertine, card "Per te" con
+  copertina piena, motivo in un chip e titolo sopra, scorciatoie come card tonali con copertina inserita.
 - **Ruoli tonali** (2026-10-18, dopo il confronto con i riferimenti in `references/material-glass/`): dalla tonalità
   si ricavano sfondo quasi neutro, card un tono sotto, primario saturo (azione principale, Play), contenitore primario
   tenue (azioni secondarie, brano attivo) e testo pieno. Il vetro con bagliore e grana resta **solo nello strato di
