@@ -42,7 +42,7 @@ Ogni blocco si chiude con test nel `core`, verifica sull'emulatore e una nota in
 
 ### 5. Integrazioni Android (2026-10-18)
 - [x] Android Auto (`MediaLibraryService`), ricerca e "riproduci …" a voce.
-- [x] Widget (RemoteViews, due stili) — verifica sul launcher in corso.
+- [x] Widget (RemoteViews, due stili) — Material verificato; Liquid e formato piccolo da guardare.
 - [x] Gesti del tasto delle cuffie; [x] ripresa al ricollegamento (da verificare su telefono e auto reali).
 
 ### 6. Libreria avanzata

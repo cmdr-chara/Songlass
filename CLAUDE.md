@@ -501,8 +501,8 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
 - **Widget** (`widget/NowPlayingWidget.kt`, RemoteViews, **nessuna dipendenza**: Glance scartato per non aggiungerne):
   piccolo e largo (layout responsivi). Segue lo stile scelto: Liquid = card nel colore della copertina (`ArtworkTint`
   calcolata da 64 campioni), Material = widget Material You con colori dinamici di sistema e raggi di sistema.
-  Pulsanti come tasti multimediali al servizio (come la notifica). Stato al 2026-10-18: compilato, aggiunta al
-  launcher in corso di verifica.
+  Pulsanti come tasti multimediali al servizio (come la notifica). Verificato il 2026-10-18: widget Material sul launcher con il brano
+  corrente e pausa funzionante. **Da verificare**: aspetto del widget Liquid, formato piccolo, Avanti/Indietro.
 - Leggibilità Material Glass: vetro di navigazione più opaco (tinta 50–55%, blur 36 dp) ed etichette piene.
 - Auto dell'utente: **Hyundai i10** (domanda aperta su funzioni dedicate: vedi conversazione).
 
