@@ -42,14 +42,14 @@ Ogni blocco si chiude con test nel `core`, verifica sull'emulatore e una nota in
 
 ### 5. Integrazioni Android (2026-10-18)
 - [x] Android Auto (`MediaLibraryService`), ricerca e "riproduci …" a voce.
-- [x] Widget (RemoteViews, due stili) — Material verificato; Liquid e formato piccolo da guardare.
+- [x] Widget (RemoteViews, due stili) — piccolo/largo, chiaro/scuro e controlli verificati su emulatore.
 - [x] Gesti del tasto delle cuffie; [x] ripresa al ricollegamento (da verificare su telefono e auto reali).
 
-### 6. Libreria avanzata
-- [ ] Più artisti per brano (separatori, tag ARTISTS).
-- [ ] Escludere cartelle e file brevi.
-- [ ] Statistiche tipo "Replay" (serve una cronologia con date oltre gli ultimi 50 ascolti).
-- [ ] "In questo giorno" (serve leggere l'anno dai tag).
+### 6. Libreria avanzata ✅ (2026-10-18)
+- [x] Più artisti per brano (separatori conservativi, tag ARTISTS, indice/ricerca/menu).
+- [x] Escludere cartelle e file brevi (albero espandibile, durata minima, vista condivisa e reversibile).
+- [x] Statistiche tipo "Replay": cronologia con date, periodi e classifiche, grafico interattivo Liquid/Material.
+- [x] "In questo giorno": date complete dei tag e ascolti nello stesso giorno degli anni precedenti. Il solo anno non inventa un anniversario.
 
 ### 7. Identità e pubblicazione
 - [ ] Verifica del nome (EUIPO, WIPO, Play Store, App Store, dominio, package).

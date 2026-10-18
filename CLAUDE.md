@@ -450,6 +450,55 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
 - Verificato sull'emulatore: creazione, aggiunta dal menu, export in Download, import con un percorso assoluto
   diverso (trovato per titolo), un percorso relativo, un URL e una voce mancante.
 
+## Libreria avanzata e statistiche (2026-10-18)
+
+- **Filtri**: Impostazioni → Libreria. `LibraryFilter` nel core conserva le cartelle escluse e la durata minima
+  (tutti / 30 / 60 / 90 / 120 s). Un percorso esclude anche i discendenti, rispettando i confini delle cartelle
+  (`Voice` non esclude `Voiceover`). Durate sconosciute incluse. Chiavi `library.excluded_folders` e
+  `library.minimum_duration_ms`. Nessun file eliminato, nessun id rimosso da preferiti o playlist; la coda
+  attuale continua. `AppGraph.allTracks` conserva l'elenco completo, `library` espone la vista filtrata a UI,
+  ricerca e browser multimediale. Le pagine di raccolte già aperte si aggiornano o vengono tolte dalla pila se
+  la raccolta è stata nascosta. La scansione mostra uno stato di caricamento; tutti i brani nascosti dai filtri
+  hanno un messaggio distinto dalla libreria vuota.
+- **Interfaccia dei filtri, rivista dopo il feedback dell'utente**: durata in una singola riga che apre un
+  pannello sopra la navigazione (Indietro lo chiude). Cartelle in un albero raggruppato ed espandibile, nomi
+  propri, conteggi, rientri limitati; niente percorsi completi ripetuti e niente card separata per ogni cartella.
+  Aprire una cartella ed escluderla sono due bersagli distinti. `FolderChoiceRow` passa da `GlassLook`: selezione
+  tonda in Liquid, checkbox e ripple in Material. Il percorso completo rimane nel nome accessibile del controllo.
+- **Più artisti**: `Track.artists` conserva i crediti espliciti ARTISTS, `artistNames` indicizza ogni artista.
+  `ArtistTags` usa altrimenti punto e virgola e feat./ft./featuring; non spezza virgole, & o slash (AC/DC).
+  Il testo originale rimane quello mostrato. Album e compilation restano raggruppati per album artist;
+  anche i collaboratori hanno la propria pagina e sono ricercabili e raggiungibili dal menu del brano.
+- **Tag Android**: `ExtraAudioTags` usa gli estrattori Media3 già disponibili, senza player o decoder aggiuntivi
+  e senza rete. Legge i commenti Vorbis (FLAC/Ogg), ID3 multi-valore/TXXX e atomi MP4, con cache privata per
+  id/dimensione/data di modifica, ricostruibile. Copertine escluse dalla lettura dei tag; tetto di lettura 8 MiB
+  e 10.000 passi per file. File non leggibili mantengono i tag di MediaStore. La prima scansione deve leggere
+  i metadati locali; le successive usano la cache. Nessuna dipendenza aggiunta.
+- **Date**: `ReleaseDate` mantiene distinti anno, anno/mese e data completa; valida anche anni bisestili.
+  Un anno da solo compare nei dettagli dell'album ma non crea un anniversario. Non si mescolano anno di uscita
+  e mese/giorno di registrazione. iOS espone il calendario locale ma la sua libreria resta demo.
+- **Statistiche**: Home → Il tuo ascolto. Ascolti qualificati (30 s o metà brano breve), brani e artisti diversi,
+  classifiche di brani/artisti/album, periodi 7/30/365 giorni e Sempre. `ListeningHistory` mantiene anche
+  `DatedPlay` (`history.dated_plays`, massimo 731 giorni / 50.000 eventi) e la data di inizio
+  (`history.tracking_started_ms`); i totali precedenti restano intatti e non ricevono date inventate.
+  Tutto è locale. Le statistiche riguardano i brani visibili; i crediti di più artisti possono sovrapporsi.
+  Non si presenta la somma delle durate dei brani come tempo realmente ascoltato.
+- **Grafico**, richiesto dall'utente: `ListeningTrend` aggrega su confini di mezzanotte locali forniti dalla
+  piattaforma (anche nei cambi d'ora). Giorni per 7/30 giorni, settimane per 365, due settimane se Sempre
+  copre più di un anno. `ListeningChart` è una primitiva con aggancio in `GlassLook`: Liquid linea/area,
+  Material barre arrotondate. Tocco o trascinamento orizzontale seleziona l'intervallo; ogni intervallo ha
+  semantica accessibile. Gli intervalli precedenti alla raccolta sono **sconosciuti**, non zero; niente linea
+  o barre inventate. Riduci trasparenza elimina l'area sfumata. Nessuna animazione continua o libreria di grafici.
+- **In questo giorno**: anniversari da date complete dei tag, più brani ascoltati nello stesso giorno locale
+  negli anni precedenti. La sezione si nasconde senza risultati; il solo anno non viene trasformato in una data.
+- Prove automatiche: filtri e persistenza, albero con cartelle non disponibili, crediti e compilation,
+  migrazione senza date inventate, conservazione dei totali, periodi e classifiche, anniversari,
+  aggregazione del grafico (mezzanotte, giorni di 23/25 ore, intervallo parziale, dati sconosciuti).
+- Prove sull'emulatore: cinque file audio generati (FLAC, MP3, Ogg, M4A): crediti ARTISTS e date completi letti;
+  il file con solo anno non compare negli anniversari. 645 → 644 brani con durata minima 30 s; esclusione di
+  `Music/SonglassQA`: 645 → 640, ripristino → 645. Esclusione di `Music`: 0 brani, persiste dopo il riavvio,
+  sottocartelle disabilitate. Le prove di dettaglio sono in `docs/verification/library-2026-10-18.md`.
+
 ## Equalizzatore (2026-10-18)
 
 - `core/equalizer` (testato): filtri biquad (Audio EQ Cookbook: picco, shelf basso/alto), risposta in frequenza,
@@ -502,7 +551,7 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
   piccolo e largo (layout responsivi). Segue lo stile scelto: Liquid = card nel colore della copertina (`ArtworkTint`
   calcolata da 64 campioni), Material = widget Material You con colori dinamici di sistema e raggi di sistema.
   Pulsanti come tasti multimediali al servizio (come la notifica). Verificato il 2026-10-18: widget Material sul launcher con il brano
-  corrente e pausa funzionante. **Da verificare**: aspetto del widget Liquid, formato piccolo, Avanti/Indietro.
+  corrente e pausa funzionante. **Verificato in seguito nella stessa giornata**: Liquid e Material, formati piccolo/largo, chiaro/scuro; Play/Pausa e Avanti/Indietro nel formato largo. Il nome accessibile del widget ora include titolo e artista (utile soprattutto nel formato Material piccolo senza testo).
 - Leggibilità Material Glass: vetro di navigazione più opaco (tinta 50–55%, blur 36 dp) ed etichette piene.
 - Auto dell'utente: **Hyundai i10** (domanda aperta su funzioni dedicate: vedi conversazione).
 
