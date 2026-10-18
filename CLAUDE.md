@@ -350,6 +350,17 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
 - Idee rimandate: fissare elementi nella griglia, riordinare/nascondere le sezioni in Impostazioni,
   "In questo giorno" (serve l'anno dei tag, non ancora letto).
 
+## Libreria (2026-10-18)
+
+- Sul modello della Libreria di Apple Music: titolo con ingranaggio, **categorie** in un gruppo arrotondato (Artisti,
+  Album, Brani, Preferiti) con icona, conteggio e freccia, ognuna con la sua pagina (`Route.LibraryPage`; Brani e
+  Preferiti con Riproduci/Casuale affiancati); sotto, le **Cartelle** in griglia a 2 colonne con mosaico 2×2 quando
+  coprono almeno 4 album diversi.
+- Le cartelle si navigano come cartelle: `core/library/Folder` (albero sotto la radice comune, comprese le cartelle
+  intermedie senza file propri, testato). `FolderScreen`: intestazione nella tinta della copertina, Riproduci/Casuale
+  su tutto il contenuto (`allTracks`), sottocartelle in griglia, poi i brani propri. Le playlist (Home, ricerca,
+  cronologia) aprono la cartella corrispondente (`AppState.openPlaylist`).
+
 ## Audio
 
 - Android (**implementato**, Media3 1.11.1): `Media3AudioPlayer` (ExoPlayer, un brano alla volta: la coda è
