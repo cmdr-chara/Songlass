@@ -126,6 +126,16 @@ Per la documentazione aggiornata delle librerie usare il server MCP **Context7**
   mentre suona e si appiattisce in pausa o trascinando; ferma con Riduci movimento), **trasporto a pillole** con Play
   più largo nel colore vivo (squadrato mentre suona, tondo in pausa) e **righe come card** separate (non dentro i
   gruppi delle Impostazioni/categorie). `SeekBar` ha ora il parametro `isPlaying`.
+- **Struttura Material 3** (2026-10-18, su richiesta: "più Material design", riferimenti in `references/material-glass/`:
+  Gramophone, Rhythm, PixelPlayer, InnerTune, pagine M3 Expressive). Il vetro resta quello del file, cambiano i
+  componenti tramite nuovi agganci di `GlassLook` (predefiniti = Liquid): `NavigationBar` (barra di navigazione
+  fluttuante con tutte le destinazioni, Cerca compresa, icona sopra l'etichetta e indicatore a pillola che si
+  allarga dal centro; niente cerchio separato), `minimizesOnScroll = false`, `bottomSheets` (menu come bottom sheet
+  attaccato al bordo con maniglia, icone a sinistra, senza Annulla), `backIcon` e `BackButton` (freccia su cerchio
+  tonale al posto di "‹ Indietro"; nuova primitiva `BackButton`, `BackLink` la usa), `SettingsChoiceRow` con radio
+  button, `SettingsToggleRow` con switch M3 (traccia contornata e pallino piccolo da spento, pieno con spunta da
+  acceso), `SegmentedControl` come button group connesso con spunta, e `pressIndication` = `MaterialRipple`
+  (strato di stato + onda dal punto toccato, scritto con foundation: nessuna dipendenza Material).
 - **Ruoli tonali** (2026-10-18, dopo il confronto con i riferimenti in `references/material-glass/`): dalla tonalità
   si ricavano sfondo quasi neutro, card un tono sotto, primario saturo (azione principale, Play), contenitore primario
   tenue (azioni secondarie, brano attivo) e testo pieno. Il vetro con bagliore e grana resta **solo nello strato di
