@@ -411,7 +411,15 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
   MediaStore e viene ignorato.
   Playlist = cartelle (`MusicLibrary.playlists`, cartella da `RELATIVE_PATH`), sezione predefinita della Libreria;
   la radice comune (es. `Music/`) è tolta dai nomi, le sottocartelle vanno nel sottotitolo.
-  Limiti attuali: niente gapless (un brano alla volta).
+  **Gapless** (2026-10-18): il player tiene il brano corrente e il successivo (`AudioPlayer.setNext`, calcolato
+  dal controller con ripeti/casuale); quando ExoPlayer passa da solo al successivo emette `AdvancedToNext` e il
+  controller sposta solo la posizione in coda, senza ricaricare. Verificato sull'emulatore (nessuna pausa).
+  **ReplayGain** (`core/player/ReplayGain`, testato): tag REPLAYGAIN_* letti da commenti Vorbis, ID3 TXXX e atomi
+  MP4; il guadagno diventa il volume del player (solo attenuazione, con protezione dal clipping col picco).
+  Impostazione "Normalizza volume": Disattivato (predefinito) / Brano / Album. Verificato: −12 dB con un file di prova.
+  **Timer di spegnimento** (`SleepTimer`, testato): 15/30/45/60 min o fine del brano (pausa sul brano successivo);
+  luna in In riproduzione. **Volume di sistema**: cursore sotto la barra di avanzamento (Android, segue i tasti
+  fisici); su iOS servirà `MPVolumeView`.
 - Emulatore: AVD `songlass_api37` in `~/.config/.android/avd` (percorso XDG, serve `ANDROID_AVD_HOME`).
   Avviarlo con la GPU del PC (Intel Iris Xe): `ANDROID_AVD_HOME=$HOME/.config/.android/avd
   ~/Android/Sdk/emulator/emulator -avd songlass_api37 -gpu host`. L'avviso "Your GPU cannot be used" è

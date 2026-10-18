@@ -19,11 +19,11 @@ Ogni blocco si chiude con test nel `core`, verifica sull'emulatore e una nota in
 
 ## Prossimi blocchi
 
-### 1. Riproduzione completa
-- [ ] **Gapless**: la coda del `core` rispecchiata in una playlist ExoPlayer (oggi un brano alla volta).
-- [ ] **ReplayGain** brano/album dai tag (verificare cosa espone Media3), con impostazione.
-- [ ] **Timer di spegnimento** e "ferma dopo questo brano".
-- [ ] **Cursore del volume** in In riproduzione.
+### 1. Riproduzione completa ✅ (2026-10-18)
+- [x] **Gapless**: la coda del `core` rispecchiata in una playlist ExoPlayer (oggi un brano alla volta).
+- [x] **ReplayGain** brano/album dai tag (verificare cosa espone Media3), con impostazione.
+- [x] **Timer di spegnimento** e "ferma dopo questo brano".
+- [x] **Cursore del volume** in In riproduzione.
 
 ### 2. Playlist dell'utente
 - [ ] Crea, rinomina, aggiungi dal menu del brano, riordina, elimina.
