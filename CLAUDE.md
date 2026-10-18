@@ -122,7 +122,7 @@ Per la documentazione aggiornata delle librerie usare il server MCP **Context7**
   e 96 dp di altezza: sotto i pulsanti piccoli sembrava una goccia). I controlli nei contenuti non campionano lo
   sfondo (stessa ricetta senza blur). Selezione delle tab: pillola bianca al 50%. Raggi ×1,6.
 - **Componenti espressivi** (ispirazione: screenshot di PixelPlayer, licenza proprietaria, solo idee):
-  `MaterialGlassStyle` delega a `LiquidGlassStyle` e sostituisce barra di avanzamento **ondulata** (l'onda scorre
+  `MaterialLook` ridefinisce barra di avanzamento **ondulata** (l'onda scorre
   mentre suona e si appiattisce in pausa o trascinando; ferma con Riduci movimento), **trasporto a pillole** con Play
   più largo nel colore vivo (squadrato mentre suona, tondo in pausa) e **righe come card** separate (non dentro i
   gruppi delle Impostazioni/categorie). `SeekBar` ha ora il parametro `isPlaying`.
@@ -130,6 +130,10 @@ Per la documentazione aggiornata delle librerie usare il server MCP **Context7**
   si ricavano sfondo quasi neutro, card un tono sotto, primario saturo (azione principale, Play), contenitore primario
   tenue (azioni secondarie, brano attivo) e testo pieno. Il vetro con bagliore e grana resta **solo nello strato di
   navigazione**; card e controlli sono superfici tonali pulite (un unico pastello ovunque risultava slavato).
+- **Cambio di stile senza ricostruire l'interfaccia**: `MaterialGlassLayer(enabled)` sta sempre sopra
+  `LiquidGlassTheme` e cambia solo i valori forniti; l'oggetto dei componenti resta `LiquidGlassStyle` e le
+  differenze passano da `GlassLook` (SeekBar, TransportControls, ListRow, SettingsGroup). Con due rami o due
+  `UiStyle` diversi Compose ricreava tutto (schermo bianco e animazione d'ingresso ripetuta).
 - **Colori dalla copertina** (scelta dell'utente): una sola tonalità, dalla copertina in riproduzione
   (`LocalAmbientArtwork`, fornita dall'app) o, nelle pagine tinte (album, cartelle, player), da quella della pagina;
   viola #9500FF quando non suona niente. Regola del file: superficie `C` = S100 L50, bagliore L89, testo S48 L35.
