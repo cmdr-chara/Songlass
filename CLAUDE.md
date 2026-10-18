@@ -155,6 +155,15 @@ Per la documentazione aggiornata delle librerie usare il server MCP **Context7**
   tonali sopra il carosello, **forme espressive** nostre (`MaterialShapes.kt`: cookie, trifoglio, sole, arco, fiore;
   formule polari, nessun asset) per Fissati, artisti, icone delle categorie e pile di copertine, card "Per te" con
   copertina piena, motivo in un chip e titolo sopra, scorciatoie come card tonali con copertina inserita.
+- **Pagine e Cerca** (2026-10-18, entrambi gli stili): nuove primitive `CollectionDetails` (tipo, titolo, artista,
+  dettagli, Play/Casuale e azione extra sotto la copertina di album, cartelle, playlist e artisti), `FilterChips`
+  e `ArtistAvatar`; `SearchField` ha il pulsante per cancellare; `IconButton` e `Tag` passano da `GlassLook`.
+  Liquid: dettagli e cerchi come prima, pillole d'ambito di Apple Music in Cerca, ⓧ nel campo, avatar tondo.
+  Material: chip di tipo, artista nel colore primario, **button group** (Play pieno e Casuale tonale con etichetta;
+  quello premuto si allarga e si squadra, il vicino cede), puntina come **toggle che cambia forma**, filter chip con
+  spunta, barra di ricerca M3 da 56 dp, avatar a biscotto. La pagina **artista** ora è come quella degli album
+  (copertina, tinta, Play/Casuale, album in uno scaffale, poi i brani) e le barre seguono la tinta anche su artisti e
+  playlist. Cerca: chip Tutto/Brani/Album/Artisti/Playlist (solo i tipi con risultati); Tutto mostra un'anteprima.
 - **Ruoli tonali** (2026-10-18, dopo il confronto con i riferimenti in `references/material-glass/`): dalla tonalità
   si ricavano sfondo quasi neutro, card un tono sotto, primario saturo (azione principale, Play), contenitore primario
   tenue (azioni secondarie, brano attivo) e testo pieno. Il vetro con bagliore e grana resta **solo nello strato di
