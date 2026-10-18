@@ -210,6 +210,13 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
   miniatura alla posizione grande e i controlli arrivano in dissolvenza alla fine. La pagina sotto si ritira come una
   scheda impilata (più piccola, arrotondata, scurita, su fondo nero) e torna mentre si trascina giù. La chiusura fa
   il percorso inverso e rientra nel mini player. Riduci movimento: solo dissolvenza.
+- **Apertura dell'app**: su Android lo splash di sistema (API 31+, nessuna libreria) usa lo sfondo dell'app e
+  un'icona animata (`splash_icon.xml`: il disco si gonfia, poi la nota sale); all'uscita l'icona si ingrandisce e
+  svanisce mentre lo splash si dissolve (`MainActivity`). Poi la pagina entra da leggermente più grande e le barre
+  salgono dal basso con un attimo di ritardo (`LiquidGlassScaffold`, anche su iOS). Riduci movimento: solo dissolvenze.
+  `adb shell am start` mostra lo splash senza icona: per provarlo usare `--splashscreen-show-icon`.
+- **Icona provvisoria** (`ic_launcher*`, adattiva con monocromatica): disco di vetro con nota su gradiente viola
+  dell'accento. Da sostituire con l'icona definitiva; tenerla lontana da Apple Music (niente nota rossa su bianco).
 - Copertina del mini player alta quanto la capsula meno 4 dp, lato sinistro concentrico con la capsula.
 - Il trascinamento per chiudere In riproduzione parte dalla testata con la maniglia (44 dp), così non
   intercetta scorrimento/riordino della coda o ricerca nella traccia. Un trascinamento breve torna indietro
