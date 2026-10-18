@@ -394,6 +394,11 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
   e pagine album/playlist (`ArtworkStyle` nel core → `LocalArtworkPresentation`). A tutta larghezza la tinta segue
   il **bordo inferiore della copertina** (chiara/scura e luminosità dello sfondo), non l'aspetto dell'app, così la
   sfumatura è continua; anche le icone della barra di sistema seguono quella tinta. Riquadro segue l'aspetto.
+  **Eccezione nel player (2026-10-18):** i controlli e i fogli rispettano sempre l'aspetto scelto, anche con
+  copertine a tutta larghezza. Copertina, dimensioni e dissolvenza restano quelle originali. Solo la testata
+  (icone di stato e Chiudi) adatta il contrasto alla parte alta della copertina, senza un velo bianco/grigio.
+  Android distingue le icone della barra di stato da quelle di navigazione; coda, testi e vista espansa
+  riprendono l'aspetto del player. Verifica: `docs/verification/player-fade-2026-10-18.md`.
 - `liquidPress` (theme), sobrio come chiedono le HIG ("use Liquid Glass effects sparingly"): al tocco il
   controllo cresce poco (pillola 1,5%, cerchio 5%), si sporge di 2–3 dp verso il dito e si illumina
   morbidamente dal punto toccato; al rilascio torna con una molla leggera. Niente gelatina, stiramento o
