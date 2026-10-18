@@ -121,6 +121,11 @@ Per la documentazione aggiornata delle librerie usare il server MCP **Context7**
   riflesso dal basso, bordo chiaro, grana statica e bagliore colorato sotto (solo controlli tra 56 dp di larghezza
   e 96 dp di altezza: sotto i pulsanti piccoli sembrava una goccia). I controlli nei contenuti non campionano lo
   sfondo (stessa ricetta senza blur). Selezione delle tab: pillola bianca al 50%. Raggi ×1,6.
+- **Componenti espressivi** (ispirazione: screenshot di PixelPlayer, licenza proprietaria, solo idee):
+  `MaterialGlassStyle` delega a `LiquidGlassStyle` e sostituisce barra di avanzamento **ondulata** (l'onda scorre
+  mentre suona e si appiattisce in pausa o trascinando; ferma con Riduci movimento), **trasporto a pillole** con Play
+  più largo nel colore vivo (squadrato mentre suona, tondo in pausa) e **righe come card** separate (non dentro i
+  gruppi delle Impostazioni/categorie). `SeekBar` ha ora il parametro `isPlaying`.
 - **Colori dalla copertina** (scelta dell'utente): una sola tonalità, dalla copertina in riproduzione
   (`LocalAmbientArtwork`, fornita dall'app) o, nelle pagine tinte (album, cartelle, player), da quella della pagina;
   viola #9500FF quando non suona niente. Regola del file: superficie `C` = S100 L50, bagliore L89, testo S48 L35.
