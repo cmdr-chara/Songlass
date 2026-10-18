@@ -215,11 +215,12 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
   svanisce mentre lo splash si dissolve (`MainActivity`). Poi la pagina entra da leggermente più grande e le barre
   salgono dal basso con un attimo di ritardo (`LiquidGlassScaffold`, anche su iOS). Riduci movimento: solo dissolvenze.
   `adb shell am start` mostra lo splash senza icona: per provarlo usare `--splashscreen-show-icon`.
-- **Icona** (2026-10-18): bolla di vetro con cinque barre sonore su gradiente viola, generata dall'utente con GPT image
-  (sorgente in `design/icon/`). Android: icona adattiva con l'immagine come sfondo, rimpicciolita all'80% perché la
-  bolla resti nell'area sicura delle maschere; versione monocromatica con le barre in vettoriale. iOS:
-  `AppIcon.png` 1024 px. Lo splash ridisegna bolla e barre in vettoriale: la bolla si gonfia, poi le barre crescono dal
-  centro come un equalizzatore.
+- **Icona** (2026-10-18): bolla di vetro con cinque barre sonore su gradiente viola. Idea generata dall'utente con
+  GPT image (`design/icon/songlass-icon-source.webp`), **ridisegnata in vettoriale** da `design/icon/build_icon.py`:
+  un'unica descrizione genera l'SVG master, i livelli Android (sfondo + bolla, adattiva vera con parallasse),
+  lo splash animato (la bolla si gonfia, le barre crescono dal centro) e `AppIcon.png` iOS (via `rsvg-convert`).
+  Solo tracciati, sfumature lineari/radiali, ritagli e trasformazioni: niente filtri, che VectorDrawable non ha.
+  Per cambiare l'icona si modifica lo script e lo si rilancia; la monocromatica (barre) è a mano.
 - Copertina del mini player alta quanto la capsula meno 4 dp, lato sinistro concentrico con la capsula.
 - Il trascinamento per chiudere In riproduzione parte dalla testata con la maniglia (44 dp), così non
   intercetta scorrimento/riordino della coda o ricerca nella traccia. Un trascinamento breve torna indietro
