@@ -164,6 +164,17 @@ Per la documentazione aggiornata delle librerie usare il server MCP **Context7**
   spunta, barra di ricerca M3 da 56 dp, avatar a biscotto. La pagina **artista** ora è come quella degli album
   (copertina, tinta, Play/Casuale, album in uno scaffale, poi i brani) e le barre seguono la tinta anche su artisti e
   playlist. Cerca: chip Tutto/Brani/Album/Artisti/Playlist (solo i tipi con risultati); Tutto mostra un'anteprima.
+- **Cerca prima della digitazione** (2026-10-18): mostra gli elementi effettivamente aperti da Cerca
+  (brani, album, artisti e cartelle/playlist), con copertina, tipo, rimozione singola e Cancella tutto.
+  `core/search/SearchHistory` salva al massimo 20 identità uniche, le riporta in testa quando riaperte e le
+  risolve sulla libreria filtrata corrente; esclusioni temporanee non cancellano le identità salvate. Nessuna
+  cronologia delle parole digitate. Senza recenti visibili, `SearchSuggestions` offre fino a 6 artisti e 6 album
+  locali ordinati per aggiunta recente (brani se non ci sono album). Non inventa generi o contenuti online.
+  Le composizioni riusano `ArtworkShelf`, `ListRow`, `ArtistAvatar`, `ActionButton` e `IconButton`, già instradati
+  tramite `GlassLook`: scaffali/cerchi Liquid, caroselli e superfici tonali Material. Permessi, scansione,
+  libreria vuota e filtri senza brani riusano `LibraryEmptyState`. Durante la digitazione restano risultati e
+  chip; i chip compaiono anche con un solo tipo di risultato per accedere alla lista oltre l'anteprima.
+  Verifica: `docs/verification/search-2026-10-18.md`.
 - **Ruoli tonali** (2026-10-18, dopo il confronto con i riferimenti in `references/material-glass/`): dalla tonalità
   si ricavano sfondo quasi neutro, card un tono sotto, primario saturo (azione principale, Play), contenitore primario
   tenue (azioni secondarie, brano attivo) e testo pieno. Il vetro con bagliore e grana resta **solo nello strato di
