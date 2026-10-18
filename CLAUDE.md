@@ -170,7 +170,7 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
 
 ## Impostazioni e accessibilità (2026-10-17)
 
-- Impostazioni si apre dall’ingranaggio nella testata della Libreria, anche senza permesso audio o brani.
+- Impostazioni si apre dall’ingranaggio nelle testate di Home e Libreria, anche senza permesso audio o brani.
 - `core/settings/AppSettings` conserva `AppPreferences` nello stesso `KeyValueStore` dei preferiti,
   con chiavi separate. Aspetto **Sistema** (predefinito), **Chiaro** o **Scuro**; **Riduci movimento** e
   **Riduci trasparenza** sono disattivati per impostazione predefinita. Valori sconosciuti tornano ai default.
