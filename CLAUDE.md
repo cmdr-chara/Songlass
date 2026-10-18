@@ -113,6 +113,21 @@ Per la documentazione aggiornata delle librerie usare il server MCP **Context7**
   evitare di annidare più strati di backdrop-blur e non animare direttamente il filtro (animare opacità/trasformazioni).
 
 ### 3. Material Glass (da "Google Sea Glass", file Figma Community)
+- **Implementato il 2026-10-18** (`theme-materialglass`), selezionabile in Impostazioni → Stile interfaccia
+  (`InterfaceStyle` nel core, chiave `settings.interface_style`). Riusa i componenti di Liquid Glass (struttura,
+  gesti, animazioni) e ne cambia l'aspetto tramite `GlassLook` (`theme-liquidglass/Look.kt`: superficie del vetro
+  di navigazione, superficie dei controlli, selezione, raggi). `LiquidLook` è l'aspetto Apple, `MaterialLook` la
+  ricetta del file: tinta al 33%, blur, rifrazione e aberrazione cromatica (Haze), luce interna dall'alto,
+  riflesso dal basso, bordo chiaro, grana statica e bagliore colorato sotto (solo controlli tra 56 dp di larghezza
+  e 96 dp di altezza: sotto i pulsanti piccoli sembrava una goccia). I controlli nei contenuti non campionano lo
+  sfondo (stessa ricetta senza blur). Selezione delle tab: pillola bianca al 50%. Raggi ×1,6.
+- **Colori dalla copertina** (scelta dell'utente): una sola tonalità, dalla copertina in riproduzione
+  (`LocalAmbientArtwork`, fornita dall'app) o, nelle pagine tinte (album, cartelle, player), da quella della pagina;
+  viola #9500FF quando non suona niente. Regola del file: superficie `C` = S100 L50, bagliore L89, testo S48 L35.
+- **Font**: Google Sans Flex (SIL OFL 1.1, verificato su github.com/google/fonts `ofl/googlesansflex`, nessun
+  nome riservato), ridotto a latino esteso e con assi fissati come nel file (ROND 100, wdth 100, opsz 18, slnt 0;
+  peso variabile 300–800): 192 KB invece di 3,9 MB. Licenza in `composeResources/files/google_sans_flex_OFL.txt`.
+  Rigenerarlo con fonttools (`varLib.instancer` + `pyftsubset`) dal file originale.
 Il file contiene: barra a schede a pillola (Photos / Collections / Create), campo "Ask Gemini",
 pallini di colore pastello, barra strumenti con icone e pulsante "+", pulsante "Compose".
 - **Token esatti estratti dal file `.fig`: vedi [docs/design/material-glass.md](docs/design/material-glass.md).**
