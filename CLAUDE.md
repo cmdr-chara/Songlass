@@ -1557,3 +1557,43 @@ Roadmap aggiornata con lo stato e i prossimi blocchi: **[docs/ROADMAP.md](docs/R
   autore e committer GitHub noreply dopo controlli e diff. Nessun force-push, riscrittura
   della cronologia o cambio di visibilità. Prossimo blocco funzionale: ripresa per traccia
   e segnalibri; conservare nella roadmap la QA aperta dei blocchi precedenti.
+
+## Contenuti lunghi e segnalibri — blocco 3 (2026-10-21)
+
+- Continuazione da `main` `8a67eff68d972de5bcc5d1411894580f37efef84`: controllati
+  `docs/ROADMAP.md`, i report dei blocchi 1–2, il codice di riproduzione/coda/backup
+  e le reference Poweramp 1032 della sezione Libreria. Ispirazione funzionale,
+  senza codice, asset o modifiche a file audio di terze parti.
+- `core/playback/TrackMarkers` mantiene segnalibri e punti di ripresa persistenti nel
+  KeyValueStore, con identità di file esplicite e gestione conservativa di MediaStore.
+  Soglia configurabile da 1 a 60 minuti (10 min predefiniti); ripresa per traccia
+  **disattivata per default** e indipendente dalla ripresa Android dell'ultima raccolta.
+  Corrispondenze mancanti/ambigue non aprono né riassociano file a caso.
+- Caricamento da una posizione iniziale nel player con `loadAt`/`transitionToAt`:
+  le transizioni manuali preparano il decoder entrante già al punto richiesto,
+  evitando un seek tardivo che annullerebbe l'overlap. Inizio volontario e fine
+  naturale cancellano il punto; l'avanzamento automatico non applica il punto
+  della traccia successiva. Checkpoint distanziati, pause e cambi traccia;
+  salvataggi non per ogni tick o evento di drag.
+- UI nelle primitive preesistenti dei tre look: ±10 secondi contestuali senza
+  sostituire precedente/successivo; segnalibri dalla traccia e dalla libreria;
+  aggiunta, apertura, rinomina, eliminazione, messaggi per file assenti.
+  Risorse IT/EN e nomi accessibili; nessuna dipendenza nuova.
+- Backup `.songlass` mantiene la versione del contenitore **v1**: due nuove chiavi
+  esplicite (`playback.progress.v1`, `playback.bookmarks.v1`) con decoder versionati
+  e validazione, contatori nella preview, riconciliazione prima del commit e
+  ricaricamento osservabile durante restore. I backup precedenti restano leggibili.
+- I nuovi test coprono indipendenza di due brani dopo ricreazione, checkpoint,
+  seek, fine brano, mancanti/reindicizzazione/conflitti, CRUD dei segnalibri,
+  round trip e backup precedenti, guasti storage e regressioni di coda.
+- **Stato delle verifiche:** in questa sessione solo analisi/revisione dei
+  sorgenti remoti e preparazione di test; **non attestati** test Gradle, lint,
+  compilazioni Android/iOS, screenshot, riproduzione reale o prove AVD.
+  L'AVD senza accelerazione aveva già mostrato ANR nei blocchi 1–2; non è
+  stato ritentato. Prima di dichiarare il blocco verificato, eseguire
+  `./gradlew -q :core:testAndroidHostTest :androidApp:lintDebug :shared:compileKotlinIosArm64`
+  e `:androidApp:assembleDebug`, correggere gli errori e svolgere QA nativa
+  nei tre look/chiaro-scuro, testo grande, TalkBack, audio/BT/Auto e backup reale.
+  La QA non ancora conclusa dei blocchi 1 e 2 resta **separatamente aperta**.
+- Decisioni, compromessi, test progettati e limiti:
+  `docs/verification/track-resume-bookmarks-2026-10-21.md`.

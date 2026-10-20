@@ -1,6 +1,6 @@
 # Roadmap di Songlass
 
-Aggiornata il **20 ottobre 2026**, dopo lo [studio di Poweramp 1032](research/poweramp-2026-10-20.md).
+Aggiornata il **21 ottobre 2026**, dopo lo [studio di Poweramp 1032](research/poweramp-2026-10-20.md).
 Questa è la roadmap operativa corrente. La [roadmap precedente](ROADMAP-2026-10-20-before-poweramp.md)
 conserva integralmente lo storico dei blocchi e i relativi report.
 
@@ -44,8 +44,10 @@ Il **blocco 1 è implementato**; verifiche e limiti sono nel
 [report della ricerca impostazioni](verification/settings-search-2026-10-20.md).
 Il **blocco 2 è implementato** nelle parti descritte sotto; verifiche e limiti sono nel
 [report dei controlli e delle transizioni](verification/playback-transitions-2026-10-20.md).
-Il prossimo blocco funzionale è il **3**. La QA nativa ancora aperta dei blocchi 1–2 resta tracciata
-separatamente e non è dichiarata superata dalle compilazioni.
+Il **blocco 3** ha un'implementazione proposta e test scritti, ma la loro esecuzione
+e la QA nativa restano aperte: vedi [report](verification/track-resume-bookmarks-2026-10-21.md).
+Il prossimo blocco *funzionale* dopo il gate e la verifica del 3 è il **4**.
+La QA nativa ancora aperta dei blocchi 1–2 resta tracciata separatamente e non è dichiarata superata.
 Nuove dipendenze richiedono conferma. Per questa continuazione l’utente ha autorizzato commit e push
 diretti su `main` della repository privata, con autore e committer GitHub noreply, dopo controlli
 e revisione del diff. Nessun force-push, riscrittura della cronologia o cambio di visibilità.
@@ -99,14 +101,39 @@ la qualità audio invariata. Nessuna promessa di durata al singolo ms basata sul
 
 ## 3. Contenuti lunghi e segnalibri
 
-- [ ] Ripresa persistente per singola traccia, con attivazione esplicita e soglia di durata configurabile.
-- [ ] Salto ±10 secondi contestuale per contenuti lunghi, senza sostituire sempre Avanti/Indietro.
-- [ ] Segnalibri con posizione, titolo facoltativo, rinomina, eliminazione e accesso dalla traccia/libreria.
-- [ ] Includere dati e riconciliazione conservativa nel backup; gestire brani rimossi o reindicizzati.
+**Stato (21 ottobre 2026):** implementazione proposta nel codice e test scritti;
+**esecuzione del gate Gradle, QA UI nativa e prove audio ancora aperte**.
+Non presentare la compilazione o gli esiti dei test come verificati. Dettagli, regole e limiti nel
+[report del blocco 3](verification/track-resume-bookmarks-2026-10-21.md).
 
-**Criterio di chiusura:** due tracce conservano punti indipendenti dopo chiusura e riavvio; fine brano,
-seek, ripresa volontaria dall’inizio e file mancanti hanno regole esplicite. Scritture limitate ai momenti
-utili, senza salvare a ogni tick del player. Nessuna modifica ai file audio.
+- [x] **Implementato nel core:** ripresa persistente per singola traccia, disattivata per default,
+  separata dalla ripresa dell'ultima raccolta Android; soglia 1/5/10/20/30/60 minuti,
+  predefinita a 10 minuti. Punti indipendenti salvati per identità di file.
+- [x] **Implementato nella UI:** ±10 secondi soltanto quando la durata supera la soglia;
+  Avanti/Indietro restano intatti. Etichette accessibili e stringhe italiane/inglesi.
+- [x] **Implementato nel core e nella UI:** più segnalibri per traccia con posizione e titolo
+  facoltativo, apertura, rinomina ed eliminazione, accessibili dalla traccia e dalla libreria,
+  inclusi i riferimenti temporaneamente non disponibili.
+- [x] **Implementato:** nuovi record ammessi nel backup esistente v1, preview/contatori,
+  restore e riconciliazione conservativa. Non associare mai un punto al solo ID MediaStore.
+- [x] **Implementato:** fine brano/riavvio volontario azzerano il punto; avanzamento
+  automatico non applica il punto eventualmente salvato del successivo; cambiare raccolta
+  salva il brano uscente. Il seek aggiorna solo checkpoint utili, non ogni evento di drag.
+- [x] **Test scritti:** ricreazione su due tracce, segnalibri/round trip e vecchi backup,
+  ID riciclati e file mancanti, seek/fine/cambi rapidi, errori di scrittura, coda.
+- [ ] **Da verificare:** eseguire realmente
+  `./gradlew -q :core:testAndroidHostTest :androidApp:lintDebug :shared:compileKotlinIosArm64`
+  e `:androidApp:assembleDebug` sul commit esatto, poi correggere eventuali errori.
+- [ ] **Da verificare:** riavvio/process death su Android reale con almeno due file lunghi,
+  editor e segnalibri in Liquid/Material/Miuix chiaro/scuro, testo grande/TalkBack,
+  ripristino del backup reale, crossfade/coda e comandi Bluetooth/Auto.
+- [ ] **QA ancora aperta:** nessuna prova nativa eseguita in questa continuazione;
+  emulatore senza accelerazione già instabile, non ritentato inutilmente.
+
+**Criterio di chiusura:** due tracce conservano punti indipendenti dopo chiusura e riavvio;
+fine brano, seek, ripresa volontaria dall'inizio e file mancanti rispettano le regole descritte
+nel report. Scritture non per-tick e nessuna modifica ai file audio. **Criterio non ancora
+certificato dall'esecuzione dei test né da prove native in questa sessione.**
 
 ## 4. Coda temporanea con ritorno alla raccolta
 
