@@ -10,8 +10,8 @@ Un music player per **Android e iOS** che riproduce la musica locale e offre
 Impostazioni ("UI Style"), tutte con un forte carattere "vetro":
 
 1. **Apple Liquid Glass** — **stile principale e predefinito** (vedi sotto)
-2. **Miuix** (stile HyperOS) — in un secondo momento
-3. **Material Glass** (fan-made, basato sul file Figma "Google Sea Glass") — in un secondo momento
+2. **Miuix** (stile HyperOS) — implementato, verifiche runtime mirate passate; QA completa ancora aperta
+3. **Material Glass** (fan-made, basato sul file Figma "Google Sea Glass") — implementato
 
 ### Direzione di design (decisa il 2026-10-17)
 
@@ -20,7 +20,7 @@ Impostazioni ("UI Style"), tutte con un forte carattere "vetro":
   una schermata, consultare la sezione HIG corrispondente (es. tab bar, sheet, slider, materiali, tipografia,
   accessibilità) e seguirla; in caso di dubbio prevale la HIG.
 - Lo stile principale segue le **Apple Human Interface Guidelines** e il linguaggio di **Apple Music**
-  (iOS 26, Liquid Glass): struttura delle schermate, tab bar che si restringe durante lo scorrimento, mini player,
+  (iOS 26, Liquid Glass): struttura delle schermate, tab bar flottante con Cerca separata e riduzione durante lo scroll, mini player,
   schermata In riproduzione, tipografia, spaziature, gesti e animazioni.
 - **Stesso aspetto su Android e iOS.**
 - **Limite importante:** l'app deve *seguire il linguaggio* Apple, non *spacciarsi* per un'app Apple.
@@ -88,7 +88,7 @@ Per la documentazione aggiornata delle librerie usare il server MCP **Context7**
 ### Librerie
 
 - Kotlin, Compose Multiplatform (Android + iOS).
-- **miuix-kmp**: design system in stile HyperOS per Compose (visto in uso alla v0.9.0 in un altro progetto; versione attuale non verificata).
+- **miuix-kmp**: `top.yukonga.miuix.kmp:miuix-ui:0.9.4`, stabile verificata e autorizzata il 2026-10-19, Apache-2.0.
 - **Haze** (Chris Banes): blur dello sfondo per Compose Multiplatform; Haze 2 ha moduli per blur e "glass".
 - **kyant.backdrop**: libreria per sfondo sfocato/vetro con rifrazione, ora 2.0.1 stabile e multiplatform.
 - Esistono anche librerie KMP "liquid glass" con rifrazione, riflessi e ombre (molto giovani, versioni alpha/0.x):
@@ -113,6 +113,10 @@ Per la documentazione aggiornata delle librerie usare il server MCP **Context7**
   evitare di annidare più strati di backdrop-blur e non animare direttamente il filtro (animare opacità/trasformazioni).
 
 ### 3. Material Glass (da "Google Sea Glass", file Figma Community)
+- **Colori di sistema Android (2026-10-20)**: Material segue ora la palette scelta sul telefono,
+  usando i ruoli nativi (Android 14+) e le palette tonali pubbliche su Android 13. Base UI,
+  navbar e controlli mantengono questi colori sulle copertine; niente nuova dipendenza.
+  iOS usa il fallback viola. Questa scelta sostituisce il precedente colore globale dal brano.
 - **Implementato il 2026-10-18** (`theme-materialglass`), selezionabile in Impostazioni → Stile interfaccia
   (`InterfaceStyle` nel core, chiave `settings.interface_style`). Riusa i componenti di Liquid Glass (struttura,
   gesti, animazioni) e ne cambia l'aspetto tramite `GlassLook` (`theme-liquidglass/Look.kt`: superficie del vetro
@@ -136,17 +140,39 @@ Per la documentazione aggiornata delle librerie usare il server MCP **Context7**
   button, `SettingsToggleRow` con switch M3 (traccia contornata e pallino piccolo da spento, pieno con spunta da
   acceso), `SegmentedControl` come button group connesso con spunta, e `pressIndication` = `MaterialRipple`
   (strato di stato + onda dal punto toccato, scritto con foundation: nessuna dipendenza Material).
-- **Regola (2026-10-18, dall'utente): ogni componente nuovo o rifatto va progettato per entrambi gli stili**, Liquid
-  in idioma iOS 26 e Material in idioma M3 Expressive: aggancio in `GlassLook` (predefinito Liquid) + override in
-  `theme-materialglass`, verificati entrambi in chiaro e scuro.
+- **Regola (2026-10-18, dall'utente): ogni componente nuovo o rifatto va progettato per tutti e tre gli stili**, Liquid
+  in idioma iOS 26, Material in idioma M3 Expressive e Miuix in idioma HyperOS: aggancio in `GlassLook`
+  (predefinito Liquid) + override nei moduli corrispondenti, da verificare in chiaro e scuro.
 - **Leggibilità della navigation bar** (2026-10-18, richiesta utente): in Material la capsula selezionata
   comprende **icona ed etichetta**, entrambe in `onPrimaryContainer`, con bordo leggero e ripple sulla stessa
   sagoma. È una variante voluta della selezione M3 limitata all'icona; mantenere le etichette. Nuovo aggancio
   `GlassLook.navigationBarSurface` con default Liquid e override Material: profilo ottico e contrasto della sola
   barra, separati da `navigationSurface` del mini player. Material: base tonale, lente più forte e meno
   aberrazione; Liquid: lente più forte, base più stabile, selezione contornata e accento più leggibile su icona
-  e testo. Restano ricerca separata e trascinamento Liquid; superfici solide con Riduci trasparenza, transizioni
+  e testo. Il trascinamento Liquid e il cerchio Cerca separato restano. Superfici solide con Riduci trasparenza, transizioni
   immediate con Riduci movimento. Verifica: `docs/verification/navigation-2026-10-18.md`.
+- **Navigazione, rifinita sulle HIG Apple** (2026-10-19; il video SukiSU resta un riferimento di movimento):
+  Liquid conserva **Cerca separata**, ponte/fusione, selezione trascinabile e mini player che passa in
+  linea durante lo scroll. Materiale Regular sulla barra con dettaglio dello sfondo più diffuso,
+  rifrazione/riflessi contenuti e **un solo strato ottico**: `GlassLook.navigationSelectionSurface`
+  fornisce un overlay sottile neutro, elastico al tocco, senza una seconda lente Haze sopra la prima.
+  Selezione visibile anche nel cerchio Cerca. Etichette da 12 sp con altezza della barra che segue
+  i testi grandi (`navigationBarHeight`). Gruppo accessibile unico per le tre destinazioni Liquid.
+  Cerca Liquid attiva subito campo e tastiera, anche al secondo tocco; Material mantiene la landing
+  di ricerca. La barra Liquid si riallarga dopo uno scroll in direzione opposta con soglia di 24 dp,
+  oltre che tornando in cima o toccando la tab. Material conserva capsula unificata, indicatore
+  tonale su icona/etichetta, ripple e mini player sopra (`minimizesOnScroll = false`).
+  Riduci movimento e Riduci trasparenza rimangono rispettati. I valori ottici e le dimensioni sono
+  scelte dell'adattamento Compose, non valori prescritti da Apple. Nessun asset o codice Apple copiato.
+  Fonti e verifica in `docs/verification/navigation-apple-2026-10-19.md`.
+- **Preferenza successiva: bolla SukiSU** (2026-10-19): l’utente preferisce il volume,
+  il vetro e il movimento della lente del video fornito, mantenendo ponte e Cerca separata.
+  `navigationSelectionSurface` Liquid torna a essere una lente Haze indipendente sullo
+  stesso source della pagina, con bordo luminoso e sollevamento al trascinamento/tocco.
+  Material conserva il proprio override tonale e ripple, con un unico indicatore che
+  scorre tra le destinazioni. Riduci movimento/trasparenza restano rispettati.
+  Questa scelta supera l’overlay sottile della precedente revisione HIG; dettagli e
+  limiti di verifica in `docs/verification/navigation-sukisu-2026-10-19.md`.
 - **Mini player e volume** (2026-10-18, entrambi gli stili): il mini player si scorre di lato per cambiare brano
   (sinistra = successivo, destra = precedente con `skipToPreviousTrack`, che ignora la soglia dei 3 s; azioni
   di accessibilità equivalenti; parti comuni in `MiniPlayerParts.kt`). Liquid: capsula iOS 26 invariata. Material:
@@ -163,6 +189,12 @@ Per la documentazione aggiornata delle librerie usare il server MCP **Context7**
   tonali sopra il carosello, **forme espressive** nostre (`MaterialShapes.kt`: cookie, trifoglio, sole, arco, fiore;
   formule polari, nessun asset) per Fissati, artisti, icone delle categorie e pile di copertine, card "Per te" con
   copertina piena, motivo in un chip e titolo sopra, scorciatoie come card tonali con copertina inserita.
+- **Ritocco leggero della Home** (2026-10-19): scorciatoie con copertina inserita da 44 dp,
+  altezza minima 64 dp e più spazio per il testo, con angoli Liquid e forme espressive Material.
+  Griglia leggermente più ariosa. Card Per te meno larghe/alte, con anteprima della successiva;
+  in Liquid sfumatura della cover più corta e titolo fino a due righe. Accesso alle statistiche
+  con icona a barre originale e sottotitolo più breve in italiano/inglese. Primitive esistenti
+  via `GlassLook.PosterCard`/`ShortcutTile`/`ListRow`, senza cambiare ordine o contenuti del feed.
 - **Pagine e Cerca** (2026-10-18, entrambi gli stili): nuove primitive `CollectionDetails` (tipo, titolo, artista,
   dettagli, Play/Casuale e azione extra sotto la copertina di album, cartelle, playlist e artisti), `FilterChips`
   e `ArtistAvatar`; `SearchField` ha il pulsante per cancellare; `IconButton` e `Tag` passano da `GlassLook`.
@@ -229,7 +261,7 @@ Moduli (indicativi):
   libreria, `PlaybackController`, preferiti. Su Android lo crea `SonglassApplication` con il player
   Media3; su iOS per ora `AppGraph.demo` (libreria finta, player muto).
 - Stato attuale: `core`, `designsystem` (interfaccia `UiStyle` + wrapper in `Components.kt`, token, icone),
-  `theme-liquidglass` (unico stile implementato), `shared`, `androidApp`, `iosApp`.
+  `theme-liquidglass`, `theme-materialglass`, `theme-miuix`, `shared`, `androidApp`, `iosApp`.
 
 Note tecniche (Haze 2.0.1, imparate sul campo):
 - Lo sfondo va messo **dentro** `hazeSource` (`.hazeSource(state).background(...)`), altrimenti il vetro
@@ -269,8 +301,8 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
 - Le impostazioni del dispositivo hanno precedenza: su Android si osserva `ValueAnimator` (API 33)
   per le animazioni disattivate; su iOS si osservano Reduce Motion e Reduce Transparency di UIKit.
   Quando il dispositivo impone una riduzione, il relativo controllo risulta attivo e non modificabile.
-- Lo stile attualmente disponibile è **Liquid Glass**, mostrato come informazione; Miuix e Material Glass
-  restano futuri. I testi delle impostazioni sono in italiano e inglese.
+- Gli stili selezionabili sono **Liquid Glass** (predefinito), **Material Glass** e **Miuix**.
+  I testi delle impostazioni sono in italiano e inglese.
 - Le icone delle barre di sistema seguono l’aspetto scelto e lo sfondo di In riproduzione. Su iOS
   un controller contenitore gestisce lo status bar senza alterare l’aspetto di sistema osservato da Compose.
 - Verifica su Linux: `./gradlew :core:testAndroidHostTest :androidApp:assembleDebug :androidApp:lintDebug`.
@@ -290,11 +322,39 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
 - Il menu di un brano anima anche la prima apertura. In riproduzione conserva la coda durante la chiusura
   e torna alla copertina alla successiva apertura. Le transizioni tra coda e copertina lasciano montati
   i controlli di riproduzione e la barra di avanzamento.
-- In riproduzione **nasce dal mini player** (`PlayerMorph`): la forma visibile cresce dalla capsula a tutto schermo,
-  lo sfondo del pannello compare nel primo quarto (si vede ancora il mini player vero), la copertina vola dalla
-  miniatura alla posizione grande e i controlli arrivano in dissolvenza alla fine. La pagina sotto si ritira come una
-  scheda impilata (più piccola, arrotondata, scurita, su fondo nero) e torna mentre si trascina giù. La chiusura fa
-  il percorso inverso e rientra nel mini player. Riduci movimento: solo dissolvenza.
+- In riproduzione **nasce dalla copertina del mini player** (`PlayerMorph`) e vi rientra chiudendo.
+  **Ciclo di vita (2026-10-19):** PlayerMorph è una classe locale alla radice
+  LiquidGlassTheme (CompositionLocal), condivisa dai suoi scaffold/player/mini player,
+  non un singleton di processo. Una Activity ricreata non eredita recede/ownership/ancore
+  da quella precedente. Scala e clipping dello scaffold assegnano esplicitamente anche
+  lo stato chiuso e Riduci movimento. Verifica: docs/verification/home-player-lifecycle-2026-10-19.md.
+  `playerArtworkFrame` nel design system mantiene gli stessi bordi laterali per pannello e cover:
+  verso il mini player il pannello diventa una card della sola immagine, senza spazio vuoto accanto;
+  il corpo con i controlli emerge solo nell'ultima parte dell'apertura. A player aperto layout e fade
+  restano invariati. La miniatura reale resta misurata, ma `miniPlayerCover` non la disegna finche la
+  transizione possiede l'immagine (`artworkInFlight`): una sola cover, con passaggio alla miniatura
+  nello stesso momento in cui termina il movimento. **Chiarimento dell'utente (2026-10-18): voleva
+  mantenere il rientro, correggendo fascia vuota e duplicazione; la prova di sola dissolvenza e stata rimossa.**
+  Ancore congelate prima che la pagina si ritiri; `GlassLook` sceglie molle e forma della miniatura
+  per Liquid e Material. Drag e velocita sono convertiti da coordinate della testata scalata a pixel
+  della finestra, senza accelerazione mentre il player si restringe. Un gesto breve torna all'origine.
+  Coda e testi cedono il posto alla cover nel rientro. Riduci movimento: sola dissolvenza senza cover
+  aggiuntive. La pagina sotto si ritira e torna come una scheda impilata; le icone di stato seguono la
+  copertura del pannello e la fascia nera sopra la scheda. Geometria verificata con test del design system.
+- **Square, stessa apertura/chiusura dal mini player** (2026-10-19): geometria della
+  cover separata anche per Square, con target misurato dal contenuto tramite
+  `PlayerArtworkTransition`/`playerArtworkTarget` nel design system; il pannello
+  compare tardi e i controlli seguono il bordo inferiore della cover. Proprietà
+  della miniatura condivisa per evitare duplicati o vuoti al rientro. Liquid e
+  Material conservano molle e forme del rispettivo `GlassLook`.
+  Corretto anche il vecchio layout height-first che tagliava i lati a riposo:
+  Square ora entra in larghezza e altezza ed è un vero quadrato arrotondato.
+  Su richiesta successiva («troppo piccolo»), usa tutta la larghezza utile anche
+  in pausa: eliminato il restringimento 0,86. Risoluzione e fade Edge to Edge
+  invariati. Cover e pannello condividono l’ancora orizzontale: i margini Square
+  spariscono con il reveal, poi la cover si restringe sulla verticale della miniatura,
+  senza inversioni dei bordi laterali nell’ultimo tratto. Verifica:
+  `docs/verification/player-square-2026-10-19.md`.
 - **Apertura dell'app**: su Android lo splash di sistema (API 31+, nessuna libreria) usa lo sfondo dell'app e
   un'icona animata (`splash_icon.xml`); all'uscita l'icona si ingrandisce e
   svanisce mentre lo splash si dissolve (`MainActivity`). Poi la pagina entra da leggermente più grande e le barre
@@ -329,30 +389,52 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
   lo scorrimento animato e le dissolvenze delle righe. Testi non sincronizzati restano leggibili e scorrevoli.
 - La vista testi riprende il riferimento video fornito dall’utente: caratteri grandi in grassetto,
   tinta chiara/scura ricavata dalla copertina, bordi sfumati e righe successive nitide. Su scelta esplicita
-  dell’utente, l’evidenziazione progressiva **stima** i tempi delle parole fra i timestamp delle righe;
-  non rappresenta una sincronizzazione parola per parola verificata. La didascalia lo indica.
+  dell’utente, l’evidenziazione progressiva usa ora gli intervalli Enhanced LRC originali quando presenti;
+  le righe senza tempi di parola conservano la stima fra i timestamp delle righe. Fonte e tipo
+  di sincronizzazione non sono mostrati sotto il testo, su richiesta dell’utente.
   La stima termina entro il 70% dell’intervallo, anticipa di 150 ms e limita le pause lunghe in base
   alla lunghezza della frase. La primitiva interpola in avanti dal campione corrente per evitare ritardi.
-  `lineProgressAt` nel core calcola la frazione; la primitiva usa le posizioni reali dei glifi anche con
+  `lineProgressAt` nel core usa i tempi originali quando disponibili, altrimenti calcola la stima;
+  la primitiva usa le posizioni reali dei glifi anche con
   ritorni a capo e testo RTL. Riduci movimento evidenzia subito l’intera riga; Riduci trasparenza rimuove
-  le dissolvenze ai bordi. La fonte del testo e i controlli conservano i propri colori.
+  le dissolvenze ai bordi. I controlli conservano i propri colori.
 - `core/lyrics`: modello, parser LRC/testo e repository su richiesta. Priorità: file importato per URI,
-  tag incorporati, poi LRCLIB. Nessuna ricerca in rete durante la scansione della libreria; parte solo
+  tag incorporati, poi AMLL TTML Database per tempi di parola originali e LRCLIB come fallback Android.
+  Anche i tag incorporati non sincronizzati mantengono la precedenza. Nessuna ricerca in rete durante la scansione della libreria; parte solo
   aprendo Testo. Testi italiani/inglesi per caricamento, assenza, errore recuperabile e brani strumentali.
 - Android legge i metadati del player Media3 già preparato: MP3 ID3 USLT e SYLT con timestamp in millisecondi,
   commenti Vorbis FLAC/Ogg e M4A ©lyr. SYLT in frame MPEG non è interpretato come millisecondi.
   Nessun secondo player o decoder audio. Il cambio di brano annulla le richieste della vista precedente.
-- **Importa file di testo** usa il selettore documenti Android per `.lrc`/`.txt` fino a 128 KiB (UTF-8 o UTF-16
+- **Importa file di testo** usa il selettore documenti Android per `.lrc`/`.ttml`/`.xml`/`.txt` fino a 128 KiB (UTF-8 o UTF-16
   con BOM); il testo viene conservato nella memoria privata per il brano che ha aperto il selettore.
   `READ_MEDIA_AUDIO` non autorizza i file di testo accanto ai brani: nessuna scansione automatica dei sidecar.
 - Parser comune: timestamp multipli, frazioni, offset, ordine stabile, tag di metadati, tempi di parola
-  enhanced LRC rimossi dal testo e righe vuote temporizzate per le pause. Limiti: 128 Ki caratteri/5.000 righe;
+  Enhanced LRC conservati come intervalli sul testo e righe vuote temporizzate per le pause.
+  Limiti: 128 Ki caratteri/5.000 righe/20.000 intervalli espansi;
   dati binari non validi rifiutati. Le righe di testo normale conservano i paragrafi.
+- AMLL Android usa la API pubblica `https://api.amll.dev/v1/lyrics/search` (titolo/primo artista/album) e
+  `/get?id=…`; nessun token, audio, percorso o scansione della raccolta inviato. Autorizzato dall’utente il
+  2026-10-20 dopo spiegazione del destinatario e dei metadati. Matching locale esatto salvo maiuscole/spazi:
+  titolo, insieme completo degli artisti, album se noto; risultati troncati e ambiguità rifiutati. Revisioni
+  multiple accettate solo con identificativo di registrazione comune. Il dettaglio viene rimatchato e deve
+  conservare ID/nome file della ricerca. Nessuna verifica dell’identità audio: le edizioni con tag uguali
+  possono comunque differire. Timings chiaramente più lunghi del brano rifiutati, nessuna risincronizzazione.
+  Trasporto HTTPS nativo a due path autorizzati, redirect rifiutati, 512 KiB per risposta, timeout/cancellazione,
+  mutex e 350 ms fra richieste, cooldown 429/503; cache positiva privata distinta, 32 risposte/30 giorni.
+  Se il TTML non contiene tempi di parola utilizzabili, si passa a LRCLIB. Gli errori seguiti da assenza
+  restano errori riprovabili. Informazioni privacy IT/EN e link/credito al progetto in Informazioni.
+- **AMLL disattivabile** (2026-10-20): resta attivo per default su richiesta dell’utente.
+  Impostazioni → Testi → «Testi parola per parola da AMLL», con le primitive esistenti nei tre look.
+  Chiave persistente `settings.amll_enabled`; effetto senza riavvio e inclusione nei backup delle preferenze.
+  `EnabledLyricsSource` esclude il provider anche dalla sua cache su disco e annulla la ricerca in corso
+  quando viene spento. La cache del repository distingue la configurazione delle fonti e non riusa risultati
+  AMLL dopo lo spegnimento. Import, tag e fallback LRCLIB restano disponibili. L’opzione è mostrata solo
+  sulle piattaforme con una fonte AMLL nativa configurata (per ora Android).
 - LRCLIB usa HTTPS nativo e `/api/get` con titolo, artista, album/durata disponibili, senza ricerca approssimativa.
   Vengono inviati solo questi metadati; mai file audio. `INTERNET` aggiunto al manifest; nessuna dipendenza nuova.
   Timeout, dimensione massima della risposta, cancellazione e `Retry-After`; cache privata fino a 32 risposte
   per 30 giorni (Android può svuotarla) e cache in memoria per evitare richieste ripetute. I testi trovati
-  nella cache sono disponibili anche offline. Fonte mostrata sotto il testo: incorporato/importato/LRCLIB.
+  nella cache sono disponibili anche offline. La fonte resta nel modello, senza didascalia nella vista testi.
 - **Limite iOS:** modello e vista sono condivisi; la libreria/player iOS rimangono demo. Lettura dei tag,
   ricerca online e selettore file nativi attendono l’integrazione della libreria iOS; nessuna verifica Xcode qui.
 
@@ -369,8 +451,11 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
   ritaglio. Il feedback del tocco funziona anche nelle finestre corte con contenuto scorrevole.
   Tocco, pulsante Chiudi, indietro o trascinamento verso il basso chiudono la vista espansa senza
   chiudere il player. Riduci movimento disattiva il feedback decorativo; la pressione prolungata resta disponibile.
-- Il segno di spunta indica un file già sul dispositivo e apre informazioni leggibili/scorrevoli;
-  non simula download o aggiunta a una libreria cloud. Preferiti, coda, testi e menu restano operativi.
+- Il pulsante **informazioni** accanto al preferito usa `AppIcons.InfoCircle` (icona originale
+  condivisa fra Liquid e Material) e apre i metadati leggibili/scorrevoli del brano locale.
+  Dal 2026-10-19 sostituisce la vecchia spunta, che sembrava confermare un’aggiunta o download;
+  etichetta accessibile «Informazioni sul brano» / «Song Information». Preferiti, coda, testi
+  e menu restano operativi.
 - Il formato è quello d’ingresso segnalato dal player: codec, frequenza e profondità quando conosciuti.
   I dati ignoti sono omessi; nessuna promessa sul formato effettivo dell’uscita Bluetooth/DAC.
 - Android usa il selettore uscita nativo da API 34; se non disponibile (inclusa API 33), apre il pannello
@@ -385,7 +470,7 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
   Semi quasi grigi danno una tinta neutra. `rememberArtworkTint` la calcola da copertina o segnaposto.
 - `ArtworkTint.applyTo(AppColors)`: dentro `ProvideArtworkTint` tutte le primitive seguono la tinta senza
   condizioni nelle schermate. Usata da In riproduzione e da `ArtworkTintedPage` (pagine album e playlist).
-- In riproduzione: stati attivi (preferito, sul dispositivo, testi, coda, casuale, ripeti) come **cerchi pieni**
+- In riproduzione: stati attivi (preferito, testi, coda, casuale, ripeti) e pulsante informazioni come **cerchi pieni**
   nella tinta; nei testi trasporto compatto su una riga; uscita audio con icona altoparlante nostra e nome del
   dispositivo (Android: `getAudioDevicesForAttributes`, API 33).
 - Album e playlist: `ArtworkHeader` (copertina a tutta larghezza che sfuma nella tinta), `Tag`, titolo grande,
@@ -395,8 +480,11 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
   il **bordo inferiore della copertina** (chiara/scura e luminosità dello sfondo), non l'aspetto dell'app, così la
   sfumatura è continua; anche le icone della barra di sistema seguono quella tinta. Riquadro segue l'aspetto.
   **Eccezione nel player (2026-10-18):** i controlli e i fogli rispettano sempre l'aspetto scelto, anche con
-  copertine a tutta larghezza. Copertina, dimensioni e dissolvenza restano quelle originali. Solo la testata
-  (icone di stato e Chiudi) adatta il contrasto alla parte alta della copertina, senza un velo bianco/grigio.
+  copertine a tutta larghezza. Copertina e dimensioni restano quelle originali; il fade parte al 44% e termina al 94% della copertina. Solo la testata
+  (icone di stato e Chiudi) usa icone chiare e un velo nero adattivo: assente sulle copertine gia scure,
+  proporzionato ai dettagli luminosi del quarto superiore, al massimo 56%, completamente trasparente entro
+  il primo 15% della copertina. Identico in Chiaro e Scuro, senza veli bianchi/grigi. Nel rientro i veli
+  scompaiono mentre il pannello torna alla sola cover; la miniatura sottostante e nascosta fino al passaggio.
   Android distingue le icone della barra di stato da quelle di navigazione; coda, testi e vista espansa
   riprendono l'aspetto del player. Verifica: `docs/verification/player-fade-2026-10-18.md`.
 - `liquidPress` (theme), sobrio come chiedono le HIG ("use Liquid Glass effects sparingly"): al tocco il
@@ -420,7 +508,7 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
 
 ## Home (2026-10-17)
 
-- Prima tab (Home, Libreria + Cerca separato). Layout ricavato da una ricerca sulle home di Apple Music,
+- Prima tab (Home e Libreria nella capsula Liquid, Cerca nel cerchio separato; Material unificata). Layout ricavato da una ricerca sulle home di Apple Music,
   Spotify, YouTube Music, Plexamp, Symfonium e Marvis (ispirazione, nessun asset): la critica più comune ad
   Apple Music è che non permette di riprendere subito, quindi in cima c'è una griglia compatta.
   1. **Griglia "riprendi"** (`ShortcutTile`, 2 colonne × 3): ultimi contesti ascoltati (album, playlist,
@@ -437,8 +525,10 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
 - `core/history`: `ListeningHistory` (solo sul dispositivo, in `KeyValueStore`), `PlayCounter` (ascolto contato dopo
   30 s o metà brano, una volta per voce di coda), `PlayContext` passato a `playTracks`/`shuffleTracks`.
   `core/home/HomeFeed.build` calcola tutte le sezioni, scorciatoie comprese (testato).
-- Idee rimandate: fissare elementi nella griglia, riordinare/nascondere le sezioni in Impostazioni,
-  "In questo giorno" (serve l'anno dei tag, non ancora letto).
+- Aggiornamento 2026-10-19: "In questo giorno" usa le date complete dei tag; ordine/visibilità
+  delle sezioni e fino a sei scorciatoie scelte sono ora in Impostazioni → Personalizza Home
+  (`HomeCustomization`). Le scorciatoie manuali supportano album, artisti, cartelle e preferiti;
+  le playlist dell’utente/intelligenti rimangono da aggiungere al selettore.
 
 ## Libreria (2026-10-18)
 
@@ -473,6 +563,16 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
   iOS non ancora (le funzioni tornano null).
 - Verificato sull'emulatore: creazione, aggiunta dal menu, export in Download, import con un percorso assoluto
   diverso (trovato per titolo), un percorso relativo, un URL e una voce mancante.
+
+## Prestazioni della libreria (2026-10-19)
+
+- `MusicLibrary` indicizza le appartenenze brano/album una volta per la costruzione degli
+  artisti e risolve `albumOf` per chiave titolo/artista, preservando ordine e metadati.
+  Sull’emulatore con 608 brani: costruzione indice debug 25,8 → 15,1 ms (mediana delle
+  mediane di tre invocazioni). Nessuna modifica ad audio, copertine o resa dei due stili.
+- Probe manuale solo debug: stesso comando `BROWSE_PROBE` con `--ez performance true`,
+  risultati nel tag `LibraryPerf`. Misura CPU isolata, non benchmark di avvio/rendering
+  in release. Metodo, risultati grezzi e limiti: `docs/verification/performance-2026-10-19.md`.
 
 ## Libreria avanzata e statistiche (2026-10-18)
 
@@ -513,6 +613,10 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
   Material barre arrotondate. Tocco o trascinamento orizzontale seleziona l'intervallo; ogni intervallo ha
   semantica accessibile. Gli intervalli precedenti alla raccolta sono **sconosciuti**, non zero; niente linea
   o barre inventate. Riduci trasparenza elimina l'area sfumata. Nessuna animazione continua o libreria di grafici.
+- **Statistiche rifinite (2026-10-20)**: `StatSummary`/`RankedRow` con agganci `GlassLook` (Liquid colonne inset,
+  Material card tonali e rank in forma espressiva, Miuix card a cifre centrate); posizioni con parità e confronto
+  col periodo precedente solo se registrato per intero (`ListeningStats.compare`); fascia «Non ancora registrato»
+  nel grafico; periodo in `SegmentedControl` a larghezza piena; top 5 espandibili a 25. Verifica: `docs/verification/stats-2026-10-20.md`.
 - **In questo giorno**: anniversari da date complete dei tag, più brani ascoltati nello stesso giorno locale
   negli anni precedenti. La sezione si nasconde senza risultati; il solo anno non viene trasformato in una data.
 - Prove automatiche: filtri e persistenza, albero con cartelle non disponibili, crediti e compilation,
@@ -606,10 +710,16 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
   fisici); su iOS servirà `MPVolumeView`.
 - Emulatore: AVD `songlass_api37` in `~/.config/.android/avd` (percorso XDG, serve `ANDROID_AVD_HOME`).
   Avviarlo con la GPU del PC (Intel Iris Xe): `ANDROID_AVD_HOME=$HOME/.config/.android/avd
-  ~/Android/Sdk/emulator/emulator -avd songlass_api37 -gpu host`. L'avviso "Your GPU cannot be used" è
+  ~/Android/Sdk/emulator/emulator -avd songlass_api37 -gpu host -cores 6 -memory 6144`. L'avviso "Your GPU cannot be used" è
   infondato (il renderer risulta Mesa Iris Xe). **Non usare `swiftshader_indirect`**: con gli shader del
   vetro l'app va in ANR all'avvio. Misura del 2026-10-17 (release, griglia album): avvio 2,1 s,
   frame mediano 16 ms, 99° percentile 21 ms.
+  Profilo aumentato su richiesta il 2026-10-19: **6 vCPU e 6 GB RAM**, salvati anche
+  nel `config.ini` dell’AVD, GPU `host` abilitata. Primo riavvio con `-no-snapshot-load`
+  per evitare lo snapshot del profilo precedente; nessun wipe. Verificati guest CPU
+  `0-5`, MemTotal 6065876 kB, renderer Intel Iris Xe, Songlass in primo piano e 608
+  voci audio MediaStore. Le misure prestazionali precedenti usavano il vecchio profilo;
+  non confrontarle direttamente con il nuovo senza ripetere la baseline.
   Su Hyprland/Wayland (XWayland, scala 1,25): l'emulatore va **flottante** (`o.window("^Emulator$", { float = true })`
   in `~/.config/hypr/hyprland.lua`) e senza cornice (`showDeviceFrame=no` nel `config.ini` dell'AVD; serve anche `hw.keyboard=yes`, altrimenti i tasti
   volume/Home della barra laterale non arrivano ad Android); affiancato,
@@ -621,7 +731,9 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
   Android rifiuta `? : * " < > | \` nei nomi dei file: `adb push` si interrompe, quindi rinominarli prima.
   Scansione con `adb shell content call --uri content://media --method scan_volume --arg external_primary`.
 - iOS: AVFoundation (es. AVPlayer) + controlli di sistema (Now Playing / comandi remoti).
-- Da verificare: formati supportati, gapless/crossfade, ReplayGain, Android Auto / CarPlay (fase successiva).
+- Da verificare su hardware reale: compatibilità dei formati, transizioni audio, focus/Bluetooth
+  e Android Auto. Gapless, ReplayGain e crossfade hanno verifiche mirate su emulatore;
+  AVFoundation e CarPlay restano nel lavoro iOS.
 
 ## Da verificare / rischi
 
@@ -653,3 +765,719 @@ Roadmap aggiornata con lo stato e i prossimi blocchi: **[docs/ROADMAP.md](docs/R
 - Commit piccoli e descrittivi; una funzionalità per volta.
 - Commenti e nomi nel codice in inglese; testi dell'interfaccia localizzabili (italiano e inglese).
 - Ogni volta che qualcosa non è certo (versioni, API, licenze), dirlo esplicitamente invece di assumerlo.
+
+
+## EQ per uscita, playlist intelligenti ed editor (2026-10-19)
+
+- `Equalizer` conserva il suono manuale nelle chiavi precedenti. Le nuove associazioni
+  `equalizer.outputs.*` salvano enabled/bande/profileId per uscita. Il cambio automatico
+  è spento inizialmente. Una curva associata si modifica in loco; togliere associazione,
+  disattivare l’automatismo o passare a un’uscita sconosciuta ripristina il suono manuale.
+  Eliminare una correzione AutoEQ elimina anche i riferimenti nelle associazioni.
+- `OutputEqualizerRouting` Android usa `getAudioDevicesForAttributes(USAGE_MEDIA)`, non
+  l’elenco dei dispositivi collegati. Callback dispositivi, callback del controller MediaRouter2
+  e controllo ogni 2 s durante playWhenReady coprono cambi di collegamento e di selezione.
+  Identità tipo+indirizzo, con nome prodotto come fallback; id di sessione mai persistiti.
+  Uscite simultanee/ignote usano il suono manuale. Dispositivi con stesso nome e indirizzo
+  nascosto non sono distinguibili: resta una limitazione da verificare su hardware reale.
+- `SmartPlaylists` nel core salva regole `smart.*`, non elenchi di brani. Si sceglie fra tutte
+  o almeno una delle condizioni attive: preferiti, mai/già ascoltati, aggiunti negli ultimi N giorni,
+  artista (include crediti multipli), cartella/sottocartelle, genere, intervallo di anno o durata.
+  Ogni intervallo è una condizione unica con estremi inclusi; anno/durata ignoti non la soddisfano.
+  Esclusioni di artista, cartella e genere prevalgono sempre, anche in modalità OR. Senza condizioni
+  di inclusione sono ammessi tutti i brani visibili rimasti dopo le esclusioni.
+  Ordine titolo/recenti/più o meno ascoltati e limite facoltativo. `Track.genre` arriva da MediaStore.
+  Lettura compatibile di formato storico e v1; scrittura v1 per regole semplici, v2 per le nuove.
+  Input numerici errati o intervalli invertiti non vengono salvati né trattati come filtri vuoti.
+  Date ignote/future non contano come aggiunte recenti; cartelle confrontate per segmento.
+  Il risultato usa solo la libreria visibile, si aggiorna con preferiti/cronologia e ogni minuto
+  per le regole temporali. Una coda già avviata mantiene la propria fotografia dei risultati.
+- Accesso da Libreria, accanto a Nuova playlist. Creazione e modifica con conteggio dal vivo,
+  eliminazione confermata, export M3U dei risultati attuali. `PlayContext.SmartPlaylist`
+  consente browse e ripresa in Android Auto; richieste vocali con nome esatto della playlist.
+- `FormField`: nuova primitiva con aggancio `GlassLook` e override Material, etichetta sempre
+  presente e focus visibile. Moduli Liquid/Material verificati nelle due apparenze.
+- **Editor tag/copertine Android:** autorizzata TagLib dall’utente il 2026-10-19.
+  `io.github.kyant0:taglib:1.0.6`, ultima release del wrapper verificata; incorpora
+  TagLib 2.2.1 (upstream separato già a 2.3.2: non confondere le due versioni).
+  Backend `TagLibFileTagEditor`, collegato ad AppGraph; voce Modifica tag nel menu brano.
+  Titolo, artista, album, artista album, numeri traccia/disco, data e cover JPEG/PNG.
+  Mantiene i valori originali quando i campi non cambiano; aggiorna ARTISTS esistente
+  solo se cambia ARTIST. Copertina frontale sostituita, altre immagini conservate;
+  M4A usa la prima immagine covr, priva di tipo/descrizione, mantenendo le successive.
+  Lavora su file temporaneo: verifica metadati/immagini e hash dei pacchetti audio con
+  MediaExtractor prima del commit; nessuna ricodifica audio o compressione della cover.
+  File originali mantenuti transitoriamente per rollback e recupero delle interruzioni,
+  poi eliminati. Journal privato, ripristino all’apertura con consenso MediaStore se serve.
+  Salvataggio non cancellabile durante il commit; scanner MediaStore e refresh libreria
+  aggiornano coda, metadati di sessione e cover (chiave versionata da GENERATION_MODIFIED).
+  Il player chiude/riapre il file corrente conservando posizione e stato play/pausa;
+  durante la copia rinvia i comandi che riaprirebbero il file. Refresh indipendente
+  dalla durata del composable. Cover frontale preferita anche su widget/notifica/Auto.
+  Licenze wrapper Apache-2.0 e native LGPL-2.1/MPL-1.1 in androidApp/assets/licenses,
+  con riferimenti ai sorgenti non modificati. Nessuna dipendenza aggiunta a iOS.
+- Verifiche e stato dei tre risultati: `docs/verification/features-2026-10-19.md`.
+
+
+## Identità e Miuix (2026-10-19)
+
+- Si mantiene **Songlass** come nome di lavoro. Controllo preliminare degli store e dei domini in
+  `docs/research/name-2026-10-19.md`; verifica marchi e disponibilità negli account store ancora aperte.
+- Il simbolo originale resta la bolla con cinque barre sonore. Un solo generatore,
+  `design/icon/build_icon.py`, produce varianti chiara/scura, silhouette monocromatica Android,
+  asset catalog iOS default/dark/tinted e immagini per Informazioni. Guida: `docs/design/identity.md`.
+  Non sono asset Apple né un'icona stratificata Icon Composer; iOS reale resta da verificare su Mac.
+- `theme-miuix`: libreria ufficiale Miuix **0.9.4** (Apache-2.0), aggiunta con consenso esplicito.
+  È la versione dichiarata anche dal catalogo SukiSU consultato; nessun codice/asset SukiSU copiato.
+  Avvisi e licenza in `androidApp/src/main/assets/licenses/miuix-*` (da includere anche nella futura distribuzione iOS).
+- `InterfaceStyle.Miuix` persiste come `miuix` nella chiave esistente dello stile. Default e chiavi
+  Liquid/Material invariati. Albero stabile `LiquidGlassTheme > MiuixLayer > MaterialGlassLayer`:
+  cambiare stile non sostituisce il ramo di composizione contenente schermate, scroll e player.
+  Il tema Miuix non propaga indicazione/overscroll nativi agli altri stili quando è inattivo.
+- Componenti nativi Miuix: card, righe, radio, switch, checkbox cartelle, pulsanti, campi e slider.
+  Colori neutri chiaro/scuro con accento dalla copertina; font di sistema, nessun MiSans distribuito.
+  Barra flottante a capsula unica con Home/Libreria/Cerca e selezione animata; mini player con swipe.
+  La transizione mini/esteso riusa la meccanica musicale Songlass; grafico ascolti ed EQ condividono
+  il disegno indipendente dallo stile. I widget RemoteViews hanno una terza variante neutra Miuix.
+- Informazioni su Songlass nelle impostazioni: icona coerente col tema, descrizione, dati locali,
+  richieste LRCLIB e modifica dei file. Specifica che i backup di sistema dipendono dal dispositivo.
+  Non sostituisce la futura privacy policy pubblica e i campi richiesti dagli store.
+- Compilazione Android e sorgenti condivisi iOS riuscita; **test/lint e QA runtime rimandati per
+  richiesta esplicita dell'utente**. Non dichiarare chiuso il blocco Miuix prima delle prove nei tre
+  stili e nelle due apparenze. Stato: `docs/verification/identity-miuix-2026-10-19.md`.
+
+- **Completamento Miuix richiesto dopo il confronto con SukiSU**: `Scaffold` root e overlay
+  Miuix ufficiali, `TopAppBar` per le intestazioni principali, `TabRow` per selettori/filtri,
+  tipografia da `MiuixTheme.textStyles`. Pagine album/cartelle neutre con cover inset e icone
+  delle barre di sistema coerenti. Player con palette neutra e senza pagina sottostante che
+  rimpicciolisce; transizione artwork, EQ e testi restano componenti musicali originali condivisi.
+  Eliminato il riuso di `LiquidLook` dalle superfici Miuix. Modulo ufficiale `miuix-blur:0.9.4`
+  **autorizzato dall’utente e integrato**: cattura `LayerBackdrop` soltanto sui contenuti della pagina,
+  `drawBackdrop` su barra, mini player e bolla selezionata, blur e riflessi con preset Miuix
+  chiaro/scuro. La bolla campiona la pagina, non la barra già sfocata. Niente Haze nel percorso
+  Miuix. Con Riduci trasparenza o shader non supportati: superficie opaca senza cattura; quando
+  Miuix è inattivo non crea un backdrop. Nessun codice SukiSU copiato.
+  Non descrivere il tema come «100% Miuix» o equivalente a SukiSU: separare componenti della
+  libreria, adattamenti Songlass, vetro e verifiche runtime ancora aperte.
+
+
+### Navbar Miuix dal riferimento video (2026-10-19)
+
+- Su richiesta esplicita, ricostruzione originale della barra mostrata nel video SukiSU già
+  fornito. `theme-miuix/MiuixNavigation.kt`: capsula compatta centrata, icone **con etichette**,
+  una bolla sollevabile, trascinamento orizzontale, rilascio sulla destinazione più vicina,
+  ritorno alla selezione corrente se il gesto viene annullato. Tocco e secondo tocco su Cerca
+  conservano i callback della navigazione. Dimensioni adattate a tre destinazioni e font grandi.
+- `MiuixNavigationGlass.kt`: API Miuix blur/highlight approvate, più shader originale di
+  rifrazione della capsula. Nessun codice/shader/asset SukiSU copiato. Sorgente comune della
+  pagina per barra e lente, coordinate dello shader corrette per il downscale del blur.
+  Si animano trasformazioni, non i coefficienti del filtro. Riduci movimento/trasparenza
+  mantengono i percorsi dedicati. Liquid/Material e il mini player non sono stati ridisegnati.
+- Compilazione riuscita; test e confronto finale nell’app rimandati dall’utente. Non dichiarare
+  la barra identica al video prima del confronto visivo. Dettagli:
+  `docs/verification/navigation-miuix-reference-2026-10-19.md`.
+
+- **Navbar Miuix, revisione guidata dai componenti SukiSU**: letti integralmente FloatingBottomBar,
+  wrapper Miuix/stato e helper di lenti, livelli, ombra e input, in una cartella esterna al repo.
+  Analisi: `docs/research/sukisu-navbar-components-2026-10-19.md`. Ricostruzione originale con
+  scena accentata dei tab campionata dalla lente (non più testo soltanto sopra il vetro),
+  pressione dal pointer-down, inseguimento con rilascio dopo assestamento, molle separate X/Y,
+  deformazione dalla velocità, cedimento della capsula, luce locale e sensore Miuix, dispersione
+  RGB e ombra interna Compose. Nessun componente/helper/shader dell’app copiato nel progetto.
+  Questa revisione supera l’impulso breve e l’ottica fissa della prima barra: la pressione
+  aggiorna uniformi della lente, senza ricompilare lo shader. Nessuna prestazione GPU rivendicata.
+  Riduci movimento/trasparenza, semantica unica, RTL e secondo tocco Cerca conservati; fonte
+  sensore disattivata quando non serve. Test e confronto visivo ancora rimandati dall’utente.
+
+- **Navbar Miuix, confronto visivo successivo**: screenshot su emulatore chiaro/scuro e
+  trascinamento Home → Libreria. Corretti ingombro troppo stretto (ora fino a 360 dp,
+  margini 28 dp sul viewport corrente), campioni ottici fuori dal bordo e fascia netta
+  sopra le copertine: clipping esplicito, ombra esterna distinta, blur della base 16 dp
+  e rifrazione periferica più lieve. La lente/gestualità restano quelle della revisione
+  guidata dal sorgente. Build Android/shared iOS riuscita e APK installato; questo è un
+  confronto mirato, non una verifica completa di fluidità/accessibilità o iOS reale.
+  Evidenze nella stessa nota `docs/verification/navigation-miuix-reference-2026-10-19.md`.
+
+
+### Home e navbar Miuix, composizione compatta (2026-10-19)
+
+- `HomePage`, `HomeHighlights` e `BackPageTitle` consentono ai look di comporre la pagina
+  senza controlli sullo stile nelle schermate. Liquid/Material mantengono i caroselli e i
+  titoli delle sottopagine; Miuix ha raccolte compatte a mosaico, consigli album orizzontali,
+  scorciatoie più leggibili e scaffali senza doppia cornice.
+- Intestazioni Miuix finali **compatte**, senza una fascia vuota per le azioni: Home/Libreria/Cerca
+  con titolo e azioni in riga; Impostazioni, EQ e filtri libreria con Indietro accanto al titolo.
+  La Home usa una testata fissa, non il precedente titolo espanso a due livelli.
+- Navbar Miuix: selezione tonale piana a riposo e lente ottica durante pressione/assestamento,
+  base neutra più leggibile sulle copertine. Gesti e callback musicali esistenti conservati.
+  API Miuix già autorizzate e codice originale; nessun codice/asset/shader SukiSU copiato.
+- Android APK, lint e shared iOS compilati; Home chiara/scura, intestazioni compatte,
+  Impostazioni e navigazione verificate sull’emulatore. Verifica mirata, non chiusura del
+  blocco Miuix né prova completa di accessibilità/fluidità o iOS reale. Evidenze:
+  `docs/verification/miuix-home-navbar-2026-10-19.md`.
+
+
+### Liquid e Material dalle reference (2026-10-19)
+
+- Home Liquid: carosello editoriale con cover quadrate, metadati esterni e mosaici reali per
+  le raccolte. Home Material: azioni tonali in evidenza e consigli album orizzontali. Entrambi
+  usano HomeHighlight e i callback esistenti; nessun controllo sullo stile nelle schermate.
+  Le composizioni sostituiscono i precedenti poster Home dei rispettivi look; Miuix invariato.
+- Base navbar Liquid più diffusa e neutra; lente voluminosa, ponte, Cerca separata e mini player
+  restano. Material: base tonale con riflessi contenuti, capsula con icona+etichetta, 72 dp minimi,
+  font e traslazione dell’indicatore sensibili alla direzione di layout. Ripple conservato.
+- Intestazioni Material dedicate: titoli principali 32/40 sp Medium e Indietro accanto al titolo
+  nelle sottopagine che usano BackPageTitle. Nessun nuovo pacchetto/asset o codice copiato.
+- Build Android, lint e shared iOS riusciti. Home dei due stili in chiaro/scuro, navigazione,
+  ricerca Liquid con focus e apertura consiglio album verificate su emulator-5554. Verifica
+  mirata, senza rivendicare QA completo del player, accessibilità, performance o iOS reale:
+  `docs/verification/home-navigation-liquid-material-2026-10-19.md`.
+
+
+### Correzioni navbar dopo la review (2026-10-19)
+
+- Miuix: deformazione periferica limitata al 35% della fascia ottica, così il campionamento
+  della scena resta monotono e non ripete le etichette sul bordo della lente premuta.
+  Espansione, molle e gesti conservati; confronto mirato in chiaro/scuro sull’emulatore.
+- Liquid: coordinate del trascinamento normalizzate in ordine logico anche in RTL;
+  Home ↔ Libreria verificato in entrambe le direzioni di layout e Cerca con focus conservata.
+  APK/lint/shared iOS riusciti; nessuna dipendenza aggiunta. Dettagli e limiti:
+  `docs/verification/navbar-review-fixes-2026-10-19.md`.
+
+
+## Catalogo cuffie AutoEQ integrato (2026-10-19)
+
+- Impostazioni → Equalizzatore → Cerca cuffie in AutoEQ. Catalogo offline dei 6.033
+  risultati consigliati ufficiali, fissato alla revisione
+  `7ae0f56d53074872b028649617a22bbb4232feb7`. Ricerca tollerante a spazi/trattini;
+  modelli e varianti ANC/cuscinetti restano distinti; fonte delle misure visibile.
+- Download HTTPS da raw.githubusercontent.com soltanto aprendo il profilo; cache
+  persistente limitata a 32 download. I profili applicati restano disponibili anche
+  dopo l’evizione dalla cache. Anteprima della sola correzione, senza cambiare audio;
+  Applica conserva le bande personali e usa la protezione clipping già presente.
+- Identità stabile dei profili di catalogo: applicare di nuovo non crea duplicati.
+  L’associazione opzionale all’uscita corrente attiva il richiamo automatico senza
+  sovrascrivere la curva manuale. Un’uscita cambiata prima del commit viene rifiutata.
+- `AutoEqCatalog`/`AutoEqRepository` nel core; client Android/iOS senza nuove dipendenze.
+  UI tramite primitive dei tre stili. About aggiornato per il download da GitHub.
+  Generatore riproducibile: `python3 tools/update_autoeq_catalog.py --revision <sha40>`.
+  Licenza MIT e fonte incluse nei Compose resources comuni (Android/iOS).
+- Android e shared iOS compilati; 8 test nuovi + 2 test dell’EQ per uscita e 6 dell’EQ/importazione passati.
+  Verifica UI e limiti in `docs/verification/autoeq-catalog-2026-10-19.md`.
+  Crossfade Android aggiunto nel blocco successivo (vedi sotto); iOS reale richiede ancora un Mac.
+
+- Verifica finale AutoEQ: percorso di ricerca e download reale HD 600 su emulatore,
+  anteprima ispezionata in Liquid/Material/Miuix, chiaro/scuro. Ripristinato Miuix/chiaro,
+  nessuna correzione applicata all’audio durante la prova UI. Profili scaricati dal catalogo
+  validati anche nei limiti: non si modifica silenziosamente una curva non supportata.
+  I 16 controlli mirati e le compilazioni Android/shared iOS finali sono passati; suite
+  complete, uscite fisiche e iOS reale rimangono fuori da questa verifica.
+
+
+## Crossfade, backup e Home personalizzabile (2026-10-19)
+
+- **Crossfade Android**: Impostazioni → Suono → Crossfade, spento per default. Scelte
+  2/4/6/8/12 s, accorciate fino a metà del brano più corto; durata ignota, stesso brano
+  o ripeti uno conservano il percorso gapless. Due ExoPlayer con DSP separato: EQ su
+  entrambi, ReplayGain del rispettivo brano e inviluppi a somma costante. Nessuna
+  ricodifica dei file. Una sessione stabile segue il player attivo; un solo avanzamento
+  della coda all’inizio dell’overlap. Pausa sospende entrambe le voci; seek/stop/tag edit
+  chiudono la coda uscente. Cambiare durata durante un fade influenza il successivo.
+- **Backup Android**: Impostazioni → Backup e ripristino. Esporta i dati gestiti in un
+  file scelto con SAF; musica, coda e cache non sono incluse. Formato UTF-8 versionato
+  `.songlass`, limite 16 MiB e checksum per danni accidentali (non autenticazione).
+  Testi importati omessi se troppo grandi con avviso. L’import valida prima di scrivere,
+  mostra conteggi/mancanti/conflitti e richiede conferma. Usa la libreria completa per
+  gli id: corrispondenze univoche riassociate, assenti conservati, conflitti scartati
+  dai riferimenti. Android usa un commit di SharedPreferences e tenta rollback in caso
+  di errore; il rollback non garantisce recupero da guasti permanenti del disco.
+  I repository vengono ricaricati senza ricreare player o processo. Picker iOS rimandato.
+- **Personalizza Home**: otto sezioni con ordine/visibilità, pulsanti accessibili su/giù,
+  fino a sei scorciatoie manuali (album/artisti/cartelle/preferiti/playlist personali e intelligenti),
+  ricerca e reset. Chiavi `home.*`; i valori predefiniti restano assenti. Le scelte non disponibili
+  nella libreria visibile vengono conservate e nascoste temporaneamente. Le playlist vuote restano
+  apribili; rinomina, composizione e copertina seguono i repository correnti. Le intelligenti si
+  aggiornano con libreria, cronologia, preferiti e ogni minuto per le condizioni temporali.
+  Identità e ordinamento preesistenti, backup e contesti di ascolto restano compatibili.
+- UI tramite primitive Liquid/Material/Miuix, in chiaro/scuro; nessuna dipendenza nuova.
+  338 test core passati, APK/lint/shared iOS compilati. Probe debug isolato con store
+  privato e audio sintetico: commit/rimappatura/ricarica backup, due decoder durante
+  overlap, pause/resume, seek/stop e continuità sessione/coda. Non usa dati dell’utente.
+  Dettagli UI, selettore file e limiti hardware in
+  `docs/verification/features-audio-backup-home-2026-10-19.md`.
+
+
+## Karaoke parola per parola e card dei testi (2026-10-19)
+
+- `LyricsWord` conserva intervalli UTF-16 e inizio/fine originali dei segmenti Enhanced LRC
+  (parola/sillaba o gruppo secondo la fonte). Offset e ritornelli ripetuti spostano anche i tempi
+  dei segmenti. Tempi decrescenti o oltre la riga successiva tornano al testo per riga; espansioni
+  oltre 20.000 intervalli vengono rifiutate prima di allocare le copie. Ultimo segmento senza
+  fine: evidenziato al suo inizio, senza inventarne una durata. Nessun nuovo provider o analisi vocale.
+- Renderer condiviso: lettura del clock nella fase di disegno, interpolazione limitata fra i
+  campioni del player e maschere sui glifi reali, anche RTL/Unicode. Seek riancora subito;
+  pausa ferma il disegno, Riduci movimento evidenzia l’intera riga. I look forniscono
+  `lyricsPresentation` per ritmo, peso e geometria; testo cantato neutro su fondo dalla copertina.
+- Condividi è nella testata dei testi. Vista modale a tutto schermo, selezione fino a quattro
+  righe/240 punti di codice Unicode, ordine del brano conservato e limite esplicito senza tagli.
+  Anteprima separata; indietro torna alla selezione e Chiudi al player. Il pannello nativo
+  Android sceglie il destinatario, senza inviare automaticamente nulla.
+- La card originale è generata nel codice condiviso a 1080×1350, con copertina, titolo/artista,
+  estratto e marchio Songlass. Stesso bitmap per anteprima e PNG, testo adattato senza clipping;
+  `lyricsCardStyle` in `GlassLook`, Material e Miuix definisce geometria/tipografia proprie.
+  FileProvider Android espone solo `cache/lyric-cards/`, non esportato e con grant temporaneo
+  per il singolo PNG; scrittura atomica e pulizia dei soli file generati vecchi di un giorno.
+- 351 test core e 24 designsystem passati, compilazione Android/lint/shared iOS. Risultati UI,
+  PNG, condivisione e limiti in `docs/verification/karaoke-sharing-2026-10-19.md`.
+  iOS nativo resta rimandato: anteprima condivisa compila, sharer iOS non disponibile.
+
+
+## Playlist in Home e regole avanzate (2026-10-19)
+
+- Editor a condizioni compatte, aggiunta da menu, modifica/annullamento di un criterio per
+  volta e risultato/Salva sempre visibili. Home con panoramica delle scelte, menu sposta/rimuovi,
+  selettore ricercabile dedicato e riordino delle sezioni separato. Miuix usa un menu per il
+  tipo di contenuto (`homeShortcutKindMenu`), Liquid/Material filtri scorrevoli.
+- Ritocco successivo Liquid: modulo inset su fondo neutro, valori a destra, sezioni sobrie,
+  Salva/Applica nella barra superiore fissa e anteprima separata in basso. La rimozione è nella
+  modifica del criterio; preferiti come switch. `GlassLook.compactPlaylistForm` è attivo solo
+  in Liquid; Material e Miuix conservano il builder precedente.
+- Selettore Home con filtri distinti per playlist personali e intelligenti; anche i contesti
+  recenti dei due tipi sono risolti. Scelte manuali prima delle automatiche, massimo sei e
+  deduplicazione per `PlayContext`. Cancellare una playlist ne nasconde la scorciatoia senza
+  riscrivere le preferenze; ripristinare l’identità la rende nuovamente disponibile.
+- Intervalli numerici nel core: anni 1–9999, durata 0–604800 secondi, giorni 1–3650 e
+  limite 1–10000. Formati sconosciuti, lunghezze malformate e numeri invalidi vengono rifiutati.
+- v2 riguarda solo la stringa delle regole: chiavi `smart.*` e formato `.songlass` invariati.
+  Nessuna riscrittura all’apertura. Un APK precedente non legge le regole v2: per un downgrade
+  conservare un backup; usare questa versione per leggere/ripristinare le regole avanzate.
+- Dettagli, verifiche e limiti: `docs/verification/playlist-shortcuts-rules-2026-10-19.md`.
+
+## Rifinitura Liquid da Cassette/Amperfy (2026-10-19)
+
+- Analisi visiva di sei screenshot ufficiali; ricomposizione originale senza codice o asset importati.
+- Home con scorciatoie più leggere e testi più leggibili, margini coerenti; Libreria Liquid
+  a categorie testuali con icona/conteggio, playlist reali prima delle azioni compatte.
+- Dettagli con metadati centrati e Play/Casuale entrambi etichettati; liste con separatori
+  più discreti e titoli multilinea. Colori, comportamento e transizione del player conservati.
+- Hook `contentHorizontalInset`, `sectionTitleBottomPadding`, `libraryCategoriesAsRows` in
+  `GlassLook`, override Material/Miuix ai valori preesistenti. `ShelfItem.isAction` distingue
+  i comandi dalle playlist vuote con icona segnaposto.
+- Fonti, misure e limiti: `docs/design/liquid-cassette-amperfy-2026-10-19.md`.
+
+## Spaziatura e allineamenti (2026-10-19)
+
+- I bordi delle pagine condivise leggono `pageInset` / `GlassLook.contentHorizontalInset`;
+  padding delle celle, gap e rientri gerarchici restano misure distinte. `FilterChips` gestisce
+  il proprio margine orizzontale: i chiamanti aggiungono solo quello verticale.
+- Scaffali dei brani Liquid: il carosello possiede il margine, le righe interne ricevono
+  `LocalGlassRowHorizontalInset = 0.dp`. Chip/segmenti crescono con la line height scalata.
+- La riga formato audio usa tempi con colonne della stessa larghezza misurata e una riga
+  separata se il testo non entra. Seek e transizione del player non cambiano.
+- Le liste normali gestiscono l’inset di stato nel viewport, le copertine full bleed restano
+  sotto le barre. I moduli con footer fisso consumano il padding dello scaffold prima dell’IME.
+- Prove, criteri ed esclusioni: `docs/verification/layout-audit-2026-10-19.md`.
+
+
+## Seconda ottimizzazione Home (2026-10-19)
+
+- `HomeFeed.recentlyAdded`: deduplica per identità titolo/artista degli album e sequenza
+  limitata alle prime dodici card. I singoli conservano l’uguaglianza completa dei metadati.
+- Sei misure native sui 609 brani: output identico, passaggio isolato più rapido;
+  Home completa 1,8462 → 0,9056 ms (mediane delle mediane debug, dato direzionale).
+  Non interpretarlo come miglioramento misurato degli FPS o dell’avvio.
+- Probe debug: `BROWSE_PROBE --ez homePerformance true`, tag `HomePerf`.
+  Nessuna riduzione della qualità grafica/audio o nuova dipendenza; 364 test core passati.
+  Metodo e limiti: `docs/verification/performance-home-2026-10-19.md`.
+
+
+## Ottimizzazione player/navbar/copertine (2026-10-19)
+
+- Presenza dello sheet e destinazione visiva della bolla Liquid sono stati derivati;
+  progresso, ottica e movimento rimangono nelle fasi layout/disegno. Nei carichi misurati:
+  chiusura Square 7–8 → 2 ricomposizioni; navbar 21–29 → 3–4 con stessa destinazione.
+- Rilascio Liquid corretto: decide dalla posizione finale del dito, non dalla molla in ritardo.
+- `MediaStoreArtworkLoader`: mutex per chiave attiva, cache ricontrollata, entrate temporanee
+  rilasciate anche con cancellazione. Quattro richieste alla cover 1024 condividono 4 MiB
+  invece di restituire quattro bitmap (16 MiB); pixel, risoluzioni e cache invariati.
+- Nessun taglio ad audio, shader/blur o animazioni. Il frame time su SwiftShader resta
+  200 ms nel carico misurato: non rivendicare un guadagno di FPS da questi dati.
+- Verifiche native, sei casi dei tre stili chiaro/scuro, APK/lint/shared iOS passati;
+  preferenze originali ripristinate. Corretto inoltre un difetto preesistente della superficie
+  Miuix: tinta composta dopo il blur, eliminando la striscia nitida senza ridurre i 24 dp.
+  Dettagli: `docs/verification/performance-player-navigation-2026-10-19.md`.
+
+
+## Navbar fluida sul telefono reale (2026-10-19)
+
+- Segnalazione: bolla «lagga tantissimo» in Miuix e Liquid sul telefono Xiaomi `YD6DZDFA7DEAFQTG`
+  (Android 16, Mali-G615, 120 Hz). **Causa principale:** durante il trascinamento la bolla restava ferma
+  e saltava al rilascio. Ogni evento touch riavviava `animateTo`, che passa il primo frame a tempo zero;
+  con un evento a ogni frame non avanzava mai (sull'emulatore gli eventi sono più radi).
+- `designsystem/foundation/SpringFollower`: molla che insegue un bersaglio mobile frame per frame, con
+  gli stessi smorzamento/rigidità di prima. Usata per lente e cedimento Miuix, bolla e inclinazione
+  `liquidPress` Liquid; al rilascio le molle di assestamento ripartono con la sua velocità.
+  **Regola:** per seguire il dito non riavviare `animateTo` a ogni evento del puntatore.
+- Lavoro per frame tolto senza ridurre effetti: icona/etichetta delle tab Liquid e Material in scope
+  proprio (`TabPill` 305 → 46 ricomposizioni in 15 s); lenti Haze trasparenti non composte; in Miuix
+  gli `effects` del pannello non leggono più la pressione e il bagliore sotto la lente è uno strato
+  proprio (`NavigationGlow`), così il blur del pannello non si ridisegna a ogni frame.
+- Misure sullo stesso gesto (p50/p99 frame): Liquid 26,8/50,4 → 16,1/28,6 ms (debug) e 14,5/29,9 ms
+  (release); Miuix 13,0/30,6 → 11,9/18,4 ms (debug). Limite residuo: GPU Liquid ≈10 ms p50 con 4–5
+  vetri Haze in movimento, sopra il budget di 8,3 ms a 120 Hz. Verifica video della bolla in entrambi gli
+  stili. Dettagli, tabelle e limiti: `docs/verification/navbar-phone-performance-2026-10-19.md`.
+- Provare la fluidità con la **release** (la debug pesa sul thread UI). Release firmata con la chiave
+  debug, senza toccare `build.gradle.kts`: `assembleRelease` con le proprietà
+  `-Pandroid.injected.signing.*` sul keystore `~/.config/.android/debug.keystore`. Si installa sopra la
+  debug conservando i dati, ma `run-as` non funziona più.
+- Telefono: `adb input` è vietato (`INJECT_EVENTS`), i gesti li fa l'utente; usare sempre `adb -s`.
+  `screenrecord` + ffmpeg (fotogrammi della navbar in griglia) è il modo affidabile per vedere i gesti.
+  Strumenti in `/home/chara/Work/songlass-navbar-perf-2026-10-19/` (`framestats.py`, `atrace_sections.py`).
+  Diagnostica solo debug: `debug/ComposeTraceReceiver` (marker di composizione in atrace, nessuna dipendenza).
+- Non verificati: Material sul telefono, TalkBack, iOS reale. Nessun commit.
+
+
+## Copertine senza lampeggio (2026-10-20)
+
+- `rememberArtworkImage` legge la cache in modo sincrono (`ArtworkImageLoader.cached`) e mostra un
+  sostituto già in memoria (256 della stessa cover o `Artwork.fallbackImageKey`, la cover dell'album
+  per mini player/player via `Track.artwork(library)`) finché la risoluzione richiesta è pronta;
+  il loader Android deriva la 256 dalla 1024 già decodificata; `PrefetchArtwork` prepara la 1024
+  del brano in riproduzione. Niente più segnaposto/tinta generativa al primo frame con cover nota.
+  Seguito: righe dei brani con cover dell'album come riserva (`rememberTrackArtwork`),
+  `PrefetchListArtwork` (righe avanti/3 indietro durante lo scroll) e
+  `Modifier.prefetchArtworkOnPress` (1024 della pagina al tocco, annullata se diventa scroll).
+  Scroll veloce: loader con 5 decodifiche contemporanee, decodifiche avviate mai scartate,
+  bitmap condivisa fra brani con la stessa immagine incorporata; precarico 10–60 righe in base
+  alla velocità, copertine degli album prima. Righe in ritardo nei fling forti ~29% → ~14%.
+  Cache: due LRU (miniature ≤256 px e copertine più grandi, 1/10 dell'heap ciascuna) e taglie
+  256/512/1024 (`ARTWORK_SIZE_BUCKETS`, sempre ≥ la dimensione a schermo): scorrendo la Home le
+  copertine grandi non espellono più le miniature (26 → 0–3 espulsioni nella stessa prova).
+  Verificato sull'emulatore nei tre stili; telefono reale da confermare:
+  `docs/verification/artwork-placeholder-flash-2026-10-20.md`.
+
+
+## Importazione TTML (2026-10-20)
+
+- Testi → Importa file di testo Android accetta anche `.ttml` e `.xml` contenenti TTML,
+  oltre a LRC/TXT; sempre massimo 128 KiB, UTF-8 o UTF-16 con BOM. Parser comune
+  `core/lyrics/TtmlParser.kt`, lettore XML limitato `TtmlXml.kt`, nessuna dipendenza nuova.
+- `p` per righe, `span` annidati per parole/sillabe/gruppi e `br`; intervalli UTF-16
+  sul testo effettivo, namespace, spazi XML/`xml:space`, CDATA ed entità predefinite/numeriche.
+  Tempi originali begin/end/dur, clock/offset/frame/tick; contenitori standard par/seq
+  relativi, dialetto musicale con attributi nel namespace iTunes a coordinate assolute.
+  Sequenze che richiedono una fine ignota vengono rifiutate; niente timing inventato.
+- Stesso modello/renderer dei testi e stesse card nei tre look. Fini note delle righe
+  diventano marcatori di pausa; segmenti senza fine propria/ereditata mantengono endMs null.
+  Chiavi `lyrics.import.*` e backup invariati; XML non valido non sostituisce il testo precedente.
+  DTD, entità personalizzate e risorse esterne escluse; limiti di profondità/nodi/righe/intervalli.
+  Importatore di testi, non renderer TTML completo: styling/layout/animazioni del documento
+  non riprodotti, niente nuova vista multivoce o traduzioni; clock/SMPTE/wallclock non supportati.
+- 63 test mirati dei testi passati (11 nuovi), Android debug/release, lint e shared iOS compilati.
+  Su emulator-5554: selettore TTML UTF-8/XML UTF-16, persistenza dopo riavvio, errore senza
+  sovrascrittura, seek in pausa avanti/indietro, karaoke scuro nei tre stili e anteprima card.
+  37 preferenze originali ripristinate; rimossi solo tre documenti QA creati in Download,
+  nessuna modifica ai file musicali. Nessun provider nuovo, commit o push.
+- APK release di prova, firmato con la chiave debug esistente senza cambiare Gradle:
+  `/home/chara/Work/Songlass-exports/Songlass-2026-10-20-ttml-release.apk`.
+  Debug finale installata sull’emulatore; release verificata per compilazione e firma.
+  iOS reale/selettore nativo e provider TTML ulteriori rimangono aperti.
+  Dettagli: `docs/verification/ttml-import-2026-10-20.md`;
+  artefatti `/home/chara/Work/songlass-ttml-2026-10-20/`.
+
+
+## Ottimizzazione colori delle copertine (2026-10-20)
+
+- `CachedArtworkImage.colors` condivide campioni e calcoli lazy fra tinta pagina,
+  player e scrim. `MediaStoreArtworkLoader.cached` restituisce la voce stabile;
+  i consumatori verificano l’identità esatta della bitmap, incluse le riserve dell’album.
+  Nessuna cache globale di bitmap, nessuna riduzione di risoluzione, effetti o animazioni.
+- Confronto CPU nello stesso APK debug, thread principale, 12 richieste/10 bitmap a 256 px,
+  30 misure alternate dopo riscaldamento: originale mediana 20,064 ms/14,09 MB temporanei,
+  prima analisi condivisa 9,540 ms/3,69 MB; già disponibile 0,373 ms. Sono misure del
+  percorso isolato sull’emulatore, non FPS né una percentuale di velocità dell’intera app.
+  Palette e alpha dello scrim esattamente uguali. I piccoli campioni restano con la voce
+  della cache; nessuna bitmap duplicata. Limite GPU Liquid a 120 Hz ancora aperto.
+- 36 test design system, Android debug/release, lint e shared iOS passati; sei casi player
+  FullBleed nei tre look chiaro/scuro ispezionati. Debug installata sull’emulatore,
+  37 preferenze ripristinate e nessun crash. Telefono reale e iOS runtime non verificati.
+- Release di prova firmata con la chiave di sviluppo già usata:
+  `/home/chara/Work/Songlass-exports/Songlass-2026-10-20-artwork-optimized-release.apk`.
+  Sonda solo debug: BrowseProbe `--ez artworkColorPerformance true`, log `ArtworkColorPerf`.
+  Dettagli/limiti: `docs/verification/performance-artwork-colors-2026-10-20.md`;
+  artefatti `/home/chara/Work/songlass-artwork-analysis-2026-10-20/`.
+
+
+## Navbar Liquid: cattura del ponte (2026-10-20)
+
+- `Navigation.kt/LiquidBridge` mantiene lo slot completo e usa una fascia di cattura
+  orizzontale fissa, con path/bordi traslati e altezza invariata. Se il path supera
+  la fascia più il margine AA, ripiega sull’area intera. Ottica, qualità e molle invariate.
+- Trace emulator-5554: intermedio del ponte 346×232 → 232×232 px (−32,95%), due draw
+  in entrambi i casi dopo riscaldamento: resta il riuso del blur. È la superficie
+  di uno strato, non un risparmio percentuale della GPU/RAM totale della navbar.
+- Tempi frame inconclusivi: originale p50/p99 19,18/26,38 ms, candidato 19,61/28,48 ms.
+  Nessun aumento FPS dimostrato. **Non ripristinare il ritaglio dinamico aderente al path**:
+  forzava 294 draw dello strato contro due. Prototipo scartato, dati conservati.
+- L’utente ha scelto il solo emulatore. Questa prova usava GPU host Intel/Mesa a 60 Hz,
+  non SwiftShader; non sono state cambiate le impostazioni dell’AVD. Il limite
+  Liquid a 120 Hz sul telefono rimane aperto. Player Square aperto e seek in pausa:
+  già zero sezioni Haze in 188 frame, quindi nessun nuovo flag per nascondere la navbar.
+- Confronti Liquid chiaro/scuro, riposo/pressione capsula/Cerca, due cicli player/mini;
+  debug/release, lint e shared iOS passati. 37 preferenze ripristinate byte per byte.
+  Material e Miuix non modificati; release e iOS reale non eseguiti.
+- Release di prova con chiave di sviluppo esistente:
+  `/home/chara/Work/Songlass-exports/Songlass-2026-10-20-navbar-rendering-release.apk`.
+  Dettagli: `docs/verification/navbar-capture-2026-10-20.md`;
+  artefatti `/home/chara/Work/songlass-navbar-rendering-2026-10-20/`.
+
+
+## Ricerca e aggiornamento libreria (2026-10-20)
+
+- `MusicLibrary` precalcola i campi di ricerca e i crediti degli artisti per snapshot,
+  con normalizzazione condivisa delle stringhe ripetute. Campi separati, ordine,
+  duplicati e semantica Unicode identici. Nessuna cache dei risultati per query.
+- `LibraryIndex` centralizza refresh e flusso brani/filtri: costruzione su Default,
+  mutex/deduplica, input ricontrollati prima della pubblicazione. Dati uguali
+  mantengono l'identità dell'indice; `refreshLibrary()` continua ad attendere la
+  libreria pronta. Il collector di processo resta necessario per completare
+  aggiornamenti il cui chiamante UI viene cancellato. MediaStore viene riletto.
+- Confronto alternato nello stesso APK debug, 20 coppie dopo riscaldamento, otto
+  query per gruppo: 609 brani 37,110 → 3,853 ms; 10.000 sintetici 564,870 → 42,327 ms.
+  Risultati esattamente uguali. Sono tempi CPU del percorso isolato, non FPS o una
+  percentuale di velocità di tutta l'app. La navbar non è stata modificata.
+- Una pubblicazione per refresh contro due iniziali; riuso per input identici.
+  I campi normalizzati occupano memoria proporzionale alla libreria: heap residente
+  e overhead di costruzione non isolati. Allocazioni ART molto ridotte ma il
+  contatore globale/quantizzato non fornisce attribuzione esatta al metodo.
+- 385 test core passati (sei nuovi), più controllo mirato dei soli filtri in volo;
+  Android debug/release, lint e shared iOS compilati. Ricerca e risultato vuoto
+  su emulatore nei tre look (Liquid chiaro, Material scuro, Miuix chiaro), filtri,
+  tag e cancellazione del chiamante verificati. Preferenze ripristinate byte per
+  byte. Nessuna nuova dipendenza, modifica audio, commit o push. iOS/telefono e
+  prestazioni release non misurati; limite GPU/navbar ancora aperto.
+- Debug finale installata. Release di prova con chiave di sviluppo esistente:
+  `/home/chara/Work/Songlass-exports/Songlass-2026-10-20-search-optimized-release.apk`.
+  Sonda debug: BrowseProbe `--es searchPerformance real` oppure `large`, log SearchPerf.
+  Dettagli: `docs/verification/search-library-performance-2026-10-20.md`;
+  artefatti `/home/chara/Work/songlass-search-library-2026-10-20/`.
+
+
+## Rifinitura Cerca Miuix (2026-10-20)
+
+- `theme-miuix/.../MiuixSearch.kt`: input di ricerca ufficiale `InputField` e filtri
+  `TabRowWithContour` della 0.9.4 già presente. Campo tonale senza bordo da modulo,
+  icona/testo distanziati, Cancella localizzato da 48 dp; selezione tonale chiara
+  e grassetto. Colonna effettiva da 16 dp, compensando i 5 dp interni del TabRow.
+- Larghezze misurate sulle etichette/peso/font effettivi e altezza adattiva;
+  tab da almeno 48 dp, scorrimento per più categorie e caratteri grandi.
+  Tinta selezionata compositata opaca per la resa del renderer Miuix.
+- InputField conserva la query quando perde focus o si torna alla schermata;
+  collassa solo vuoto e senza focus. Il callback IME Cerca nasconde la tastiera.
+  Primitive condivise Miuix, nessuna condizione nuova nelle schermate o modifica
+  a Liquid/Material, navbar, audio, motore di ricerca o dipendenze.
+- Compilati Android debug/release R8, lint e shared iOS. Verifica mirata su emulatore:
+  chiaro/scuro, campo vuoto/risultati/nessun risultato, filtri/Cancella e ritorno
+  Home → Cerca; italiano al 150%, scorrimento fino ad Artisti. Preferenze, lingua
+  app e scala originali ripristinate. TalkBack/iOS runtime e QA Miuix completa
+  restano aperti; nessuna nuova certificazione di Riduci movimento dei controlli nativi.
+- Debug installata, release di prova con chiave di sviluppo esistente:
+  `/home/chara/Work/Songlass-exports/Songlass-2026-10-20-miuix-search-release.apk`.
+  Dettagli: `docs/verification/miuix-search-2026-10-20.md`;
+  artefatti `/home/chara/Work/songlass-miuix-search-2026-10-20/`.
+  Nessun commit/push.
+
+
+## Provider aggiuntivo di testi con tempi di parola (2026-10-20)
+
+- AMLL TTML Database integrato **su richiesta Android**, come sopra; import e tag hanno sempre priorità.
+  Composizione remota `PreferWordTimedLyricsSource`, matching conservativo condiviso `WordLyricsMatch`.
+  Nessuna nuova dipendenza o modifica alla grafica/audio. LRCLIB resta il fallback esistente.
+- Compatibilità TTML estesa al marker radice esatto `http://music.apple.com/lyric-ttml-internal` con
+  `timing=Word|Line`: secondi senza suffisso, coordinate assolute, traduzioni/romanizzazioni escluse, cori
+  temporizzati conservati. TTML standard relativo e vecchio dialetto iTunes restano invariati.
+- Limiti: copertura parziale del catalogo, matching volutamente rigido, nessuna garanzia di allineamento
+  alla registrazione locale solo dai tag. Vecchi documenti con namespace azzerati nei discendenti e altre
+  estensioni restano non supportati. LRCLIB espone anche un contenitore YAML `lyricsfile`: non usato finché
+  non esiste un parser approvato/endpoint adatto, niente parser YAML improvvisato o dipendenza aggiunta.
+- Evidenze, comandi e limiti aggiornati in `docs/verification/word-lyrics-providers-2026-10-20.md`.
+
+
+### Verifica dell’opzione AMLL (2026-10-20)
+
+- 409 test core passati (sei nuovi); debug Android, lint (0 errori, 17 avvisi preesistenti) e
+  shared iOS compilati. Nessuna nuova dipendenza, commit o push.
+- Nell’emulatore verificati la riga Miuix scura, il cambio a spento e la scrittura della scelta
+  nelle SharedPreferences. Il riavvio e la matrice grafica dei tre stili non sono stati completati:
+  il processo dell’emulatore con `-gpu host` è terminato con SIGSEGV/exit 139, con errori grafici
+  nei log. Questo non dimostra un crash dell’app né identifica la causa del crash dell’emulatore.
+- Debug finale installata. Preferenze originali ripristinate byte per byte e Songlass avviato.
+  L’emulatore è temporaneamente aperto con `-gpu swiftshader -no-snapshot-load -no-snapshot-save`,
+  solo per il ripristino: `config.ini` conserva `hw.gpu.mode=host`. Non usarlo per confronti GPU
+  con le misure precedenti. Nessun file musicale modificato o playback avviato.
+- Evidenze: `/home/chara/Work/songlass-amll-toggle-2026-10-20/` (`task.patch`, log, screenshot
+  Miuix scuro, `restoration.json`). Gli APK esportati prima dell’opzione non la contengono.
+
+
+## Distanza fra azioni e contenuti (2026-10-20)
+
+- `MiuixDetails` ora termina con 16 dp di spazio: la prima riga dei brani evidenziata non
+  tocca Play/Casuale. Liquid (18 dp) e Material (16 dp) avevano già il proprio distacco.
+- La riga titolo/azioni del player condiviso usa un gap di 8 dp, anche fra Preferito e
+  Informazioni; dimensioni e area di tocco dei pulsanti restano invariate nei tre look.
+- Android debug/lint e shared iOS compilati. Controllo visivo Miuix scuro su Reise, Reise:
+  misurati 48 px (16 dp) sotto i pulsanti e 24 px (8 dp) fra le due icone, densità 3.
+  Un brano selezionato e subito messo in pausa per la verifica; preferenze originali
+  ripristinate byte per byte. Nessun file musicale modificato. Non rifatta la matrice
+  grafica completa Liquid/Material/chiaro né iOS runtime. Emulatore ancora sul renderer
+  software temporaneo documentato sopra, nessuna misura di prestazioni.
+- Screenshot/diff/log: `/home/chara/Work/songlass-button-spacing-2026-10-20/`.
+
+
+## Stiramento al bordo in Miuix (2026-10-20)
+
+- Segnalato un grande vuoto tirando molto oltre l’inizio di Home, Libreria e Impostazioni.
+  Con il gesto touch y=700→2600, la traslazione Miuix spostava il contenuto di 914 px
+  (circa 305 dp, densità 3). Il padding a riposo era corretto.
+- Il primo fix sulla sola Home disabilitava l’effetto: superato su chiarimento dell’utente,
+  che vuole conservare il leggero stiramento già presente negli altri stili.
+- `MiuixLayer` ora conserva la `LocalOverscrollFactory` del contesto esterno al tema nativo,
+  come Liquid e Material, invece di ereditare la traslazione Miuix. La Home non ha più
+  `overscrollEffect = null`; resta rimosso il modifier esplicito `overScrollVertical`.
+  Gli elenchi ereditano un solo effetto standard della piattaforma, senza fisica copiata
+  o limiti arbitrari. Indicazione di pressione, vetro, navbar e padding invariati.
+- Verifica Android Miuix scuro: stesso gesto forte in Home, Libreria e Impostazioni,
+  screenshot a dito premuto con stiramento contenuto e senza il grande vuoto; scroll
+  normale e ritorno dalla navigazione funzionanti. La gerarchia UI non misura la
+  deformazione grafica dello stretch: non interpretare coordinate identiche come
+  assenza dell’effetto. Screenshot prima/dopo conservati.
+- Debug Android, lint (0 errori, 17 avvisi preesistenti) e shared iOS compilati; debug
+  installata. Preferenze originali invariate byte per byte, nessuna riproduzione o
+  modifica ai file musicali. Nessun nuovo test automatico per questa modifica visiva.
+  Liquid/Material, modalità chiara e iOS runtime non riprovati in questo controllo.
+  Emulatore sul renderer software temporaneo documentato sopra: nessuna misura GPU.
+- Artefatti finali: `/home/chara/Work/songlass-page-overscroll-2026-10-20/`
+  (`task.patch`, `gradle-platform-stretch.log`, screenshot `before-*`/`after-*`,
+  `verification.json`). Il tentativo non installato di disabilitare gli effetti sulle
+  altre pagine è stato rimosso. Nessuna nuova dipendenza, commit o push.
+- Prova originale Home: `/home/chara/Work/songlass-home-overscroll-2026-10-20/`.
+  Per le gerarchie UI usare destinazioni nuove e verificare l’esito del dump; un primo
+  dump dopo l’installazione non ha prodotto output ed è stato scartato. Non attribuire
+  il problema al bug upstream wheel/click: la prova wheel non lo ha riprodotto.
+
+
+## Rifinitura delle tre navbar e colori di sistema Material (2026-10-20)
+
+- Liquid: riflessi e bordo della lente più fini, tinta meno coprente e ponte con lo stesso
+  blur della capsula. Conservati Cerca separata, ponte, rifrazione, minimizzazione e gesti;
+  la ricetta del materiale del mini player resta separata.
+- Miuix: pannello meno coprente, luce verticale conservata con `remember`, gradiente/bordo
+  della selezione. Nessun nuovo livello di blur; shader e luci/gesti restano disponibili.
+- Material: selezione tonale più distinta e coerente; accento, sfondi, card e controlli
+  seguono la palette Android e non il brano. `platformMaterialColors` usa risorse native,
+  senza rigenerare una palette approssimata dall’accento. Le apparenze chiara/scura
+  continuano a seguire la scelta dell’app; fallback viola su iOS.
+- Debug/lint e shared iOS compilati; confronti Home dei tre stili in chiaro/scuro.
+  Provate due palette, verde e arancio, a processo aperto: l’app cambia senza riavvio,
+  con sfondo coincidente al ruolo nativo. Preferenza di tema e colori iniziali ripristinati.
+- Fonte e limiti: `docs/verification/navbar-polish-system-colors-2026-10-20.md`;
+  artefatti `/home/chara/Work/songlass-navbar-polish-2026-10-20/`.
+  Emulatore software, nessuna conclusione GPU/120 Hz o runtime iOS/Android 13.
+  I tempi/gesti completi restano da certificare: dump UI intermittenti e fotogrammi intermedi
+  nelle sequenze automatizzate; usare le catture `after-*` per il confronto estetico.
+  Nessuna nuova dipendenza, modifica ai file musicali, commit o push.
+
+
+## Rework delle Impostazioni (2026-10-20)
+
+- Panoramica divisa in Personalizzazione, La tua musica e App; otto destinazioni
+  (sette dove AMLL non è supportato), righe e icone coerenti con il look.
+  Aspetto, Riproduzione, Testi e Accessibilità hanno sottopagine dedicate.
+- Aspetto: anteprime radio dei tre stili e della copertina; scelta Sistema/Chiaro/Scuro
+  in controllo segmentato. Normalizzazione: etichette brevi Disattivato/Brano/Album.
+  Testi grandi o schermi stretti passano a card/righe verticali, con descrizioni complete.
+- Agganci GlassLook SettingsPage/PageTitle/PageGroup/Destination/CategoryIcon/PreviewChoice:
+  Liquid usa fondo grigio e gruppi bianchi in chiaro, nero/grigio in scuro, toolbar centrata
+  con Indietro circolare, icone di colori distinti e righe compatte con valori a destra.
+  Intestazioni secondarie e anteprime in un gruppo comune, con selezione sotto l’illustrazione.
+  Riferimenti: screenshot iOS 26 di O2/EE e HIG Lists and tables; link nel report. Nessun
+  asset/codice Apple copiato. Material e Card/righe native Miuix conservano le proprie ricette. Nessuna dipendenza o chiave persistente nuova.
+  Tutti i nove setter e cinque collegamenti esterni precedenti conservati.
+- SettingsPane vive in AppState: EQ → Indietro conserva Riproduzione; una nuova
+  apertura riparte dalla panoramica. Handler interno disattivo con route esterne,
+  player o overlay sopra. Transizioni condivise, Riduci movimento rispettato.
+- Debug Android/lint e shared iOS compilati, debug installata. Verificati i nuovi
+  percorsi, persistenza di copertina/normalizzazione/AMLL e anteprime al 150%.
+- Matrice panoramica/Aspetto dei tre look in chiaro/scuro completata; Liquid nuovamente
+  verificato dopo la rifinitura sui riferimenti Apple, anche al 150%.
+- Durante gli avvii ripetuti nell’emulatore software è comparso un ANR in Home:
+  main attende HardwareRenderer.syncAndDrawFrame, RenderThread attende nel pipe QEMU
+  durante glCreateProgram. Nessuna correzione speculativa o riduzione della grafica.
+  Catture dei tentativi falliti escluse dai confronti; nessuna nuova misura GPU.
+- Preferenze originali ripristinate byte per byte e font 1,0. Nessun file musicale
+  modificato, riproduzione avviata, nuova dipendenza, commit o push.
+- Dettagli/limiti: `docs/verification/settings-redesign-2026-10-20.md`;
+  artefatti `/home/chara/Work/songlass-settings-redesign-2026-10-20/`.
+  TalkBack e iOS runtime non provati.
+
+
+### Rifinitura dedicata Impostazioni Material e Miuix (2026-10-20)
+
+- Material: panoramica in liste segmentate, celle da almeno 72 dp con sottotitolo,
+  gap di 2 dp e angoli esterni più ampi; nessuna riga Liquid nel percorso delle
+  destinazioni. Intestazioni più discrete nel primario di sistema, ripple e colori
+  nativi conservati. Le anteprime usano un indicatore radio con punto, oltre alla tinta.
+- Ultima riga Material separata dalla navbar: spazio sopra le sezioni ridotto a 16 dp;
+  distanza dei target misurata nel file final-state.json.
+- Miuix: Card e BasicComponent nativi, righe compatte senza descrizioni ripetitive,
+  icone con colori distinti e valore corrente a destra (sotto su spazio ridotto/font grandi).
+  Intestazioni secondarie, anteprime con selezione tenue e RadioButton Miuix nativo.
+- Nuovi agganci SettingsDestinationGroup e SettingsSectionTitle in GlassLook; i default
+  delegano al form Liquid esistente. Nessuna modifica a valori, default o persistenza.
+  Nessuna dipendenza aggiunta: Card/BasicComponent/RadioButton sono in miuix-ui già approvato.
+- Riferimenti osservati: schermate Android 16 Material Expressive e Xiaomi HyperOS,
+  documentazione ufficiale M3 Lists e Miuix Card/TabRow. Nessun codice o asset copiato.
+  Non presentare la reference Xiaomi osservata come HyperOS 4: proviene da Xiaomi 15 Pro.
+- Debug/lint e shared iOS compilati; confronti panoramica/Aspetto in chiaro e scuro per
+  entrambi. Anteprime impilate al 150% e ritorno EQ → Riproduzione provati in Miuix.
+  Preferenze correnti ripristinate byte per byte e scala caratteri iniziale ripristinata;
+  debug installata, Impostazioni lasciate visibili nello stile originale.
+- Report aggiornato: docs/verification/settings-redesign-2026-10-20.md;
+  artefatti /home/chara/Work/songlass-settings-material-miuix-2026-10-20/.
+  Emulatore SwiftShader, nessuna misura GPU o nuova prova telefono/iOS/TalkBack.
+  Nessun file musicale modificato, riproduzione avviata, commit o push.
+
+
+## Reference Poweramp e nuova roadmap (2026-10-20)
+
+- Su richiesta dell’utente, studio della build ufficiale Poweramp 1032 nell’emulatore:
+  92 schermate distinte (198 catture totali), player, EQ, libreria e impostazioni avanzate.
+  Galleria, PNG/XML e analisi locali in `references/poweramp/study-2026-10-20/`;
+  mantenuta la regola esistente che esclude `references/` da Git. Vecchie reference conservate.
+  APK e catture ripetute rimangono negli artefatti in `/home/chara/Work/poweramp-ui-study-2026-10-20/`.
+- Analisi testuale nel repository: `docs/research/poweramp-2026-10-20.md`.
+  Nessun codice Poweramp copiato o decompilato, nessun asset importato nella UI di Songlass.
+  Opzioni osservate, non certificazione di qualità audio, bit-perfect o prestazioni reali.
+- `docs/ROADMAP.md` è la nuova roadmap operativa; la precedente è conservata integralmente
+  in `docs/ROADMAP-2026-10-20-before-poweramp.md`, con gli stessi collegamenti relativi.
+- Ordine proposto: ricerca impostazioni → controlli audio precisi → ripresa per traccia/segnalibri
+  → coda temporanea → informazioni audio → opzioni per uscita → libreria/statistiche → release Android.
+  La roadmap distingue funzioni esistenti e verifiche aperte. Il campo crossfade personalizzato
+  è già nel codice; non ricrearlo. iOS reale rimandato; motore USB/DVC/DSD da decidere separatamente.
+- Questa richiesta autorizza documentazione e conservazione delle reference, non l’avvio automatico
+  dei nuovi blocchi. Nessuna nuova dipendenza, commit o push.
+
+
+## Pubblicazione privata e materiale per test (2026-10-20)
+
+- L’utente ha autorizzato commit e push dell’intero stato su `cmdr-chara/Songlass`, privato,
+  usando autore/committer GitHub noreply. Questa autorizzazione riguarda il push corrente;
+  non rende il repository pubblico né autorizza futuri cambi di visibilità.
+- Ha richiesto anche reference e una raccolta musicale utile ai test: `references/` è ora
+  versionata, superando le precedenti note di esclusione; consultare `references/README.md`.
+- `test-media/` contiene nove brani reali rappresentativi e una fixture karaoke sintetica,
+  con LRC, playlist relativa e manifest SHA-256. Audio originale, nessuna ricodifica;
+  niente intera raccolta personale da 13 GB, credenziali, preferenze del telefono o cache.
+- Musica e reference di terzi sono materiale privato di consultazione/test, non asset dell’app
+  o file da distribuire. Per un futuro repository pubblico usare un’esportazione controllata
+  che li escluda, conservando la cronologia di sviluppo nel repository privato.

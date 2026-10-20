@@ -5,6 +5,15 @@ decodificato dal formato `fig-kiwi` (valori esatti, non campionati da immagine).
 Verificare e rispettare la licenza del file Community. Non usare marchi Google/Gemini né il font
 Google Sans Flex senza averne verificato la licenza.
 
+## Palette dell’app (aggiornamento 2026-10-20)
+
+La tavola seguente descrive i token originali di riferimento. Nell’app Android i colori
+semantici seguono ora la palette scelta nelle impostazioni del telefono: ruoli nativi
+`system_*_light/dark` da Android 14, palette tonali native su Android 13. Lo stile del
+vetro e le forme restano Material Glass; il colore globale non deriva più dalla copertina.
+iOS conserva un fallback viola. Dettagli e verifiche in
+[navbar e colori di sistema](../verification/navbar-polish-system-colors-2026-10-20.md).
+
 ## Struttura del file
 
 Una sola pagina con tre frame da 912 px di larghezza:

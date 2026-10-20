@@ -1,62 +1,167 @@
 # Roadmap di Songlass
 
-Aggiornata il 2026-10-18. Le priorità vengono dalle richieste degli utenti raccolte in
-[research/features-2026-10-18.md](research/features-2026-10-18.md) e dalle decisioni in `CLAUDE.md`.
-Ogni blocco si chiude con test nel `core`, verifica sull'emulatore e una nota in `CLAUDE.md`.
+Aggiornata il **20 ottobre 2026**, dopo lo [studio di Poweramp 1032](research/poweramp-2026-10-20.md).
+Questa è la roadmap operativa corrente. La [roadmap precedente](ROADMAP-2026-10-20-before-poweramp.md)
+conserva integralmente lo storico dei blocchi e i relativi report.
 
-## Stato attuale
+L’obiettivo è rendere le funzioni avanzate precise e comprensibili, mantenendo semplice l’uso quotidiano.
+Poweramp è un riferimento funzionale: Songlass mantiene i propri tre linguaggi visivi e il proprio codice.
 
-| Area | Stato |
-|---|---|
-| Progetto Android + iOS (KMP, AGP 9) | ✅ fatto; iOS solo compilato, mai avviato in Xcode |
-| Core con test (libreria, coda, casuale/ripeti, cronologia, Home, cartelle, fissati) | ✅ fatto |
-| Liquid Glass: Home, Libreria, cartelle, album, artisti, ricerca, In riproduzione, testi, Impostazioni | ✅ fatto |
-| Audio reale Android (Media3, notifica, schermata di blocco) | ✅ fatto |
-| Audio reale iOS | ❌ libreria demo e player muto |
-| Rifinitura (animazioni, accessibilità, prestazioni) | 🟡 a buon punto; manca la prova su un dispositivo lento |
-| Material Glass | ✅ fatto (selezionabile in Impostazioni) |
-| Miuix | ❌ |
+## Base già disponibile
 
-## Prossimi blocchi
+Non ripartire da queste funzioni come se mancassero:
 
-### 1. Riproduzione completa ✅ (2026-10-18)
-- [x] **Gapless**: la coda del `core` rispecchiata in una playlist ExoPlayer (oggi un brano alla volta).
-- [x] **ReplayGain** brano/album dai tag (verificare cosa espone Media3), con impostazione.
-- [x] **Timer di spegnimento** e "ferma dopo questo brano".
-- [x] **Cursore del volume** in In riproduzione.
+- Android: riproduzione locale Media3, gapless, ReplayGain, crossfade, timer, volume,
+  notifica, lock screen, Android Auto, widget e comandi cuffie.
+- EQ grafico/parametrico, import e catalogo AutoEQ, profili EQ per uscita.
+- Playlist personali, M3U/M3U8, regole intelligenti avanzate, Home personalizzabile e backup.
+- Filtri della libreria, più artisti, statistiche con grafici e «In questo giorno».
+- Editor tag/copertine Android; testi Enhanced LRC/TTML, AMLL facoltativo nelle impostazioni,
+  fallback LRCLIB e card di condivisione.
+- Liquid Glass, Material Glass con colori del telefono, Miuix; impostazioni organizzate in sottopagine.
+- Crossfade personalizzato in ms già presente nel codice: `0` oppure `250–12000` ms.
+  Salvataggio esatto di `1250`, annullamento, rifiuto di `249`, preset e disattivazione verificati
+  in Miuix sull’emulatore; compilazioni Android/lint/core/shared iOS passate.
+  Il controllo visivo dedicato di quel nuovo campo negli altri due look resta aperto.
+  Evidenze locali: `/home/chara/Work/songlass-crossfade-ms-2026-10-20/`.
 
-### 2. Playlist dell'utente ✅ (2026-10-18)
-- [x] Crea, rinomina, aggiungi dal menu del brano, riordina, elimina.
-- [x] Import/export **M3U/M3U8**.
-- [x] Salvare l'ordinamento delle cartelle.
+«Disponibile» non significa verificato su ogni dispositivo. Le verifiche ancora aperte sono in fondo.
 
-### 3. Equalizzatore ✅ (2026-10-18, Android)
-- [x] EQ grafico a 10 bande con preimpostazioni (`AudioProcessor` di Media3; iOS `AVAudioUnitEQ` nel blocco 4).
-- [x] Parametrico: import dei profili AutoEQ (`ParametricEQ.txt`) per le cuffie.
-- [ ] Da valutare: database AutoEQ incluso nell'app (licenze delle misure e peso da verificare).
+## Ordine di lavoro
 
-### 4. iOS reale (serve un Mac con Xcode 26.4)
-- [ ] Prima esecuzione e verifica di tutto ciò che è condiviso (hook UIKit, barre di sistema).
-- [ ] Import da File/iCloud Drive (selettore documenti, cartella condivisa), lettura dei tag.
-- [ ] Riproduzione con AVFoundation, Now Playing e comandi remoti.
+| Priorità | Blocco | Risultato per l’utente |
+|---|---|---|
+| 1 | Ricerca nelle impostazioni | Trovare subito un controllo senza ricordarne la sottopagina |
+| 2 | Riproduzione: controlli precisi | Millisecondi comodi, transizioni manuali distinte dalle automatiche |
+| 3 | Contenuti lunghi e segnalibri | Riprendere ogni traccia dal punto giusto |
+| 4 | Coda temporanea | Ascoltare aggiunte e poi tornare alla raccolta precedente |
+| 5 | Informazioni audio reali | Capire file, elaborazione e uscita senza indicazioni ingannevoli |
+| 6 | Opzioni audio per uscita | Vedere e gestire chiaramente cosa viene applicato al dispositivo |
+| 7 | Libreria e statistiche configurabili | Più controllo su organizzazione e criteri di ascolto |
+| 8 | Consolidamento Android e pubblicazione | Trasformare le verifiche mirate in una build distribuibile |
 
-### 5. Integrazioni Android (2026-10-18)
-- [x] Android Auto (`MediaLibraryService`), ricerca e "riproduci …" a voce.
-- [x] Widget (RemoteViews, due stili) — piccolo/largo, chiaro/scuro e controlli verificati su emulatore.
-- [x] Gesti del tasto delle cuffie; [x] ripresa al ricollegamento (da verificare su telefono e auto reali).
+La prima implementazione proposta è il **blocco 1**. La creazione di questa roadmap non avvia i blocchi.
+Niente nuova dipendenza o push senza approvazione. iOS reale resta rimandato per scelta dell’utente.
 
-### 6. Libreria avanzata ✅ (2026-10-18)
-- [x] Più artisti per brano (separatori conservativi, tag ARTISTS, indice/ricerca/menu).
-- [x] Escludere cartelle e file brevi (albero espandibile, durata minima, vista condivisa e reversibile).
-- [x] Statistiche tipo "Replay": cronologia con date, periodi e classifiche, grafico interattivo Liquid/Material.
-- [x] "In questo giorno": date complete dei tag e ascolti nello stesso giorno degli anni precedenti. Il solo anno non inventa un anniversario.
+## 1. Ricerca nelle impostazioni
 
-### 7. Identità e pubblicazione
-- [ ] Verifica del nome (EUIPO, WIPO, Play Store, App Store, dominio, package).
-- [ ] Icona definitiva e varianti (chiara/scura/a tema).
-- [ ] Privacy policy (rete usata solo per LRCLIB), schede degli store, build di release firmata.
+- [ ] Indice locale di destinazioni e controlli, con titoli, sinonimi italiani/inglesi e percorso.
+- [ ] Risultati che aprono la pagina corretta, portano al controllo ed evidenziano brevemente il bersaglio.
+- [ ] Valori correnti leggibili; gestire ricerche vuote/senza risultati e disponibilità per piattaforma.
+- [ ] Stato e Indietro prevedibili: tornare ai risultati senza perdere la ricerca.
 
-### 8. Miuix
-- [ ] Terzo stile con `miuix-kmp` (verificare versione e licenza prima di aggiungerlo).
+**Criterio di chiusura:** ricerche come «ms», «crossfade», «cuffie», «testi» e «normalizzazione»
+portano al controllo disponibile nei tre stili; nessuna chiamata di rete o modifica delle preferenze
+quando si cerca o si apre un risultato. Etichette grandi e lettore di schermo mantengono il contesto.
 
-L'ordine dal blocco 4 in poi è flessibile: senza un Mac a disposizione, anticipare i blocchi 5 e 6.
+## 2. Riproduzione: controlli precisi e transizioni
+
+- [ ] Rifinire l’editor ms già implementato: valore e unità sempre chiari, conferma/annullamento,
+  tastiera numerica e verifica dei tre look. Valutare un editor compatto nella pagina o in un foglio,
+  evitando un’altra schermata quasi vuota; seguire l’idioma di ciascun tema.
+- [ ] Distinguere la transizione automatica da quella quando l’utente cambia brano manualmente.
+- [ ] Valutare fade brevi separati per Play/Pausa/Stop e seek, come opzioni avanzate disattivabili.
+- [ ] Mostrare quando una transizione non viene applicata e preservare gapless e Ripeti uno.
+
+**Criterio di chiusura:** valori esatti conservati; default esistenti mantenuti nella migrazione;
+nessun doppio avanzamento della coda, click introdotto, perdita di EQ/ReplayGain o cambio inatteso
+alla pausa/seek. Test mirati del core e dell’overlap, poi ascolto su hardware reale prima di dichiarare
+la qualità audio invariata. Nessuna promessa di durata al singolo ms basata sul solo valore salvato.
+
+## 3. Contenuti lunghi e segnalibri
+
+- [ ] Ripresa persistente per singola traccia, con attivazione esplicita e soglia di durata configurabile.
+- [ ] Salto ±10 secondi contestuale per contenuti lunghi, senza sostituire sempre Avanti/Indietro.
+- [ ] Segnalibri con posizione, titolo facoltativo, rinomina, eliminazione e accesso dalla traccia/libreria.
+- [ ] Includere dati e riconciliazione conservativa nel backup; gestire brani rimossi o reindicizzati.
+
+**Criterio di chiusura:** due tracce conservano punti indipendenti dopo chiusura e riavvio; fine brano,
+seek, ripresa volontaria dall’inizio e file mancanti hanno regole esplicite. Scritture limitate ai momenti
+utili, senza salvare a ogni tick del player. Nessuna modifica ai file audio.
+
+## 4. Coda temporanea con ritorno alla raccolta
+
+- [ ] Separare le aggiunte temporanee dalla sequenza originale di album/cartella/playlist.
+- [ ] Definire inserimento «Riproduci dopo», aggiunta in fondo e inizio dopo il brano corrente.
+- [ ] Consentire il ritorno alla sequenza originale quando la coda temporanea termina.
+- [ ] Rendere visibili origine e ordine; conservare riordino, rimozione e svuotamento comprensibili.
+
+**Criterio di chiusura:** nessuna traccia saltata o ripetuta al rientro; comportamento definito con
+shuffle, ripeti, cambio manuale e raccolta modificata. Stato coerente con ripresa e Android Auto.
+La coda attuale resta utilizzabile durante la migrazione; non basta salvare il solo nome della raccolta.
+
+## 5. Informazioni audio reali
+
+- [ ] Scheda leggibile File → Elaborazione → Uscita, con dettaglio tecnico espandibile.
+- [ ] Riutilizzare formato del file, ReplayGain ed EQ già disponibili; aggiungere solo dati misurabili
+  dell’uscita e delle conversioni effettive che la piattaforma consente di osservare.
+- [ ] Indicare valori ignoti/non esposti; aggiornare la scheda quando cambia l’uscita.
+- [ ] Separare risoluzione della sorgente e formato finale; distinguere opzione richiesta e stato effettivo.
+
+**Criterio di chiusura:** niente etichette «bit-perfect», frequenze, latenza o profondità inventate;
+essuna modifica della riproduzione aprendo la scheda. Cambio uscita provato su telefono, non dedotto
+dall’emulatore. Nessun sondaggio continuo costoso nel percorso di disegno della UI.
+
+## 6. Opzioni audio per uscita
+
+- [ ] Migliorare la gestione dei profili EQ esistenti: dispositivo attivo, associazione, valore manuale
+  di riserva, richiamo automatico ed eliminazione del profilo chiaramente distinti.
+- [ ] Valutare preamplificazione ReplayGain e prevenzione del clipping, con valori brano/album spiegati.
+- [ ] Rendere esplicite le regole di pausa/ripresa per cavo, Bluetooth e USB.
+- [ ] Valutare protezioni per head unit che inviano comandi duplicati o indesiderati al collegamento,
+  solo dopo riproduzione del problema su un dispositivo reale.
+
+**Criterio di chiusura:** migrazione dei profili esistenti senza perdita di curve o fallback;
+nessuna ripresa inattesa e nessun aumento improvviso del volume. Bluetooth, auto e USB da verificare
+sull’hardware pertinente. Non ricreare da zero l’EQ per uscita già implementato.
+
+## 7. Libreria e statistiche configurabili
+
+- [ ] Valutare viste per artista dell’album, compositore e anno usando tag realmente disponibili,
+  con dati mancanti espliciti e senza alterare gli artisti multipli già gestiti.
+- [ ] Navigazione alfabetica e densità di lista/griglia accessibili, se utili sulle librerie grandi.
+- [ ] Regola di conteggio ascolti configurabile, con distinzione tra nuova regola e dati storici.
+- [ ] Opzioni di playlist mirate: duplicati, posizione di inserimento e riferimenti mancanti comprensibili.
+
+**Criterio di chiusura:** stessi filtri e contenuti in Home, ricerca, browse e Auto; nessuna riscrittura
+silenziosa delle statistiche storiche. Verificare librerie piccole/grandi senza peggiorare immagini,
+memoria o risultati della ricerca. Le viste aggiuntive devono avere un’utilità concreta, non essere
+copie di tutte le categorie Poweramp.
+
+## 8. Consolidamento Android e pubblicazione
+
+- [ ] Verificare nuove schermate nei tre stili, chiaro/scuro, testo grande e accessibilità.
+- [ ] Confermare Material sul telefono, copertine e animazioni del player; mantenere blur,
+  rifrazione, ponte e gesti. Nuove ottimizzazioni solo con misure comparabili.
+- [ ] Provare EQ per uscita, ripresa BT/auto, crossfade e Android Auto su hardware reale.
+- [ ] Completare nome, privacy policy, licenze, schede degli store e firma della release.
+  Includere AMLL/LRCLIB e i download AutoEQ nelle informazioni sui dati.
+
+Le verifiche si fanno insieme al blocco modificato; non serve ripetere una suite enorme dopo
+semplici cambi di documentazione. Prima di un commit di codice rimane il controllo richiesto dal progetto:
+
+```bash
+./gradlew -q :core:testAndroidHostTest :androidApp:lintDebug :shared:compileKotlinIosArm64
+```
+
+Una compilazione iOS non è una prova runtime. Il push continua a richiedere approvazione.
+
+## Rimandato / da decidere
+
+- **iOS reale:** import File/iCloud, AVFoundation, comandi remoti, condivisione e verifica su Mac/iPhone.
+  Conservare i confini KMP durante il lavoro Android senza bloccare ogni nuova funzione sul Mac.
+- **Motore audio specializzato:** USB esclusivo, DVC, resampler selezionabili, DSD e percorso bit-perfect.
+  Serve una decisione architetturale separata, prove di supporto/qualità/consumi e consenso a eventuali
+  dipendenze. La presenza di questi controlli in Poweramp non basta a giustificarne l’aggiunta.
+- **Visualizer e sistema di skin esterne:** priorità bassa; Songlass ha già tre temi completi.
+- **Ulteriori fonti testi/estensioni TTML e scrobbling:** valutare utilità, manutenzione e privacy prima
+  di integrare nuovi servizi. Conservare l’opzione AMLL e la precedenza dei testi locali esistenti.
+
+## Reference e tracciabilità
+
+- [Studio Poweramp e inventario](research/poweramp-2026-10-20.md): 92 schermate distinte,
+  build 1032; funzionalità osservate separate da capacità hardware non verificate.
+- Reference locali: `references/poweramp/study-2026-10-20/gallery.html`, PNG/XML originali e due
+  fogli di confronto. Materiale versionato nella sola repo privata per consultazione personale; da escludere dalla futura esportazione pubblica.
+- [Roadmap precedente e report storici](ROADMAP-2026-10-20-before-poweramp.md).
+- [Richieste raccolte](research/features-2026-10-18.md) e decisioni correnti in `../CLAUDE.md`.
