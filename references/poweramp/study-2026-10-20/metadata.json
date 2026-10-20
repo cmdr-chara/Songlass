@@ -1,0 +1,17 @@
+{
+  "package": "com.maxmpz.audioplayer",
+  "version_name": "build-1032-uni",
+  "version_code": 1032009,
+  "apk_url": "https://powerampapp.com/downloads/Poweramp-v3-build-last-uni.apk",
+  "sha256": "908a3ab317f8cfde9457b87f1528b0890b2335e0ce479677dabf2838790a6457",
+  "device_serial": "emulator-5554",
+  "api": "37",
+  "font_scale": "1.0",
+  "player_paused_at_end": true,
+  "musical_files_modified": false,
+  "purchases": false,
+  "songlass_original_preferences_restored": true,
+  "curated_screenshots": 92,
+  "raw_screenshots": 198,
+  "curated_images_verified": true
+}
