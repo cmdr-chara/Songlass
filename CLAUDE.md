@@ -1481,3 +1481,33 @@ Roadmap aggiornata con lo stato e i prossimi blocchi: **[docs/ROADMAP.md](docs/R
 - Musica e reference di terzi sono materiale privato di consultazione/test, non asset dell’app
   o file da distribuire. Per un futuro repository pubblico usare un’esportazione controllata
   che li escluda, conservando la cronologia di sviluppo nel repository privato.
+
+## Ricerca nelle impostazioni (2026-10-20)
+
+- Implementato il blocco 1 della roadmap su richiesta di proseguire: indice locale nel core
+  con 19 bersagli stabili, titoli/percorso localizzati e sinonimi italiani/inglesi. Ranking,
+  accenti, query a più parole, unità `ms` e disponibilità AMLL sono coperti da test.
+- Il risultato apre la pagina proprietaria, scorre al controllo preciso e lo evidenzia per
+  2,5 secondi senza attivarlo. Valori letti dallo stato corrente. Nessuna rete, nuovo provider,
+  modifica delle preferenze o riproduzione avviata dalla ricerca/rivelazione.
+- Query e posizione dei risultati vivono in AppState; Indietro le conserva anche da EQ,
+  libreria, Home, backup e informazioni. Le richieste interrotte vengono eliminate per non
+  ripetere vecchi scorrimenti. Il percorso normale dell’editor crossfade resta invariato;
+  quando aperto da `ms`, Salva/Indietro tornano ai risultati.
+- Nuovo hook GlassLook per i risultati: Liquid, Material e Miuix conservano i propri componenti
+  e mostrano titolo, breadcrumb e valore senza troncamenti imposti. Riduci movimento applicato
+  allo scorrimento, bersagli grandi allineati all’inizio, annuncio semantico localizzato.
+- Reference principali: impostazioni e crossfade dello studio Poweramp 1032, note ufficiali
+  sulla ricerca e Apple HIG per ricerca/scorrimento. Nessun asset Poweramp usato nell’app.
+- Gate finale passato: 420 test core (11 nuovi), lint Android senza errori, compilazione shared
+  iOS Arm64 realmente eseguita e APK debug compilato. Lint conserva 17 avvisi in file non modificati.
+  Nessuna nuova dipendenza. iOS reale, lettori di schermo e hardware audio non sono certificati
+  da questi controlli; dettagli e prove UI nel
+  [report](docs/verification/settings-search-2026-10-20.md).
+- Tentativo UI su AVD API 34 senza KVM: APK installato e Home mostrata, ma timeout di sistema,
+  System UI e PlaybackService di Songlass hanno impedito verifiche attendibili. Ricerca, Indietro,
+  evidenziazione e aspetto nei tre temi restano da provare; non dedurre correttezza runtime dalle
+  compilazioni. La causa dell’ANR non è stabilita dal log disponibile. Proposta in bozza.
+- Prossimo blocco funzionale: rifinitura editor ms e transizioni manuali/automatiche distinte,
+  senza ricreare crossfade, EQ, profili per uscita o ReplayGain già esistenti.
+

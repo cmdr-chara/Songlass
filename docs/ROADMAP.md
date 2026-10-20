@@ -40,19 +40,27 @@ Non ripartire da queste funzioni come se mancassero:
 | 7 | Libreria e statistiche configurabili | Più controllo su organizzazione e criteri di ascolto |
 | 8 | Consolidamento Android e pubblicazione | Trasformare le verifiche mirate in una build distribuibile |
 
-La prima implementazione proposta è il **blocco 1**. La creazione di questa roadmap non avvia i blocchi.
+Il **blocco 1 è implementato**; verifiche e limiti sono nel
+[report della ricerca impostazioni](verification/settings-search-2026-10-20.md).
+Il prossimo blocco funzionale è il **2**, senza ricreare l’editor ms già presente.
 Niente nuova dipendenza o push senza approvazione. iOS reale resta rimandato per scelta dell’utente.
 
 ## 1. Ricerca nelle impostazioni
 
-- [ ] Indice locale di destinazioni e controlli, con titoli, sinonimi italiani/inglesi e percorso.
-- [ ] Risultati che aprono la pagina corretta, portano al controllo ed evidenziano brevemente il bersaglio.
-- [ ] Valori correnti leggibili; gestire ricerche vuote/senza risultati e disponibilità per piattaforma.
-- [ ] Stato e Indietro prevedibili: tornare ai risultati senza perdere la ricerca.
+**Stato:** implementato e compilato; validazione UI ancora aperta. Il tentativo su AVD senza
+accelerazione ha incontrato timeout di sistema e dell’app prima di poter verificare la ricerca.
+
+- [x] Indice locale di 19 destinazioni e controlli, con titoli, sinonimi italiani/inglesi e percorso.
+- [x] Risultati che aprono la pagina corretta, portano al controllo ed evidenziano brevemente il bersaglio.
+- [x] Valori correnti leggibili; gestire ricerche vuote/senza risultati e disponibilità AMLL per piattaforma.
+- [x] Stato e Indietro prevedibili: tornare ai risultati senza perdere ricerca e posizione della lista.
 
 **Criterio di chiusura:** ricerche come «ms», «crossfade», «cuffie», «testi» e «normalizzazione»
 portano al controllo disponibile nei tre stili; nessuna chiamata di rete o modifica delle preferenze
 quando si cerca o si apre un risultato. Etichette grandi e lettore di schermo mantengono il contesto.
+
+Le prove native nei tre stili, con testo grande e lettori di schermo, restano necessarie per chiudere
+il blocco. Il report contiene la checklist e il limite osservato durante il tentativo di verifica.
 
 ## 2. Riproduzione: controlli precisi e transizioni
 
@@ -165,3 +173,4 @@ Una compilazione iOS non è una prova runtime. Il push continua a richiedere app
   fogli di confronto. Materiale versionato nella sola repo privata per consultazione personale; da escludere dalla futura esportazione pubblica.
 - [Roadmap precedente e report storici](ROADMAP-2026-10-20-before-poweramp.md).
 - [Richieste raccolte](research/features-2026-10-18.md) e decisioni correnti in `../CLAUDE.md`.
+
