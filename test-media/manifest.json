@@ -1,0 +1,135 @@
+{
+  "private_test_collection": true,
+  "audio_reencoded": false,
+  "files": [
+    {
+      "path": "music/Soundtracks/Dissension - itsaleccio.flac",
+      "bytes": 33899471,
+      "sha256": "b77d6938532d369614158e600bc170523db7520b3867e97aee0c57247c922a18",
+      "purpose": "Dark cover, artwork contrast and full-bleed fade",
+      "codec": "flac",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_seconds": 290.706259,
+      "embedded_artwork": true
+    },
+    {
+      "path": "music/Soundtracks/JoJo Parts 1-5/Part 1 - Phantom Blood/OST - [Future]/02-01 - Heartbeat.flac",
+      "bytes": 21686408,
+      "sha256": "9bfea4045f2bf9000809198c6024274d41c21ce6514085555a5fab757507f512",
+      "purpose": "Colorful cover, player transitions and metadata",
+      "codec": "flac",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_seconds": 171.426667,
+      "embedded_artwork": true
+    },
+    {
+      "path": "music/Soundtracks/JoJo Parts 1-5/Part 1 - Phantom Blood/OST - [Destiny]/01-23 - A Duo of Courage.flac",
+      "bytes": 18024813,
+      "sha256": "ef13633ce12d19cc75addcae3459376d9fdcd11ae19d4c419aff3dc06758547e",
+      "purpose": "Square/full-bleed artwork regression",
+      "codec": "flac",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_seconds": 156.186667,
+      "embedded_artwork": true
+    },
+    {
+      "path": "music/Chill/Safe And Sound - Capital Cities.flac",
+      "bytes": 26712974,
+      "sha256": "e38d03fe4840e6a4f11d05c2aee7cddbbd7534537b2c7301722a20b7a300a5ab",
+      "purpose": "Enhanced LRC word timings and lyric sharing",
+      "codec": "flac",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_seconds": 193.426667,
+      "embedded_artwork": true
+    },
+    {
+      "path": "music/Chill/Safe And Sound - Capital Cities.lrc",
+      "bytes": 4358,
+      "sha256": "064d1580000c48ee9698bbd2ff6d228a86916f13eecd5106580f9d92137c2a69",
+      "purpose": "Local synchronized lyrics matching the audio"
+    },
+    {
+      "path": "music/Rock & Metal/The Man Who Sold The World - Live - Nirvana.flac",
+      "bytes": 29304686,
+      "sha256": "47c3004a3043a531f20760c1904bd2fae39b905f0c873ea1cd52c9eab9f393a0",
+      "purpose": "Line-synced LRC and long track names",
+      "codec": "flac",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_seconds": 260.946667,
+      "embedded_artwork": true
+    },
+    {
+      "path": "music/Rock & Metal/The Man Who Sold The World - Live - Nirvana.lrc",
+      "bytes": 1419,
+      "sha256": "97afba46167e01a4bda7d3c37367b3fb74f96d3f8c7d2b89cee3bfe07a4d3b47",
+      "purpose": "Local synchronized lyrics matching the audio"
+    },
+    {
+      "path": "music/Pop & Electronic/Bad Weekend - Krubb Wenkroist.m4a",
+      "bytes": 3222100,
+      "sha256": "6d13c5249b43d53f6eba7603dfadfa54d6a34476e3801c9106d5960b694655a9",
+      "purpose": "AAC/M4A playback and embedded tags",
+      "codec": "aac",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_seconds": 159.471746,
+      "embedded_artwork": false
+    },
+    {
+      "path": "music/Pop & Electronic/Bad Weekend - Krubb Wenkroist.lrc",
+      "bytes": 40,
+      "sha256": "c054e17952ed10313773f942bb9d803fadf0905c6441e5a034df300083aa05eb",
+      "purpose": "Local synchronized lyrics matching the audio"
+    },
+    {
+      "path": "music/Soundtracks/JoJo Parts 1-5/Part 5 - Golden Wind/OST - Vol. 1 Overture/01-17 - Proiettile ~Bullet.opus",
+      "bytes": 2492620,
+      "sha256": "99f57b7ca47848d90ebd6dc710d5bd5a5365ffc07bd39f805109d538a2ff8f30",
+      "purpose": "Opus playback and punctuation in paths",
+      "codec": "opus",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_seconds": 139.4605,
+      "embedded_artwork": true
+    },
+    {
+      "path": "music/Soundtracks/JoJo Parts 1-5/Part 3 - Stardust Crusaders/OST - [World]/03-09 - Piece of Stradust.flac",
+      "bytes": 1669221,
+      "sha256": "6cc91c5e1f76a2652eccef6f59d1c88e65a6966ab4d3166f2b16f938df65675c",
+      "purpose": "Short track and same-album sequence",
+      "codec": "flac",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_seconds": 38.173333,
+      "embedded_artwork": true
+    },
+    {
+      "path": "music/Soundtracks/JoJo Parts 1-5/Part 3 - Stardust Crusaders/OST - [World]/03-10 - Strategy.flac",
+      "bytes": 10675597,
+      "sha256": "335c58060417f2c424a92db8b64ea81ad562272b6eadd6d7047c1f2c1ac0a969",
+      "purpose": "Adjacent album track for queue and transition checks",
+      "codec": "flac",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_seconds": 130.186667,
+      "embedded_artwork": true
+    },
+    {
+      "path": "synthetic/SonglassKaraokeQA.flac",
+      "bytes": 2203936,
+      "sha256": "1a1e16df53af6c5978fef3eaa872917abf5c319a0169b7235e840644f3e01632",
+      "purpose": "Synthetic multilingual karaoke timing fixture; no music service required"
+    },
+    {
+      "path": "synthetic/SonglassKaraokeQA.lrc",
+      "bytes": 396,
+      "sha256": "6cc639d83f14d2707674ac814d0f33c3da55461f82f12200a1e9906f1c2c0d20",
+      "purpose": "Enhanced LRC fixture for the synthetic karaoke audio"
+    }
+  ]
+}
