@@ -12,6 +12,8 @@ still requires a Mac and remains on the roadmap. A successful shared iOS compila
   Coding agents should read this before changing code.
 - [Current roadmap](docs/ROADMAP.md): existing features, next work and acceptance criteria.
 - [Poweramp research](docs/research/poweramp-2026-10-20.md): observed features and UI references.
+- [Settings search implementation and checks](docs/verification/settings-search-2026-10-20.md):
+  bilingual search, focused navigation and verification of roadmap block 1.
 - [Private references](references/README.md): source notes and local screenshot galleries.
 - [Test music](test-media/README.md): small representative collection, local lyrics and emulator instructions.
 
@@ -45,3 +47,4 @@ They retain their original rights and are not redistributable Songlass assets. T
 resources and must not be bundled into release artifacts or copied into a future public repository.
 Before publishing publicly, prepare an inspected export and review both content and history.
 Local caches, generated build output, signing credentials and the full personal music library are excluded.
+
