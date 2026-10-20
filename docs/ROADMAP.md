@@ -42,15 +42,22 @@ Non ripartire da queste funzioni come se mancassero:
 
 Il **blocco 1 è implementato**; verifiche e limiti sono nel
 [report della ricerca impostazioni](verification/settings-search-2026-10-20.md).
-Il prossimo blocco funzionale è il **2**, senza ricreare l’editor ms già presente.
-Niente nuova dipendenza o push senza approvazione. iOS reale resta rimandato per scelta dell’utente.
+Il **blocco 2 è implementato** nelle parti descritte sotto; verifiche e limiti sono nel
+[report dei controlli e delle transizioni](verification/playback-transitions-2026-10-20.md).
+Il prossimo blocco funzionale è il **3**. La QA nativa ancora aperta dei blocchi 1–2 resta tracciata
+separatamente e non è dichiarata superata dalle compilazioni.
+Nuove dipendenze richiedono conferma. Per questa continuazione l’utente ha autorizzato commit e push
+diretti su `main` della repository privata, con autore e committer GitHub noreply, dopo controlli
+e revisione del diff. Nessun force-push, riscrittura della cronologia o cambio di visibilità.
+iOS reale resta rimandato per scelta dell’utente.
 
 ## 1. Ricerca nelle impostazioni
 
 **Stato:** implementato e compilato; validazione UI ancora aperta. Il tentativo su AVD senza
 accelerazione ha incontrato timeout di sistema e dell’app prima di poter verificare la ricerca.
 
-- [x] Indice locale di 19 destinazioni e controlli, con titoli, sinonimi italiani/inglesi e percorso.
+- [x] Indice locale di 20 destinazioni e controlli, con titoli, sinonimi italiani/inglesi e percorso
+  (19 nel blocco iniziale, più la transizione manuale nel blocco 2).
 - [x] Risultati che aprono la pagina corretta, portano al controllo ed evidenziano brevemente il bersaglio.
 - [x] Valori correnti leggibili; gestire ricerche vuote/senza risultati e disponibilità AMLL per piattaforma.
 - [x] Stato e Indietro prevedibili: tornare ai risultati senza perdere ricerca e posizione della lista.
@@ -64,12 +71,26 @@ il blocco. Il report contiene la checklist e il limite osservato durante il tent
 
 ## 2. Riproduzione: controlli precisi e transizioni
 
-- [ ] Rifinire l’editor ms già implementato: valore e unità sempre chiari, conferma/annullamento,
-  tastiera numerica e verifica dei tre look. Valutare un editor compatto nella pagina o in un foglio,
-  evitando un’altra schermata quasi vuota; seguire l’idioma di ciascun tema.
-- [ ] Distinguere la transizione automatica da quella quando l’utente cambia brano manualmente.
-- [ ] Valutare fade brevi separati per Play/Pausa/Stop e seek, come opzioni avanzate disattivabili.
-- [ ] Mostrare quando una transizione non viene applicata e preservare gapless e Ripeti uno.
+**Stato:** implementato; 438 test core passati, lint Android senza errori, shared iOS Arm64
+e APK debug compilati. Dettagli e limiti nel
+[report dedicato](verification/playback-transitions-2026-10-20.md). La chiusura completa richiede
+ancora verifica UI nativa e ascolto su hardware reale.
+
+- [x] Editor compatto nella pagina Riproduzione, con valore/unità espliciti, tastiera numerica,
+  Salva/Annulla e preset che modificano soltanto la bozza. Riutilizza i campi dei tre look.
+  Accetta esattamente `0` oppure `250–12000` ms; Indietro annulla prima di lasciare la pagina.
+- [x] Transizione automatica distinta dal cambio manuale (Avanti/Indietro, coda e raccolta).
+  Durata manuale indipendente, disattivata per default; vecchio valore automatico e backup v1 conservati.
+- [x] Valutati i fade brevi separati per Play/Pausa/Stop e seek: rinviati. Richiedono una politica
+  dedicata per cancellazioni e focus; le pause di sistema restano immediate, senza nuovi interruttori.
+- [x] Esito dell’ultimo tentativo e motivi di esclusione leggibili. Il piano applicato non viene
+  presentato come durata acustica misurata. Conservati i percorsi gapless e Ripeti uno.
+- [x] Generazioni degli eventi per ignorare fine/avanzamento obsoleti dopo un comando manuale;
+  nessun secondo avanzamento emesso dal cambio manuale. Al massimo due voci, preparazione entrante
+  ferma fino all’avvio, durata in corso stabile e timeout/cancellazione della preparazione.
+- [ ] Verifica UI nativa nei tre look, chiaro/scuro, tastiera, testo grande e lettori di schermo.
+- [ ] Verifica dell’overlap nativo e ascolto su hardware reale, inclusi focus, comandi esterni,
+  pause/seek/skip rapidi, EQ/ReplayGain, uscite Bluetooth/USB e assenza di click introdotti.
 
 **Criterio di chiusura:** valori esatti conservati; default esistenti mantenuti nella migrazione;
 nessun doppio avanzamento della coda, click introdotto, perdita di EQ/ReplayGain o cambio inatteso
@@ -152,7 +173,8 @@ semplici cambi di documentazione. Prima di un commit di codice rimane il control
 ./gradlew -q :core:testAndroidHostTest :androidApp:lintDebug :shared:compileKotlinIosArm64
 ```
 
-Una compilazione iOS non è una prova runtime. Il push continua a richiedere approvazione.
+Una compilazione iOS non è una prova runtime. Per il lavoro corrente vale l’autorizzazione
+al push su `main` indicata sopra; non equivale a una release pubblica o a una verifica su hardware.
 
 ## Rimandato / da decidere
 

@@ -3,6 +3,10 @@
 Implementazione del blocco 1 della [roadmap corrente](../ROADMAP.md), a partire da
 `a8318a446a3bb55e84257131d55d3c786091b2dc`.
 
+Nota di aggiornamento: il blocco 1 è stato poi integrato con la PR #1. Le descrizioni
+dell’editor e dello stato di bozza qui sotto sono storiche; l’ultima sezione documenta
+i cambiamenti del blocco 2 e rimanda alle verifiche correnti. La QA nativa resta aperta.
+
 ## Perché questo blocco
 
 Songlass possiede già ReplayGain, EQ e AutoEQ, profili per uscita, crossfade personalizzato,
@@ -160,3 +164,24 @@ questi controlli su un emulatore accelerato o un dispositivo:
 - Il prossimo blocco rimane la rifinitura dei controlli in ms e la separazione delle transizioni
   automatiche/manuali. Ripresa per traccia, segnalibri, coda temporanea e informazioni audio
   restano nei rispettivi blocchi, senza ricreare EQ, AutoEQ o ReplayGain già implementati.
+
+## Aggiornamento dopo il blocco 2 (20 ottobre 2026)
+
+Il blocco iniziale è stato integrato in `main` con la PR #1, commit
+`a795b8bdb55ff17370a9e519e0ee032cceca5604`. Gli esiti e i timeout riportati sopra
+restano evidenze di quella versione, non verifiche della nuova UI.
+
+Il blocco 2 porta l’indice a **20 bersagli** aggiungendo la transizione manuale. Entrambi
+i valori crossfade compaiono nei risultati e aprono un editor nella pagina Riproduzione;
+la vecchia sottopagina dedicata è stata rimossa. La bozza vive nella sessione di navigazione,
+anche se l’elemento esce dalla lista composta. Salva/Annulla chiudono l’editor; Indietro
+prima scarta la bozza e poi ritorna ai risultati conservati. Una richiesta già consumata
+non riapre l’editor dopo la chiusura. Ricerca e preset non persistono alcun valore.
+
+I target crossfade sono esclusi dalla ricerca quando il player non li supporta; la demo iOS
+mostra i valori non modificabili con una spiegazione. I controlli dei tre look restano condivisi
+tramite le rispettive primitive. La revisione statica indipendente di questa integrazione
+non ha individuato difetti; non sostituisce le prove native ancora aperte della checklist.
+
+Verifiche correnti, prove audio e limiti: [report del blocco 2](playback-transitions-2026-10-20.md).
+Il prossimo blocco funzionale è ora ripresa per traccia e segnalibri.

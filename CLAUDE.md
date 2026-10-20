@@ -1511,3 +1511,49 @@ Roadmap aggiornata con lo stato e i prossimi blocchi: **[docs/ROADMAP.md](docs/R
 - Prossimo blocco funzionale: rifinitura editor ms e transizioni manuali/automatiche distinte,
   senza ricreare crossfade, EQ, profili per uscita o ReplayGain già esistenti.
 
+
+## Controlli precisi e transizioni (2026-10-20)
+
+- Proseguito il blocco 2 dopo avere confrontato il codice con `main` `a795b8b` (PR #1 già
+  integrata). Non ricreati ricerca, editor numerico, overlap a due voci, EQ o ReplayGain.
+  Reference Poweramp 1032, soprattutto schermate crossfade 43-01/43-02; consultate HIG
+  campi di testo/fogli. Nessun codice o asset copiato e nessuna dipendenza aggiunta.
+- I campi ms sono ora nella pagina Riproduzione, con unità esplicita, Salva/Annulla e preset
+  che modificano solo la bozza. Validazione esatta `0` oppure `250–12000`, senza arrotondare.
+  Riutilizzate le primitive Liquid Glass, Material Glass e Miuix, senza nuovi rami di tema.
+- Ricerca estesa a 20 bersagli. La bozza vive nella sessione fuori dall’elemento lazy;
+  Indietro annulla prima di tornare ai risultati, conservando query e scroll. Richieste di
+  apertura consumate una volta. Le piattaforme senza supporto escludono i target crossfade
+  dalla ricerca e mostrano valori non modificabili con una spiegazione.
+- `settings.crossfade_duration_ms` mantiene il comportamento automatico esistente.
+  Nuova `settings.manual_crossfade_duration_ms`, default 0 indipendente e senza scritture
+  di migrazione; compresa nel backup v1 già esistente. Ripristinare un vecchio backup
+  conserva il suo automatico e ripristina manuale disattivato.
+- `AudioPlayer.transitionTo` separa i cambi volontari dai load tecnici. Android prepara
+  il brano entrante fermo, poi avvia il piano manuale con due sole voci. Lo stato della
+  sessione conserva l’intento durante la preparazione, con timeout e cancellazioni.
+  Solo manuale non alloca anticipatamente il secondo decoder né aggiunge polling inattivo.
+  Il piano in corso resta stabile se cambia l’impostazione; EQ/RG restano per voce.
+- Un comando manuale muove già la coda e non emette `AdvancedToNext`. La generazione
+  degli eventi scarta fine/avanzamento rimasti nel buffer prima di un load/stop esplicito.
+  Sono mantenuti i percorsi automatici gapless e Ripeti uno. L’esito dell’ultimo tentativo
+  indica tipo, richiesta, piano applicato o motivo di esclusione, senza inventare misure
+  temporali del decoder. Durante la preparazione resta visibile l’esito precedente.
+- Valutati e rinviati i fade separati di Play/Pausa/Stop/seek: richiedono ordinamento e
+  cancellazione dedicati e prove audio reali; le pause di focus/scollegamento restano immediate.
+- Gate integrato passato: 438 test core in 55 suite (18 aggiunti), 0 fallimenti/errori/saltati;
+  lint Android con 0 errori e 17 avvisi preesistenti, shared iOS Arm64 realmente compilato
+  e APK debug. La revisione audio ha individuato e corretto la ripresa anticipata dopo
+  perdita temporanea di focus durante la preparazione; ora richiede Play esplicito.
+  Esiti dei probe e limiti runtime nel
+  [report del blocco 2](docs/verification/playback-transitions-2026-10-20.md). La verifica UI
+  dei nuovi editor nei tre look, accessibilità, ascolto e hardware audio restano distinte
+  dalla compilazione. Sull’AVD senza KVM la build finale è installata, ma il probe focus
+  non restituisce PASS/FAIL prima dell’ANR di PlaybackService e della chiusura del processo;
+  ANR anche di servizi Android. Probe automatico/manuale non eseguiti; nessuna prova audio
+  nativa dichiarata superata e causa precisa non dimostrata. iOS mantiene la demo silenziosa;
+  compilare shared non convalida iOS runtime.
+- Per questa continuazione l’utente autorizza commit e push diretti su `main` privato, con
+  autore e committer GitHub noreply dopo controlli e diff. Nessun force-push, riscrittura
+  della cronologia o cambio di visibilità. Prossimo blocco funzionale: ripresa per traccia
+  e segnalibri; conservare nella roadmap la QA aperta dei blocchi precedenti.
