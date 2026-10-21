@@ -70,6 +70,7 @@ varianti sono raggruppate qui per flusso; tutti i percorsi restano soggetti alla
 | A2-STATS-TIME | Cambio periodo/mezzanotte usava l'ora della vecchia apertura | Resume/periodo/confine calendario, niente tick frequente; native aperto |
 | A2-PLAYLIST-ALLOC | Una mappa dell'intera libreria per ogni playlist visualizzata | Indice unico; lookup 50k da 2.525.760 a 1.464,64 byte/op nel medesimo probe |
 | A2-EQ-IMPORT | Regex ambigua su whitespace e parsing sul thread UI; applicazione senza review della destinazione | Parser sequenziale limitato, preparazione worker e conferma con revisione; gate 836 e replay comparabile |
+| A2-BACKUP-PICKER | Callback di vecchio selettore poteva leggere il nuovo archivio o eliminare un documento senza payload | UUID/one-shot per richiesta, invalidazione owner e recupero esplicito; gate 836, prove provider aperte |
 
 ## Verifiche native ancora necessarie
 
@@ -168,3 +169,12 @@ Preparazione su worker e review esplicita non cambiano l'audio prima della confe
 obsolete sono rifiutate. Il medesimo harness sul core compilato ha ripetuto cinque input invalidi,
 con identici risultati; tempi e limiti statistici nel report. Integrità ZIP/DEX/classi richieste e
 firma dell'APK verificati separatamente. Non è una prova di esecuzione, frame time o qualità audio.
+
+### Incremento 10 — proprietà delle richieste di export backup
+
+[Report di lifecycle, recupero e integrazione](backup-picker-audit-2026-10-21.md).
+836 core +36 design system, lint 0/19, iOS/debug. L'helper one-shot è condiviso con M3U e conserva
+esattamente i quattro test esistenti; rinomina e gate verificati. Una risposta tardiva non può
+scrivere un archivio nuovo nella vecchia destinazione; le scritture già accettate mantengono il
+proprio contenuto anche se la schermata viene chiusa. Review indipendente e controllo strutturale
+APK completati; callback Android, errori provider e ricreazione restano verifiche native aperte.

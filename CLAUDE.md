@@ -1820,3 +1820,11 @@ Roadmap aggiornata con lo stato e i prossimi blocchi: **[docs/ROADMAP.md](docs/R
   design system**, lint 0/19, iOS/debug; 24 nuovi test e replay del medesimo harness JVM eseguiti.
   APK con 23 DEX consecutivi, classi richieste e firma verificati. Report
   `docs/verification/equalizer-import-2026-10-21.md`; dialoghi, SAF e audio reali ancora aperti.
+
+- Decimo incremento AUDIT2: export backup con UUID e archivio one-shot per richiesta;
+  `DocumentExportRequest` condiviso con M3U sostituisce il nome specifico precedente.
+  Disposal invalida solo payload non acquisiti; una scrittura accettata termina su IO e
+  notifica soltanto il proprio owner attivo. Stato salvato solo token, recovery esplicito;
+  nessuna garanzia contro process death. Quattro test trasferiti senza cambiare asserzioni.
+  Gate **836 core +36 design system**, lint 0/19, iOS/debug e integrità APK passati. Report
+  `docs/verification/backup-picker-audit-2026-10-21.md`; registry/SAF nativi restano aperti.
