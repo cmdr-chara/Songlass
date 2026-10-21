@@ -49,8 +49,10 @@ lint Android senza errori (17 warning), shared iOS Arm64 e APK debug compilati.
 La QA nativa resta distinta e aperta: vedi [report](verification/track-resume-bookmarks-2026-10-21.md).
 Il **blocco 4 è implementato e verificato nel core**: 516 test passati, lint senza errori,
 shared iOS Arm64 e APK debug compilati. Il [report](verification/temporary-queue-2026-10-21.md)
-separa i contratti automatici dalla QA nativa bloccata. Prossimi incrementi: informazioni audio,
-opzioni per uscita e libreria; poi consolidamento e audit complessivo obbligatorio.
+separa i contratti automatici dalla QA nativa bloccata. I **blocchi 5–6 sono implementati nelle parti verificabili senza hardware**: 553 test,
+lo stesso gate completo e APK debug. Il [report audio](verification/audio-path-output-2026-10-21.md)
+distingue dati osservati, contratti, correzioni concorrenti e prove native aperte.
+Prossimi incrementi: libreria, consolidamento e audit complessivo obbligatorio.
 La QA nativa ancora aperta dei blocchi 1–2 resta tracciata separatamente e non è dichiarata superata.
 Nuove dipendenze richiedono conferma. Per questa continuazione l’utente ha autorizzato commit e push
 diretti su `main` della repository privata, con autore e committer GitHub noreply, dopo controlli
@@ -166,11 +168,14 @@ La coda attuale resta utilizzabile durante la migrazione; non basta salvare il s
 
 ## 5. Informazioni audio reali
 
-- [ ] Scheda leggibile File → Elaborazione → Uscita, con dettaglio tecnico espandibile.
-- [ ] Riutilizzare formato del file, ReplayGain ed EQ già disponibili; aggiungere solo dati misurabili
+**Stato:** implementato, test automatici/build passati; UI runtime e cambi uscita su hardware
+ancora aperti. [Report con contratti e limiti](verification/audio-path-output-2026-10-21.md).
+
+- [x] Scheda leggibile File → Elaborazione → Uscita, con dettaglio tecnico espandibile.
+- [x] Riutilizzare formato del file, ReplayGain ed EQ già disponibili; aggiungere solo dati misurabili
   dell’uscita e delle conversioni effettive che la piattaforma consente di osservare.
-- [ ] Indicare valori ignoti/non esposti; aggiornare la scheda quando cambia l’uscita.
-- [ ] Separare risoluzione della sorgente e formato finale; distinguere opzione richiesta e stato effettivo.
+- [x] Indicare valori ignoti/non esposti; aggiornare la scheda quando cambia l’uscita.
+- [x] Separare risoluzione della sorgente e formato finale; distinguere opzione richiesta e stato effettivo.
 
 **Criterio di chiusura:** niente etichette «bit-perfect», frequenze, latenza o profondità inventate;
 essuna modifica della riproduzione aprendo la scheda. Cambio uscita provato su telefono, non dedotto
@@ -178,12 +183,17 @@ dall’emulatore. Nessun sondaggio continuo costoso nel percorso di disegno dell
 
 ## 6. Opzioni audio per uscita
 
-- [ ] Migliorare la gestione dei profili EQ esistenti: dispositivo attivo, associazione, valore manuale
+**Stato:** profili/fallback e cancellazione della ripresa implementati, 553 test e gate completo
+passati. Verifica Bluetooth/USB/cavo e ascolto ancora aperti; decisioni nel [report](verification/audio-path-output-2026-10-21.md).
+
+- [x] Migliorare la gestione dei profili EQ esistenti: dispositivo attivo, associazione, valore manuale
   di riserva, richiamo automatico ed eliminazione del profilo chiaramente distinti.
-- [ ] Valutare preamplificazione ReplayGain e prevenzione del clipping, con valori brano/album spiegati.
-- [ ] Rendere esplicite le regole di pausa/ripresa per cavo, Bluetooth e USB.
-- [ ] Valutare protezioni per head unit che inviano comandi duplicati o indesiderati al collegamento,
-  solo dopo riproduzione del problema su un dispositivo reale.
+- [x] Valutata preamplificazione ReplayGain e prevenzione del clipping: comportamento di sola
+  attenuazione e headroom EQ spiegati; boost/limiter aggiuntivi rinviati a prove DSP/hardware.
+- [x] Regole di pausa/ripresa esplicite e token annullato da comandi manuali; clock anomalo
+  rifiutato. Verifica fisica di cavo, Bluetooth e USB ancora aperta.
+- [x] Valutate protezioni per head unit: rinviate, perché non esiste una riproduzione
+  osservata su hardware. Nessuna euristica arbitraria di soppressione comandi.
 
 **Criterio di chiusura:** migrazione dei profili esistenti senza perdita di curve o fallback;
 nessuna ripresa inattesa e nessun aumento improvviso del volume. Bluetooth, auto e USB da verificare

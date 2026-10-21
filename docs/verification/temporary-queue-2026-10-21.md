@@ -119,3 +119,14 @@ Restano aperti: sei combinazioni stile/aspetto, player e mini player, schermate 
 font 150–200%, TalkBack, orientamento/dimensioni, processo/Activity, playback nativo,
 focus/comandi esterni, Bluetooth/USB/Auto, ascolto gapless/crossfade e restore nativo.
 La QA dei blocchi 1–2 resta separatamente aperta. Compilare iOS non prova un iPhone.
+
+
+## Revisione successiva nel blocco audio
+
+Il [report audio/uscite](audio-path-output-2026-10-21.md) documenta un ulteriore
+confine concorrente: il controller riconcilia il join realmente avvenuto prima
+di comandi e checkpoint, anche se il suo evento Flow è ancora accodato. Svuotare
+le aggiunte pendenti conserva quindi la traccia temporanea già partita; sleep
+richiesto dopo il join si applica alla nuova traccia. Rimozione esplicita, accordo
+decoder/coda e pausa restano verificati. Il gate successivo comprende 553 test;
+nessuna nuova prova nativa della coda è dichiarata.

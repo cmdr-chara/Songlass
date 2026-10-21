@@ -1647,3 +1647,26 @@ Roadmap aggiornata con lo stato e i prossimi blocchi: **[docs/ROADMAP.md](docs/R
   in ANR e avvio app in timeout/ANR. Due catture diagnostiche ispezionate, nessuna UI Songlass
   utilizzabile; AVD fermato. Non certificare audio, UI o processo; non ridurre il rendering
   per nascondere i limiti della sandbox. La causa dell'ANR dell'app resta da isolare.
+
+
+### Percorso audio e uscite — 21 ottobre 2026
+
+- Blocchi 5–6: informazioni File → Elaborazione → Uscita nelle primitive condivise;
+  formato sorgente distinto da PCM del processore e formato DAC non osservabile.
+  `AudioProcessingInfo` pubblica solo configurazioni/cambi curva/reset; niente per-buffer
+  o poller UI nuovo. Route selezionata unica condivisa fra EQ e informazioni.
+- EQ: curva manuale di riserva visibile, binding attivo/salvato distinto, route
+  anonima/multipla su fallback. Persistenza NaN/Infinity/forma errata respinta integralmente.
+  ReplayGain resta solo attenuazione, boost/limiter aggiuntivi e head-unit heuristics rinviati.
+- Comandi manuali annullano `OutputResume` anche durante una pausa già attiva; clock
+  arretrato/overflow non riattivano token. Le prove BT/USB/cavo restano hardware.
+- `AudioPlayer.latestAdvance` conserva l'identità del join nativo prima dello stato
+  entrante; seriale monotono idempotente. Il controller riconcilia prima di comandi,
+  mutazioni coda e checkpoint. Seek invalida fini vecchie; fallback mantiene la pausa.
+  Media3 pubblica handover coerenti e non sovrascrive successivi comandi rientranti.
+- Offset di segnalibri considerato nel limite crossfade; preparazione manuale standby
+  non cancellata dal proprio seek iniziale; offset richiesto durante tag edit conservato.
+- Gate completo + APK sul diff integrato: **553 test / 66 suite**, 0 fallimenti/errori/saltati;
+  lint 0 errori / 17 warning, shared iOS Arm64 compilato. Report:
+  `docs/verification/audio-path-output-2026-10-21.md`. Nessuna prova UI/hardware nuova,
+  nessuna dipendenza aggiunta. API target 36 già presente, nessun aggiornamento SDK qui.
