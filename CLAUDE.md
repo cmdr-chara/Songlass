@@ -1751,3 +1751,12 @@ Roadmap aggiornata con lo stato e i prossimi blocchi: **[docs/ROADMAP.md](docs/R
   unico, iOS lock fra istanze, fallback rollback. Formato storico invariato. Test 680 core
   +36 design system, lint 0/17, shared iOS e debug passati. Misure e limiti nel report
   `docs/verification/history-library-performance-2026-10-21.md`; niente claim di velocità UI.
+- Secondo incremento AUDIT2: chiavi artwork canoniche, permessi di lettura legati a scansioni
+  complete e revisioni per il retry; cache positiva verificata mantenibile senza nuova IO.
+  Widget pubblicato da una sola corsia e basato su isPlaying; tap accessibile sulla cover
+  quadrata espande il player. L'inizio della scansione invalida sincronicamente nuovi avvii,
+  marker e prefetch, conservando raccolta visibile/decoder aperto. Migrazione marker persistita
+  prima dei titoli, disponibilità riaperta soltanto dopo indice completo; observer artwork
+  notificati dopo readiness. Gate **691 core +36 design system**, lint 0/17, iOS/debug;
+  **19/19 probe AppGraph**. Report `docs/verification/artwork-widget-audit-2026-10-21.md`.
+  Prove native/widget/Auto e sei combinazioni look/aspetto restano aperte.

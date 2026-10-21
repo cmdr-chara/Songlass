@@ -35,15 +35,15 @@ varianti sono raggruppate qui per flusso; tutti i percorsi restano soggetti alla
 | Libreria, brani, preferiti, album, artisti, cartelle, facet | Risoluzione dei membri, indici, salto alfabetico, snapshot aggiornati | Revisione + misure comparabili in corso |
 | Cerca e cronologia ricerca | Risultati coerenti, campi distinti, svuotamento e navigazione | Test preesistenti preservati; revisione in corso |
 | Impostazioni, ricerca e sottopagine | Destinazioni, indici lazy, evidenziazione, Indietro, bozze e accessibilità | Lettura di navigazione/mappature; QA UI aperta |
-| Mini player, player esteso, coda e aggiunte temporanee | Trasporto, overlay, artwork, ritorno alla raccolta, slot non disponibili | Correzioni artwork/widget in corso; test coda preservati |
+| Mini player, player esteso, coda e aggiunte temporanee | Trasporto, overlay, artwork, ritorno alla raccolta, slot non disponibili | Artwork corretto e gate 691; audit controlli esterni/testo grande in corso |
 | Testi, importazione, sincronizzazione e condivisione | Identità, ordine dei risultati asincroni, errori, fonti di rete | Correzione dei testi importati in corso |
 | Segnalibri e ripresa per traccia | File mancanti, riferimenti legacy/canonici, backup, fine/seek | Gate blocchi 3–8; revisione integrata ulteriore aperta |
 | EQ, AutoEQ, profili per uscita, informazioni audio | Azioni e valori applicati, fallback, dati osservati vs sconosciuti | Mappature ricerca lette; prove audio native aperte |
 | Playlist manuali e intelligenti, editor/import/export | Identità, duplicati, mancanti, revisione prima di importare | M3U ambiguo confermato; correzione in corso |
-| Statistiche | Conteggi e date intatti, snapshot di backup coerenti, allocazioni | Correzione e misure in corso |
-| Backup e ripristino | Snapshot completo, conferma rivalidata, fallimenti/cancellazioni | Probe AppGraph 16/16 dal blocco 8; estensione testi in corso |
+| Statistiche | Conteggi e date intatti, snapshot di backup coerenti, allocazioni | Persistenza/misure completate; aggiornamento al cambio giorno in corso |
+| Backup e ripristino | Snapshot completo, conferma rivalidata, fallimenti/cancellazioni | Probe AppGraph 19/19; estensione testi in corso |
 | Tag editor e recupero, Informazioni/licenze | Provenienza delle bozze, scrittura/rollback, uscita dalla UI, recupero | Gate 675 + artifact dal blocco 8; SAF/process death aperti |
-| Widget, notifiche, sessione, controlli esterni e Auto | Unica identità/stato, nessuna copertina tardiva o apertura obsoleta | Gare artwork/widget confermate; correzione in corso |
+| Widget, notifiche, sessione, controlli esterni e Auto | Unica identità/stato, nessuna copertina tardiva o apertura obsoleta | Artwork/widget corretti e gate 691; comandi Media3 in revisione |
 | Liquid Glass, Material Glass, Miuix | Primitive condivise, navigazione, riduzione movimento/trasparenza, IT/EN | Revisione sorgente; sei combinazioni look/aspetto non certificate |
 
 ## Difetti autonomamente individuati
@@ -51,9 +51,9 @@ varianti sono raggruppate qui per flusso; tutti i percorsi restano soggetti alla
 | ID | Problema osservato nel codice / probe | Correzione o verifica |
 |---|---|---|
 | A2-LYRICS-ID | Testi importati persistiti soltanto sotto URI: un ID MediaStore riutilizzato può ereditare testo di un altro file | Migrazione conservativa e ricollegamento esplicito in corso |
-| A2-ARTWORK-ID | Aperture di copertine da snapshot trattenuti dopo scan fallita; chiave URI/revisione può collidere | Identità canonica, permesso di lettura prima/dopo IO e invalidazione in corso |
-| A2-WIDGET-ORDER | Un caricamento lento A può aggiornare il widget dopo B; icona dipende dall'intento anche a fine/errore | Coordinamento della pubblicazione e stato effettivo in corso |
-| A2-ARTWORK-ACTION | Artwork quadrato dichiara un pulsante con click vuoto, espandibile solo con pressione lunga | Azione primaria accessibile in corso |
+| A2-ARTWORK-ID | Aperture di copertine da snapshot trattenuti dopo scan fallita; chiave URI/revisione può collidere | Corretto: identità canonica, permesso prima/dopo IO, retry dopo recovery; gate 691 e 19 probe |
+| A2-WIDGET-ORDER | Un caricamento lento A può aggiornare il widget dopo B; icona dipende dall'intento anche a fine/errore | Corretto: unica pubblicazione con generazione e stato isPlaying; test concorrenza |
+| A2-ARTWORK-ACTION | Artwork quadrato dichiara un pulsante con click vuoto, espandibile solo con pressione lunga | Corretto: tap e azione accessibile espandono; runtime ancora aperto |
 | A2-M3U | Matching sceglie primo candidato ambiguo; import usa raccolta filtrata e perde gli esiti | Matching univoco, inventario completo e revisione esplicita in corso |
 | A2-HISTORY | Guasto one-shot riprodotto sul core precedente: storage e stato restavano parziali | Corretto: batch prima della pubblicazione, rollback e snapshot; gate 680 core +36 design system |
 | A2-FACET-ALLOC | Liste/set temporanei per tag scalari e composer vuoti ad ogni indicizzazione | Corretto; allocazioni indice 10k: 72,46 → 62,09 MB/op nel medesimo probe JVM |
@@ -81,3 +81,11 @@ eseguiti, le misure, le regressioni corrette e i commit remoti confermati.
 [Report con contratti, regressione riprodotta, gate e misure](history-library-performance-2026-10-21.md).
 680 test core +36 design system; lint 0/17, iOS e debug passati. Allocazioni history
 10,64 → 5,30 MB/op nel carico 50k/10k; tempi e limiti riportati integralmente.
+
+### Incremento 2 — immagini, widget e disponibilità durante le scansioni
+
+[Report di integrazione e limiti nativi](artwork-widget-audit-2026-10-21.md).
+691 test core +36 design system; lint 0/17, iOS e debug passati. I 19 probe JVM del vero
+AppGraph includono i 16 precedenti e tre casi con osservatori immediati/scan sospesa.
+Il primo errore del nuovo fixture (ID di piattaforma invece del canonico) è documentato,
+senza allentare le asserzioni. Il probe Android delle immagini è compilato ma non eseguito.

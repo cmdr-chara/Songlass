@@ -279,7 +279,9 @@ al push su `main` indicata sopra; non equivale a una release pubblica o a una ve
 traccia inventario delle schermate, revisione funzionale/UI, difetti autonomamente individuati,
 misure comparabili e verifiche native ancora aperte. Il primo incremento ha corretto persistenza
 e costo delle statistiche/facet: [680 test core + 36 design system e gate completo](verification/history-library-performance-2026-10-21.md).
-Sono in corso correzioni a testi importati, copertine/widget e M3U. Queste aggiunte sono distinte dagli
+Il secondo incremento integra [copertine verificate, widget ordinati e azione artwork accessibile](verification/artwork-widget-audit-2026-10-21.md):
+**691 test core + 36 design system**, 19/19 probe del vero AppGraph, lint 0/17, iOS e debug passati.
+Sono in corso correzioni a testi importati, M3U, controlli esterni e flussi di libreria. Queste aggiunte sono distinte dagli
 obiettivi originari e non aggiungono dipendenze. Test automatici e controlli sorgente non chiudono
 la matrice nativa dei tre look nelle due modalità di aspetto.
 
