@@ -7,10 +7,15 @@ Seconda fase distinta, avviata **dopo** l'integrazione dei blocchi 1–8 tecnica
 precedenti. Comprende codice già esistente, percorsi di navigazione, dati locali, operazioni
 asincrone, import/export, accessibilità e costo computazionale. Le correzioni vengono pubblicate
 in incrementi separati dopo revisione e gate del progetto; non si aggiungono dipendenze.
+La fase eseguibile è completata con **14 incrementi** e gate finale pulito **879 core +36
+design system**, lint **0/19**, shared iOS Arm64, debug e release APK/AAB. Le **29 prove
+AppGraph** passano sullo stesso core compilato. Il [rapporto finale](roadmap-final-verification-2026-10-21.md)
+raccoglie byte, commit, limiti e checklist; la matrice nativa rimane aperta.
 
-Gli agenti lavorano in copie isolate con proprietà esclusiva: testi/backup, immagini/widget,
-playlist M3U. Il coordinatore integra AppGraph/Application, misura history/libreria e rivede
-impostazioni, dati persistenti e percorsi globali. I gate Gradle sono serializzati.
+Gli agenti hanno lavorato in copie isolate con proprietà esclusiva: testi/backup, immagini/widget,
+playlist M3U e successivi incarichi circoscritti. Il coordinatore ha integrato AppGraph/Application,
+misurato history/libreria e riesaminato impostazioni, dati persistenti e percorsi globali.
+I gate Gradle sono stati serializzati; i candidati hanno ricevuto review indipendenti.
 
 ### Livelli di prova
 
@@ -31,19 +36,19 @@ varianti sono raggruppate qui per flusso; tutti i percorsi restano soggetti alla
 
 | Area effettivamente presente | Verifica dell'audit | Stato corrente |
 |---|---|---|
-| Home, personalizzazione, fissati, anniversari, recenti | Azioni, riferimenti di raccolta, filtri e statistiche | Revisione funzionale in corso |
-| Libreria, brani, preferiti, album, artisti, cartelle, facet | Risoluzione dei membri, indici, salto alfabetico, snapshot aggiornati | Indice condiviso misurato; gate 741, UI nativa aperta |
-| Cerca e cronologia ricerca | Risultati coerenti, campi distinti, svuotamento e navigazione | Test preesistenti preservati; revisione in corso |
-| Impostazioni, ricerca e sottopagine | Destinazioni, indici lazy, evidenziazione, Indietro, bozze e accessibilità | Lettura di navigazione/mappature; QA UI aperta |
-| Mini player, player esteso, coda e aggiunte temporanee | Trasporto, overlay, artwork, ritorno alla raccolta, slot non disponibili | Artwork e trasporto corretti; gate 724, testo grande in audit |
-| Testi, importazione, sincronizzazione e condivisione | Identità, ordine dei risultati asincroni, errori, fonti di rete | Correzione dei testi importati in corso |
-| Segnalibri e ripresa per traccia | File mancanti, riferimenti legacy/canonici, backup, fine/seek | Gate blocchi 3–8; revisione integrata ulteriore aperta |
-| EQ, AutoEQ, profili per uscita, informazioni audio | Azioni e valori applicati, fallback, dati osservati vs sconosciuti | Import revisionabile e parser limitato; 24 test nuovi, gate 836; prove audio native aperte |
-| Playlist manuali e intelligenti, editor/import/export | Identità, duplicati, mancanti, revisione prima di importare | Manuali/smart, export e bozze corretti; gate 741; picker in follow-up |
-| Statistiche | Conteggi e date intatti, snapshot di backup coerenti, allocazioni | Persistenza/misure e aggiornamento del periodo/giorno implementati; gate 741 |
-| Backup e ripristino | Snapshot completo, conferma rivalidata, fallimenti/cancellazioni | Gate 850; 29/29 AppGraph; gate sincrono, ticket e staging proteggono i repository; durabilità nativa aperta |
-| Tag editor e recupero, Informazioni/licenze | Provenienza delle bozze, scrittura/rollback, uscita dalla UI, recupero | Gate 675 + artifact dal blocco 8; SAF/process death aperti |
-| Widget, notifiche, sessione, controlli esterni e Auto | Unica identità/stato, nessuna copertina tardiva o apertura obsoleta | Artwork/widget corretti e gate 691; trasporto corretto e gate 724; prove client/native aperte |
+| Home, personalizzazione, fissati, anniversari, recenti | Azioni, riferimenti di raccolta, filtri e statistiche | Recupero Home vuota (812), persistenza coerente/retry (879); UI nativa aperta |
+| Libreria, brani, preferiti, album, artisti, cartelle, facet | Risoluzione dei membri, indici, salto alfabetico, snapshot aggiornati | Indice condiviso misurato, route mancanti recuperabili; regressione finale 879; UI nativa aperta |
+| Cerca e cronologia ricerca | Risultati coerenti, campi distinti, svuotamento e navigazione | Focus dopo scroll corretto (812); test preservati; tastiera/lettore di schermo aperti |
+| Impostazioni, ricerca e sottopagine | Destinazioni, indici lazy, evidenziazione, Indietro, bozze e accessibilità | Navigazione/mappature riesaminate, focus/restore protetti; QA UI dei blocchi 1–2 aperta |
+| Mini player, player esteso, coda e aggiunte temporanee | Trasporto, overlay, artwork, ritorno alla raccolta, slot non disponibili | Artwork/trasporto (691/724), testo grande (812), focus/Stop (862); runtime e audio aperti |
+| Testi, importazione, sincronizzazione e condivisione | Identità, ordine dei risultati asincroni, errori, fonti di rete | Identità, legacy e picker corretti (793); casi AppGraph inclusi nei 29 finali; SAF/UI aperti |
+| Segnalibri e ripresa per traccia | File mancanti, riferimenti legacy/canonici, backup, fine/seek | Blocco 3, focus (812) e protezione restore (850) verificati nel gate finale; processo/UI aperti |
+| EQ, AutoEQ, profili per uscita, informazioni audio | Azioni e valori applicati, fallback, dati osservati vs sconosciuti | Parser/import (836) e persistenza ordinaria (879) verificati; hardware/UI aperti |
+| Playlist manuali e intelligenti, editor/import/export | Identità, duplicati, mancanti, revisione prima di importare | Flussi/bozze (741), M3U/picker (812), ticket restore (850); provider/UI aperti |
+| Statistiche | Conteggi e date intatti, snapshot di backup coerenti, allocazioni | Persistenza/misure (680/741), periodo/giorno e restore protetti; regressione finale 879 |
+| Backup e ripristino | Snapshot completo, conferma rivalidata, fallimenti/cancellazioni | Picker (836), gate sincrono/ticket/staging (850), 29/29 AppGraph sul core finale; durabilità nativa aperta |
+| Tag editor e recupero, Informazioni/licenze | Provenienza delle bozze, scrittura/rollback, uscita dalla UI, recupero | Correzioni blocco 8 conservate; regressione e nuovi artefatti finali verificati; SAF/process death aperti |
+| Widget, notifiche, sessione, controlli esterni e Auto | Unica identità/stato, nessuna copertina tardiva o apertura obsoleta | Artwork/ordine (691), layout (812), audio (862), voice/permessi (866); probe nativi compilati, non eseguiti |
 | Liquid Glass, Material Glass, Miuix | Primitive condivise, navigazione, riduzione movimento/trasparenza, IT/EN | Revisione sorgente; sei combinazioni look/aspetto non certificate |
 
 ## Difetti autonomamente individuati
@@ -57,12 +62,10 @@ varianti sono raggruppate qui per flusso; tutti i percorsi restano soggetti alla
 | A2-M3U | Matching sceglie primo candidato ambiguo; import usa raccolta filtrata e perde gli esiti | Corretto: matching univoco, inventario completo, revisione esplicita; 22 test nuovi e gate 713 |
 | A2-HISTORY | Guasto one-shot riprodotto sul core precedente: storage e stato restavano parziali | Corretto: batch prima della pubblicazione, rollback e snapshot; gate 680 core +36 design system |
 | A2-FACET-ALLOC | Liste/set temporanei per tag scalari e composer vuoti ad ogni indicizzazione | Corretto; allocazioni indice 10k: 72,46 → 62,09 MB/op nel medesimo probe JVM |
-
 | A2-TRANSPORT | Slot riutilizzati e setter Media3 mutano solo un decoder; callback obsolete agiscono sulla nuova coda | Corretto: identità monotone, proprietà core, comandi supportati; 11 test nuovi e gate 724 |
 | A2-PREFETCH-JOIN | Nuovo test riproduce Repeat One senza riarmo dopo consumo nativo del preparato | Corretto e stesso test passato: invalidazione prima degli observer |
 | A2-BROWSE-CANCEL | Il primo browser può cancellare la scansione attesa da altri; zero brani confuso con scan mancante | Corretto: scansione process-scoped condivisa; 21/21 probe AppGraph |
 | A2-RESUME-CACHE | Resumption risponde dallo stato Media3 ancora vuoto/vecchio; tap tardivo può annullare una nuova pausa | Corretto dal core/revisione intenti; probe Android compilato, runtime aperto |
-
 | A2-SMART-PERSIST | Nome/regole/indice scritti separatamente; errore o caricamento può esporre generazioni miste | Corretto con batch/snapshot, test rollback e gate 741 |
 | A2-SMART-EXPORT | Export smart saltava revisione omessi; confronto === rifiutava liste uguali dopo tick | Pipeline condivisa, witness correnti e confronto contenuto; gate 741 |
 | A2-SMART-DRAFT | Bozza con ID ancora presente poteva sovrascrivere un record appena ripristinato | Baseline salvata con bozza, confronto prima della scrittura, reload esplicito; otto test |
@@ -94,8 +97,10 @@ EQ/ReplayGain per uscite reali. Nessun risultato dell'audit dichiara l'app priva
 
 ## Registro degli incrementi e ripetizione del QA
 
-La fase è in corso. I singoli report saranno collegati qui solo con i risultati effettivamente
-eseguiti, le misure, le regressioni corrette e i commit remoti confermati.
+I 14 incrementi sotto sono integrati e pubblicati; i report conservano i risultati delle
+rispettive milestone, le misure e i limiti. Il gate finale ripete l'intera regressione
+disponibile sul codice corrente. Non è una dichiarazione di assenza di bug: le prove
+native elencate sopra richiedono un ambiente funzionante e l'hardware pertinente.
 
 ### Incremento 1 — history e facet
 
@@ -117,7 +122,7 @@ senza allentare le asserzioni. Il probe Android delle immagini è compilato ma n
 713 test core +36 design system; lint 0/17, iOS/debug passati. I 22 nuovi test coprono
 ambiguità, metadati incompatibili, encoding, limiti, ordine, file omessi e guasto di persistenza.
 Il successivo audit dei caller ha individuato l'export smart da uniformare alla revisione
-degli omessi: correzione separata in corso, senza attribuirle questo risultato.
+degli omessi: correzione completata nell'incremento 5, senza attribuirla a questo risultato.
 
 ### Incremento 4 — coda e controlli esterni
 
@@ -145,8 +150,8 @@ ID/URI riutilizzati, reindex, conservazione del documento, parsing rigoroso, con
 backup e proprietà dei grant. Due nuove prove del vero AppGraph esercitano scansione sospesa e
 restore concorrente con un import vecchio. I temporanei D8/rsync sono stati isolati spostando
 soltanto gli output di build locali; log dei fallimenti conservati. Nessuna prova picker/SAF o
-UI nativa è dichiarata. I nuovi finding su focus overlap, Stop/Play, permessi e restore generale
-sono assegnati a incrementi separati prima della chiusura dell'audit.
+UI nativa è dichiarata. I finding su focus overlap, Stop/Play, permessi e restore generale
+sono stati corretti e verificati negli incrementi separati 11–13 prima della chiusura disponibile.
 
 ### Incremento 7 — interoperabilità playlist ed export dopo ricreazione
 
@@ -224,3 +229,19 @@ iniettano errori dopo modifiche effettive e verificano store, stato e repository
 poi il retry. Le azioni EQ includono tutte le selezioni/rimozioni correlate nello stesso
 batch; la UI unisce attivazione e banda/preset. Nessuna scrittura per tick, nessuna nuova
 dipendenza. I messaggi non promettono una durabilità che apply/NSUserDefaults non forniscono.
+
+## Regressione conclusiva e limiti residui
+
+Build pulita senza cache: **879 core /114 suite +36 design system /4 suite**, zero test
+falliti, in errore o saltati. Lint **0 errori /19 warning**, shared iOS Arm64, APK debug e
+release minificata APK/AAB passati. Inventario di **566 input** identico prima/dopo il gate.
+Il core finale è byte-identico a quello delle **29/29 prove AppGraph** dell'incremento 14;
+non è stato contato come una nuova esecuzione Android. L'ultima pulizia del compilatore
+rimuove soltanto una safe call ridondante dopo un controllo non-null nella conferma di
+eliminazione playlist smart. Hash, ispezione dei pacchetti e warning nel
+[rapporto finale](roadmap-final-verification-2026-10-21.md).
+
+La review di copertura non ha individuato un altro requisito di codice aperto nei contratti
+degli otto blocchi. Rimangono le verifiche native documentate, le decisioni esplicitamente
+rinviate nella roadmap e gli input del titolare per una pubblicazione store. Non sono stati
+abbassati effetti grafici o qualità audio, aggiunte dipendenze o riavviato ripetutamente l'AVD.

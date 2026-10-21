@@ -3,6 +3,25 @@
 > Nome di lavoro: **Songlass** (canzone + vetro). Alternative valutate: Kaleidotone, Glasstone.
 > Il nome NON è ancora verificato legalmente (vedi sezione "Da verificare").
 
+## Stato operativo corrente — 21 ottobre 2026
+
+Gli otto blocchi della [roadmap](docs/ROADMAP.md) sono implementati nei contratti descritti.
+È stata eseguita anche la seconda fase di audit, con 14 incrementi correttivi e pubblicazioni
+private separate. Gate finale **pulito, senza build cache**: **879 core +36 design system**,
+zero fallimenti/errori/skipped, lint **0 errori /19 warning**, shared iOS Arm64 e APK debug,
+release APK/AAB. Le **29 prove JVM AppGraph** passano sullo stesso core compilato.
+Il [rapporto finale](docs/verification/roadmap-final-verification-2026-10-21.md) è il riferimento
+per risultati correnti, artefatti, commit, warning e verifiche native ancora necessarie.
+
+Non assimilare le prove storiche dell'emulatore ai nuovi flussi. Nella sessione corrente
+l'unico avvio AVD ha installato la build del blocco 3 ma incontrato ANR di sistema e Songlass;
+causa dell'ANR dell'app non isolata, nessuna UI Songlass utilizzabile. Restano aperti sei
+combinazioni look/aspetto, TalkBack, processo/SAF, audio, Bluetooth/USB/Auto e hardware.
+La compilazione iOS non dimostra esecuzione su iPhone. La coda temporanea resta di sessione;
+Android `apply` e il lock iOS non promettono durabilità sincrona. Nessuna nuova dipendenza,
+firma di produzione, distribuzione pubblica o modifica ai media/reference privati.
+Le sezioni storiche sotto conservano le milestone e sono esplicitamente superate dove indicato.
+
 ## Obiettivo
 
 Un music player per **Android e iOS** che riproduce la musica locale e offre
@@ -32,8 +51,10 @@ Impostazioni ("UI Style"), tutte con un forte carattere "vetro":
     di icone libero simile.
 - **Font:** SF Pro non si può distribuire su Android (licenza Apple, da riverificare). Su iOS usare il font di sistema
   (verificare come Compose Multiplatform lo espone); su Android un font libero simile (es. Inter).
-- Riferimenti visivi in `references/` (solo uso personale, esclusi da git; i materiali Apple hanno una nota legale
-  che ne vieta l'uso commerciale e la modifica).
+- Riferimenti visivi in `references/` (materiale privato di consultazione; i materiali Apple hanno una nota legale
+  che ne vieta l'uso commerciale e la modifica). L'esclusione iniziale da Git è stata superata dalla
+  pubblicazione autorizzata nel repository privato: vedi «Pubblicazione privata e materiale per test» e
+  [references/README.md](references/README.md). Restano esclusi dagli asset e dalle distribuzioni dell'app.
 
 ## Decisioni già prese
 
@@ -398,8 +419,11 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
   la primitiva usa le posizioni reali dei glifi anche con
   ritorni a capo e testo RTL. Riduci movimento evidenzia subito l’intera riga; Riduci trasparenza rimuove
   le dissolvenze ai bordi. I controlli conservano i propri colori.
-- `core/lyrics`: modello, parser LRC/testo e repository su richiesta. Priorità: file importato per URI,
-  tag incorporati, poi AMLL TTML Database per tempi di parola originali e LRCLIB come fallback Android.
+- `core/lyrics`: modello, parser LRC/testo e repository su richiesta. Priorità: testo importato associato
+  all'identità verificata del brano, tag incorporati, poi AMLL TTML Database per tempi di parola originali
+  e LRCLIB come fallback Android. I vecchi import legati soltanto a URI restano conservati senza
+  associazione automatica; ricollegamento esplicito e limiti nel
+  [report dell'identità dei testi](docs/verification/imported-lyrics-identity-2026-10-21.md).
   Anche i tag incorporati non sincronizzati mantengono la precedenza. Nessuna ricerca in rete durante la scansione della libreria; parte solo
   aprendo Testo. Testi italiani/inglesi per caricamento, assenza, errore recuperabile e brani strumentali.
 - Android legge i metadati del player Media3 già preparato: MP3 ID3 USLT e SYLT con timestamp in millisecondi,
@@ -527,8 +551,9 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
   `core/home/HomeFeed.build` calcola tutte le sezioni, scorciatoie comprese (testato).
 - Aggiornamento 2026-10-19: "In questo giorno" usa le date complete dei tag; ordine/visibilità
   delle sezioni e fino a sei scorciatoie scelte sono ora in Impostazioni → Personalizza Home
-  (`HomeCustomization`). Le scorciatoie manuali supportano album, artisti, cartelle e preferiti;
-  le playlist dell’utente/intelligenti rimangono da aggiungere al selettore.
+  (`HomeCustomization`). Le prime scorciatoie manuali supportavano album, artisti, cartelle e preferiti;
+  il selettore include ora anche le playlist dell’utente/intelligenti, tramite `HomeShortcuts.savedPlaylists`.
+  Vedi il [report della libreria](docs/verification/library-options-2026-10-21.md).
 
 ## Libreria (2026-10-18)
 
@@ -551,18 +576,23 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
 
 - `core/playlists/UserPlaylists` (testato): playlist create dall'utente nel `KeyValueStore` (`playlists.index`,
   `playlists.<id>.name/.created/.tracks`), id `p<ms>`, più recenti prima. Crea, rinomina, elimina, aggiungi (salta
-  i duplicati), rimuovi, sposta. Sono salvate per id MediaStore, come i preferiti.
+  i duplicati), rimuovi, sposta. All'introduzione i riferimenti erano gli ID MediaStore, anche per i preferiti.
+  La sorgente Android fornisce ora ID applicativi tramite `TrackIdentityRegistry`; regole di compatibilità
+  iniziale e limiti dei riferimenti legacy nel [report del registro](docs/verification/track-identity-registry-2026-10-21.md).
 - Interfaccia: sezione **Playlist** nella Libreria (tessere "Nuova playlist" e "Importa M3U", poi le playlist),
   pagina `UserPlaylistScreen` (copertina composta o generativa), menu del brano "Aggiungi a una playlist" /
   "Rimuovi dalla playlist", opzioni Modifica (riordino trascinando e rimozione), Rinomina, Esporta, Elimina.
   Il nome si chiede con la primitiva `PromptSheet`.
-- **M3U/M3U8** (`core/playlists/M3u`, testato): l'export scrive `#EXTINF` e percorsi relativi alla memoria
-  (`Track.path`, da `RELATIVE_PATH` + `DISPLAY_NAME`); l'import ignora URL non locali e associa i file per la
-  coda di percorso comune più lunga, poi per titolo/artista (così funziona anche con playlist di altri dispositivi
-  o del PC). Le voci non trovate sono scartate. Android: selettore documenti (max 1 MB) e `CreateDocument`;
-  iOS non ancora (le funzioni tornano null).
-- Verificato sull'emulatore: creazione, aggiunta dal menu, export in Download, import con un percorso assoluto
-  diverso (trovato per titolo), un percorso relativo, un URL e una voce mancante.
+- **M3U/M3U8** (`core/playlists/M3u`, testato): la versione iniziale esportava percorsi relativi alla memoria
+  e sceglieva la coda di percorso comune più lunga, poi titolo/artista, omettendo le voci non trovate.
+  Il contratto attuale richiede abbinamenti univoci e presenta in revisione mancanti, ambiguità e conflitti;
+  l'export Android usa percorsi assoluti osservati e segnala gli omessi senza rimuovere riferimenti salvati.
+  Dettagli nel [primo audit M3U](docs/verification/playlist-import-audit-2026-10-21.md) e nel
+  [follow-up di interoperabilità](docs/verification/playlist-interoperability-follow-up-2026-10-21.md).
+  Android usa il selettore documenti (max 1 MB) e `CreateDocument`; iOS non ancora (le funzioni tornano null).
+- Verificato sull'emulatore sulla versione iniziale del 2026-10-18: creazione, aggiunta dal menu, export in
+  Download, import con un percorso assoluto diverso (trovato per titolo), un percorso relativo, un URL e una
+  voce mancante. Queste prove storiche non verificano i successivi flussi di revisione e selezione documenti.
 
 ## Prestazioni della libreria (2026-10-19)
 
@@ -630,13 +660,19 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
 ## Equalizzatore (2026-10-18)
 
 - `core/equalizer` (testato): filtri biquad (Audio EQ Cookbook: picco, shelf basso/alto), risposta in frequenza,
-  `EqChain.withHeadroom` (preamp negativo pari al rinforzo massimo della curva, così non c'è clipping),
+  `EqChain.withHeadroom` (attenuazione ricavata dal picco stimato della risposta della catena; non è un
+  limiter né una garanzia assoluta contro il clipping nel percorso audio del dispositivo),
   10 bande d'ottava 31 Hz–16 kHz (±12 dB, passi di 0,5 dB, Q 1,41), 7 preimpostazioni nostre, profili cuffie.
   `Equalizer` salva tutto nel `KeyValueStore` (`equalizer.*`). Spento per impostazione predefinita.
 - **AutoEQ**: si importa il file parametrico di Equalizer APO che autoeq.app esporta (`… ParametricEQ.txt`);
   filtri PK/LSC/HSC (anche LS/HS/PEQ), massimo 20, quelli spenti o di altro tipo sono scartati, il Preamp del file
-  è ignorato (lo calcola `withHeadroom`). La correzione delle cuffie precede le bande grafiche. Nessun database
-  incluso: le misure hanno licenze diverse e peserebbero; nessuna rete.
+  è ignorato (lo calcola `withHeadroom`). La correzione delle cuffie precede le bande grafiche.
+  La prima implementazione offriva soltanto l'import locale, senza catalogo o rete. È stato poi aggiunto
+  l'indice offline con download HTTPS all'apertura di un profilo: vedi il
+  [report del catalogo](docs/verification/autoeq-catalog-2026-10-19.md).
+  Parser limitato e import con revisione sono descritti nel
+  [successivo audit EQ](docs/verification/equalizer-import-2026-10-21.md); i limiti dell'headroom nel
+  [report audio](docs/verification/audio-path-output-2026-10-21.md).
 - Android: `EqualizerProcessor` (`BaseAudioProcessor` di Media3) dentro `DefaultAudioSink` tramite un
   `DefaultRenderersFactory` personalizzato: PCM 16 bit e float, calcolo in double, forma diretta II trasposta;
   le altre codifiche passano invariate. Il cambio di curva arriva al thread audio con un riferimento volatile e
@@ -840,7 +876,10 @@ Roadmap aggiornata con lo stato e i prossimi blocchi: **[docs/ROADMAP.md](docs/R
   La transizione mini/esteso riusa la meccanica musicale Songlass; grafico ascolti ed EQ condividono
   il disegno indipendente dallo stile. I widget RemoteViews hanno una terza variante neutra Miuix.
 - Informazioni su Songlass nelle impostazioni: icona coerente col tema, descrizione, dati locali,
-  richieste LRCLIB e modifica dei file. Specifica che i backup di sistema dipendono dal dispositivo.
+  richieste LRCLIB e modifica dei file. La nota iniziale sui backup dipendenti dal dispositivo è superata
+  per Android: backup automatico disabilitato ed esclusioni cloud/D2D esplicite; export manuali e archivi di
+  recupero non cifrati da Songlass, nella destinazione scelta. Nessuna modifica equivalente al backup iOS
+  è dichiarata. Policy e verifiche native aperte nel [report Android](docs/verification/android-release-readiness-2026-10-21.md).
   Non sostituisce la futura privacy policy pubblica e i campi richiesti dagli store.
 - Compilazione Android e sorgenti condivisi iOS riuscita; **test/lint e QA runtime rimandati per
   richiesta esplicita dell'utente**. Non dichiarare chiuso il blocco Miuix prima delle prove nei tre
@@ -1453,7 +1492,8 @@ Roadmap aggiornata con lo stato e i prossimi blocchi: **[docs/ROADMAP.md](docs/R
 - Su richiesta dell’utente, studio della build ufficiale Poweramp 1032 nell’emulatore:
   92 schermate distinte (198 catture totali), player, EQ, libreria e impostazioni avanzate.
   Galleria, PNG/XML e analisi locali in `references/poweramp/study-2026-10-20/`;
-  mantenuta la regola esistente che esclude `references/` da Git. Vecchie reference conservate.
+  in quel momento `references/` era esclusa da Git. La successiva pubblicazione privata autorizzata,
+  descritta nella sezione seguente, ha versionato queste reference senza renderle asset distribuibili.
   APK e catture ripetute rimangono negli artefatti in `/home/chara/Work/poweramp-ui-study-2026-10-20/`.
 - Analisi testuale nel repository: `docs/research/poweramp-2026-10-20.md`.
   Nessun codice Poweramp copiato o decompilato, nessun asset importato nella UI di Songlass.
@@ -1464,8 +1504,10 @@ Roadmap aggiornata con lo stato e i prossimi blocchi: **[docs/ROADMAP.md](docs/R
   → coda temporanea → informazioni audio → opzioni per uscita → libreria/statistiche → release Android.
   La roadmap distingue funzioni esistenti e verifiche aperte. Il campo crossfade personalizzato
   è già nel codice; non ricrearlo. iOS reale rimandato; motore USB/DVC/DSD da decidere separatamente.
-- Questa richiesta autorizza documentazione e conservazione delle reference, non l’avvio automatico
-  dei nuovi blocchi. Nessuna nuova dipendenza, commit o push.
+- La sola richiesta dello studio autorizzava allora documentazione e conservazione delle reference,
+  non l’avvio automatico dei nuovi blocchi; in quell'incremento non furono aggiunte dipendenze né eseguiti commit o push.
+  Le autorizzazioni successive per il lavoro corrente sono riportate nella [roadmap](docs/ROADMAP.md);
+  non autorizzano cambi di visibilità o distribuzione dei materiali privati.
 
 
 ## Pubblicazione privata e materiale per test (2026-10-20)
@@ -1611,9 +1653,10 @@ Roadmap aggiornata con lo stato e i prossimi blocchi: **[docs/ROADMAP.md](docs/R
 - `PlaybackTimeline` distingue occorrenze di ascolto da seek espliciti; pause/shuffle non
   creano nuove occorrenze. `onUserTransport` è riservato ai comandi volontari e serve a
   cancellare intenti di ripresa precedenti (integrazione output nel blocco 6).
-- Roadmap 4–7 in lavorazione in checkout isolati, ownership esclusiva; nessuna nuova dipendenza.
-  La coda temporanea deve preservare l'ordine originale e consumare aggiunte una volta anche
-  con Repeat all. Non attribuire queste aggiunte alla raccolta originale nelle statistiche.
+- In questa fase i blocchi 4–7 erano in lavorazione in checkout isolati, con ownership esclusiva e senza
+  nuove dipendenze. Implementazioni e limiti successivi sono descritti nelle rispettive sezioni e nella
+  [roadmap corrente](docs/ROADMAP.md). La coda temporanea deve preservare l'ordine originale e consumare
+  aggiunte una volta anche con Repeat all. Non attribuire queste aggiunte alla raccolta originale nelle statistiche.
 - Sandbox Linux: SDK/AVD installati, nessuna KVM/GPU. Tentativi nativi limitati; non modificare
   qualità grafica per nascondere il limite, non confondere KLIB iOS con esecuzione iPhone.
 - Pubblicazione privata su main autorizzata dall'utente, incrementale, autore/committer
@@ -1698,8 +1741,10 @@ Roadmap aggiornata con lo stato e i prossimi blocchi: **[docs/ROADMAP.md](docs/R
   / 17 warning, shared iOS Arm64 e APK debug. Quattro test del vecchio contatore sostituiti
   da otto sul progresso realmente ascoltato; nessun test ignorato. Misure JVM e limiti:
   `docs/verification/library-options-2026-10-21.md`; nessuna prova UI/hardware aggiuntiva.
-- Dopo il blocco 8 resta obbligatorio l'audit complessivo: fra i candidati già osservati,
-  testi importati ancora legati a URI e costo delle allocazioni di indicizzazione/history.
+- Al completamento del blocco 7 restava obbligatorio l'audit successivo al blocco 8: i candidati osservati
+  comprendevano testi importati legati a URI e allocazioni di indicizzazione/history. Le correzioni sono
+  documentate nei report [testi](docs/verification/imported-lyrics-identity-2026-10-21.md) e
+  [history/facet](docs/verification/history-library-performance-2026-10-21.md), con i rispettivi limiti.
 
 ### Consolidamento Android — blocco 8 (21 ottobre 2026)
 
@@ -1731,11 +1776,12 @@ Roadmap aggiornata con lo stato e i prossimi blocchi: **[docs/ROADMAP.md](docs/R
 - Artifact release e APK di verifica derivato dall'AAB: 14 notice esatti, 27 esclusioni
   compilate, nessun contenuto privato/debug e allineamento statico ELF64/ZIP 16 KiB verificati.
   Nessuna firma di produzione o pubblicazione store. Prove UI/native, processo/SAF e decoder
-  non sono sostituite da questi controlli. Avviare ora la fase distinta di audit complessivo.
+  non sono sostituite da questi controlli. La fase distinta di audit è stata avviata dopo questa milestone;
+  stato e incrementi nel [report complessivo](docs/verification/product-audit-2026-10-21.md).
 
 ### Audit complessivo — seconda fase avviata (21 ottobre 2026)
 
-- Dopo il blocco 8 remoto `042d103a`, eseguire il ciclo distinto di audit/fix/regressione.
+- Dopo il blocco 8 remoto `042d103a` è stato avviato il ciclo distinto di audit/fix/regressione.
   Inventario e stato: `docs/verification/product-audit-2026-10-21.md`.
 - Non riabilitare letture di immagini/testi a partire da sole URI o snapshot di libreria
   conservati dopo un errore. Prima/dopo IO verificare identità e disponibilità correnti;
@@ -1766,7 +1812,8 @@ Roadmap aggiornata con lo stato e i prossimi blocchi: **[docs/ROADMAP.md](docs/R
   snapshot e ripristino. Omissioni esplicite, nessuna pulizia automatica della playlist.
   Persistenza UserPlaylists in un batch prima della pubblicazione; formato invariato.
   Gate **713 core +36 design system**, lint 0/17, iOS/debug. Report
-  `docs/verification/playlist-import-audit-2026-10-21.md`; export smart ancora in audit.
+  `docs/verification/playlist-import-audit-2026-10-21.md`; il follow-up dell'export smart è stato integrato
+  nel quinto incremento, descritto nel [report dei flussi libreria](docs/verification/library-flows-audit-2026-10-21.md).
 
 - Quarto incremento AUDIT2: slot coda univoci per tutta la vita del controller; callback
   obsolete innocue. Repeat/shuffle esterni appartengono al core; mutazioni del solo decoder

@@ -7,6 +7,33 @@ conserva integralmente lo storico dei blocchi e i relativi report.
 L’obiettivo è rendere le funzioni avanzate precise e comprensibili, mantenendo semplice l’uso quotidiano.
 Poweramp è un riferimento funzionale: Songlass mantiene i propri tre linguaggi visivi e il proprio codice.
 
+## Stato corrente dopo la seconda fase
+
+I contratti implementabili degli **otto blocchi** sono integrati. Dopo il blocco 8 è stato
+eseguito un audit distinto, con **14 incrementi correttivi**, review indipendenti e regressioni
+ripetute. Il gate finale pulito, senza build cache, passa **879 test core / 114 suite e 36 test
+design system / 4 suite**, zero fallimenti/errori/skipped; lint **0 errori / 19 warning**,
+shared iOS Arm64, APK debug e release minificata APK/AAB. Le **29 prove JVM del vero AppGraph**
+passano sullo stesso identico core compilato. Prove, hash e commit nel
+[rapporto finale](verification/roadmap-final-verification-2026-10-21.md).
+
+| Blocco | Implementazione e prova automatica corrente | Runtime / hardware |
+|---|---|---|
+| 1 — Ricerca impostazioni | Implementata; navigazione/focus riesaminati, gate finale passato | UI, tastiera, testo grande e TalkBack nei tre stili ancora aperti |
+| 2 — Riproduzione | Transizioni, intenti concorrenti, focus/Stop corretti; contratti core verificati | Overlap Media3, ascolto e uscite fisiche non verificati |
+| 3 — Ripresa e segnalibri | Diff originario riparato; identità, due tracce, restore e mutazioni verificati | Activity/process death, UI e backup Android reali aperti |
+| 4 — Coda temporanea | Ordine, ritorno, shuffle/repeat e slot verificati; stato temporaneo di sessione | UI/Auto/audio aperti; nessuna promessa di ripristino esatto dopo process death |
+| 5 — Informazioni audio | File/elaborazione/uscita separati; valori ignoti espliciti | Aggiornamento e dati di uscite reali da verificare |
+| 6 — Audio per uscita | Profili/fallback, import e persistenza EQ verificati; reconnect annullabile | Bluetooth/USB/cuffie, volume e qualità sonora aperti |
+| 7 — Libreria/statistiche | Organizzazione, identità, playlist/testi e conteggi implementati; misure JVM | Sei combinazioni visive, librerie grandi e persistenza Android aperte |
+| 8 — Consolidamento | Policy backup, recupero tag, licenze, gate e packaging verificati | QA nativa e prerequisiti personali/store ancora necessari |
+
+**Non è dichiarata conclusa la certificazione nativa del prodotto.** Il solo tentativo AVD
+è stato fermato dopo ANR di sistema e dell'app; causa dell'ANR Songlass non isolata. Nessuna
+schermata Songlass utilizzabile, prova su hardware o esecuzione iPhone è stata ottenuta.
+Le cifre riportate nelle sezioni seguenti sono le **milestone storiche dei singoli blocchi**,
+non conteggi da sommare né prove della UI corrente. Le caselle native aperte restano tali.
+
 ## Base già disponibile
 
 Non ripartire da queste funzioni come se mancassero:
@@ -59,7 +86,8 @@ Il **blocco 8 è implementato nelle parti eseguibili senza hardware o credenzial
 675 test / 84 suite, lint senza errori, shared iOS Arm64 e APK debug/release + AAB compilati.
 Artifact minificati ispezionati: licenze, esclusioni backup, assenza di materiale privato/debug
 e allineamento statico 16 KiB verificati. Firma di produzione, input del titolare e QA nativa
-restano aperti. Segue ora l'audit complessivo obbligatorio.
+restano aperti. L'audit complessivo obbligatorio è stato poi eseguito nelle parti disponibili,
+con 14 incrementi e la regressione finale descritta sopra.
 La QA nativa ancora aperta dei blocchi 1–2 resta tracciata separatamente e non è dichiarata superata.
 Nuove dipendenze richiedono conferma. Per questa continuazione l’utente ha autorizzato commit e push
 diretti su `main` della repository privata, con autore e committer GitHub noreply, dopo controlli
@@ -167,8 +195,9 @@ Contratti, correzioni e limiti nel [report](verification/temporary-queue-2026-10
   azioni accessibili e righe misurate per font grande, primitive dei tre stili e IT/EN.
 - [x] Scansioni complete e selezioni obsolete non riaprono URI riciclati; reindicizzazione
   conservativa conserva gli slot. Riarmo gapless corretto per duplicati e ripetizione singola.
-- [ ] UI nativa, persistenza processo/Activity e integrazione reale Auto/focus/audio: aperte.
-  Nessuna nuova garanzia di ripristino esatto della coda temporanea dopo morte del processo.
+- [ ] UI nativa, ricreazione Activity e integrazione reale Auto/focus/audio: aperte.
+  La coda temporanea è uno stato della sessione: il ripristino esatto dopo morte del processo
+  non è implementato né promesso. Va verificato il comportamento di ripresa Android previsto.
 
 **Criterio di chiusura:** nessuna traccia saltata o ripetuta al rientro; comportamento definito con
 shuffle, ripeti, cambio manuale e raccolta modificata. Stato coerente con ripresa e Android Auto.
@@ -236,11 +265,12 @@ copie di tutte le categorie Poweramp.
 
 ## 8. Consolidamento Android e pubblicazione
 
-**Stato:** implementato e verificato automaticamente nelle parti disponibili: 675 test / 84 suite,
+**Stato alla milestone RELEASE08:** implementato e verificato automaticamente nelle parti disponibili: 675 test / 84 suite,
 lint 0 errori / 16 warning, shared iOS Arm64 e artifact Android debug/release. Non è una release
 pronta per lo store. [Report Android](verification/android-release-readiness-2026-10-21.md),
 [recupero tag](verification/tag-recovery-2026-10-21.md),
-[attribuzioni](verification/dependency-notices-2026-10-21.md).
+[attribuzioni](verification/dependency-notices-2026-10-21.md). Dopo l'audit sono stati ripetuti
+gate pulito e controllo dei nuovi artefatti: [stato finale](verification/roadmap-final-verification-2026-10-21.md).
 
 - [x] Informazioni con versione realmente installata e lettore locale delle licenze;
   caricamento, errore/Riprova, selezione del testo e Indietro senza perdere il contesto.
@@ -261,7 +291,9 @@ pronta per lo store. [Report Android](verification/android-release-readiness-202
 - [ ] Provare EQ per uscita, ripresa BT/auto, crossfade e Android Auto su hardware reale.
 - [ ] Verifica del nome, titolare/contatto e URL pubblico privacy, account/canale store,
   firma della release e screenshot reali. Non inventare credenziali, recapiti o certificazioni.
-- [ ] Audit completo successivo, correzioni e ripetizione dei controlli disponibili.
+- [x] Audit complessivo successivo, 14 incrementi correttivi e ripetizione dei controlli
+  disponibili completati; inventario e prove nel report. La parte nativa resta aperta nelle
+  caselle precedenti e non viene considerata superata dai test automatici.
 
 Le verifiche si fanno insieme al blocco modificato; non serve ripetere una suite enorme dopo
 semplici cambi di documentazione. Prima di un commit di codice rimane il controllo richiesto dal progetto:
@@ -275,7 +307,9 @@ al push su `main` indicata sopra; non equivale a una release pubblica o a una ve
 
 ## Seconda fase — audit completo del prodotto
 
-**Stato: avviato dopo il blocco 8** (`042d103a`). Il [report complessivo](verification/product-audit-2026-10-21.md)
+**Stato: controlli disponibili completati dopo il blocco 8** (`042d103a`), con 14 incrementi
+e regressione finale pulita; QA nativa bloccata dall'ambiente e ancora aperta.
+Il [report complessivo](verification/product-audit-2026-10-21.md)
 traccia inventario delle schermate, revisione funzionale/UI, difetti autonomamente individuati,
 misure comparabili e verifiche native ancora aperte. Il primo incremento ha corretto persistenza
 e costo delle statistiche/facet: [680 test core + 36 design system e gate completo](verification/history-library-performance-2026-10-21.md).
@@ -321,8 +355,9 @@ dell'intent iniziale dopo ricreazione; dialoghi/assistant/processo reali ancora 
 Il quattordicesimo incremento corregge [persistenza ordinaria Home/EQ e guasti intermedi](verification/ordinary-persistence-audit-2026-10-21.md):
 batch con rimozioni, stato dopo accettazione, fallback manuale in memoria e messaggi recuperabili;
 **879 core +36 design system**, lint 0/19, iOS/debug e integrità APK, 13 test causali nuovi.
-Durabilità nativa e messaggi nei tre stili restano da provare. La verifica finale pulita degli
-artifact release aggiornati e la chiusura documentale sono in corso. Queste aggiunte sono distinte dagli
+Durabilità nativa e messaggi nei tre stili restano da provare. Il gate finale pulito degli
+artifact aggiornati è passato; risultati e limiti dell'ispezione dei byte finali nel
+[rapporto conclusivo](verification/roadmap-final-verification-2026-10-21.md). Queste aggiunte sono distinte dagli
 obiettivi originari e non aggiungono dipendenze. Test automatici e controlli sorgente non chiudono
 la matrice nativa dei tre look nelle due modalità di aspetto.
 

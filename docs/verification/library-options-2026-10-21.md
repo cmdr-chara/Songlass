@@ -215,7 +215,9 @@ Nessuna nuova prova runtime nativa è implicata da questo risultato.
 
 ## Audit successivo obbligatorio
 
-Il blocco 7 non conclude il mandato. Dopo il consolidamento Android si svolge l'audit globale.
-È già emerso un consumatore preesistente da correggere: i testi importati sono memorizzati per
-URI e possono seguire un URI MediaStore riciclato. La nuova identità della libreria da sola
-non risolve quel formato; il testo salvato deve essere conservato durante una migrazione sicura.
+Al completamento del blocco 7 restava da eseguire l'audit globale dopo il consolidamento Android.
+Era già emerso il rischio dei testi importati memorizzati per URI, che potevano seguire un URI
+MediaStore riciclato: il solo registro della libreria non correggeva quel formato. Il successivo
+[audit dei testi importati](imported-lyrics-identity-2026-10-21.md) ha introdotto associazioni verificate,
+conservazione dei record legacy senza associazione automatica e ricollegamento esplicito. Le prove
+native restano aperte come indicato in quel report; il risultato non è attribuito al gate del blocco 7.

@@ -6,7 +6,7 @@ Nessuna dipendenza aggiunta, nessun nuovo servizio, nessuna modifica ai file aud
 
 ## Stato e prove
 
-**Implementato e verificato automaticamente:** 553 test core / 65 suite, zero
+**Implementato e verificato automaticamente:** 553 test core / 66 suite, zero
 fallimenti, errori o test saltati; lint Android zero errori / 17 warning; shared
 Kotlin iOS Arm64 e APK debug compilati. Il gate è stato eseguito dopo l'integrazione
 del controllo nativo dell'avanzamento, non soltanto sui checkout separati.

@@ -4,7 +4,17 @@ Data: 21 ottobre 2026. Ambito di questa verifica: manifest, regole di backup aut
 inventario dei flussi dati e requisiti ancora necessari per una release. Questo report non
 chiude il blocco 8 della roadmap e non attesta una release pronta per uno store.
 
-## Stato integrato RELEASE08
+## Aggiornamento dopo l'audit complessivo
+
+Il [rapporto finale della roadmap](roadmap-final-verification-2026-10-21.md) documenta il
+nuovo gate pulito senza build cache: **879 core +36 design system**, lint **0/19**, shared
+iOS Arm64, APK debug e release minificata APK/AAB. Contiene gli hash correnti e i risultati
+dell'ispezione dei nuovi byte. Le cifre, gli artefatti e i 16 probe AppGraph di RELEASE08
+riportati sotto restano prove **storiche** del blocco 8; non vengono presentati come build
+dell'intero audit. Il probe AppGraph finale comprende 29 casi eseguiti sul core finale.
+QA nativa, firma di produzione e input del titolare rimangono aperti.
+
+## Stato storico integrato RELEASE08
 
 Il gate finale pulito non incrementale ha passato **675 test / 84 suite**, 0 fallimenti/
 errori/skipped, lint **0 errori / 16 warning**, shared iOS Arm64, APK debug e build
@@ -13,7 +23,7 @@ versione installata e lettore licenze in Informazioni, le
 [attribuzioni completate](dependency-notices-2026-10-21.md), e la
 [scheda store privata IT/EN](../STORE-LISTING.md). Nessuna nuova dipendenza.
 
-| Artifact finale | Byte | SHA-256 |
+| Artifact della milestone RELEASE08 | Byte | SHA-256 |
 |---|---:|---|
 | APK debug | 49.547.510 | `9416bfaa65a12538a29017bfbeeea32a9dd6cabebdff2eadfdbb36c9b35bea14` |
 | APK release unsigned | 11.141.731 | `8c0998370e0e1fac5393709cdf536b72bff877b12b9ba0b86a68782b81e81869` |
