@@ -293,7 +293,10 @@ pagine mancanti, bozze protette dal ripristino e misure JVM comparabili eseguite
 Il sesto incremento protegge [testi importati, recupero e picker](verification/imported-lyrics-identity-2026-10-21.md):
 identità canonica, legacy conservato senza associazioni automatiche, conferma e grant legati alla
 richiesta; **793 core +36 design system**, **23/23 AppGraph**, lint 0/17, iOS/debug passati.
-Sono in corso correzioni a export, testo grande, recupero permessi, import EQ e concorrenza del restore. Queste aggiunte sono distinte dagli
+Il settimo incremento completa [interoperabilità M3U ed export isolato per richiesta](verification/playlist-interoperability-follow-up-2026-10-21.md):
+durate decimali, percorsi assoluti osservati e recupero dopo interruzione; **812 core +36 design
+system**, lint 0/17, iOS/debug passati. Scambio reale con altri player e SAF rimangono aperti.
+Sono in corso correzioni a testo grande, recupero permessi, import EQ e concorrenza del restore. Queste aggiunte sono distinte dagli
 obiettivi originari e non aggiungono dipendenze. Test automatici e controlli sorgente non chiudono
 la matrice nativa dei tre look nelle due modalità di aspetto.
 

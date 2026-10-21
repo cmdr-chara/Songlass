@@ -1795,3 +1795,11 @@ Roadmap aggiornata con lo stato e i prossimi blocchi: **[docs/ROADMAP.md](docs/R
   AppGraph**. Report `docs/verification/imported-lyrics-identity-2026-10-21.md`.
   Gli output Gradle sono ora in `/tmp` tramite init script locale per evitare temporanei rsync
   negli artifact D8; nessuna modifica di dipendenze o test. UI/picker/processo restano aperti.
+
+- Settimo incremento AUDIT2: M3U accetta EXTINF decimali con tolleranza coerente alla precisione;
+  export UI manuale/smart usa percorsi assoluti osservati da MediaStore DATA, senza inventare
+  storage root o base del documento SAF. Unknown/unsafe restano omissioni da confermare.
+  Ogni export ha registrazione UUID e payload one-shot; una callback vecchia non usa dati nuovi.
+  Ricreazione interrotta richiede retry esplicito. Gate **812 core +36 design system**, lint 0/17,
+  iOS/debug. Report `docs/verification/playlist-interoperability-follow-up-2026-10-21.md`;
+  altre app, volumi reali, picker e process death restano prove native aperte.

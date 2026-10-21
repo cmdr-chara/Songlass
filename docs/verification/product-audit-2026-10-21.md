@@ -138,3 +138,12 @@ restore concorrente con un import vecchio. I temporanei D8/rsync sono stati isol
 soltanto gli output di build locali; log dei fallimenti conservati. Nessuna prova picker/SAF o
 UI nativa è dichiarata. I nuovi finding su focus overlap, Stop/Play, permessi e restore generale
 sono assegnati a incrementi separati prima della chiusura dell'audit.
+
+### Incremento 7 — interoperabilità playlist ed export dopo ricreazione
+
+[Report con contratti decimali, percorsi e request lifecycle](playlist-interoperability-follow-up-2026-10-21.md).
+812 core +36 design system, lint 0/17, iOS/debug. I 19 nuovi test mantengono precisione durata,
+conflitti e ambiguità, distinguono volumi con uguali percorsi relativi e verificano payload one-shot.
+La UI riusa la revisione delle omissioni sia per playlist manuali sia per smart. Una destinazione
+SAF non autorizza a inventare la sua directory filesystem; l'export usa solo indirizzi assoluti
+forniti dalla sorgente. Compatibilità con lettori terzi e ciclo Activity/SAF restano aperti.
