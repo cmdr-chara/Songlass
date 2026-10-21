@@ -1,0 +1,50 @@
+{
+  "core": {
+    "suites": 115,
+    "tests": 891,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "designsystem": {
+    "suites": 4,
+    "tests": 36,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "lint": {
+    "Error": 0,
+    "Warning": 19,
+    "Fatal": 0
+  },
+  "apk": {
+    "path": "androidApp/build/outputs/apk/debug/androidApp-debug.apk",
+    "sha256": "83d60b49698d8bb4a36cbbba909a6c91665445186d25eefe86617216e80dd422",
+    "bytes": 54162876,
+    "forbidden_paths": [],
+    "dex_files": 23
+  },
+  "new_reference_images": 14,
+  "base_commit": "0d94b2543b92e893e35583b6fdc7de4a999fb499",
+  "command": [
+    ":core:testAndroidHostTest",
+    ":designsystem:testAndroidHostTest",
+    ":androidApp:assembleDebug",
+    ":androidApp:lintDebug",
+    ":shared:compileKotlinIosArm64",
+    "--offline"
+  ],
+  "result": "BUILD SUCCESSFUL",
+  "configuration_cache_reused": true,
+  "clean_build": false,
+  "final_tasks": {
+    "executed": 79,
+    "up_to_date": 147
+  },
+  "core_final_task": "UP-TO-DATE; result XML from previous execution on unchanged core source",
+  "designsystem_final_task": "EXECUTED",
+  "native_execution": false,
+  "debug_apk_installed": false,
+  "release_apk_aab_built": false
+}

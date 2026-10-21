@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.cmdrchara.songlass.core.queue.UpcomingQueueTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-10-21T17:33:45.072Z" hostname="7a94985cba98" time="0.002">
+  <properties/>
+  <testcase name="playlistSnapshotKeepsFirstAvailableOccurrenceOrderAndReportsOmissions" classname="dev.cmdrchara.songlass.core.queue.UpcomingQueueTest" time="0.0"/>
+  <testcase name="reindexingRequiresReviewEvenWhenTheAvailabilityResolverCanRecoverThePath" classname="dev.cmdrchara.songlass.core.queue.UpcomingQueueTest" time="0.0"/>
+  <testcase name="snapshotAndProjectionDoNotFollowChangesToACallersMutableList" classname="dev.cmdrchara.songlass.core.queue.UpcomingQueueTest" time="0.002"/>
+  <testcase name="anExactMaximumSumIsNotMarkedAsOverflow" classname="dev.cmdrchara.songlass.core.queue.UpcomingQueueTest" time="0.0"/>
+  <testcase name="summaryExcludesCurrentCountsOccurrencesAndSeparatesUnknownFromUnavailable" classname="dev.cmdrchara.songlass.core.queue.UpcomingQueueTest" time="0.0"/>
+  <testcase name="emptyOrFinishedUpcomingListHasZeroCountsAndNoSections" classname="dev.cmdrchara.songlass.core.queue.UpcomingQueueTest" time="0.0"/>
+  <testcase name="tagAndArtworkEditsOnTheSameFileDoNotSubstituteTheCapturedSong" classname="dev.cmdrchara.songlass.core.queue.UpcomingQueueTest" time="0.0"/>
+  <testcase name="ambiguousCapturedIdentityFailsEvenWhenBothCandidatesHaveEqualMetadata" classname="dev.cmdrchara.songlass.core.queue.UpcomingQueueTest" time="0.0"/>
+  <testcase name="sectionsNeverSortOrMergeAcrossAnInterveningSegment" classname="dev.cmdrchara.songlass.core.queue.UpcomingQueueTest" time="0.0"/>
+  <testcase name="durationOverflowSaturatesAndDoesNotWrapToAnApparentlyShortDuration" classname="dev.cmdrchara.songlass.core.queue.UpcomingQueueTest" time="0.0"/>
+  <testcase name="missingCapturedSongRejectsTheWholeSelectionInsteadOfDroppingIt" classname="dev.cmdrchara.songlass.core.queue.UpcomingQueueTest" time="0.0"/>
+  <testcase name="reusedCanonicalIdentityStillRequiresTheCapturedFile" classname="dev.cmdrchara.songlass.core.queue.UpcomingQueueTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

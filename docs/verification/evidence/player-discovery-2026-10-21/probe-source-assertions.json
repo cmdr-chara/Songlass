@@ -1,0 +1,79 @@
+{
+  "kind": "source_assertions_only_no_ui_execution",
+  "passed": 12,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "current prompt identity is captured by shared callback",
+      "passed": true,
+      "kind": "source_assertion_only",
+      "evidence": "PlaylistScreens uses live prompt when visible and keeps dismissal as a separate callback."
+    },
+    {
+      "name": "equal prompt replacement uses referential state policy",
+      "passed": true,
+      "kind": "source_assertion_only",
+      "evidence": "AppState stores prompt identity with referentialEqualityPolicy; runtime replacement case is separate."
+    },
+    {
+      "name": "Liquid submit guards visibility and blank text then confirms before dismissal",
+      "passed": true,
+      "kind": "source_assertion_only",
+      "evidence": "LiquidGlassPromptSheet.confirm performs onConfirm(text.trim()) before onDismiss()."
+    },
+    {
+      "name": "Liquid button and IME invoke the same confirmation helper",
+      "passed": true,
+      "kind": "source_assertion_only",
+      "evidence": "Button and IME are both wired to confirm(); IME dispatch is not executed by this probe."
+    },
+    {
+      "name": "Liquid prompt suppresses host premature dismissal",
+      "passed": true,
+      "kind": "source_assertion_only",
+      "evidence": "Prompt opts out of generic host action dismissal so its own helper controls ordering."
+    },
+    {
+      "name": "Liquid host forwards prompt dismissal flag in both tint branches",
+      "passed": true,
+      "kind": "source_assertion_only",
+      "evidence": "Both tinted and untinted calls forward dismissOnAction to ActionSheetContent."
+    },
+    {
+      "name": "floating and bottom host rows both honor dismissal flag",
+      "passed": true,
+      "kind": "source_assertion_only",
+      "evidence": "Floating rows and bottom-sheet rows gate onDismiss; bottom-sheet call receives the flag."
+    },
+    {
+      "name": "generic action sheets retain their default dismissal order",
+      "passed": true,
+      "kind": "source_assertion_only",
+      "evidence": "Only the prompt opts out; generic host default remains true."
+    },
+    {
+      "name": "Miuix submit guards visibility and blank text then confirms before dismissal",
+      "passed": true,
+      "kind": "source_assertion_only",
+      "evidence": "MiuixPrompt.submit performs confirm(text.trim()) before dismiss()."
+    },
+    {
+      "name": "Miuix button and IME share submit and blank button is disabled",
+      "passed": true,
+      "kind": "source_assertion_only",
+      "evidence": "Button uses ::submit, IME uses submit(), and button enabled state rejects blank text."
+    },
+    {
+      "name": "Miuix field forwards keyboard options and actions to native field",
+      "passed": true,
+      "kind": "source_assertion_only",
+      "evidence": "The wrapper passes both supplied keyboard arguments to NativeField."
+    },
+    {
+      "name": "Material inherits Liquid prompt and selects bottom-sheet branch",
+      "passed": true,
+      "kind": "source_assertion_only",
+      "evidence": "MaterialLook has no PromptSheet override; GlassLook delegates to LiquidGlassPromptSheet."
+    }
+  ]
+}

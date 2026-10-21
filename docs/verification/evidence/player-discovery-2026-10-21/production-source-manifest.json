@@ -1,0 +1,161 @@
+{
+  "base_commit": "0d94b2543b92e893e35583b6fdc7de4a999fb499",
+  "sources": [
+    {
+      "path": "core/src/commonMain/kotlin/dev/cmdrchara/songlass/core/queue/UpcomingQueue.kt",
+      "git_blob_sha": "1182de45c62180312ce4c42c424153393caa7631",
+      "sha256": "cf3f2512711bcb1b5aa6229c122c9d07ed288508eb22bd0b6de7e447db832cfc",
+      "bytes": 4421
+    },
+    {
+      "path": "core/src/commonTest/kotlin/dev/cmdrchara/songlass/core/queue/UpcomingQueueTest.kt",
+      "git_blob_sha": "2965af92da43799fb7e584dca70ea6e91cf54612",
+      "sha256": "036f204e4e2e146101498f2c5d273b8717d7a137fa1527566d23b77308416f24",
+      "bytes": 7625
+    },
+    {
+      "path": "designsystem/src/commonMain/kotlin/dev/cmdrchara/songlass/designsystem/PlaybackTools.kt",
+      "git_blob_sha": "0af392d5d07d6ae2b6296f6719fea4229871d51a",
+      "sha256": "005e5c9d0ef1f41d6a3b3b12e90a4adeac29f9815f924ad2a3ad30cac063bf8d",
+      "bytes": 2894
+    },
+    {
+      "path": "designsystem/src/commonMain/kotlin/dev/cmdrchara/songlass/designsystem/UiStyle.kt",
+      "git_blob_sha": "f382f366dfdbae26be2f82ca7e32ac52c2119ab2",
+      "sha256": "a985cbb6d94096f1647f2304d40e1191c424eaa01b2386d8148fdf17b82ac551",
+      "bytes": 16921
+    },
+    {
+      "path": "shared/src/commonMain/composeResources/values-it/playback_tools.xml",
+      "git_blob_sha": "443707ee4e72c6aadb056348f73caa3df1f842a5",
+      "sha256": "b1646c9432f62840670578154d08a3bfbc51abb657eebebd4f7efc3ab7d3f33a",
+      "bytes": 1013
+    },
+    {
+      "path": "shared/src/commonMain/composeResources/values-it/queue-discovery.xml",
+      "git_blob_sha": "5eecfb22d3a06f430d4570948b244cc310137774",
+      "sha256": "97175a9eb336ecf090706b6bd654f8d60efda832d7c9e8a71df2b580cc5e3b77",
+      "bytes": 2863
+    },
+    {
+      "path": "shared/src/commonMain/composeResources/values/playback_tools.xml",
+      "git_blob_sha": "4e4444102f4254cda4442407071a64a40be7976a",
+      "sha256": "7c005f208ec5f37328182f0c9c1a4c44c857e5dadbfc5ef35e6ee99557e32101",
+      "bytes": 995
+    },
+    {
+      "path": "shared/src/commonMain/composeResources/values/queue-discovery.xml",
+      "git_blob_sha": "58bf8ba4863e99bed2f9069edbc7df06b3d48aa5",
+      "sha256": "5165e23d67c6cc48b01ed93d85e6275080b489cf2bd774c6249b8d053df1e08a",
+      "bytes": 2669
+    },
+    {
+      "path": "shared/src/commonMain/kotlin/dev/cmdrchara/songlass/App.kt",
+      "git_blob_sha": "6c38e1ca8744d950335faeadad09ba5cf45a7f9c",
+      "sha256": "a6af52c38633845812c669f4fc01ecc7e3366c56a67b9bbe436ffb831de84f8b",
+      "bytes": 21984
+    },
+    {
+      "path": "shared/src/commonMain/kotlin/dev/cmdrchara/songlass/ui/AppState.kt",
+      "git_blob_sha": "f6a851ad5fc7c060f0b6da9f4cb6db75649c991d",
+      "sha256": "7e2e43962f031210480d159af2ed8f58dce45dce168a76548af52996fbb27ab4",
+      "bytes": 24285
+    },
+    {
+      "path": "shared/src/commonMain/kotlin/dev/cmdrchara/songlass/ui/AudioInformationSheet.kt",
+      "git_blob_sha": "c66da70168de030d7285c20090bf84113b1df9d7",
+      "sha256": "1661dcdfd6e96d57bc1d812b8f74d41c1ea329394b0b5d566c0469e528cadc80",
+      "bytes": 15571
+    },
+    {
+      "path": "shared/src/commonMain/kotlin/dev/cmdrchara/songlass/ui/EqualizerScreen.kt",
+      "git_blob_sha": "e8e9670ec9b7dd21f701d4cb948f6a7b260e09d7",
+      "sha256": "78c91ce29e74d909f16d600d977b032dde07ef46c151b913e4d05d3cdc9f5c67",
+      "bytes": 20513
+    },
+    {
+      "path": "shared/src/commonMain/kotlin/dev/cmdrchara/songlass/ui/NowPlayingScreen.kt",
+      "git_blob_sha": "89aa203fe272791eeebb54103d7f29fbba0fe6ef",
+      "sha256": "1cf78800aa64be545c24c6f9878eb5b9660a60a5b4b2631bcb72d4ed9eabdf06",
+      "bytes": 17297
+    },
+    {
+      "path": "shared/src/commonMain/kotlin/dev/cmdrchara/songlass/ui/PlaylistScreens.kt",
+      "git_blob_sha": "9c8d9c8a5aab7e6f318b12ca2095fe45cfc14128",
+      "sha256": "8d1092116affa054cae0fbba1e8beb417adf4d0f6126d8f08ed684d732580690",
+      "bytes": 22499
+    },
+    {
+      "path": "shared/src/commonMain/kotlin/dev/cmdrchara/songlass/ui/QueuePane.kt",
+      "git_blob_sha": "3a6e3436eb9d58a97141aca1af408174a5c513dc",
+      "sha256": "0e529dfc6f73b0518d90b78540a605b6be4e4146cf526325c2fedf08ca9279a8",
+      "bytes": 20641
+    },
+    {
+      "path": "shared/src/commonMain/kotlin/dev/cmdrchara/songlass/ui/SettingsScreen.kt",
+      "git_blob_sha": "40401bf75ec9d84506fd7ffc64a763633fc874f2",
+      "sha256": "d5446b2f99708f5e09a251bd7b0e93f4ba76643e94ee928d804652aeed2142c4",
+      "bytes": 33096
+    },
+    {
+      "path": "theme-liquidglass/src/commonMain/kotlin/dev/cmdrchara/songlass/theme/liquidglass/LiquidGlassStyle.kt",
+      "git_blob_sha": "0071712e101cddc70cfc666dd2f72a3d9be54da1",
+      "sha256": "f0e465bf905553a84e3a1ebeb376c1bbebb106cfdcbcd3578d8fb06d53dde89b",
+      "bytes": 13682
+    },
+    {
+      "path": "theme-liquidglass/src/commonMain/kotlin/dev/cmdrchara/songlass/theme/liquidglass/Look.kt",
+      "git_blob_sha": "10bb8796c4a35c9d4841531800a35c0c01ed4198",
+      "sha256": "c0c2188b48e2c20b3a2fbd789bb5e95a822e9b808971be38fa3bd4573a54ac23",
+      "bytes": 19329
+    },
+    {
+      "path": "theme-liquidglass/src/commonMain/kotlin/dev/cmdrchara/songlass/theme/liquidglass/PlaybackTools.kt",
+      "git_blob_sha": "c703b3de4041e8da1b0e218d2adb3364d4c016d5",
+      "sha256": "260f97fca5c9ad1be60ef88d0d3f3d34cead85cd43707bf0a949be92455606fa",
+      "bytes": 7566
+    },
+    {
+      "path": "theme-liquidglass/src/commonMain/kotlin/dev/cmdrchara/songlass/theme/liquidglass/Sheets.kt",
+      "git_blob_sha": "6f4f6c72ea93a0978d60305ddc4a31c6a4c5a42c",
+      "sha256": "8ff12bc4310a0b061b5f7df8bac9c883a859f0945fc6fbf038c661b6028fafb0",
+      "bytes": 17544
+    },
+    {
+      "path": "theme-materialglass/src/commonMain/kotlin/dev/cmdrchara/songlass/theme/materialglass/MaterialLook.kt",
+      "git_blob_sha": "0557b1cbae1ff56a20bad94858da56813365a35b",
+      "sha256": "f919e44efa32c1456b6dc7832945ad4d0a640b4c9f25a82baea66a8cb2cf4e8d",
+      "bytes": 25364
+    },
+    {
+      "path": "theme-materialglass/src/commonMain/kotlin/dev/cmdrchara/songlass/theme/materialglass/PlaybackTools.kt",
+      "git_blob_sha": "c9bb5c73b34892973f6b49880479228467e3a57d",
+      "sha256": "d938f3b772a59dcc878c25fd6ace419aa22fc233327e2215571e2165981ecbe5",
+      "bytes": 9348
+    },
+    {
+      "path": "theme-miuix/src/commonMain/kotlin/dev/cmdrchara/songlass/theme/miuix/MiuixComponents.kt",
+      "git_blob_sha": "3e4c8d5297a6ed15658824b936f612e913486d05",
+      "sha256": "c56e762d7370a904c78d86af6aa0e96bd8446dee5bc8a4071388e727ecead74a",
+      "bytes": 14744
+    },
+    {
+      "path": "theme-miuix/src/commonMain/kotlin/dev/cmdrchara/songlass/theme/miuix/MiuixLook.kt",
+      "git_blob_sha": "c9bb85f642e66d660b4486f8ffbd69ef0704a3d6",
+      "sha256": "b23076431344ef0408ff7a8f9c7240ead66583f053a1a5c8d10d8aeacba0e37e",
+      "bytes": 15536
+    },
+    {
+      "path": "theme-miuix/src/commonMain/kotlin/dev/cmdrchara/songlass/theme/miuix/MiuixPanels.kt",
+      "git_blob_sha": "f857a5bc4c012fbb217e57f64b84cca6b3705c88",
+      "sha256": "c861ac77975ca7822398b9c9979162fa4854cdea07df0fb211abb02f46faaa0b",
+      "bytes": 4243
+    },
+    {
+      "path": "theme-miuix/src/commonMain/kotlin/dev/cmdrchara/songlass/theme/miuix/PlaybackTools.kt",
+      "git_blob_sha": "83f9759e6c6466cd12176deced223d432f5b18bd",
+      "sha256": "5375b21cfaafe06c98c955aa22c6c93581f219e286e1ab49f9b2c817cdfd0ac3",
+      "bytes": 6856
+    }
+  ]
+}

@@ -5,22 +5,51 @@
 
 ## Stato operativo corrente — 21 ottobre 2026
 
-Gli otto blocchi della [roadmap](docs/ROADMAP.md) sono implementati nei contratti descritti.
-È stata eseguita anche la seconda fase di audit, con 14 incrementi correttivi e pubblicazioni
-private separate. Gate finale **pulito, senza build cache**: **879 core +36 design system**,
-zero fallimenti/errori/skipped, lint **0 errori /19 warning**, shared iOS Arm64 e APK debug,
-release APK/AAB. Le **29 prove JVM AppGraph** passano sullo stesso core compilato.
-Il [rapporto finale](docs/verification/roadmap-final-verification-2026-10-21.md) è il riferimento
-per risultati correnti, artefatti, commit, warning e verifiche native ancora necessarie.
+Gli otto blocchi della [roadmap](docs/ROADMAP.md) e i successivi 14 incrementi correttivi
+costituiscono la base. È implementato il primo incremento della **fase visibile V1**:
+player con Audio e utility etichettate, accesso ai controlli esistenti con ritorno al player,
+coda divisa per provenienza e salvataggio dei prossimi brani in una playlist. I nuovi
+componenti hanno composizioni proprie per Liquid, Material e Miuix. Corretto anche l'ordine
+conferma/chiusura dei dialoghi playlist, senza indebolire i controlli contro richieste obsolete.
 
-Non assimilare le prove storiche dell'emulatore ai nuovi flussi. Nella sessione corrente
-l'unico avvio AVD ha installato la build del blocco 3 ma incontrato ANR di sistema e Songlass;
-causa dell'ANR dell'app non isolata, nessuna UI Songlass utilizzabile. Restano aperti sei
-combinazioni look/aspetto, TalkBack, processo/SAF, audio, Bluetooth/USB/Auto e hardware.
-La compilazione iOS non dimostra esecuzione su iPhone. La coda temporanea resta di sessione;
-Android `apply` e il lock iOS non promettono durabilità sincrona. Nessuna nuova dipendenza,
-firma di produzione, distribuzione pubblica o modifica ai media/reference privati.
-Le sezioni storiche sotto conservano le milestone e sono esplicitamente superate dove indicato.
+Gate del candidato corrente: **891 core /115 suite +36 design system /4 suite**, zero
+fallimenti/errori/skipped; lint **0 errori /19 warning**, APK debug e shared iOS Arm64
+compilati. È un gate incrementale offline con cache di configurazione, non una build pulita.
+**22 prove JVM sul vero AppState/AppGraph** e **12 controlli separati del sorgente** passati.
+Risultati, identità dei sorgenti, hash dell'APK e limiti nel
+[report V1](docs/verification/player-discovery-2026-10-21.md). Il precedente
+[gate pulito a 879 test](docs/verification/roadmap-final-verification-2026-10-21.md),
+con 29 probe e release APK/AAB, resta storico: gli artifact release non sono stati ricostruiti
+per questo incremento e non rappresentano il frontend corrente.
+
+Nessun dispositivo è collegato; l'ambiente non espone KVM/GPU. Il precedente tentativo AVD
+sul blocco 3 aveva incontrato ANR di sistema e Songlass, senza UI utilizzabile e senza causa
+isolata per l'ANR dell'app. Non sono disponibili screenshot prima/dopo del candidato V1.
+Restano aperti sei combinazioni look/aspetto, testo grande, TalkBack, movimento/trasparenza
+ridotti, fotogrammi del morph copertina, processo/SAF e audio/hardware. La compilazione iOS
+non dimostra esecuzione su iPhone. La coda temporanea resta di sessione; Android `apply` e
+il lock iOS non promettono durabilità sincrona. Nessuna nuova dipendenza o distribuzione
+pubblica. La nuova [selezione di 14 reference](references/platform-study-2026-10-21/README.md)
+resta privata e fuori dagli asset, come la musica di test preesistente. Le sezioni storiche
+sotto conservano le milestone e sono superate dove indicato.
+
+### Contratti del primo incremento visibile
+
+- Audio usa i dettagli osservati esistenti; non confondere EQ configurato con applicato,
+  formato del file con uscita fisica o durata richiesta del crossfade con overlap osservato.
+- La visita player → impostazioni conserva tab, stack, pagina e sessione di ricerca;
+  i ritorni AutoEQ sono annidati. Riapertura dal mini player e cambio tab chiudono la visita
+  temporanea senza lasciare destinazioni residue. Le composizioni in uscita mantengono
+  la propria sessione, separata da quella della destinazione entrante.
+- Il salvataggio della coda esclude il brano corrente, conserva l'ordine revisionato e
+  dichiara duplicati/indisponibili. Rivalidare identità del file, accesso e scansione alla
+  conferma; nessuna associazione automatica al solo ID riciclato. Salva non modifica la coda.
+- Nei prompt playlist confermare prima di chiudere. Identità referenziale della richiesta,
+  annullamento e ticket restore sono parte del contratto; non rimuoverli per rendere
+  apparentemente funzionante un callback tardivo. Pulsante e IME condividono l'helper.
+- Non reintrodurre una misura dei controlli del player tramite stato post-layout:
+  `PlayerContentLayout` assegna le altezze nello stesso passaggio. Qualsiasi variazione
+  geometrica va comunque verificata con fotogrammi del morph su un runtime utilizzabile.
 
 ## Obiettivo
 
@@ -30,10 +59,18 @@ Impostazioni ("UI Style"), tutte con un forte carattere "vetro":
 
 1. **Apple Liquid Glass** — **stile principale e predefinito** (vedi sotto)
 2. **Miuix** (stile HyperOS) — implementato, verifiche runtime mirate passate; QA completa ancora aperta
-3. **Material Glass** (fan-made, basato sul file Figma "Google Sea Glass") — implementato
+3. **Material Glass** — implementato; direzione corrente Material 3 Expressive e Google Pixel,
+   con colori del telefono. "Google Sea Glass" resta l'origine storica della ricetta ottica.
 
 ### Direzione di design (decisa il 2026-10-17)
 
+- **Aggiornamento 2026-10-21:** linguaggi delle rispettive piattaforme, con identità Songlass.
+  Apple HIG/Apple Music per Liquid; Material 3 Expressive e app Pixel per Material;
+  componenti Miuix già disponibili e catture Xiaomi verificabili per Miuix, con SukiSU
+  come riferimento aggiuntivo. Le HIG non sostituiscono le convenzioni degli altri due stili.
+  [Manifest, versioni e principi applicati](references/platform-study-2026-10-21/README.md).
+  Non attribuire immagini a HyperOS 4 senza fonte: nella selezione solo il poster ufficiale
+  cinese è identificato così; le Impostazioni Xiaomi 14T non dichiarano la build.
 - **Riferimento ufficiale da seguire: https://developer.apple.com/design/** (in particolare le Human Interface
   Guidelines: https://developer.apple.com/design/human-interface-guidelines/). Prima di progettare un componente o
   una schermata, consultare la sezione HIG corrispondente (es. tab bar, sheet, slider, materiali, tipografia,
@@ -133,7 +170,13 @@ Per la documentazione aggiornata delle librerie usare il server MCP **Context7**
 - Il blur è costoso: prevedere **livelli di qualità** e un fallback senza blur sui dispositivi lenti,
   evitare di annidare più strati di backdrop-blur e non animare direttamente il filtro (animare opacità/trasformazioni).
 
-### 3. Material Glass (da "Google Sea Glass", file Figma Community)
+### 3. Material Glass (direzione corrente: Material 3 Expressive / Pixel)
+
+- **2026-10-21:** le nuove superfici Audio e le utility del player usano gruppi tonali,
+  percorso numerato, forme connesse e gerarchia Material; il pannello mantiene la palette
+  del telefono anche nell'header, senza tinta globale dalla copertina. Layout e componenti
+  propri, non solo raggi/colori applicati alla composizione Apple. I punti datati sotto
+  documentano l'origine e le revisioni precedenti, non una specifica da copiare alla lettera.
 - **Colori di sistema Android (2026-10-20)**: Material segue ora la palette scelta sul telefono,
   usando i ruoli nativi (Android 14+) e le palette tonali pubbliche su Android 13. Base UI,
   navbar e controlli mantengono questi colori sulle copertine; niente nuova dipendenza.

@@ -1,13 +1,76 @@
 # Roadmap di Songlass
 
-Aggiornata il **21 ottobre 2026**, dopo lo [studio di Poweramp 1032](research/poweramp-2026-10-20.md).
+Aggiornata il **21 ottobre 2026**, con il primo incremento visibile dopo gli otto blocchi
+e gli audit successivi allo [studio di Poweramp 1032](research/poweramp-2026-10-20.md).
 Questa è la roadmap operativa corrente. La [roadmap precedente](ROADMAP-2026-10-20-before-poweramp.md)
 conserva integralmente lo storico dei blocchi e i relativi report.
 
 L’obiettivo è rendere le funzioni avanzate precise e comprensibili, mantenendo semplice l’uso quotidiano.
 Poweramp è un riferimento funzionale: Songlass mantiene i propri tre linguaggi visivi e il proprio codice.
 
-## Stato corrente dopo la seconda fase
+## Fase visibile — funzioni raggiungibili e frontend coerente
+
+La [matrice aggiornata Poweramp → Songlass](research/poweramp-gap-analysis-2026-10-21.md)
+separa ciò che è presente e accessibile, presente ma nascosto/incompleto, assente e dipendente
+da architettura o hardware. Il primo gruppo scelto valorizza EQ, profili per uscita,
+ReplayGain, crossfade e coda già implementati. Il salvataggio dei prossimi brani è un nuovo
+flusso Songlass: non viene attribuito a Poweramp un comando che le catture non dimostrano.
+
+### V1 — Player, Audio e coda: implementato, verifica nativa aperta
+
+- [x] **Audio nel player:** riepilogo File sorgente → Elaborazione → Uscita selezionata,
+  con dettagli esistenti e valori non osservabili espliciti. Collegamenti a EQ, profili,
+  ReplayGain e passaggi tra brani; Indietro torna al player e alla pagina di provenienza,
+  anche dopo la navigazione annidata in AutoEQ. Nessun nuovo motore o promessa audio.
+- [x] **Utility leggibili:** Timer con stato, Testi, Coda e Altro restano raggiungibili
+  in tutte le pagine del player. Griglia adattiva e controlli misurati alla propria altezza,
+  con scorrimento quando lo spazio non basta. Ruoli e nomi accessibili per le nuove azioni.
+- [x] **Coda comprensibile:** distingue aggiunte temporanee e continuazione della raccolta;
+  mostra conteggi, durata nota, indisponibilità e regole di ripetizione. Riordino e rimozione
+  restano nel rispettivo segmento, con azioni accessibili e recupero dagli stati vuoti.
+- [x] **Salva i brani in coda:** revisione dei prossimi brani, escluso quello corrente;
+  ordine della selezione congelato, duplicati/indisponibili dichiarati, identità dei file e
+  accesso alla libreria rivalidati alla conferma. Nome, esito e Apri playlist nello stesso
+  percorso, senza interrompere il player al salvataggio.
+- [x] **Tre composizioni:** Liquid con gruppi inset e separatori; Material con gruppi
+  tonali, percorso numerato, utility connesse e colori del telefono; Miuix con pannello,
+  righe e pulsanti nativi della dipendenza esistente. I contratti approvati di Cerca,
+  ponte, gesti, minimizzazione e morph copertina restano nel codice.
+- [x] **Correzione necessaria al flusso:** conferma creazione/rinomina playlist prima
+  della chiusura del prompt; controlli di identità, annullamento e restore preservati.
+- [x] **Ricerca applicata:** 14 immagini private, URL/versioni/provenienza e principi
+  in [references](../references/platform-study-2026-10-21/README.md). Nessun asset copiato
+  nell'app; nessuna nuova dipendenza. Home, libreria, mini player, navbar e impostazioni
+  esaminati nel contesto, senza avviare una riscrittura indiscriminata.
+- [x] **Gate automatico:** 891 core /115 suite +36 design system /4 suite, zero
+  fallimenti/errori/skipped; lint 0 errori /19 warning; Android debug e shared iOS Arm64.
+  Gate incrementale offline; 22 probe JVM sullo stato reale e 12 asserzioni del sorgente
+  separati. [Report, condizioni e hash](verification/player-discovery-2026-10-21.md).
+- [ ] **Verifica nativa V1:** sei combinazioni Liquid/Material/Miuix × chiaro/scuro,
+  testo grande, TalkBack, Riduci movimento/trasparenza, tastiera e flussi completi.
+  Installare conservando i dati e registrare SHA del commit/APK effettivamente provato.
+- [ ] **Continuità visiva:** confronti prima/dopo e fotogrammi intermedi mini player ↔
+  player, ritorno dalle impostazioni e passaggio Audio/dettagli. Il nuovo layout misura
+  i controlli in un solo passaggio, ma nessun fotogramma nativo corrente è stato ottenuto.
+
+**Stato del runtime:** `adb devices` è vuoto e KVM/GPU non sono disponibili. Il precedente
+AVD senza accelerazione aveva prodotto ANR di sistema e dell'app: non viene riutilizzato
+come prova del candidato corrente. Non sono dichiarate verificate qualità sonora,
+fluidità o fedeltà visiva. Le checklist native e hardware degli otto blocchi restano aperte.
+
+### Prossimi risultati visibili, senza duplicare il dominio
+
+| Ordine | Risultato | Criterio per completarlo |
+|---|---|---|
+| V1 — completamento nativo | Convalidare e rifinire i nuovi percorsi sul dispositivo | Matrice sei aspetti, testo grande, preferenze accessibilità, ritorni e morph documentati sul commit esatto |
+| V2 — contenuti lunghi | Rendere più scopribili ripresa per traccia e segnalibri già esistenti | Accesso contestuale nel player, posizione e recupero comprensibili, nessun nuovo repository di segnalibri |
+| V3 — libreria quotidiana | Affinare Home/libreria e accessi a categorie/filtri già disponibili | Scegliere problemi riproducibili dalla matrice e dalle prove native; evitare nuove card o sottopagine senza un compito preciso |
+
+Questi ultimi due gruppi sono **priorità proposte, non implementazioni dichiarate**.
+Ripresa per cartella, rating, salto fra categorie, scrobbling e DSP specializzati restano
+lacune distinte da valutare; non sono necessari per completare V1.
+
+## Base storica dopo la seconda fase
 
 I contratti implementabili degli **otto blocchi** sono integrati. Dopo il blocco 8 è stato
 eseguito un audit distinto, con **14 incrementi correttivi**, review indipendenti e regressioni
@@ -17,7 +80,7 @@ shared iOS Arm64, APK debug e release minificata APK/AAB. Le **29 prove JVM del 
 passano sullo stesso identico core compilato. Prove, hash e commit nel
 [rapporto finale](verification/roadmap-final-verification-2026-10-21.md).
 
-| Blocco | Implementazione e prova automatica corrente | Runtime / hardware |
+| Blocco | Implementazione e prova automatica alla chiusura della seconda fase | Runtime / hardware |
 |---|---|---|
 | 1 — Ricerca impostazioni | Implementata; navigazione/focus riesaminati, gate finale passato | UI, tastiera, testo grande e TalkBack nei tre stili ancora aperti |
 | 2 — Riproduzione | Transizioni, intenti concorrenti, focus/Stop corretti; contratti core verificati | Overlap Media3, ascolto e uscite fisiche non verificati |
@@ -54,7 +117,7 @@ Non ripartire da queste funzioni come se mancassero:
 
 «Disponibile» non significa verificato su ogni dispositivo. Le verifiche ancora aperte sono in fondo.
 
-## Ordine di lavoro
+## Ordine storico degli otto blocchi
 
 | Priorità | Blocco | Risultato per l’utente |
 |---|---|---|
@@ -374,6 +437,10 @@ la matrice nativa dei tre look nelle due modalità di aspetto.
 
 ## Reference e tracciabilità
 
+- [Matrice funzionale aggiornata](research/poweramp-gap-analysis-2026-10-21.md) e
+  [report del primo incremento visibile](verification/player-discovery-2026-10-21.md).
+- [Reference Apple / Pixel / Xiaomi / Miuix](../references/platform-study-2026-10-21/README.md):
+  14 immagini, manifest e versioni, con limiti espliciti per HyperOS 4 e coppie chiaro/scuro.
 - [Studio Poweramp e inventario](research/poweramp-2026-10-20.md): 92 schermate distinte,
   build 1032; funzionalità osservate separate da capacità hardware non verificate.
 - Reference locali: `references/poweramp/study-2026-10-20/gallery.html`, PNG/XML originali e due

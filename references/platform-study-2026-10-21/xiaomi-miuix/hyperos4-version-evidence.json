@@ -1,0 +1,15 @@
+{
+  "source": "https://hyperos.mi.com/",
+  "retrieved": "2026-10-21",
+  "page_sha256": "1b5cb30230e649becbd5bfd860ccf4649c63d7fc6e80f5a5e71547ceef41078e",
+  "title": [
+    "小米澎湃OS 4｜Xiaomi HyperOS 4"
+  ],
+  "observations": [
+    "Official mainland-China product page identifies the version as Xiaomi HyperOS 4.",
+    "Page includes a HyperOS 4 Beta rollout section.",
+    "Feature applicability is explicitly scoped to mainland China and can vary by model or software version.",
+    "This record establishes page/product identity, not real-device screenshot provenance.",
+    "The web search fetch timed out; direct HTTPS retrieval succeeded."
+  ]
+}

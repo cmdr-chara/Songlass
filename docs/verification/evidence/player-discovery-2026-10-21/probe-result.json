@@ -1,0 +1,9 @@
+{
+  "compile_exit": 0,
+  "run_exit": 0,
+  "passed": 22,
+  "failed": 0,
+  "source_assertions_exit": 0,
+  "production_sources_unchanged_during_probe": true,
+  "native": false
+}

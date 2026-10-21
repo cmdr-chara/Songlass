@@ -1,0 +1,177 @@
+{
+  "purpose": "Private UI study only; excluded from application resources and redistribution",
+  "retrieved_date": "2026-10-21",
+  "assets": [
+    {
+      "file": "xiaomi-14t-system-navigation-official.jpg",
+      "source_url": "https://www.mi.com/global/support/faq/details/KA-509311/",
+      "asset_url": "https://xiaomiknowledge.blob.core.windows.net/image/5ca2ebeb-769d-ef11-8a6a-6045bd20b456.png",
+      "platform_version": "Xiaomi 14T; exact OS/build unspecified by source",
+      "provenance": "Official Xiaomi support annotated montage of system screens, including Settings, Home screen settings and System navigation; not unmodified raw capture",
+      "appearance": "Light",
+      "principles": [
+        "Plain back arrow and compact title after scrolling",
+        "Large page title before scrolling",
+        "Leading colored category icons, trailing muted current values and chevrons",
+        "Blue outlined preview selection and compact switches"
+      ],
+      "limitations": [
+        "No HyperOS 4 attribution",
+        "Original asset URL uses .png but payload is JPEG; local extension corrected without transcoding"
+      ],
+      "retrieved_date": "2026-10-21",
+      "sha256": "36cda596a4b3dd799ca7e55a57bbfea588cbbf23012145a69d40fdfba6af4c70",
+      "bytes": 1116683,
+      "dimensions": [
+        3672,
+        5433
+      ],
+      "format": "JPEG",
+      "visually_inspected": true
+    },
+    {
+      "file": "hyperos4-file-manager-official-marketing.webp",
+      "source_url": "https://hyperos.mi.com/",
+      "asset_url": "https://cia.hyperos.mi.com/hyperos4homepage/aes-fileManage-poster.jpg?imageMogr2/thumbnail/1200x/quality/80/format/webp",
+      "platform_version": "Xiaomi HyperOS 4, mainland-China official product page; exact app/device build unspecified",
+      "provenance": "Official product-page marketing/poster image of File Manager; real-device capture status unverified",
+      "appearance": "Light",
+      "principles": [
+        "Large left title with smaller section metadata",
+        "Unboxed top toolbar glyphs",
+        "Floating bottom capsule with icon and label selection, plus separate search action"
+      ],
+      "limitations": [
+        "Not a Settings screenshot",
+        "Not evidence of capture from a shipping device",
+        "Static poster does not establish blur, gesture or motion behavior"
+      ],
+      "retrieved_date": "2026-10-21",
+      "sha256": "07bc74abf0104a6c4525369ffe9e9c20ce4153bf35af54e43e16f6fd4416ffe8",
+      "bytes": 119152,
+      "dimensions": [
+        1200,
+        2608
+      ],
+      "format": "WEBP",
+      "visually_inspected": true
+    },
+    {
+      "file": "sukisu-4.2.0-home-dark-user-capture.png",
+      "source_url": "https://github.com/SukiSU-Ultra/SukiSU-Ultra/issues/988",
+      "asset_url": "https://github.com/user-attachments/assets/c34f0579-1c40-479c-b422-6d943e9519a8",
+      "platform_version": "SukiSU Manager v4.2.0 (40986-5) visible in image; OnePlus Ace 3 shown",
+      "provenance": "Public user-submitted device screenshot attached to official project issue; not maintainer design guidance or Xiaomi OS screenshot",
+      "appearance": "Dark",
+      "principles": [
+        "One large title above repeated rounded neutral groups",
+        "Grouped rows with leading glyph and label/value hierarchy",
+        "Chevron reserved for navigable destinations"
+      ],
+      "limitations": [
+        "Issue concerns a CI build failure state, not a stable UX showcase",
+        "User-customized typeface is not a standard Miuix typography reference",
+        "No bottom app navigation visible; does not support claims about a floating navbar"
+      ],
+      "retrieved_date": "2026-10-21",
+      "sha256": "e7f8df8907b953f21bda994deababb8285ba44726f65b0953095b9c031293982",
+      "bytes": 308844,
+      "dimensions": [
+        1264,
+        2780
+      ],
+      "format": "JPEG",
+      "visually_inspected": true
+    },
+    {
+      "file": "miuix-upstream-001.webp",
+      "source_url": "https://github.com/compose-miuix-ui/miuix/blob/6d8419f287d964f7483f777e7db6e3341086db61/README.md",
+      "asset_url": "https://raw.githubusercontent.com/compose-miuix-ui/miuix/6d8419f287d964f7483f777e7db6e3341086db61/assets/001.webp",
+      "platform_version": "Miuix upstream example screenshots pinned to repository commit 6d8419f287d964f7483f777e7db6e3341086db61; screenshot app release/build not identified",
+      "provenance": "Official Miuix project screenshot comparison montage of example app; not Xiaomi system Settings",
+      "appearance": "Light, dark, and two dynamic-color examples",
+      "principles": [
+        "Large title, grouped rows, search and bottom navigation",
+        "Solid neutral or tonal content groups",
+        "Muted secondary labels preserve visual hierarchy"
+      ],
+      "limitations": [
+        "Repository revision identifies the retrieved asset; it does not prove screenshot build version",
+        "Current online documentation can be newer than Songlass pinned Miuix 0.9.4"
+      ],
+      "retrieved_date": "2026-10-21",
+      "sha256": "f76aa5d052e67bfa71a8e37e297e46775004ea4e81cef59379b513177dbbcc15",
+      "bytes": 80532,
+      "dimensions": [
+        3884,
+        2159
+      ],
+      "format": "WEBP",
+      "visually_inspected": true
+    },
+    {
+      "file": "miuix-upstream-002.webp",
+      "source_url": "https://github.com/compose-miuix-ui/miuix/blob/6d8419f287d964f7483f777e7db6e3341086db61/README.md",
+      "asset_url": "https://raw.githubusercontent.com/compose-miuix-ui/miuix/6d8419f287d964f7483f777e7db6e3341086db61/assets/002.webp",
+      "platform_version": "Miuix upstream example screenshots pinned to repository commit 6d8419f287d964f7483f777e7db6e3341086db61; screenshot app release/build not identified",
+      "provenance": "Official Miuix project screenshot comparison montage of example app; not Xiaomi system Settings",
+      "appearance": "Light, dark, and two dynamic-color examples",
+      "principles": [
+        "Checkboxes, switches, dropdown rows and compact title",
+        "Solid neutral or tonal content groups",
+        "Muted secondary labels preserve visual hierarchy"
+      ],
+      "limitations": [
+        "Repository revision identifies the retrieved asset; it does not prove screenshot build version",
+        "Current online documentation can be newer than Songlass pinned Miuix 0.9.4"
+      ],
+      "retrieved_date": "2026-10-21",
+      "sha256": "0565a6840875e7f9cd507b662d8ad690747d1dcb37b5c59de24c98dfad3c823f",
+      "bytes": 501724,
+      "dimensions": [
+        3884,
+        2160
+      ],
+      "format": "WEBP",
+      "visually_inspected": true
+    },
+    {
+      "file": "miuix-upstream-005.webp",
+      "source_url": "https://github.com/compose-miuix-ui/miuix/blob/6d8419f287d964f7483f777e7db6e3341086db61/README.md",
+      "asset_url": "https://raw.githubusercontent.com/compose-miuix-ui/miuix/6d8419f287d964f7483f777e7db6e3341086db61/assets/005.webp",
+      "platform_version": "Miuix upstream example screenshots pinned to repository commit 6d8419f287d964f7483f777e7db6e3341086db61; screenshot app release/build not identified",
+      "provenance": "Official Miuix project screenshot comparison montage of example app; not Xiaomi system Settings",
+      "appearance": "Light, dark, and two dynamic-color examples",
+      "principles": [
+        "Vertical sliders, TabRow selection, icons and compact title",
+        "Solid neutral or tonal content groups",
+        "Muted secondary labels preserve visual hierarchy"
+      ],
+      "limitations": [
+        "Repository revision identifies the retrieved asset; it does not prove screenshot build version",
+        "Current online documentation can be newer than Songlass pinned Miuix 0.9.4"
+      ],
+      "retrieved_date": "2026-10-21",
+      "sha256": "1e0529213f60fe1a8db9023ec9c87819114900cf9aa529ad418c2f3c4cc6a78a",
+      "bytes": 801136,
+      "dimensions": [
+        3884,
+        2160
+      ],
+      "format": "WEBP",
+      "visually_inspected": true
+    }
+  ],
+  "url_only": [
+    {
+      "source_url": "https://howtosimply.com/guides/how-to-switch-between-gestures-and-navigation-buttons-on-a-xiaomi-phone/",
+      "platform_version": "Source reports Redmi Note 15 Pro 5G, HyperOS 3.0.308.0, Android 16, Light mode",
+      "provenance": "Independent publisher reporting own screenshots; secondary source",
+      "asset_urls": [
+        "https://howtosimply.com/static/shots/how-to-switch-between-gestures-and-navigation-buttons-on-a-xiaomi-phone-1.webp?v=5184925b",
+        "https://howtosimply.com/static/shots/how-to-switch-between-gestures-and-navigation-buttons-on-a-xiaomi-phone-2.webp?v=5588098d"
+      ],
+      "status": "Asset downloads returned HTTP 403; no local images, no digest, not used for measured visual conclusions"
+    }
+  ]
+}

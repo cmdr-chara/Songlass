@@ -1,0 +1,23 @@
+PASS current create is authorized until close; real repository persists trimmed name and tracks
+PASS current rename preserves playlist ID tracks and unrelated playlists
+PASS close before confirmation rejects without repository mutation
+PASS blank name is rejected without dismissal mutation or stale-state notice
+PASS Back cancellation invalidates the captured prompt
+PASS replacement with different payload rejects old prompt identity
+PASS replacement with equal payload still replaces authorization identity
+PASS active restore rejects current prompt and blocks opening another
+PASS completed restore permanently invalidates earlier prompt ticket
+PASS failed restore permanently invalidates earlier prompt ticket
+PASS queue save uses captured available distinct order and keeps player context
+PASS queue save rejects captured file replacement after a fresh scan
+PASS queue save rejects permission loss before confirmation
+PASS EQ nested AutoEQ detail returns one level at a time then restores player context
+PASS ReplayGain opens Playback setting with focus and restores Queue Search origin
+PASS Crossfade opens Playback setting with focus and restores Queue Search origin
+PASS mini-player reopen ends nested settings visit and restores original page and session
+PASS tab switch ends nested settings visit without leaving temporary routes in original tab
+PASS library refresh removing ancestor keeps nested AutoEQ return boundary aligned
+PASS empty queue during settings visit does not resurrect player on Back
+PASS closed player cannot start a borrowed settings visit
+PASS restore gate blocks player settings navigation without changing context
+RESULT 22 passed, 0 failed

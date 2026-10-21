@@ -1,0 +1,243 @@
+{
+  "snapshot_time_utc": "2026-10-21T17:42:59.965541+00:00",
+  "purpose": "Actual AppState prompt authorization and borrowed player settings navigation. No renderer or native UI execution.",
+  "production_sources": [
+    {
+      "path": "shared/src/commonMain/kotlin/dev/cmdrchara/songlass/AppGraph.kt",
+      "sha256": "ab1edd42ab70acd3855f1ef6012335a2ff036eb190a547680982ba990707fbc8",
+      "snapshot": "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/sources/AppGraph.kt",
+      "compiled": true
+    },
+    {
+      "path": "shared/src/commonMain/kotlin/dev/cmdrchara/songlass/demo/SampleLibrary.kt",
+      "sha256": "860b04161b3c4b01f242d63c3afd35380335bb603781b13871c2f11325281dad",
+      "snapshot": "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/sources/SampleLibrary.kt",
+      "compiled": true
+    },
+    {
+      "path": "shared/src/commonMain/kotlin/dev/cmdrchara/songlass/ui/AppState.kt",
+      "sha256": "7e2e43962f031210480d159af2ed8f58dce45dce168a76548af52996fbb27ab4",
+      "snapshot": "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/sources/AppState.kt",
+      "compiled": true
+    },
+    {
+      "path": "core/src/commonMain/kotlin/dev/cmdrchara/songlass/core/queue/UpcomingQueue.kt",
+      "sha256": "cf3f2512711bcb1b5aa6229c122c9d07ed288508eb22bd0b6de7e447db832cfc",
+      "snapshot": "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/sources/UpcomingQueue.kt",
+      "compiled": true
+    },
+    {
+      "path": "shared/src/commonMain/kotlin/dev/cmdrchara/songlass/ui/SettingsSearchNavigation.kt",
+      "sha256": "c1025354bc2cdb9cc683a8200432622fe5a71362fbc2d01a3d5ab14bbe6e7db5",
+      "snapshot": "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/sources/SettingsSearchNavigation.kt",
+      "compiled": false
+    },
+    {
+      "path": "shared/src/commonMain/kotlin/dev/cmdrchara/songlass/ui/SettingsScreen.kt",
+      "sha256": "d5446b2f99708f5e09a251bd7b0e93f4ba76643e94ee928d804652aeed2142c4",
+      "snapshot": "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/sources/SettingsScreen.kt",
+      "compiled": false
+    },
+    {
+      "path": "shared/src/commonMain/kotlin/dev/cmdrchara/songlass/ui/SearchScreen.kt",
+      "sha256": "d40af2b94441f52c6d0a9bc49224b8ee8cd5cf9674424d673bcae25d5905bbb4",
+      "snapshot": "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/sources/SearchScreen.kt",
+      "compiled": false
+    },
+    {
+      "path": "shared/src/commonMain/kotlin/dev/cmdrchara/songlass/ui/PlaylistScreens.kt",
+      "sha256": "8d1092116affa054cae0fbba1e8beb417adf4d0f6126d8f08ed684d732580690",
+      "snapshot": "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/sources/PlaylistScreens.kt",
+      "compiled": false
+    },
+    {
+      "path": "theme-liquidglass/src/commonMain/kotlin/dev/cmdrchara/songlass/theme/liquidglass/Sheets.kt",
+      "sha256": "8ff12bc4310a0b061b5f7df8bac9c883a859f0945fc6fbf038c661b6028fafb0",
+      "snapshot": "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/sources/Sheets.kt",
+      "compiled": false
+    },
+    {
+      "path": "theme-liquidglass/src/commonMain/kotlin/dev/cmdrchara/songlass/theme/liquidglass/Look.kt",
+      "sha256": "c0c2188b48e2c20b3a2fbd789bb5e95a822e9b808971be38fa3bd4573a54ac23",
+      "snapshot": "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/sources/Look.kt",
+      "compiled": false
+    },
+    {
+      "path": "theme-materialglass/src/commonMain/kotlin/dev/cmdrchara/songlass/theme/materialglass/MaterialLook.kt",
+      "sha256": "f919e44efa32c1456b6dc7832945ad4d0a640b4c9f25a82baea66a8cb2cf4e8d",
+      "snapshot": "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/sources/MaterialLook.kt",
+      "compiled": false
+    },
+    {
+      "path": "theme-miuix/src/commonMain/kotlin/dev/cmdrchara/songlass/theme/miuix/MiuixPanels.kt",
+      "sha256": "c861ac77975ca7822398b9c9979162fa4854cdea07df0fb211abb02f46faaa0b",
+      "snapshot": "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/sources/MiuixPanels.kt",
+      "compiled": false
+    },
+    {
+      "path": "theme-miuix/src/commonMain/kotlin/dev/cmdrchara/songlass/theme/miuix/MiuixComponents.kt",
+      "sha256": "c56e762d7370a904c78d86af6aa0e96bd8446dee5bc8a4071388e727ecead74a",
+      "snapshot": "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/sources/MiuixComponents.kt",
+      "compiled": false
+    }
+  ],
+  "core_input": "/workspace/scratch/29795b3c4745/evidence/appgraph-jvm-2026-10-21/audit2-persistence-879/core-classes.jar",
+  "core_sha256": "a2897cc8579a77e1af91def874e0c0ab8340dbf3c36f4a912244b0f767744c29",
+  "shared_support_input": "/tmp/songlass-build-29795b3/shared/intermediates/compile_library_classes_jar/androidMain/bundleAndroidMainClassesToCompileJar/classes.jar",
+  "shared_support_sha256": "8cee8df2492758ece08ffbaddba2de0dd52b9e4bfb48a35cfb5d9d122bd588b4",
+  "shared_support_scope": "Unmodified compiled production SettingsSearchSession, SettingsPane, SettingsFocusRequest, SettingsDurationDraft, SearchFilter and their helper code. New AppState/AppGraph classes are compiled from current source and precede this jar at runtime.",
+  "runtime_jars": {
+    "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/core-classes.jar": "a2897cc8579a77e1af91def874e0c0ab8340dbf3c36f4a912244b0f767744c29",
+    "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/shared-production-support.jar": "8cee8df2492758ece08ffbaddba2de0dd52b9e4bfb48a35cfb5d9d122bd588b4",
+    "/workspace/scratch/29795b3c4745/toolchain/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.4.21/c343e135bd1e7dd94b7ed76b4159068d888d09db/kotlin-stdlib-2.4.21.jar": "bd8250210584cb659847dce9cda660f8e9906e5def7fbebcea93dc6dcb6a88a3",
+    "/workspace/scratch/29795b3c4745/toolchain/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.11.0/3d57dc678bd8d72a60e7adf0eca5c54e3f4f4b79/kotlinx-coroutines-core-jvm-1.11.0.jar": "d1d75aa01dffbb4d1c520e67e4c4e7f5f6174718e7cb4632412503f2f0e604fa",
+    "/workspace/scratch/29795b3c4745/toolchain/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-test-jvm/1.11.0/1dfe8ce2b805d913922f283b386895bd0979dfcb/kotlinx-coroutines-test-jvm-1.11.0.jar": "d4f7ee71da708af4719dceb6d3200c8f9dc5146ea1a812cb628ed53c64196f96",
+    "/workspace/scratch/29795b3c4745/toolchain/gradle-home/caches/modules-2/files-2.1/org.jetbrains/annotations/23.0.0/8cc20c07506ec18e0834947b84a864bfc094484e/annotations-23.0.0.jar": "7b0f19724082cbfcbc66e5abea2b9bc92cf08a1ea11e191933ed43801eb3cd05",
+    "/workspace/scratch/29795b3c4745/toolchain/gradle-home/caches/modules-2/files-2.1/androidx.collection/collection-jvm/1.6.0/f53ad8c314e5fb7acad45fab5ee00ee3e8c5ca07/collection-jvm-1.6.0.jar": "839fcec147704611a222159fa84e3e062f68eee80caa549ddd1222d5210a13df",
+    "/workspace/scratch/29795b3c4745/toolchain/android-sdk/platforms/android-37.0/android.jar": "bf1b4387cc7ca94fc6ef684f040d9d16fbf16248e181819f020736ea2053f177",
+    "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.runtime-runtime-android.jar": "c4dcec768c548c604d947a44c95c2d13a86971fae0d836dbf3cb5fb55355cbf6",
+    "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.runtime-runtime-annotation-android.jar": "3065e4c813d5f3dcd1a32fdcf8df7c14b27cf82596f410f8b16b66fac5444b74",
+    "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.runtime-runtime-retain-android.jar": "a16bdcb525aba5a367ac96e0d4d11e84fd8bb4ecbbf48ba2221a3f64dbac0e73",
+    "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.runtime-runtime-saveable-android.jar": "fc5d7084a6618de1211b659e7473a898af9a62b639a48c0b0d29d389fe8bdb3e",
+    "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.foundation-foundation-android.jar": "acbdda84131fe796686633e449ee8407f1360f0085c9104df9dcd842f290036f",
+    "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.foundation-foundation-layout-android.jar": "879d74f50e7201dd5a11bb3c71444575ac27124b0067780c660b70a4d0128fe4",
+    "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.ui-ui-android.jar": "bd1c0af0de3248e0ab23805451c372d3309509c948e6472cb61c320a1d4d67e6",
+    "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.ui-ui-geometry-android.jar": "2cfd7548f2bbe41dac7ff2df5296a02e10d2a0b770523da0d4c14f70045a1331",
+    "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.ui-ui-graphics-android.jar": "3601d064416e13b1da1fcc658915f75b495eba31cd0381384ee90fdecd3a1a70",
+    "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.ui-ui-text-android.jar": "312ed9d2ce74d01b03cebed3cf81fdf9dd98726c37a46349fbe720602803f5f3",
+    "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.ui-ui-unit-android.jar": "e7b705a7c1efa709141d8fdaf4cf6a910c3c06a2e53fdcfb26c5e8e415b42471",
+    "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.ui-ui-util-android.jar": "1634c64d17265ec2f29cd9dd87855d5806eabbc479c3e46bd1fa71bb1b3fc270",
+    "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.animation-animation-android.jar": "a0f2b79347cd14033da1255e8a8712ad788dfe18254bf6c9c25a615bc6e91621",
+    "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.animation-animation-core-android.jar": "cf02d103c6cfb085457df519e9c8e948f035c38b0d2e13aeaeaeb33f9270469a"
+  },
+  "aar_extractions": [
+    {
+      "source": "/workspace/scratch/29795b3c4745/toolchain/gradle-home/caches/modules-2/files-2.1/androidx.compose.runtime/runtime-android/1.12.1/ba1fb5d45b4fe4d6a64bade2ed260438e38eba95/runtime.aar",
+      "source_sha256": "1701a61d06d2f6144f2cd8b015abbc5ad6952eacb70c24c208cdfd2bb188dde7",
+      "classes": "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.runtime-runtime-android.jar",
+      "classes_sha256": "c4dcec768c548c604d947a44c95c2d13a86971fae0d836dbf3cb5fb55355cbf6"
+    },
+    {
+      "source": "/workspace/scratch/29795b3c4745/toolchain/gradle-home/caches/modules-2/files-2.1/androidx.compose.runtime/runtime-annotation-android/1.12.1/b3b290da41f89f33ac97c1880a6c5b44660971f4/runtime-annotation.aar",
+      "source_sha256": "071d6200f5f34ffb5ce69cc19ee8db577c188832bb472779213d4633eca26565",
+      "classes": "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.runtime-runtime-annotation-android.jar",
+      "classes_sha256": "3065e4c813d5f3dcd1a32fdcf8df7c14b27cf82596f410f8b16b66fac5444b74"
+    },
+    {
+      "source": "/workspace/scratch/29795b3c4745/toolchain/gradle-home/caches/modules-2/files-2.1/androidx.compose.runtime/runtime-retain-android/1.12.1/d24af7d8bf33f1d29645a71f5aa11b92adf6c428/runtime-retain.aar",
+      "source_sha256": "6e32111eed0f67ef2ae70c2d9c83cb6bfb54095fe2fb2fdc800febd14d0d7a61",
+      "classes": "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.runtime-runtime-retain-android.jar",
+      "classes_sha256": "a16bdcb525aba5a367ac96e0d4d11e84fd8bb4ecbbf48ba2221a3f64dbac0e73"
+    },
+    {
+      "source": "/workspace/scratch/29795b3c4745/toolchain/gradle-home/caches/modules-2/files-2.1/androidx.compose.runtime/runtime-saveable-android/1.12.1/7a5ddf612079125bf07e31743a17aaf6ff9cd5c4/runtime-saveable.aar",
+      "source_sha256": "0c83d47820fbc8ffb6e3e49311ccd4755676d6f94bb8c6d8564ab4c799df8779",
+      "classes": "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.runtime-runtime-saveable-android.jar",
+      "classes_sha256": "fc5d7084a6618de1211b659e7473a898af9a62b639a48c0b0d29d389fe8bdb3e"
+    },
+    {
+      "source": "/workspace/scratch/29795b3c4745/toolchain/gradle-home/caches/modules-2/files-2.1/androidx.compose.foundation/foundation-android/1.12.1/782d83fdb0f27e1fd723099da6ef33c45a69711c/foundation.aar",
+      "source_sha256": "444749ea7b5a563e530504b9035c87e47ed0fb62b9f7ba00e90af8aa81e6bfb8",
+      "classes": "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.foundation-foundation-android.jar",
+      "classes_sha256": "acbdda84131fe796686633e449ee8407f1360f0085c9104df9dcd842f290036f"
+    },
+    {
+      "source": "/workspace/scratch/29795b3c4745/toolchain/gradle-home/caches/modules-2/files-2.1/androidx.compose.foundation/foundation-layout-android/1.12.1/9f9f636406670a10694e93b3b2096431d2f76a27/foundation-layout.aar",
+      "source_sha256": "274370a88621e001417e76c2d862ffad61ebc8ca2d9f151c7b60dd02d65ebe51",
+      "classes": "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.foundation-foundation-layout-android.jar",
+      "classes_sha256": "879d74f50e7201dd5a11bb3c71444575ac27124b0067780c660b70a4d0128fe4"
+    },
+    {
+      "source": "/workspace/scratch/29795b3c4745/toolchain/gradle-home/caches/modules-2/files-2.1/androidx.compose.ui/ui-android/1.12.1/95600d9aea586baa1493db8a2c0ab48507cc4ecf/ui.aar",
+      "source_sha256": "3f1ae17e237d9dc0a2a0f42cb04b85b8de6e12f67adc5f5c12173fe31e501cb2",
+      "classes": "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.ui-ui-android.jar",
+      "classes_sha256": "bd1c0af0de3248e0ab23805451c372d3309509c948e6472cb61c320a1d4d67e6"
+    },
+    {
+      "source": "/workspace/scratch/29795b3c4745/toolchain/gradle-home/caches/modules-2/files-2.1/androidx.compose.ui/ui-geometry-android/1.12.1/96da08446336091b5fc670d1b2898fb341adb211/ui-geometry.aar",
+      "source_sha256": "09a23c76f5d52ea5ec61d4a78d4876940f0f033c975e5c604246f89a63532754",
+      "classes": "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.ui-ui-geometry-android.jar",
+      "classes_sha256": "2cfd7548f2bbe41dac7ff2df5296a02e10d2a0b770523da0d4c14f70045a1331"
+    },
+    {
+      "source": "/workspace/scratch/29795b3c4745/toolchain/gradle-home/caches/modules-2/files-2.1/androidx.compose.ui/ui-graphics-android/1.12.1/4845c4ce1160556550774c554ede96f4e6999f3f/ui-graphics.aar",
+      "source_sha256": "1e6451f05ad569e306e7022b3c41d16aa75080bb2c99b59c4d67e7dbf6f428e7",
+      "classes": "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.ui-ui-graphics-android.jar",
+      "classes_sha256": "3601d064416e13b1da1fcc658915f75b495eba31cd0381384ee90fdecd3a1a70"
+    },
+    {
+      "source": "/workspace/scratch/29795b3c4745/toolchain/gradle-home/caches/modules-2/files-2.1/androidx.compose.ui/ui-text-android/1.12.1/c56eda7f2fe00c23d56729fbf14ae83b2e346b22/ui-text.aar",
+      "source_sha256": "e710a5776966537df09a2e5c4ca1dacc14ca11d7b20a6af16c0e992ddd3aecd3",
+      "classes": "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.ui-ui-text-android.jar",
+      "classes_sha256": "312ed9d2ce74d01b03cebed3cf81fdf9dd98726c37a46349fbe720602803f5f3"
+    },
+    {
+      "source": "/workspace/scratch/29795b3c4745/toolchain/gradle-home/caches/modules-2/files-2.1/androidx.compose.ui/ui-unit-android/1.12.1/eb2a07d9fdb78160915bdf745a1c4eaab575cb0b/ui-unit.aar",
+      "source_sha256": "97d2bf062395d981435bc8d571b1d5d75587a7f26f3444671b2287f233e18ae7",
+      "classes": "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.ui-ui-unit-android.jar",
+      "classes_sha256": "e7b705a7c1efa709141d8fdaf4cf6a910c3c06a2e53fdcfb26c5e8e415b42471"
+    },
+    {
+      "source": "/workspace/scratch/29795b3c4745/toolchain/gradle-home/caches/modules-2/files-2.1/androidx.compose.ui/ui-util-android/1.12.1/bc47747ffec23978ed0877a81389a99fd7e2a0c4/ui-util.aar",
+      "source_sha256": "cd47f06626c19a06086e16823a32e49e0a0c7d903451668da2f777d063507aa5",
+      "classes": "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.ui-ui-util-android.jar",
+      "classes_sha256": "1634c64d17265ec2f29cd9dd87855d5806eabbc479c3e46bd1fa71bb1b3fc270"
+    },
+    {
+      "source": "/workspace/scratch/29795b3c4745/toolchain/gradle-home/caches/modules-2/files-2.1/androidx.compose.animation/animation-android/1.12.1/8372b7758ebbb83b0524823aecc5fa07e0110b45/animation.aar",
+      "source_sha256": "4a619ca869b9724e9cf6127ead53d8fb7dd8601a931c4006b15caf5bb3bf19f8",
+      "classes": "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.animation-animation-android.jar",
+      "classes_sha256": "a0f2b79347cd14033da1255e8a8712ad788dfe18254bf6c9c25a615bc6e91621"
+    },
+    {
+      "source": "/workspace/scratch/29795b3c4745/toolchain/gradle-home/caches/modules-2/files-2.1/androidx.compose.animation/animation-core-android/1.12.1/da9e6d1072e99f4d9d6667840b4da029fafb647c/animation-core.aar",
+      "source_sha256": "29e26959b2c5645c53a42aa8302570bf8cc3644755d6ca97bf1028d08a665b97",
+      "classes": "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.animation-animation-core-android.jar",
+      "classes_sha256": "cf02d103c6cfb085457df519e9c8e948f035c38b0d2e13aeaeaeb33f9270469a"
+    }
+  ],
+  "harness_sources": {
+    "AutoEqPlatformProbeStub.kt": "c0bd546d00871a2b3580df919a1509a356294d4a33ea50fe0914478c81253f35",
+    "PlayerDiscoveryProbe.kt": "91177633beeb80a2256d9a9c6e618c3873cf6d01396c75b193fe8a5b2f9d8fd9"
+  },
+  "runner_sha256": "5fb76708928d13419c82dce2d1937bf3ea992c6b2a4acc689231a231c5c91aff",
+  "source_checker_sha256": "a7c7b7bd7ef3e7ee09323f7b99af2d23f9e8b070aafc01c21914ce84508c8b9a",
+  "compile": [
+    "/workspace/scratch/29795b3c4745/toolchain/jdk-17.0.20.1+1/bin/java",
+    "-Xmx768m",
+    "-XX:ActiveProcessorCount=2",
+    "-cp",
+    "/workspace/scratch/29795b3c4745/toolchain/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-compiler-embeddable/2.4.21/3cd9c37c505fb9879e03ebeaf91d9c9500ab6eca/kotlin-compiler-embeddable-2.4.21.jar:/workspace/scratch/29795b3c4745/toolchain/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.4.21/c343e135bd1e7dd94b7ed76b4159068d888d09db/kotlin-stdlib-2.4.21.jar:/workspace/scratch/29795b3c4745/toolchain/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-script-runtime/2.4.21/abc7ff9f7e229cb6bdfadad81e93c871e6cdde41/kotlin-script-runtime-2.4.21.jar:/workspace/scratch/29795b3c4745/toolchain/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-reflect/2.4.10/b413f69cc12908061adefa8b7161274b46a17752/kotlin-reflect-2.4.10.jar:/workspace/scratch/29795b3c4745/toolchain/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-daemon-embeddable/2.4.21/5d9b0394b3ff65cd3dd33c6c31a2956b1d59885a/kotlin-daemon-embeddable-2.4.21.jar:/workspace/scratch/29795b3c4745/toolchain/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.11.0/3d57dc678bd8d72a60e7adf0eca5c54e3f4f4b79/kotlinx-coroutines-core-jvm-1.11.0.jar:/workspace/scratch/29795b3c4745/toolchain/gradle-home/caches/modules-2/files-2.1/org.jetbrains/annotations/23.0.0/8cc20c07506ec18e0834947b84a864bfc094484e/annotations-23.0.0.jar",
+    "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler",
+    "-no-stdlib",
+    "-no-reflect",
+    "-jvm-target",
+    "17",
+    "-Xfriend-paths=/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/shared-production-support.jar",
+    "-classpath",
+    "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/core-classes.jar:/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/shared-production-support.jar:/workspace/scratch/29795b3c4745/toolchain/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.4.21/c343e135bd1e7dd94b7ed76b4159068d888d09db/kotlin-stdlib-2.4.21.jar:/workspace/scratch/29795b3c4745/toolchain/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.11.0/3d57dc678bd8d72a60e7adf0eca5c54e3f4f4b79/kotlinx-coroutines-core-jvm-1.11.0.jar:/workspace/scratch/29795b3c4745/toolchain/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-test-jvm/1.11.0/1dfe8ce2b805d913922f283b386895bd0979dfcb/kotlinx-coroutines-test-jvm-1.11.0.jar:/workspace/scratch/29795b3c4745/toolchain/gradle-home/caches/modules-2/files-2.1/org.jetbrains/annotations/23.0.0/8cc20c07506ec18e0834947b84a864bfc094484e/annotations-23.0.0.jar:/workspace/scratch/29795b3c4745/toolchain/gradle-home/caches/modules-2/files-2.1/androidx.collection/collection-jvm/1.6.0/f53ad8c314e5fb7acad45fab5ee00ee3e8c5ca07/collection-jvm-1.6.0.jar:/workspace/scratch/29795b3c4745/toolchain/android-sdk/platforms/android-37.0/android.jar:/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.runtime-runtime-android.jar:/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.runtime-runtime-annotation-android.jar:/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.runtime-runtime-retain-android.jar:/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.runtime-runtime-saveable-android.jar:/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.foundation-foundation-android.jar:/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.foundation-foundation-layout-android.jar:/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.ui-ui-android.jar:/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.ui-ui-geometry-android.jar:/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.ui-ui-graphics-android.jar:/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.ui-ui-text-android.jar:/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.ui-ui-unit-android.jar:/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.ui-ui-util-android.jar:/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.animation-animation-android.jar:/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.animation-animation-core-android.jar",
+    "-d",
+    "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/probe.jar",
+    "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/sources/AppGraph.kt",
+    "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/sources/SampleLibrary.kt",
+    "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/sources/AppState.kt",
+    "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/sources/UpcomingQueue.kt",
+    "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/sources/AutoEqPlatformProbeStub.kt",
+    "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/sources/PlayerDiscoveryProbe.kt"
+  ],
+  "run": [
+    "/workspace/scratch/29795b3c4745/toolchain/jdk-17.0.20.1+1/bin/java",
+    "-Xmx256m",
+    "-XX:ActiveProcessorCount=2",
+    "-cp",
+    "/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/probe.jar:/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/core-classes.jar:/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/shared-production-support.jar:/workspace/scratch/29795b3c4745/toolchain/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.4.21/c343e135bd1e7dd94b7ed76b4159068d888d09db/kotlin-stdlib-2.4.21.jar:/workspace/scratch/29795b3c4745/toolchain/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.11.0/3d57dc678bd8d72a60e7adf0eca5c54e3f4f4b79/kotlinx-coroutines-core-jvm-1.11.0.jar:/workspace/scratch/29795b3c4745/toolchain/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-test-jvm/1.11.0/1dfe8ce2b805d913922f283b386895bd0979dfcb/kotlinx-coroutines-test-jvm-1.11.0.jar:/workspace/scratch/29795b3c4745/toolchain/gradle-home/caches/modules-2/files-2.1/org.jetbrains/annotations/23.0.0/8cc20c07506ec18e0834947b84a864bfc094484e/annotations-23.0.0.jar:/workspace/scratch/29795b3c4745/toolchain/gradle-home/caches/modules-2/files-2.1/androidx.collection/collection-jvm/1.6.0/f53ad8c314e5fb7acad45fab5ee00ee3e8c5ca07/collection-jvm-1.6.0.jar:/workspace/scratch/29795b3c4745/toolchain/android-sdk/platforms/android-37.0/android.jar:/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.runtime-runtime-android.jar:/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.runtime-runtime-annotation-android.jar:/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.runtime-runtime-retain-android.jar:/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.runtime-runtime-saveable-android.jar:/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.foundation-foundation-android.jar:/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.foundation-foundation-layout-android.jar:/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.ui-ui-android.jar:/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.ui-ui-geometry-android.jar:/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.ui-ui-graphics-android.jar:/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.ui-ui-text-android.jar:/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.ui-ui-unit-android.jar:/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.ui-ui-util-android.jar:/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.animation-animation-android.jar:/workspace/scratch/e55e70f54e30/evidence/player-discovery-probe/final-02/dependencies/androidx.compose.animation-animation-core-android.jar",
+    "PlayerDiscoveryProbeKt"
+  ],
+  "seams": [
+    "MusicSource returns fixed fictional stable-ID tracks",
+    "AudioPlayer delegates to production FakeAudioPlayer; prevents only the demo ticker",
+    "AutoEQ platform factory returns production repository with throwing unused catalog/network callbacks"
+  ],
+  "android_api_stub_usage": "Linking only. Native Android APIs, rendering, keyboard and lifecycle are not exercised.",
+  "native": false
+}

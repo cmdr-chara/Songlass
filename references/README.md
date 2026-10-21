@@ -6,6 +6,8 @@ video and design references for personal study. Existing legal notices and sourc
 No permission to redistribute third-party assets is implied. These files are not application assets;
 do not bundle them in Songlass or copy third-party code from them.
 
+New platform study (2026-10-21): [selected Apple, Pixel, Xiaomi, Miuix and SukiSU references](platform-study-2026-10-21/README.md), with version/provenance notes and application decisions.
+
 Poweramp study: [gallery](poweramp/study-2026-10-20/gallery.html) and
 [analysis](poweramp/study-2026-10-20/ANALISI.md). Other sources are recorded in their subdirectories,
 including `material-glass/INDEX.md` and the Apple legal notice.
