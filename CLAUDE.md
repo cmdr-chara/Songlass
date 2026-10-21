@@ -1732,3 +1732,22 @@ Roadmap aggiornata con lo stato e i prossimi blocchi: **[docs/ROADMAP.md](docs/R
   compilate, nessun contenuto privato/debug e allineamento statico ELF64/ZIP 16 KiB verificati.
   Nessuna firma di produzione o pubblicazione store. Prove UI/native, processo/SAF e decoder
   non sono sostituite da questi controlli. Avviare ora la fase distinta di audit complessivo.
+
+### Audit complessivo — seconda fase avviata (21 ottobre 2026)
+
+- Dopo il blocco 8 remoto `042d103a`, eseguire il ciclo distinto di audit/fix/regressione.
+  Inventario e stato: `docs/verification/product-audit-2026-10-21.md`.
+- Non riabilitare letture di immagini/testi a partire da sole URI o snapshot di libreria
+  conservati dopo un errore. Prima/dopo IO verificare identità e disponibilità correnti;
+  risultati asincroni vecchi non devono sovrascrivere quelli di un'altra traccia.
+- Conservare testi legacy non collegabili e chiedere un ricollegamento esplicito. M3U ambiguo
+  non deve scegliere arbitrariamente; import/export devono distinguere file mancanti e filtrati.
+- Misurare history/facet con lo stesso harness e dataset; mantenere date, conteggi, formato
+  backup e qualità grafica/audio. Nessuna promessa di frame time nativo da misure JVM.
+- L'AVD resta fermo dopo il tentativo documentato: niente nuovi loop di riavvio. Mantenere
+  distinta la checklist UI/processo/SAF/audio/hardware non verificabile in questo ambiente.
+
+- Primo incremento AUDIT2: history salva un batch prima di pubblicare lo stato; Android apply
+  unico, iOS lock fra istanze, fallback rollback. Formato storico invariato. Test 680 core
+  +36 design system, lint 0/17, shared iOS e debug passati. Misure e limiti nel report
+  `docs/verification/history-library-performance-2026-10-21.md`; niente claim di velocità UI.
