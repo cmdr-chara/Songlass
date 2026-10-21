@@ -44,8 +44,9 @@ Il **blocco 1 è implementato**; verifiche e limiti sono nel
 [report della ricerca impostazioni](verification/settings-search-2026-10-20.md).
 Il **blocco 2 è implementato** nelle parti descritte sotto; verifiche e limiti sono nel
 [report dei controlli e delle transizioni](verification/playback-transitions-2026-10-20.md).
-Il **blocco 3** ha un'implementazione proposta e test scritti, ma la loro esecuzione
-e la QA nativa restano aperte: vedi [report](verification/track-resume-bookmarks-2026-10-21.md).
+Il **blocco 3** è stato corretto e verificato sul diff integrato: **470 test core passati**,
+lint Android senza errori (17 warning), shared iOS Arm64 e APK debug compilati.
+La QA nativa resta distinta e aperta: vedi [report](verification/track-resume-bookmarks-2026-10-21.md).
 Il prossimo blocco *funzionale* dopo il gate e la verifica del 3 è il **4**.
 La QA nativa ancora aperta dei blocchi 1–2 resta tracciata separatamente e non è dichiarata superata.
 Nuove dipendenze richiedono conferma. Per questa continuazione l’utente ha autorizzato commit e push
@@ -101,9 +102,9 @@ la qualità audio invariata. Nessuna promessa di durata al singolo ms basata sul
 
 ## 3. Contenuti lunghi e segnalibri
 
-**Stato (21 ottobre 2026):** implementazione proposta nel codice e test scritti;
-**esecuzione del gate Gradle, QA UI nativa e prove audio ancora aperte**.
-Non presentare la compilazione o gli esiti dei test come verificati. Dettagli, regole e limiti nel
+**Stato (21 ottobre 2026, verifica integrata):** implementato e corretto; **470 test core
+passati**, lint Android senza errori (17 warning), shared iOS Arm64 e APK debug compilati.
+QA UI nativa, processo Android e prove audio su hardware ancora aperti. Dettagli, regole e limiti nel
 [report del blocco 3](verification/track-resume-bookmarks-2026-10-21.md).
 
 - [x] **Implementato nel core:** ripresa persistente per singola traccia, disattivata per default,
@@ -121,19 +122,21 @@ Non presentare la compilazione o gli esiti dei test come verificati. Dettagli, r
   salva il brano uscente. Il seek aggiorna solo checkpoint utili, non ogni evento di drag.
 - [x] **Test scritti:** ricreazione su due tracce, segnalibri/round trip e vecchi backup,
   ID riciclati e file mancanti, seek/fine/cambi rapidi, errori di scrittura, coda.
-- [ ] **Da verificare:** eseguire realmente
-  `./gradlew -q :core:testAndroidHostTest :androidApp:lintDebug :shared:compileKotlinIosArm64`
-  e `:androidApp:assembleDebug` sul commit esatto, poi correggere eventuali errori.
+- [x] **Test automatici/build eseguiti:** gate richiesto e `:androidApp:assembleDebug`
+  completati sul diff correttivo integrato (470 test, zero fallimenti/errori/skipped).
+  Corrette due importazioni mancanti e la strumentazione del player di test, senza indebolire
+  le tre asserzioni preesistenti. Aggiunte 11 regressioni per identità, persistenza e trasporto.
 - [ ] **Da verificare:** riavvio/process death su Android reale con almeno due file lunghi,
   editor e segnalibri in Liquid/Material/Miuix chiaro/scuro, testo grande/TalkBack,
   ripristino del backup reale, crossfade/coda e comandi Bluetooth/Auto.
 - [ ] **QA ancora aperta:** nessuna prova nativa eseguita in questa continuazione;
-  emulatore senza accelerazione già instabile, non ritentato inutilmente.
+  AVD API 34 predisposto nella nuova sandbox; tentativo diagnostico limitato in corso,
+  senza KVM/GPU. I risultati saranno aggiunti al report senza certificare prove non eseguite.
 
 **Criterio di chiusura:** due tracce conservano punti indipendenti dopo chiusura e riavvio;
 fine brano, seek, ripresa volontaria dall'inizio e file mancanti rispettano le regole descritte
-nel report. Scritture non per-tick e nessuna modifica ai file audio. **Criterio non ancora
-certificato dall'esecuzione dei test né da prove native in questa sessione.**
+nel report. Scritture non per-tick e nessuna modifica ai file audio. **Contratti di dominio
+verificati automaticamente; persistenza e interazioni native ancora da certificare.**
 
 ## 4. Coda temporanea con ritorno alla raccolta
 

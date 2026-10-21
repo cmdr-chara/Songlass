@@ -1597,3 +1597,25 @@ Roadmap aggiornata con lo stato e i prossimi blocchi: **[docs/ROADMAP.md](docs/R
   La QA non ancora conclusa dei blocchi 1 e 2 resta **separatamente aperta**.
 - Decisioni, compromessi, test progettati e limiti:
   `docs/verification/track-resume-bookmarks-2026-10-21.md`.
+
+
+## Verifica integrata e continuazione autonoma — 2026-10-21
+
+- Base remota verificata `4640c643`; snapshot locale verificato contro gli SHA blob GitHub.
+- Il blocco 3 ora passa il gate completo: 470 test core / 58 suite, 0 failure/error/skipped;
+  lint 0 errori / 17 warning, shared iOS Arm64 e APK debug compilati. La vecchia nota
+  «test scritti ma non eseguiti» descrive soltanto la prima sessione ed è superata da queste prove.
+- `Track.isSameFileAs` protegge metadata/decoder da ID riusati; i marker validano writer e
+  reader con gli stessi limiti e notificano revisioni di disponibilità. Stop esterno salva
+  dal controller; le azioni bookmark rivalidano l'identità al momento dell'uso.
+- `PlaybackTimeline` distingue occorrenze di ascolto da seek espliciti; pause/shuffle non
+  creano nuove occorrenze. `onUserTransport` è riservato ai comandi volontari e serve a
+  cancellare intenti di ripresa precedenti (integrazione output nel blocco 6).
+- Roadmap 4–7 in lavorazione in checkout isolati, ownership esclusiva; nessuna nuova dipendenza.
+  La coda temporanea deve preservare l'ordine originale e consumare aggiunte una volta anche
+  con Repeat all. Non attribuire queste aggiunte alla raccolta originale nelle statistiche.
+- Sandbox Linux: SDK/AVD installati, nessuna KVM/GPU. Tentativi nativi limitati; non modificare
+  qualità grafica per nascondere il limite, non confondere KLIB iOS con esecuzione iPhone.
+- Pubblicazione privata su main autorizzata dall'utente, incrementale, autore/committer
+  Commander Chara <249489759+cmdr-chara@users.noreply.github.com>, senza force o history rewrite.
+  Ogni commit remoto deve essere verificato. Prove e checklist nel report aggiornato del blocco 3.

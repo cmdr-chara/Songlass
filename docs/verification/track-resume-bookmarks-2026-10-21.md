@@ -106,3 +106,58 @@ Non sono stati modificati né redistribuiti i file di test.
   150–200%, TalkBack, tastiera e annuncio dei controlli.
 - Eseguire il gate Gradle sull'esatto diff destinato a `main` prima di dichiarare
   **verificato**, e conservare separata la QA dei blocchi 1–2.
+
+
+## Verifica integrata successiva — 21 ottobre 2026
+
+Base remota aggiornata prima del lavoro: `4640c643ef726645275a5493a3cb996527219f72`.
+La precedente sezione sui limiti descrive l'ambiente della prima implementazione; i risultati
+seguenti riguardano la nuova sandbox e il diff correttivo effettivamente compilato.
+
+### Difetti osservati e corretti
+
+- Baseline: 459 test core, tre fallimenti nelle spie dei cambi traccia e due importazioni
+  UI mancanti (`bookmark_open`/`bookmark_library_hint`, `ActionButton`). Le asserzioni
+  non sono state rimosse: la spia ora intercetta `loadAt` e `transitionToAt`.
+- Aggiornamenti di metadata e apertura di segnalibri non associano più il decoder a un
+  file diverso con ID/URI riutilizzato. Percorso, fatti noti del file e identità conservativa
+  proteggono anche i duplicati e l'ordine nascosto shuffle. Non è un hash del contenuto.
+- I writer dei marker rispettano gli stessi limiti dei reader (campi, record e testo totale);
+  un nuovo valore troppo grande non sovrascrive dati validi con un archivio illeggibile.
+- Disponibilità osservabile dopo scansione/permessi; ogni azione ricontrolla il file attuale.
+  Rinomina porta l'editor a vista, tastiera gestita; errori di scrittura/eliminazione visibili
+  anche fuori dall'editor, con live region accessibile. Queste modifiche UI sono compilate,
+  ma non ancora osservate in esecuzione.
+- Stop esterno passa dal controller e salva il checkpoint preciso. Play da Idle applica
+  l'eventuale ripresa soltanto con opt-in. Ripartire da zero dopo reindicizzazione non
+  reintroduce il vecchio checkpoint uscente.
+- Confini espliciti di occorrenza e seek (`PlaybackTimeline`) disponibili ai contatori,
+  senza scritture per tick; callback dei comandi volontari distinta dagli eventi automatici.
+
+### Prove eseguite
+
+Comando: `./gradlew -q :core:testAndroidHostTest :androidApp:lintDebug
+:shared:compileKotlinIosArm64 :androidApp:assembleDebug` (2 worker; toolchain isolata).
+JDK Temurin 17.0.20.1, Gradle 9.8.1, Android SDK 37, Linux x86_64.
+
+| Verifica | Risultato osservato |
+|---|---|
+| Core host | 470 test / 58 suite, 0 fallimenti, 0 errori, 0 saltati |
+| Lint debug | 0 errori, 17 warning preesistenti da riesaminare nel consolidamento |
+| Shared iOS Arm64 | Compilazione completata e KLIB prodotto; nessun runtime iPhone |
+| APK debug | Compilato, 48.598.216 byte |
+| Diff | Revisionato dal parent; nessuna nuova dipendenza, asset privato o modifica audio |
+
+SHA-256 APK: `e30056fdfa13d903b62f3222e9cebed878efffa4891c916ed7de27a0b91ca20d`.
+Log e XML della sandbox conservati in `evidence/env/block3-*` e nei report Gradle locali.
+Le prove automatiche includono cinque casi backup marker e undici nuove regressioni.
+L'APK è una build privata di verifica, non una release per gli store.
+
+### Limiti correnti
+
+La sandbox non espone KVM né GPU. Un AVD AOSP API 34 con SwiftShader è predisposto per un
+numero limitato di tentativi. Finché non ci sono azioni e risultati osservati, non si
+certificano processo Android, screenshot, UI dei tre stili, audio, Bluetooth/USB o Android Auto.
+La QA nativa dei blocchi 1–2 resta aperta. Eventuali difetti nativi ulteriori scoperti nella
+revisione delle transizioni sono tracciati nel rispettivo blocco, senza trasformare questa
+compilazione in una prova acustica.
