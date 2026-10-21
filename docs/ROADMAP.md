@@ -290,7 +290,10 @@ La regressione prefetch/Repeat One è stata riprodotta e corretta senza allentar
 Il quinto incremento completa [flussi playlist, statistiche e indice condiviso](verification/library-flows-audit-2026-10-21.md):
 **741 core +36 design system**, lint 0/17, iOS/debug. Export smart con revisione, recupero
 pagine mancanti, bozze protette dal ripristino e misure JVM comparabili eseguite.
-Sono in corso correzioni a testi importati, export, testo grande, recupero permessi e import EQ. Queste aggiunte sono distinte dagli
+Il sesto incremento protegge [testi importati, recupero e picker](verification/imported-lyrics-identity-2026-10-21.md):
+identità canonica, legacy conservato senza associazioni automatiche, conferma e grant legati alla
+richiesta; **793 core +36 design system**, **23/23 AppGraph**, lint 0/17, iOS/debug passati.
+Sono in corso correzioni a export, testo grande, recupero permessi, import EQ e concorrenza del restore. Queste aggiunte sono distinte dagli
 obiettivi originari e non aggiungono dipendenze. Test automatici e controlli sorgente non chiudono
 la matrice nativa dei tre look nelle due modalità di aspetto.
 

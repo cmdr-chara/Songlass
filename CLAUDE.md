@@ -1786,3 +1786,12 @@ Roadmap aggiornata con lo stato e i prossimi blocchi: **[docs/ROADMAP.md](docs/R
   MusicLibrary riusa un indice ID per tutte le playlist; misure e tradeoff documentati.
   Gate **741 core +36 design system**, lint 0/17, iOS/debug. Report
   `docs/verification/library-flows-audit-2026-10-21.md`; UI/processo/SAF restano aperti.
+
+- Sesto incremento AUDIT2: testi nuovi in `lyrics.saved.v1.*`, originali preservati e resolver
+  canonico da scansione completa; legacy `lyrics.import.*` inattivo e recuperabile con conferma.
+  Host picker incondizionato, stato limitato/URI/token salvati; grant con proprietari e cleanup
+  serializzato, senza revocare grant esterni. Restore e import condividono il mutex; risultati
+  vecchi sono rivalidati. Gate **793 core +36 design system**, lint 0/17, iOS/debug, **23/23
+  AppGraph**. Report `docs/verification/imported-lyrics-identity-2026-10-21.md`.
+  Gli output Gradle sono ora in `/tmp` tramite init script locale per evitare temporanei rsync
+  negli artifact D8; nessuna modifica di dipendenze o test. UI/picker/processo restano aperti.

@@ -41,7 +41,7 @@ varianti sono raggruppate qui per flusso; tutti i percorsi restano soggetti alla
 | EQ, AutoEQ, profili per uscita, informazioni audio | Azioni e valori applicati, fallback, dati osservati vs sconosciuti | Mappature ricerca lette; prove audio native aperte |
 | Playlist manuali e intelligenti, editor/import/export | Identità, duplicati, mancanti, revisione prima di importare | Manuali/smart, export e bozze corretti; gate 741; picker in follow-up |
 | Statistiche | Conteggi e date intatti, snapshot di backup coerenti, allocazioni | Persistenza/misure e aggiornamento del periodo/giorno implementati; gate 741 |
-| Backup e ripristino | Snapshot completo, conferma rivalidata, fallimenti/cancellazioni | Probe AppGraph 21/21; estensione testi in corso |
+| Backup e ripristino | Snapshot completo, conferma rivalidata, fallimenti/cancellazioni | Probe AppGraph 23/23; testi protetti; mutazioni degli altri repository in audit |
 | Tag editor e recupero, Informazioni/licenze | Provenienza delle bozze, scrittura/rollback, uscita dalla UI, recupero | Gate 675 + artifact dal blocco 8; SAF/process death aperti |
 | Widget, notifiche, sessione, controlli esterni e Auto | Unica identità/stato, nessuna copertina tardiva o apertura obsoleta | Artwork/widget corretti e gate 691; trasporto corretto e gate 724; prove client/native aperte |
 | Liquid Glass, Material Glass, Miuix | Primitive condivise, navigazione, riduzione movimento/trasparenza, IT/EN | Revisione sorgente; sei combinazioni look/aspetto non certificate |
@@ -50,7 +50,7 @@ varianti sono raggruppate qui per flusso; tutti i percorsi restano soggetti alla
 
 | ID | Problema osservato nel codice / probe | Correzione o verifica |
 |---|---|---|
-| A2-LYRICS-ID | Testi importati persistiti soltanto sotto URI: un ID MediaStore riutilizzato può ereditare testo di un altro file | Migrazione conservativa e ricollegamento esplicito in corso |
+| A2-LYRICS-ID | Testi importati persistiti soltanto sotto URI: un ID MediaStore riutilizzato può ereditare testo di un altro file | Corretto: identità canonica, legacy conservato e ricollegamento esplicito; gate 793 e 23 probe |
 | A2-ARTWORK-ID | Aperture di copertine da snapshot trattenuti dopo scan fallita; chiave URI/revisione può collidere | Corretto: identità canonica, permesso prima/dopo IO, retry dopo recovery; gate 691 e 19 probe |
 | A2-WIDGET-ORDER | Un caricamento lento A può aggiornare il widget dopo B; icona dipende dall'intento anche a fine/errore | Corretto: unica pubblicazione con generazione e stato isPlaying; test concorrenza |
 | A2-ARTWORK-ACTION | Artwork quadrato dichiara un pulsante con click vuoto, espandibile solo con pressione lunga | Corretto: tap e azione accessibile espandono; runtime ancora aperto |
@@ -127,3 +127,14 @@ Primo gate 733, revisione indipendente con due difetti aggiuntivi, fix e gate fi
 ordinati; allocazioni lookup ridotte con il costo esplicito di una mappa per snapshot.
 La review ha coperto anche cancellazione con record corrente, restore, schermate assenti,
 menu/Indietro e confine di giorno. L'AVD resta fermo e le prove native sono ancora da eseguire.
+
+### Incremento 6 — testi importati e ripristino dell'identità
+
+[Report con picker, grant, backup e prove integrate](imported-lyrics-identity-2026-10-21.md).
+793 core +36 design system, lint 0/17, iOS/debug; **23/23 AppGraph**. I 52 nuovi test comprendono
+ID/URI riutilizzati, reindex, conservazione del documento, parsing rigoroso, conferme obsolete,
+backup e proprietà dei grant. Due nuove prove del vero AppGraph esercitano scansione sospesa e
+restore concorrente con un import vecchio. I temporanei D8/rsync sono stati isolati spostando
+soltanto gli output di build locali; log dei fallimenti conservati. Nessuna prova picker/SAF o
+UI nativa è dichiarata. I nuovi finding su focus overlap, Stop/Play, permessi e restore generale
+sono assegnati a incrementi separati prima della chiusura dell'audit.
