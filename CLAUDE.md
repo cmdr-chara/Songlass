@@ -1767,3 +1767,13 @@ Roadmap aggiornata con lo stato e i prossimi blocchi: **[docs/ROADMAP.md](docs/R
   Persistenza UserPlaylists in un batch prima della pubblicazione; formato invariato.
   Gate **713 core +36 design system**, lint 0/17, iOS/debug. Report
   `docs/verification/playlist-import-audit-2026-10-21.md`; export smart ancora in audit.
+
+- Quarto incremento AUDIT2: slot coda univoci per tutta la vita del controller; callback
+  obsolete innocue. Repeat/shuffle esterni appartengono al core; mutazioni del solo decoder
+  non esposte. Posizione iniziale applicata alla selezione accettata, resumption descritta
+  dal core, tap cuffia tardivi scartati dopo nuovi intenti. Scan cold-start condivisa e di
+  processo; cancellare un browser non cancella gli altri. Non coalescere i retry espliciti
+  SourceChanged, che devono accodare una scansione fresca. Prefetch consumato invalidato
+  prima degli observer; regressione Repeat One riprodotta/corretta. Gate **724 core +36
+  design system**, lint 0/17, iOS/debug; **21/21 AppGraph**. Report
+  `docs/verification/external-controls-audit-2026-10-21.md`. Probe Android compilato, non eseguito.

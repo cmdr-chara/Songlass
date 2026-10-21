@@ -284,7 +284,10 @@ Il secondo incremento integra [copertine verificate, widget ordinati e azione ar
 Il terzo incremento corregge [M3U e persistenza delle playlist manuali](verification/playlist-import-audit-2026-10-21.md):
 revisione esplicita, abbinamenti univoci e raccolta completa per import/export;
 **713 core +36 design system**, lint 0/17, iOS e debug passati.
-Sono in corso correzioni a testi importati, controlli esterni e flussi di libreria. Queste aggiunte sono distinte dagli
+Il quarto incremento corregge [controlli esterni, identità della coda e scansione condivisa](verification/external-controls-audit-2026-10-21.md):
+**724 core +36 design system**, **21/21 probe AppGraph**, lint 0/17, iOS/debug passati.
+La regressione prefetch/Repeat One è stata riprodotta e corretta senza allentare il test.
+Sono in corso correzioni a testi importati, flussi di libreria, export e testo grande. Queste aggiunte sono distinte dagli
 obiettivi originari e non aggiungono dipendenze. Test automatici e controlli sorgente non chiudono
 la matrice nativa dei tre look nelle due modalità di aspetto.
 
