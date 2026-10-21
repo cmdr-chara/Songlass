@@ -1803,3 +1803,13 @@ Roadmap aggiornata con lo stato e i prossimi blocchi: **[docs/ROADMAP.md](docs/R
   Ricreazione interrotta richiede retry esplicito. Gate **812 core +36 design system**, lint 0/17,
   iOS/debug. Report `docs/verification/playlist-interoperability-follow-up-2026-10-21.md`;
   altre app, volumi reali, picker e process death restano prove native aperte.
+
+- Ottavo incremento AUDIT2: mini player nei tre stili con altezza minima e geometria misurata;
+  Liquid minimizzato solo con metriche sp verificate che entrano (Miuix lascia lineHeight
+  non specificato e non minimizza). Widget misurati dagli XML reali, target >=48dp, cache
+  per stile/configurazione/etichette e initialLayout compatto. Home vuota ha Personalizza;
+  artista secondario chiude il player. Cerca consuma il focus una volta a livello screen;
+  segnalibri ricontrollano destinazione live dopo scroll/frame. Gate **812 core +36 design
+  system**, lint 0/19 (due campioni di misura non mostrati), iOS/debug; probe widget216 compilato
+  non eseguito. Report `docs/verification/ui-accessibility-audit-2026-10-21.md`. Nessuna prova
+  visiva o certificazione della matrice look/aspetto è sostituita da questi risultati.

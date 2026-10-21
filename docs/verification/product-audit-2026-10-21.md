@@ -147,3 +147,13 @@ conflitti e ambiguità, distinguono volumi con uguali percorsi relativi e verifi
 La UI riusa la revisione delle omissioni sia per playlist manuali sia per smart. Una destinazione
 SAF non autorizza a inventare la sua directory filesystem; l'export usa solo indirizzi assoluti
 forniti dalla sorgente. Compatibilità con lettori terzi e ciclo Activity/SAF restano aperti.
+
+### Incremento 8 — UI, focus e widget
+
+[Report delle modifiche e seconda review](ui-accessibility-audit-2026-10-21.md) e
+[focus Cerca](search-focus-2026-10-21.md). Gate 812 core +36 design system, lint 0/19, iOS/debug.
+Mini player flessibili al testo nei tre stili; soglie widget misurate con etichette reali e
+controlli >=48dp; Home senza contenuti recuperabile; dettaglio artista raggiungibile dal player.
+La review ha intercettato prima della pubblicazione una conversione Unspecified→dp Miuix e un
+focus tardivo sui segnalibri uscenti: entrambi corretti e ricontrollati. I 216 casi del probe widget
+sono soltanto compilati. Nessuno screenshot o test visivo del nuovo APK è dichiarato.

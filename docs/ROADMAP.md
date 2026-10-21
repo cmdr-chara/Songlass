@@ -296,7 +296,11 @@ richiesta; **793 core +36 design system**, **23/23 AppGraph**, lint 0/17, iOS/de
 Il settimo incremento completa [interoperabilità M3U ed export isolato per richiesta](verification/playlist-interoperability-follow-up-2026-10-21.md):
 durate decimali, percorsi assoluti osservati e recupero dopo interruzione; **812 core +36 design
 system**, lint 0/17, iOS/debug passati. Scambio reale con altri player e SAF rimangono aperti.
-Sono in corso correzioni a testo grande, recupero permessi, import EQ e concorrenza del restore. Queste aggiunte sono distinte dagli
+L'ottavo incremento corregge [mini player, widget, Home, artisti e focus](verification/ui-accessibility-audit-2026-10-21.md),
+compresa [Cerca dopo scroll lungo](verification/search-focus-2026-10-21.md): **812 core +36 design
+system**, lint 0/19, iOS/debug. Probe widget 216 casi compilato/non eseguito; due difetti del
+candidato intercettati e corretti nella review, nessuna verifica visiva nativa dichiarata.
+Sono in corso correzioni a recupero permessi, import EQ, focus/trasporto e concorrenza del restore. Queste aggiunte sono distinte dagli
 obiettivi originari e non aggiungono dipendenze. Test automatici e controlli sorgente non chiudono
 la matrice nativa dei tre look nelle due modalità di aspetto.
 
