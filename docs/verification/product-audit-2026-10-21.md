@@ -72,6 +72,8 @@ varianti sono raggruppate qui per flusso; tutti i percorsi restano soggetti alla
 | A2-EQ-IMPORT | Regex ambigua su whitespace e parsing sul thread UI; applicazione senza review della destinazione | Parser sequenziale limitato, preparazione worker e conferma con revisione; gate 836 e replay comparabile |
 | A2-BACKUP-PICKER | Callback di vecchio selettore poteva leggere il nuovo archivio o eliminare un documento senza payload | UUID/one-shot per richiesta, invalidazione owner e recupero esplicito; gate 836, prove provider aperte |
 | A2-RESTORE-MUTATION | Callback con vecchio stato poteva sovrascrivere dati tra commit del restore e reload | Gate sincrono, staging e ticket; 14 test nuovi, gate 850 e 29/29 AppGraph |
+| A2-AUDIO-OVERLAP | Perdita transitoria focus sopprimeva solo la voce uscente durante un overlap già attivo | Pausa di entrambe prima del trasferimento focus; probe reali compilati, esecuzione aperta |
+| A2-ASYNC-PLAY | Stop/Play ricostruiva la cronologia e continuazioni dopo la scansione potevano superare una nuova pausa/scelta | Coda conservata, revisione preventiva e conferme Media3 limitate alla resumption; 12 test nuovi, gate 862 |
 
 ## Verifiche native ancora necessarie
 
@@ -189,3 +191,13 @@ prima della pubblicazione, cancellazione del caller, snapshot/commit falliti e p
 Nessun vecchio ticket torna valido al termine. Pausa e osservazione della route restano disponibili.
 La preparazione non tocca dati reali; solo chiavi gestite sono sostituite. Un'eccezione successiva
 al commit non viene descritta come rollback. Modalità visive, storage nativo e process death restano aperti.
+
+### Incremento 12 — focus, ripresa esterna e richieste asincrone
+
+[Report con contratti Media3, casi causali e limiti nativi](audio-overlap-stop-follow-up-2026-10-21.md).
+862 core +36 design system, lint 0/19, iOS/debug e controllo strutturale APK passati. I 12 nuovi
+test core coprono coda temporanea/checkpoint dopo Stop, indisponibilità prima del Play, fallback
+storico solo a coda vuota e prevalenza di richieste/pausa più recenti. La review ha corretto uno
+scope di conferma troppo ampio prima dell'integrazione e il precheck del decoder già in pausa.
+I casi focus con due voci Media3 e i casi del vero MediaController sono soltanto compilati;
+non vengono convertiti in prove native superate.

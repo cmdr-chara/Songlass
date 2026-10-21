@@ -1837,3 +1837,12 @@ Roadmap aggiornata con lo stato e i prossimi blocchi: **[docs/ROADMAP.md](docs/R
   lint 0/19, iOS/debug; **29/29 AppGraph**, sei nuove gare/failure con barriere controllate.
   Report `docs/verification/restore-mutation-audit-2026-10-21.md`; niente garanzie filesystem,
   process death o runtime dei tre stili dalle sole prove JVM.
+
+- Dodicesimo incremento AUDIT2: entrambe le voci del crossfade vengono messe in pausa prima
+  del trasferimento focus dopo una suppression; Stop/Play remoto conserva coda e checkpoint.
+  Le richieste asincrone registrano una revisione prima della scansione; continuazioni Media3
+  della sola resumption sono conferme, senza consumare il Play volontario successivo.
+  Una voce conservata indisponibile è rifiutata prima di toccare il decoder. Gate **862 core
+  +36 design system**, lint 0/19, iOS/debug e integrità APK passati; 12 nuovi test core.
+  Report `docs/verification/audio-overlap-stop-follow-up-2026-10-21.md`; probe Android compilati,
+  non eseguiti. Focus, controlli esterni, ascolto e hardware restano verifiche aperte.

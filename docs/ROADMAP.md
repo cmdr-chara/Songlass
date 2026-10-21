@@ -311,7 +311,11 @@ L'undicesimo incremento protegge [restore, repository e callback tardive](verifi
 gate sincrono, ticket di generazione, preparazione in memoria e un solo commit delle chiavi
 gestite; **850 core +36 design system**, lint 0/19, iOS/debug e **29/29 probe AppGraph**.
 Pausa disponibile durante il restore, mutazioni tardive respinte; durabilità e dialoghi nativi aperti.
-Sono in corso correzioni a recupero permessi e focus/trasporto. Queste aggiunte sono distinte dagli
+Il dodicesimo incremento corregge [focus nell'overlap, Stop/Play e intenti asincroni](verification/audio-overlap-stop-follow-up-2026-10-21.md):
+**862 core +36 design system**, lint 0/19, iOS/debug e integrità APK passati; 12 test core nuovi.
+Continuazioni obsolete non possono applicare una scelta dopo una pausa o richiesta più recente;
+probe nativi compilati, non eseguiti. Restano in corso recupero permessi/voice e persistenza
+ordinaria Home/EQ in caso di guasti intermedi. Queste aggiunte sono distinte dagli
 obiettivi originari e non aggiungono dipendenze. Test automatici e controlli sorgente non chiudono
 la matrice nativa dei tre look nelle due modalità di aspetto.
 
