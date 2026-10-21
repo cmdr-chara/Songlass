@@ -74,6 +74,8 @@ varianti sono raggruppate qui per flusso; tutti i percorsi restano soggetti alla
 | A2-RESTORE-MUTATION | Callback con vecchio stato poteva sovrascrivere dati tra commit del restore e reload | Gate sincrono, staging e ticket; 14 test nuovi, gate 850 e 29/29 AppGraph |
 | A2-AUDIO-OVERLAP | Perdita transitoria focus sopprimeva solo la voce uscente durante un overlap già attivo | Pausa di entrambe prima del trasferimento focus; probe reali compilati, esecuzione aperta |
 | A2-ASYNC-PLAY | Stop/Play ricostruiva la cronologia e continuazioni dopo la scansione potevano superare una nuova pausa/scelta | Coda conservata, revisione preventiva e conferme Media3 limitate alla resumption; 12 test nuovi, gate 862 |
+| A2-PERMISSION-RECOVERY | Richiesta audio ripetuta poteva non mostrare più dialoghi e lasciare senza recupero | Riprova/Impostazioni/Annulla espliciti, storia installazione separata, quattro test policy; gate 866 |
+| A2-VOICE-ORDER | Voice usava snapshot non pronto e poteva ripetere l'intent iniziale dopo ricreazione | Scansione condivisa, revisione attiva prima dell'attesa, cancellazione e guard savedInstanceState; Android nativo aperto |
 
 ## Verifiche native ancora necessarie
 
@@ -201,3 +203,13 @@ storico solo a coda vuota e prevalenza di richieste/pausa più recenti. La revie
 scope di conferma troppo ampio prima dell'integrazione e il precheck del decoder già in pausa.
 I casi focus con due voci Media3 e i casi del vero MediaController sono soltanto compilati;
 non vengono convertiti in prove native superate.
+
+### Incremento 13 — accesso alla musica e ingresso vocale
+
+[Report di recupero permessi, lifecycle e intenti](permission-voice-audit-2026-10-21.md).
+866 core +36 design system, lint 0/19, iOS/debug e integrità APK passati. La scelta di recupero
+non dichiara un rifiuto permanente e conserva sempre il tentativo esplicito; la cronologia
+locale della richiesta non entra nel backup Songlass. Voice registra il proprio intento prima
+della scansione e una richiesta vecchia non prevale su un comando nuovo. Il guard alla vera
+ricreazione evita di ripetere l'intent iniziale. Quattro test di sequenza passati; le API
+Android e l'assistente richiedono ancora prove native.

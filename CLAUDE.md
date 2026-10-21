@@ -1846,3 +1846,11 @@ Roadmap aggiornata con lo stato e i prossimi blocchi: **[docs/ROADMAP.md](docs/R
   +36 design system**, lint 0/19, iOS/debug e integrità APK passati; 12 nuovi test core.
   Report `docs/verification/audio-overlap-stop-follow-up-2026-10-21.md`; probe Android compilati,
   non eseguiti. Focus, controlli esterni, ascolto e hardware restano verifiche aperte.
+
+- Tredicesimo incremento AUDIT2: recupero permessi dopo rifiuti ripetuti con Riprova/Impostazioni/
+  Annulla espliciti, cronologia richiesta separata dal backup e nessun flag di rifiuto permanente.
+  La voce condivide scansione completa e revisione degli intenti, annulla query precedenti e non
+  riesegue l'intent iniziale dopo vera ricreazione. Quattro test policy passati; gate **866 core
+  +36 design system**, lint 0/19, iOS/debug e integrità APK. Report
+  `docs/verification/permission-voice-audit-2026-10-21.md`; dialoghi sistema, assistant e
+  Activity/process recreation non eseguiti nell'ambiente corrente.
