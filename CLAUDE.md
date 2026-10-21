@@ -1854,3 +1854,12 @@ Roadmap aggiornata con lo stato e i prossimi blocchi: **[docs/ROADMAP.md](docs/R
   +36 design system**, lint 0/19, iOS/debug e integrità APK. Report
   `docs/verification/permission-voice-audit-2026-10-21.md`; dialoghi sistema, assistant e
   Activity/process recreation non eseguiti nell'ambiente corrente.
+
+- Quattordicesimo incremento AUDIT2: preferenze Home ed EQ preparate in un solo batch ordinario
+  con rimozioni; Android una apply, fallback con rollback esistente e stato pubblicato solo dopo
+  accettazione. Applicazione/eliminazione AutoEQ e binding non lasciano selezioni parziali nei
+  guasti one-shot; attivazione+banda/preset è un unico gesto persistente. Fallback manuale
+  selezionato in memoria, errori locali recuperabili IT/EN. **879 core +36 design system**,
+  lint 0/19, iOS/debug e integrità APK; 13 test causali nuovi. Report
+  `docs/verification/ordinary-persistence-audit-2026-10-21.md`; apply non è una barriera di
+  durabilità, lock iOS non è una transazione su disco; UI e process death restano aperti.

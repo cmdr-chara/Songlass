@@ -76,6 +76,8 @@ varianti sono raggruppate qui per flusso; tutti i percorsi restano soggetti alla
 | A2-ASYNC-PLAY | Stop/Play ricostruiva la cronologia e continuazioni dopo la scansione potevano superare una nuova pausa/scelta | Coda conservata, revisione preventiva e conferme Media3 limitate alla resumption; 12 test nuovi, gate 862 |
 | A2-PERMISSION-RECOVERY | Richiesta audio ripetuta poteva non mostrare più dialoghi e lasciare senza recupero | Riprova/Impostazioni/Annulla espliciti, storia installazione separata, quattro test policy; gate 866 |
 | A2-VOICE-ORDER | Voice usava snapshot non pronto e poteva ripetere l'intent iniziale dopo ricreazione | Scansione condivisa, revisione attiva prima dell'attesa, cancellazione e guard savedInstanceState; Android nativo aperto |
+| A2-HOME-PERSIST | Ordine, sezioni e scorciatoie scritti separatamente; reset poteva rimuovere solo una parte | Un batch con rimozioni prima dello stato; guasti dopo cambi reali, reload e retry; gate 879 |
+| A2-EQ-PERSIST | Profili, selezione e binding potevano essere persistiti solo in parte; banda/preset richiedeva due salvataggi | Un batch per gesto/azione, fallback in memoria, errori recuperabili; 13 test nuovi complessivi storage/Home/EQ, gate 879 |
 
 ## Verifiche native ancora necessarie
 
@@ -213,3 +215,12 @@ locale della richiesta non entra nel backup Songlass. Voice registra il proprio 
 della scansione e una richiesta vecchia non prevale su un comando nuovo. Il guard alla vera
 ricreazione evita di ripetere l'intent iniziale. Quattro test di sequenza passati; le API
 Android e l'assistente richiedono ancora prove native.
+
+### Incremento 14 — persistenza ordinaria Home ed equalizzatore
+
+[Report con guasti causali, rollback e retry](ordinary-persistence-audit-2026-10-21.md).
+879 core +36 design system, lint 0/19, iOS/debug e integrità APK passati. I 13 nuovi test
+iniettano errori dopo modifiche effettive e verificano store, stato e repository ricreati,
+poi il retry. Le azioni EQ includono tutte le selezioni/rimozioni correlate nello stesso
+batch; la UI unisce attivazione e banda/preset. Nessuna scrittura per tick, nessuna nuova
+dipendenza. I messaggi non promettono una durabilità che apply/NSUserDefaults non forniscono.

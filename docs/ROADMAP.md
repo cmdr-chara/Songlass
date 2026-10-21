@@ -318,7 +318,11 @@ probe nativi compilati, non eseguiti. Il tredicesimo incremento completa [recupe
 ordine delle richieste vocali](verification/permission-voice-audit-2026-10-21.md): **866 core +36
 design system**, lint 0/19, iOS/debug e integrità APK; quattro test policy nuovi. Nessun replay
 dell'intent iniziale dopo ricreazione; dialoghi/assistant/processo reali ancora aperti.
-Resta in corso la persistenza ordinaria Home/EQ in caso di guasti intermedi. Queste aggiunte sono distinte dagli
+Il quattordicesimo incremento corregge [persistenza ordinaria Home/EQ e guasti intermedi](verification/ordinary-persistence-audit-2026-10-21.md):
+batch con rimozioni, stato dopo accettazione, fallback manuale in memoria e messaggi recuperabili;
+**879 core +36 design system**, lint 0/19, iOS/debug e integrità APK, 13 test causali nuovi.
+Durabilità nativa e messaggi nei tre stili restano da provare. La verifica finale pulita degli
+artifact release aggiornati e la chiusura documentale sono in corso. Queste aggiunte sono distinte dagli
 obiettivi originari e non aggiungono dipendenze. Test automatici e controlli sorgente non chiudono
 la matrice nativa dei tre look nelle due modalità di aspetto.
 
