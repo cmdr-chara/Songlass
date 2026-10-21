@@ -47,7 +47,10 @@ Il **blocco 2 è implementato** nelle parti descritte sotto; verifiche e limiti 
 Il **blocco 3** è stato corretto e verificato sul diff integrato: **470 test core passati**,
 lint Android senza errori (17 warning), shared iOS Arm64 e APK debug compilati.
 La QA nativa resta distinta e aperta: vedi [report](verification/track-resume-bookmarks-2026-10-21.md).
-Il prossimo blocco *funzionale* dopo il gate e la verifica del 3 è il **4**.
+Il **blocco 4 è implementato e verificato nel core**: 516 test passati, lint senza errori,
+shared iOS Arm64 e APK debug compilati. Il [report](verification/temporary-queue-2026-10-21.md)
+separa i contratti automatici dalla QA nativa bloccata. Prossimi incrementi: informazioni audio,
+opzioni per uscita e libreria; poi consolidamento e audit complessivo obbligatorio.
 La QA nativa ancora aperta dei blocchi 1–2 resta tracciata separatamente e non è dichiarata superata.
 Nuove dipendenze richiedono conferma. Per questa continuazione l’utente ha autorizzato commit e push
 diretti su `main` della repository privata, con autore e committer GitHub noreply, dopo controlli
@@ -59,8 +62,8 @@ iOS reale resta rimandato per scelta dell’utente.
 **Stato:** implementato e compilato; validazione UI ancora aperta. Il tentativo su AVD senza
 accelerazione ha incontrato timeout di sistema e dell’app prima di poter verificare la ricerca.
 
-- [x] Indice locale di 20 destinazioni e controlli, con titoli, sinonimi italiani/inglesi e percorso
-  (19 nel blocco iniziale, più la transizione manuale nel blocco 2).
+- [x] Indice locale di 22 destinazioni e controlli, con titoli, sinonimi italiani/inglesi e percorso
+  (19 iniziali, transizione manuale nel blocco 2, ripresa e soglia nel blocco 3).
 - [x] Risultati che aprono la pagina corretta, portano al controllo ed evidenziano brevemente il bersaglio.
 - [x] Valori correnti leggibili; gestire ricerche vuote/senza risultati e disponibilità AMLL per piattaforma.
 - [x] Stato e Indietro prevedibili: tornare ai risultati senza perdere ricerca e posizione della lista.
@@ -129,9 +132,10 @@ QA UI nativa, processo Android e prove audio su hardware ancora aperti. Dettagli
 - [ ] **Da verificare:** riavvio/process death su Android reale con almeno due file lunghi,
   editor e segnalibri in Liquid/Material/Miuix chiaro/scuro, testo grande/TalkBack,
   ripristino del backup reale, crossfade/coda e comandi Bluetooth/Auto.
-- [ ] **QA ancora aperta:** nessuna prova nativa eseguita in questa continuazione;
-  AVD API 34 predisposto nella nuova sandbox; tentativo diagnostico limitato in corso,
-  senza KVM/GPU. I risultati saranno aggiunti al report senza certificare prove non eseguite.
+- [ ] **QA ancora aperta:** APK installato su AVD API 34 senza KVM/GPU, ma ANR di
+  System UI/processo di sistema e timeout/ANR dell'app impediscono i flussi. Un avvio
+  effettivo, log e due schermate diagnostiche ispezionate; AVD arrestato. Nessuna schermata
+  utilizzabile di Songlass o prova audio certificata. Causa dell'ANR dell'app non isolata.
 
 **Criterio di chiusura:** due tracce conservano punti indipendenti dopo chiusura e riavvio;
 fine brano, seek, ripresa volontaria dall'inizio e file mancanti rispettano le regole descritte
@@ -140,10 +144,21 @@ verificati automaticamente; persistenza e interazioni native ancora da certifica
 
 ## 4. Coda temporanea con ritorno alla raccolta
 
-- [ ] Separare le aggiunte temporanee dalla sequenza originale di album/cartella/playlist.
-- [ ] Definire inserimento «Riproduci dopo», aggiunta in fondo e inizio dopo il brano corrente.
-- [ ] Consentire il ritorno alla sequenza originale quando la coda temporanea termina.
-- [ ] Rendere visibili origine e ordine; conservare riordino, rimozione e svuotamento comprensibili.
+**Stato:** implementato e verificato automaticamente; **516 test core / 62 suite**,
+0 fallimenti/errori/skipped, lint 0 errori / 17 warning, shared iOS Arm64 e APK debug compilati.
+Contratti, correzioni e limiti nel [report](verification/temporary-queue-2026-10-21.md).
+
+- [x] Aggiunte temporanee con slot indipendenti dalla sequenza originale di album/cartella/playlist.
+- [x] «Riproduci dopo» precede le aggiunte in attesa; aggiunta normale va alla fine del segmento,
+  prima della continuazione della raccolta. Una coda vuota avvia la prima aggiunta.
+- [x] Ritorno automatico o esplicito alla raccolta; Repeat all non ripete le aggiunte consumate,
+  Repeat one mantiene quella attiva sino al comando manuale. Shuffle conserva l'ordine originale.
+- [x] Origine e indisponibilità visibili; riordino nello stesso segmento, rimozione e svuotamento,
+  azioni accessibili e righe misurate per font grande, primitive dei tre stili e IT/EN.
+- [x] Scansioni complete e selezioni obsolete non riaprono URI riciclati; reindicizzazione
+  conservativa conserva gli slot. Riarmo gapless corretto per duplicati e ripetizione singola.
+- [ ] UI nativa, persistenza processo/Activity e integrazione reale Auto/focus/audio: aperte.
+  Nessuna nuova garanzia di ripristino esatto della coda temporanea dopo morte del processo.
 
 **Criterio di chiusura:** nessuna traccia saltata o ripetuta al rientro; comportamento definito con
 shuffle, ripeti, cambio manuale e raccolta modificata. Stato coerente con ripresa e Android Auto.

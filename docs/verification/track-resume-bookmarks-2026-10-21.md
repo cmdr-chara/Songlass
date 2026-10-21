@@ -161,3 +161,14 @@ certificano processo Android, screenshot, UI dei tre stili, audio, Bluetooth/USB
 La QA nativa dei blocchi 1–2 resta aperta. Eventuali difetti nativi ulteriori scoperti nella
 revisione delle transizioni sono tracciati nel rispettivo blocco, senza trasformare questa
 compilazione in una prova acustica.
+
+### Esito del tentativo AVD successivo
+
+La build sopra è stata installata realmente. Un solo boot AOSP API 34 senza KVM/GPU,
+circa 7,3 minuti, poi ANR di System UI e processo di sistema. Dopo un tap su «Wait»,
+seconda schermata d'errore; avvio Songlass in timeout e ANR di PlaybackService nel log.
+Non è stato possibile usare l'interfaccia. La causa specifica dell'ANR dell'app non è
+isolata; non viene attribuita con certezza alla sola sandbox. Catture diagnostiche
+ispezionate e log conservati; AVD arrestato senza ripetere il ciclo. Non sono screenshot
+di QA dell'app e non dimostrano persistenza nativa, audio o comportamenti dei tre stili.
+Il [report del blocco 4](temporary-queue-2026-10-21.md) conserva configurazione e limiti.

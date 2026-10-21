@@ -1619,3 +1619,31 @@ Roadmap aggiornata con lo stato e i prossimi blocchi: **[docs/ROADMAP.md](docs/R
 - Pubblicazione privata su main autorizzata dall'utente, incrementale, autore/committer
   Commander Chara <249489759+cmdr-chara@users.noreply.github.com>, senza force o history rewrite.
   Ogni commit remoto deve essere verificato. Prove e checklist nel report aggiornato del blocco 3.
+
+## Coda temporanea e identità dopo scansione — blocco 4 (2026-10-21)
+
+- `QueueEntry` distingue origine temporanea e disponibilità. `enqueueTemporary` conserva
+  la raccolta originale (anche l'ordine non-shuffle), ancora le aggiunte dopo il corrente,
+  le consuma una volta e torna alla continuazione. Repeat all non le reinserisce; Repeat one
+  resta sul brano attivo. Selezionare la raccolta riancora le aggiunte ancora in attesa.
+- Svuota aggiunte conserva quella attiva; ritorno esplicito la interrompe e prosegue nella
+  raccolta. Riordino entro la stessa origine, senza spostare l'aggiunta attiva dietro le altre.
+  La coda resta stato di sessione: non è aggiunta al backup né garantita dopo process death.
+- `TrackAvailability` usa la scansione completa: identità conflittuali non fanno fallback
+  al percorso, reindicizzazione solo con corrispondenza unica e metadata compatibili.
+  Mantiene slot mancanti visibili, salta quelli indisponibili e rivalida selezioni obsolete.
+  Scansioni iniziate prima della revoca permessi non possono ripubblicare disponibilità.
+- Prefetch osserva `QueueEntry`, non solo `Track`, e si riarma esplicitamente dopo un
+  avanzamento nativo sullo stesso slot. Coperti duplicati, Repeat one e Repeat all singolo.
+- `setNext(track, entryId)` e `AdvancedToNext` conservano lo slot consumato anche quando
+  rimozione/shuffle/riordino precedono il collector. Token/file/generazione sono catturati
+  prima dei callback; la continuazione modificata richiede un vero load, non una nuova
+  etichetta sul decoder vecchio. Azioni UI basate su ID rivalidati, non indici di frame passati.
+- UI comune: etichette IT/EN, azioni di spostamento/rimozione anche via accessibilità,
+  altezza effettiva delle righe per il drag. Tre stili e Riduci movimento preservati.
+- Gate integrato passato: 516 test / 62 suite, zero fallimenti/errori/saltati, lint 0 errori
+  / 17 warning, shared iOS Arm64 e APK debug. Report `docs/verification/temporary-queue-2026-10-21.md`.
+- Tentativo runtime reale del blocco 3: APK installato, ma System UI/processo di sistema
+  in ANR e avvio app in timeout/ANR. Due catture diagnostiche ispezionate, nessuna UI Songlass
+  utilizzabile; AVD fermato. Non certificare audio, UI o processo; non ridurre il rendering
+  per nascondere i limiti della sandbox. La causa dell'ANR dell'app resta da isolare.
