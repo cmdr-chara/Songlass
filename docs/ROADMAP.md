@@ -55,7 +55,11 @@ distingue dati osservati, contratti, correzioni concorrenti e prove native apert
 Il **blocco 7 è implementato e verificato automaticamente**: 648 test / 78 suite, zero errori
 lint, shared iOS Arm64 e APK debug. Il [report libreria](verification/library-options-2026-10-21.md)
 distingue funzionalità, migrazioni, correzioni, misure JVM e limiti nativi.
-Prossimi incrementi: consolidamento Android e audit complessivo obbligatorio.
+Il **blocco 8 è implementato nelle parti eseguibili senza hardware o credenziali del titolare**:
+675 test / 84 suite, lint senza errori, shared iOS Arm64 e APK debug/release + AAB compilati.
+Artifact minificati ispezionati: licenze, esclusioni backup, assenza di materiale privato/debug
+e allineamento statico 16 KiB verificati. Firma di produzione, input del titolare e QA nativa
+restano aperti. Segue ora l'audit complessivo obbligatorio.
 La QA nativa ancora aperta dei blocchi 1–2 resta tracciata separatamente e non è dichiarata superata.
 Nuove dipendenze richiedono conferma. Per questa continuazione l’utente ha autorizzato commit e push
 diretti su `main` della repository privata, con autore e committer GitHub noreply, dopo controlli
@@ -232,12 +236,32 @@ copie di tutte le categorie Poweramp.
 
 ## 8. Consolidamento Android e pubblicazione
 
+**Stato:** implementato e verificato automaticamente nelle parti disponibili: 675 test / 84 suite,
+lint 0 errori / 16 warning, shared iOS Arm64 e artifact Android debug/release. Non è una release
+pronta per lo store. [Report Android](verification/android-release-readiness-2026-10-21.md),
+[recupero tag](verification/tag-recovery-2026-10-21.md),
+[attribuzioni](verification/dependency-notices-2026-10-21.md).
+
+- [x] Informazioni con versione realmente installata e lettore locale delle licenze;
+  caricamento, errore/Riprova, selezione del testo e Indietro senza perdere il contesto.
+- [x] Inventario delle dipendenze risolte e notice mancanti aggiunti, senza nuove dipendenze.
+- [x] Esclusioni esplicite Android cloud/D2D per dati privati e recupero audio; export manuale
+  conservato. Bozze [privacy](PRIVACY.md) e [scheda IT/EN](STORE-LISTING.md) basate sui flussi reali.
+- [x] Recupero tag legato a installazione, file e contenuto; originale/staging conservati
+  nei casi ambigui, esportazione verificata e chiusura esplicita senza cancellare le copie.
+  Bozze legate al file letto e guard dei decoder per salvataggio e rollback.
+- [x] Gate integrato e build pulita non incrementale, R8 APK/AAB e ispezione dei byte finali:
+  14 notice esatti, 27 esclusioni compilate, nessun asset privato/debug, ELF64/ZIP a 16 KiB.
+  APK universale derivato dall'AAB con chiave debug esistente: solo verifica, non firma release.
+- [x] Corrette due gare del tag editor/prefetch; 16 probe JVM sul vero AppGraph passati,
+  preservando disponibilità, retry e rifiuto dei risultati obsoleti.
 - [ ] Verificare nuove schermate nei tre stili, chiaro/scuro, testo grande e accessibilità.
 - [ ] Confermare Material sul telefono, copertine e animazioni del player; mantenere blur,
   rifrazione, ponte e gesti. Nuove ottimizzazioni solo con misure comparabili.
 - [ ] Provare EQ per uscita, ripresa BT/auto, crossfade e Android Auto su hardware reale.
-- [ ] Completare nome, privacy policy, licenze, schede degli store e firma della release.
-  Includere AMLL/LRCLIB e i download AutoEQ nelle informazioni sui dati.
+- [ ] Verifica del nome, titolare/contatto e URL pubblico privacy, account/canale store,
+  firma della release e screenshot reali. Non inventare credenziali, recapiti o certificazioni.
+- [ ] Audit completo successivo, correzioni e ripetizione dei controlli disponibili.
 
 Le verifiche si fanno insieme al blocco modificato; non serve ripetere una suite enorme dopo
 semplici cambi di documentazione. Prima di un commit di codice rimane il controllo richiesto dal progetto:

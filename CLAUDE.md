@@ -1700,3 +1700,35 @@ Roadmap aggiornata con lo stato e i prossimi blocchi: **[docs/ROADMAP.md](docs/R
   `docs/verification/library-options-2026-10-21.md`; nessuna prova UI/hardware aggiuntiva.
 - Dopo il blocco 8 resta obbligatorio l'audit complessivo: fra i candidati già osservati,
   testi importati ancora legati a URI e costo delle allocazioni di indicizzazione/history.
+
+### Consolidamento Android — blocco 8 (21 ottobre 2026)
+
+- Integrazione verificata automaticamente: versione installata e licenze locali in Informazioni, errori/Riprova
+  e testo selezionabile. Notice delle dipendenze risolte verificati contro gli upstream;
+  nessuna nuova dipendenza. iOS offre solo i documenti realmente inclusi nella piattaforma.
+- Android disabilita backup automatico e include esclusioni cloud/D2D/legacy per tutti i
+  domini privati; non cancellare copie storiche o confondere questa policy con backup manuale.
+  `docs/PRIVACY.md` e `docs/STORE-LISTING.md` restano bozze private: titolare, contatto,
+  URL pubblico, firma/account store e QA reale ancora necessari.
+- Tag editor: `TagEditSnapshot` contiene una prova opaca del file letto, verificata prima
+  di staging e commit. Journal v2 usa identità del descrittore/MediaStore, UUID locale
+  escluso dal backup e SHA-256 completi; casi ambigui conservano copie senza riscrivere audio.
+- Salvataggio e rollback escludono ogni decoder per URI. La barriera controller riconcilia
+  un avanzamento nativo e salva il punto; pausa/seek/Stop/nuova scelta durante IO prevalgono.
+  Un errore non riapre automaticamente il file. `onFileWriteFailure()` su Main invalida
+  disponibilità e scansioni già iniziate, poi richiede una scansione process-scoped fresca.
+- Recupero globale accessibile da Informazioni anche senza libreria: esportazione ZIP con
+  lettura di verifica, poi chiusura esplicita che conserva le copie in no-backup. Nessuna
+  cancellazione implicita degli originali e nessuna promessa di riparazione di file ambigui.
+- Prefetch ricalcolato sullo stato corrente e deduplicato; disarmo sincrono al refresh della
+  disponibilità e Stop a fine brano. Advance tardivi richiedono entry disponibili. Riarmo
+  forzato della stessa entry conservato per Repeat one/all. Notifica SourceChanged già dovuta
+  termina anche se il form viene chiuso, poi ripropaga l'eventuale cancellazione.
+- Gate finale pulito non incrementale passato: **675 test / 84 suite**, zero fallimenti/errori/
+  skipped, lint **0 errori / 16 warning**, shared iOS Arm64, APK debug/release e AAB. Risolti
+  intermedi Kotlin/D8 incoerenti eliminando solo gli output generati, senza modificare test
+  o dipendenze. Probe JVM del vero AppGraph: **16/16**, inclusa regressione riprodotta e corretta.
+- Artifact release e APK di verifica derivato dall'AAB: 14 notice esatti, 27 esclusioni
+  compilate, nessun contenuto privato/debug e allineamento statico ELF64/ZIP 16 KiB verificati.
+  Nessuna firma di produzione o pubblicazione store. Prove UI/native, processo/SAF e decoder
+  non sono sostituite da questi controlli. Avviare ora la fase distinta di audit complessivo.
