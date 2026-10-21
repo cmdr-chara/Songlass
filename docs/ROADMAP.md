@@ -300,7 +300,10 @@ L'ottavo incremento corregge [mini player, widget, Home, artisti e focus](verifi
 compresa [Cerca dopo scroll lungo](verification/search-focus-2026-10-21.md): **812 core +36 design
 system**, lint 0/19, iOS/debug. Probe widget 216 casi compilato/non eseguito; due difetti del
 candidato intercettati e corretti nella review, nessuna verifica visiva nativa dichiarata.
-Sono in corso correzioni a recupero permessi, import EQ, focus/trasporto e concorrenza del restore. Queste aggiunte sono distinte dagli
+Il nono incremento rende [l'importazione EQ limitata, revisionabile e coerente](verification/equalizer-import-2026-10-21.md):
+**836 core +36 design system**, lint 0/19, iOS/debug; 24 test nuovi e replay JVM del parser sullo
+stesso harness. APK verificato anche per integrità DEX, classi richieste e firma; UI/audio nativi aperti.
+Sono in corso correzioni a selettori backup, recupero permessi, focus/trasporto e concorrenza del restore. Queste aggiunte sono distinte dagli
 obiettivi originari e non aggiungono dipendenze. Test automatici e controlli sorgente non chiudono
 la matrice nativa dei tre look nelle due modalità di aspetto.
 

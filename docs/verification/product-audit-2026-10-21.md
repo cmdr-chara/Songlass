@@ -38,7 +38,7 @@ varianti sono raggruppate qui per flusso; tutti i percorsi restano soggetti alla
 | Mini player, player esteso, coda e aggiunte temporanee | Trasporto, overlay, artwork, ritorno alla raccolta, slot non disponibili | Artwork e trasporto corretti; gate 724, testo grande in audit |
 | Testi, importazione, sincronizzazione e condivisione | Identità, ordine dei risultati asincroni, errori, fonti di rete | Correzione dei testi importati in corso |
 | Segnalibri e ripresa per traccia | File mancanti, riferimenti legacy/canonici, backup, fine/seek | Gate blocchi 3–8; revisione integrata ulteriore aperta |
-| EQ, AutoEQ, profili per uscita, informazioni audio | Azioni e valori applicati, fallback, dati osservati vs sconosciuti | Mappature ricerca lette; prove audio native aperte |
+| EQ, AutoEQ, profili per uscita, informazioni audio | Azioni e valori applicati, fallback, dati osservati vs sconosciuti | Import revisionabile e parser limitato; 24 test nuovi, gate 836; prove audio native aperte |
 | Playlist manuali e intelligenti, editor/import/export | Identità, duplicati, mancanti, revisione prima di importare | Manuali/smart, export e bozze corretti; gate 741; picker in follow-up |
 | Statistiche | Conteggi e date intatti, snapshot di backup coerenti, allocazioni | Persistenza/misure e aggiornamento del periodo/giorno implementati; gate 741 |
 | Backup e ripristino | Snapshot completo, conferma rivalidata, fallimenti/cancellazioni | Probe AppGraph 23/23; testi protetti; mutazioni degli altri repository in audit |
@@ -69,6 +69,7 @@ varianti sono raggruppate qui per flusso; tutti i percorsi restano soggetti alla
 | A2-LIBRARY-ROUTES | Dettagli/editor eliminati producevano schermata vuota | Pagina indisponibile condivisa con Indietro; native aperto |
 | A2-STATS-TIME | Cambio periodo/mezzanotte usava l'ora della vecchia apertura | Resume/periodo/confine calendario, niente tick frequente; native aperto |
 | A2-PLAYLIST-ALLOC | Una mappa dell'intera libreria per ogni playlist visualizzata | Indice unico; lookup 50k da 2.525.760 a 1.464,64 byte/op nel medesimo probe |
+| A2-EQ-IMPORT | Regex ambigua su whitespace e parsing sul thread UI; applicazione senza review della destinazione | Parser sequenziale limitato, preparazione worker e conferma con revisione; gate 836 e replay comparabile |
 
 ## Verifiche native ancora necessarie
 
@@ -157,3 +158,13 @@ controlli >=48dp; Home senza contenuti recuperabile; dettaglio artista raggiungi
 La review ha intercettato prima della pubblicazione una conversione Unspecified→dp Miuix e un
 focus tardivo sui segnalibri uscenti: entrambi corretti e ricontrollati. I 216 casi del probe widget
 sono soltanto compilati. Nessuno screenshot o test visivo del nuovo APK è dichiarato.
+
+### Incremento 9 — importazione EQ e rifiuto dei file patologici
+
+[Report con contratti, test e replay del parser](equalizer-import-2026-10-21.md).
+836 core +36 design system, lint 0/19, iOS/debug. I 24 nuovi test coprono parsing limitato,
+destinazioni manuali/automatiche, cambi A→B→A e sei punti di errore di persistenza con rollback.
+Preparazione su worker e review esplicita non cambiano l'audio prima della conferma; le revisioni
+obsolete sono rifiutate. Il medesimo harness sul core compilato ha ripetuto cinque input invalidi,
+con identici risultati; tempi e limiti statistici nel report. Integrità ZIP/DEX/classi richieste e
+firma dell'APK verificati separatamente. Non è una prova di esecuzione, frame time o qualità audio.

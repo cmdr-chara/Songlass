@@ -1813,3 +1813,10 @@ Roadmap aggiornata con lo stato e i prossimi blocchi: **[docs/ROADMAP.md](docs/R
   system**, lint 0/19 (due campioni di misura non mostrati), iOS/debug; probe widget216 compilato
   non eseguito. Report `docs/verification/ui-accessibility-audit-2026-10-21.md`. Nessuna prova
   visiva o certificazione della matrice look/aspetto è sostituita da questi risultati.
+
+- Nono incremento AUDIT2: parser AutoEQ sequenziale e limitato, preparazione su worker e review
+  esplicita della destinazione; conferma rifiuta revisioni obsolete anche A→B→A. Salvataggio in
+  un batch prima dello stato, senza cambiare bande/fallback/altre uscite. Gate **836 core +36
+  design system**, lint 0/19, iOS/debug; 24 nuovi test e replay del medesimo harness JVM eseguiti.
+  APK con 23 DEX consecutivi, classi richieste e firma verificati. Report
+  `docs/verification/equalizer-import-2026-10-21.md`; dialoghi, SAF e audio reali ancora aperti.
