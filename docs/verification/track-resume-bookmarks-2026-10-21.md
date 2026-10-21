@@ -172,3 +172,13 @@ isolata; non viene attribuita con certezza alla sola sandbox. Catture diagnostic
 ispezionate e log conservati; AVD arrestato senza ripetere il ciclo. Non sono screenshot
 di QA dell'app e non dimostrano persistenza nativa, audio o comportamenti dei tre stili.
 Il [report del blocco 4](temporary-queue-2026-10-21.md) conserva configurazione e limiti.
+
+
+## Integrazione con il blocco 7
+
+Il registro dei file e la revisione dei backup del blocco 7 hanno aggiunto binding espliciti,
+migrazione atomica e conservazione dei punti ambigui/non collegabili, senza riaprire URI riciclati.
+La schermata mantiene visibili i segnalibri del file mancante e la preview distingue i marker
+conservati indisponibili. Gate integrato successivo: **648 test / 78 suite**, lint 0 errori /
+17 warning, shared iOS Arm64 e APK debug. Vedere [report libreria](library-options-2026-10-21.md)
+e [identità](track-identity-registry-2026-10-21.md). Le prove native elencate sopra restano aperte.

@@ -1670,3 +1670,33 @@ Roadmap aggiornata con lo stato e i prossimi blocchi: **[docs/ROADMAP.md](docs/R
   lint 0 errori / 17 warning, shared iOS Arm64 compilato. Report:
   `docs/verification/audio-path-output-2026-10-21.md`. Nessuna prova UI/hardware nuova,
   nessuna dipendenza aggiunta. API target 36 già presente, nessun aggiornamento SDK qui.
+
+### Libreria e statistiche — blocco 7 (21 ottobre 2026)
+
+- Categorie album artist, anno e compositore da tag effettivi, indicizzate una volta per snapshot;
+  stessa identità in ricerca, Home, fissati, history e browse Android. Dati mancanti espliciti.
+- Salto alfabetico da 50 elementi, selettore accessibile e invalidazione al cambio di pagina/scan;
+  preferenza album lista/griglia. Nuove opzioni in backup e ricerca impostazioni (24 destinazioni).
+- `PlayCounter` conta progresso osservato Ready+playing, limitato al clock monotono; una volta
+  per occorrenza, con token separato per i seek. Regola fissata all'inizio: 30 s/metà, metà o 90%;
+  durata ignota 30 s. Non riscrivere né reinterpretare i conteggi e le date storiche.
+- Playlist uniche con inserimento inizio/fine e risultato esplicito, mancanti distinti dai filtri,
+  pulizia solo dopo scansione completa e conferma dell'insieme preciso ancora mancante.
+  Riordino conserva i riferimenti nascosti, testo grande e azioni accessibili Su/Giù.
+- `TrackIdentityRegistry` Android conserva tombstone e namespace duraturo prima di pubblicare
+  i nuovi ID applicativi; niente fallback numero→URI in ArtworkProvider. Fonti non registrate
+  mantengono matching conservativo. iOS necessita store duraturo prima di attivare il registro.
+- Errori di scan recuperabili con Riprova e snapshot precedente conservato. Export/preview
+  rifiutano scansioni incomplete/obsolete; restore rivalida l'intero piano approvato sotto lock
+  e richiede una nuova conferma quando cambia. Fallimento/cancellazione invalidano nuovi avvii,
+  marker e prefetch; la raccolta visualizzata e il decoder già aperto restano conservati.
+- Marker: codec v1 compatibile, v2 con Legacy/Canonical/Unresolved. Migrazione locale atomica;
+  restore verificato lega il target nella stessa transazione. Progressi convergenti conservati
+  indisponibili senza scelta/merge; preview mostra i conteggi non collegabili. Il dettaglio
+  conserva i marker del file mancante; firme inerti non diventano selezioni riproducibili.
+- Gate finale passato: **648 test / 78 suite**, zero fallimenti/errori/skipped, lint 0 errori
+  / 17 warning, shared iOS Arm64 e APK debug. Quattro test del vecchio contatore sostituiti
+  da otto sul progresso realmente ascoltato; nessun test ignorato. Misure JVM e limiti:
+  `docs/verification/library-options-2026-10-21.md`; nessuna prova UI/hardware aggiuntiva.
+- Dopo il blocco 8 resta obbligatorio l'audit complessivo: fra i candidati già osservati,
+  testi importati ancora legati a URI e costo delle allocazioni di indicizzazione/history.

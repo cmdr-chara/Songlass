@@ -52,7 +52,10 @@ shared iOS Arm64 e APK debug compilati. Il [report](verification/temporary-queue
 separa i contratti automatici dalla QA nativa bloccata. I **blocchi 5–6 sono implementati nelle parti verificabili senza hardware**: 553 test,
 lo stesso gate completo e APK debug. Il [report audio](verification/audio-path-output-2026-10-21.md)
 distingue dati osservati, contratti, correzioni concorrenti e prove native aperte.
-Prossimi incrementi: libreria, consolidamento e audit complessivo obbligatorio.
+Il **blocco 7 è implementato e verificato automaticamente**: 648 test / 78 suite, zero errori
+lint, shared iOS Arm64 e APK debug. Il [report libreria](verification/library-options-2026-10-21.md)
+distingue funzionalità, migrazioni, correzioni, misure JVM e limiti nativi.
+Prossimi incrementi: consolidamento Android e audit complessivo obbligatorio.
 La QA nativa ancora aperta dei blocchi 1–2 resta tracciata separatamente e non è dichiarata superata.
 Nuove dipendenze richiedono conferma. Per questa continuazione l’utente ha autorizzato commit e push
 diretti su `main` della repository privata, con autore e committer GitHub noreply, dopo controlli
@@ -64,8 +67,9 @@ iOS reale resta rimandato per scelta dell’utente.
 **Stato:** implementato e compilato; validazione UI ancora aperta. Il tentativo su AVD senza
 accelerazione ha incontrato timeout di sistema e dell’app prima di poter verificare la ricerca.
 
-- [x] Indice locale di 22 destinazioni e controlli, con titoli, sinonimi italiani/inglesi e percorso
-  (19 iniziali, transizione manuale nel blocco 2, ripresa e soglia nel blocco 3).
+- [x] Indice locale di 24 destinazioni e controlli, con titoli, sinonimi italiani/inglesi e percorso
+  (19 iniziali, transizione manuale nel blocco 2, ripresa e soglia nel blocco 3,
+  regola ascolti e layout album nel blocco 7).
 - [x] Risultati che aprono la pagina corretta, portano al controllo ed evidenziano brevemente il bersaglio.
 - [x] Valori correnti leggibili; gestire ricerche vuote/senza risultati e disponibilità AMLL per piattaforma.
 - [x] Stato e Indietro prevedibili: tornare ai risultati senza perdere ricerca e posizione della lista.
@@ -201,11 +205,25 @@ sull’hardware pertinente. Non ricreare da zero l’EQ per uscita già implemen
 
 ## 7. Libreria e statistiche configurabili
 
-- [ ] Valutare viste per artista dell’album, compositore e anno usando tag realmente disponibili,
-  con dati mancanti espliciti e senza alterare gli artisti multipli già gestiti.
-- [ ] Navigazione alfabetica e densità di lista/griglia accessibili, se utili sulle librerie grandi.
-- [ ] Regola di conteggio ascolti configurabile, con distinzione tra nuova regola e dati storici.
-- [ ] Opzioni di playlist mirate: duplicati, posizione di inserimento e riferimenti mancanti comprensibili.
+**Stato:** implementato e corretto; **648 test / 78 suite**, zero fallimenti/errori/skipped,
+lint 0 errori / 17 warning, shared iOS Arm64 e APK debug compilati. Verifica reale UI/hardware
+ancora aperta. [Report funzionale e misure](verification/library-options-2026-10-21.md),
+[identità persistenti](verification/track-identity-registry-2026-10-21.md).
+
+- [x] Categorie per artista dell'album, compositore e anno da tag realmente disponibili;
+  dati mancanti espliciti, stessi membri in ricerca/Home/fissati/browse/Auto.
+- [x] Salto alfabetico per liste grandi e preferenza album lista/griglia, con etichette
+  accessibili e primitive dei tre stili. UI nativa e testo grande da verificare.
+- [x] Tre regole di conteggio sui nuovi ascolti effettivi; seek/ripresa/buffering esclusi,
+  una volta per occorrenza e nessuna riscrittura dei dati storici.
+- [x] Playlist: inserimento inizio/fine, duplicati ignorati con risultato esplicito, mancanti
+  distinti dai filtri, pulizia e cancellazione confermate, riordino dei soli elementi visibili.
+- [x] Correzioni d'integrazione: registro ID persistenti, scansioni fallite/cancellate che
+  invalidano nuovi avvii senza cancellare la raccolta visualizzata, Riprova e backup rivalidato.
+  Marker legacy migrati atomicamente, conflitti conservati indisponibili e mostrati in preview.
+- [x] Misure JVM comparabili a 1k/10k tracce e 50k ascolti: costo aggiuntivo dei facet
+  documentato, senza affermazioni di miglioramento UI. Ottimizzazioni nell'audit successivo.
+- [ ] Flussi UI e sei combinazioni look/aspetto, performance Android, process death e Auto reali.
 
 **Criterio di chiusura:** stessi filtri e contenuti in Home, ricerca, browse e Auto; nessuna riscrittura
 silenziosa delle statistiche storiche. Verificare librerie piccole/grandi senza peggiorare immagini,
