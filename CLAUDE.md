@@ -1828,3 +1828,12 @@ Roadmap aggiornata con lo stato e i prossimi blocchi: **[docs/ROADMAP.md](docs/R
   nessuna garanzia contro process death. Quattro test trasferiti senza cambiare asserzioni.
   Gate **836 core +36 design system**, lint 0/19, iOS/debug e integrità APK passati. Report
   `docs/verification/backup-picker-audit-2026-10-21.md`; registry/SAF nativi restano aperti.
+
+- Undicesimo incremento AUDIT2: restore chiude le mutazioni gestite su Main prima di sospendere,
+  invalida ticket anche se fallisce, prepara su store in memoria e pubblica dati già decodificati
+  dopo un solo replace reale. Chiavi unmanaged e route audio restano aggiornabili; pausa consentita.
+  Preview cambiata respinta prima dello snapshot; non confondere errori successivi al commit con
+  rollback. Dialogo radice non distrugge host lyrics/backup. Gate **850 core +36 design system**,
+  lint 0/19, iOS/debug; **29/29 AppGraph**, sei nuove gare/failure con barriere controllate.
+  Report `docs/verification/restore-mutation-audit-2026-10-21.md`; niente garanzie filesystem,
+  process death o runtime dei tre stili dalle sole prove JVM.

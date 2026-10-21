@@ -41,7 +41,7 @@ varianti sono raggruppate qui per flusso; tutti i percorsi restano soggetti alla
 | EQ, AutoEQ, profili per uscita, informazioni audio | Azioni e valori applicati, fallback, dati osservati vs sconosciuti | Import revisionabile e parser limitato; 24 test nuovi, gate 836; prove audio native aperte |
 | Playlist manuali e intelligenti, editor/import/export | Identità, duplicati, mancanti, revisione prima di importare | Manuali/smart, export e bozze corretti; gate 741; picker in follow-up |
 | Statistiche | Conteggi e date intatti, snapshot di backup coerenti, allocazioni | Persistenza/misure e aggiornamento del periodo/giorno implementati; gate 741 |
-| Backup e ripristino | Snapshot completo, conferma rivalidata, fallimenti/cancellazioni | Probe AppGraph 23/23; testi protetti; mutazioni degli altri repository in audit |
+| Backup e ripristino | Snapshot completo, conferma rivalidata, fallimenti/cancellazioni | Gate 850; 29/29 AppGraph; gate sincrono, ticket e staging proteggono i repository; durabilità nativa aperta |
 | Tag editor e recupero, Informazioni/licenze | Provenienza delle bozze, scrittura/rollback, uscita dalla UI, recupero | Gate 675 + artifact dal blocco 8; SAF/process death aperti |
 | Widget, notifiche, sessione, controlli esterni e Auto | Unica identità/stato, nessuna copertina tardiva o apertura obsoleta | Artwork/widget corretti e gate 691; trasporto corretto e gate 724; prove client/native aperte |
 | Liquid Glass, Material Glass, Miuix | Primitive condivise, navigazione, riduzione movimento/trasparenza, IT/EN | Revisione sorgente; sei combinazioni look/aspetto non certificate |
@@ -71,6 +71,7 @@ varianti sono raggruppate qui per flusso; tutti i percorsi restano soggetti alla
 | A2-PLAYLIST-ALLOC | Una mappa dell'intera libreria per ogni playlist visualizzata | Indice unico; lookup 50k da 2.525.760 a 1.464,64 byte/op nel medesimo probe |
 | A2-EQ-IMPORT | Regex ambigua su whitespace e parsing sul thread UI; applicazione senza review della destinazione | Parser sequenziale limitato, preparazione worker e conferma con revisione; gate 836 e replay comparabile |
 | A2-BACKUP-PICKER | Callback di vecchio selettore poteva leggere il nuovo archivio o eliminare un documento senza payload | UUID/one-shot per richiesta, invalidazione owner e recupero esplicito; gate 836, prove provider aperte |
+| A2-RESTORE-MUTATION | Callback con vecchio stato poteva sovrascrivere dati tra commit del restore e reload | Gate sincrono, staging e ticket; 14 test nuovi, gate 850 e 29/29 AppGraph |
 
 ## Verifiche native ancora necessarie
 
@@ -178,3 +179,13 @@ esattamente i quattro test esistenti; rinomina e gate verificati. Una risposta t
 scrivere un archivio nuovo nella vecchia destinazione; le scritture già accettate mantengono il
 proprio contenuto anche se la schermata viene chiusa. Review indipendente e controllo strutturale
 APK completati; callback Android, errori provider e ricreazione restano verifiche native aperte.
+
+### Incremento 11 — ripristino e mutazioni concorrenti
+
+[Report con confine del commit, ticket e prove integrate](restore-mutation-audit-2026-10-21.md).
+850 core +36 design system, lint 0/19, iOS/debug; **29/29 probe del vero AppGraph**. I 14 nuovi
+test core e sei prove integrate coprono mutazioni mentre il worker è sospeso, callback dopo commit
+prima della pubblicazione, cancellazione del caller, snapshot/commit falliti e perdita dei permessi.
+Nessun vecchio ticket torna valido al termine. Pausa e osservazione della route restano disponibili.
+La preparazione non tocca dati reali; solo chiavi gestite sono sostituite. Un'eccezione successiva
+al commit non viene descritta come rollback. Modalità visive, storage nativo e process death restano aperti.

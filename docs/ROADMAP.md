@@ -307,7 +307,11 @@ Il decimo incremento protegge [l'export backup da callback di vecchie richieste]
 payload one-shot condiviso con M3U, UUID per selettore, recupero esplicito e scrittura accettata
 indipendente dalla chiusura della schermata. **836 core +36 design system**, lint 0/19, iOS/debug;
 i quattro test trasferiti sono invariati e passati. Registry e provider Android restano da provare.
-Sono in corso correzioni a recupero permessi, focus/trasporto e concorrenza del restore. Queste aggiunte sono distinte dagli
+L'undicesimo incremento protegge [restore, repository e callback tardive](verification/restore-mutation-audit-2026-10-21.md):
+gate sincrono, ticket di generazione, preparazione in memoria e un solo commit delle chiavi
+gestite; **850 core +36 design system**, lint 0/19, iOS/debug e **29/29 probe AppGraph**.
+Pausa disponibile durante il restore, mutazioni tardive respinte; durabilità e dialoghi nativi aperti.
+Sono in corso correzioni a recupero permessi e focus/trasporto. Queste aggiunte sono distinte dagli
 obiettivi originari e non aggiungono dipendenze. Test automatici e controlli sorgente non chiudono
 la matrice nativa dei tre look nelle due modalità di aspetto.
 
