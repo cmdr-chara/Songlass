@@ -281,7 +281,10 @@ misure comparabili e verifiche native ancora aperte. Il primo incremento ha corr
 e costo delle statistiche/facet: [680 test core + 36 design system e gate completo](verification/history-library-performance-2026-10-21.md).
 Il secondo incremento integra [copertine verificate, widget ordinati e azione artwork accessibile](verification/artwork-widget-audit-2026-10-21.md):
 **691 test core + 36 design system**, 19/19 probe del vero AppGraph, lint 0/17, iOS e debug passati.
-Sono in corso correzioni a testi importati, M3U, controlli esterni e flussi di libreria. Queste aggiunte sono distinte dagli
+Il terzo incremento corregge [M3U e persistenza delle playlist manuali](verification/playlist-import-audit-2026-10-21.md):
+revisione esplicita, abbinamenti univoci e raccolta completa per import/export;
+**713 core +36 design system**, lint 0/17, iOS e debug passati.
+Sono in corso correzioni a testi importati, controlli esterni e flussi di libreria. Queste aggiunte sono distinte dagli
 obiettivi originari e non aggiungono dipendenze. Test automatici e controlli sorgente non chiudono
 la matrice nativa dei tre look nelle due modalità di aspetto.
 

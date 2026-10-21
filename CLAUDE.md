@@ -1760,3 +1760,10 @@ Roadmap aggiornata con lo stato e i prossimi blocchi: **[docs/ROADMAP.md](docs/R
   notificati dopo readiness. Gate **691 core +36 design system**, lint 0/17, iOS/debug;
   **19/19 probe AppGraph**. Report `docs/verification/artwork-widget-audit-2026-10-21.md`.
   Prove native/widget/Auto e sei combinazioni look/aspetto restano aperte.
+- Terzo incremento AUDIT2: import M3U limitato e rigoroso, abbinamenti univoci con controllo
+  dei fatti noti/durata, revisione esplicita degli esclusi; URI file locali decodificati una
+  sola volta. Import/export manuali usano la scansione completa e rivalidano permessi,
+  snapshot e ripristino. Omissioni esplicite, nessuna pulizia automatica della playlist.
+  Persistenza UserPlaylists in un batch prima della pubblicazione; formato invariato.
+  Gate **713 core +36 design system**, lint 0/17, iOS/debug. Report
+  `docs/verification/playlist-import-audit-2026-10-21.md`; export smart ancora in audit.

@@ -39,7 +39,7 @@ varianti sono raggruppate qui per flusso; tutti i percorsi restano soggetti alla
 | Testi, importazione, sincronizzazione e condivisione | Identità, ordine dei risultati asincroni, errori, fonti di rete | Correzione dei testi importati in corso |
 | Segnalibri e ripresa per traccia | File mancanti, riferimenti legacy/canonici, backup, fine/seek | Gate blocchi 3–8; revisione integrata ulteriore aperta |
 | EQ, AutoEQ, profili per uscita, informazioni audio | Azioni e valori applicati, fallback, dati osservati vs sconosciuti | Mappature ricerca lette; prove audio native aperte |
-| Playlist manuali e intelligenti, editor/import/export | Identità, duplicati, mancanti, revisione prima di importare | M3U ambiguo confermato; correzione in corso |
+| Playlist manuali e intelligenti, editor/import/export | Identità, duplicati, mancanti, revisione prima di importare | Manuali/M3U corretti e gate 713; smart/export e pagine mancanti in audit |
 | Statistiche | Conteggi e date intatti, snapshot di backup coerenti, allocazioni | Persistenza/misure completate; aggiornamento al cambio giorno in corso |
 | Backup e ripristino | Snapshot completo, conferma rivalidata, fallimenti/cancellazioni | Probe AppGraph 19/19; estensione testi in corso |
 | Tag editor e recupero, Informazioni/licenze | Provenienza delle bozze, scrittura/rollback, uscita dalla UI, recupero | Gate 675 + artifact dal blocco 8; SAF/process death aperti |
@@ -54,7 +54,7 @@ varianti sono raggruppate qui per flusso; tutti i percorsi restano soggetti alla
 | A2-ARTWORK-ID | Aperture di copertine da snapshot trattenuti dopo scan fallita; chiave URI/revisione può collidere | Corretto: identità canonica, permesso prima/dopo IO, retry dopo recovery; gate 691 e 19 probe |
 | A2-WIDGET-ORDER | Un caricamento lento A può aggiornare il widget dopo B; icona dipende dall'intento anche a fine/errore | Corretto: unica pubblicazione con generazione e stato isPlaying; test concorrenza |
 | A2-ARTWORK-ACTION | Artwork quadrato dichiara un pulsante con click vuoto, espandibile solo con pressione lunga | Corretto: tap e azione accessibile espandono; runtime ancora aperto |
-| A2-M3U | Matching sceglie primo candidato ambiguo; import usa raccolta filtrata e perde gli esiti | Matching univoco, inventario completo e revisione esplicita in corso |
+| A2-M3U | Matching sceglie primo candidato ambiguo; import usa raccolta filtrata e perde gli esiti | Corretto: matching univoco, inventario completo, revisione esplicita; 22 test nuovi e gate 713 |
 | A2-HISTORY | Guasto one-shot riprodotto sul core precedente: storage e stato restavano parziali | Corretto: batch prima della pubblicazione, rollback e snapshot; gate 680 core +36 design system |
 | A2-FACET-ALLOC | Liste/set temporanei per tag scalari e composer vuoti ad ogni indicizzazione | Corretto; allocazioni indice 10k: 72,46 → 62,09 MB/op nel medesimo probe JVM |
 
@@ -89,3 +89,11 @@ eseguiti, le misure, le regressioni corrette e i commit remoti confermati.
 AppGraph includono i 16 precedenti e tre casi con osservatori immediati/scan sospesa.
 Il primo errore del nuovo fixture (ID di piattaforma invece del canonico) è documentato,
 senza allentare le asserzioni. Il probe Android delle immagini è compilato ma non eseguito.
+
+### Incremento 3 — M3U e playlist manuali
+
+[Report matching, file, persistenza e flussi UI](playlist-import-audit-2026-10-21.md).
+713 test core +36 design system; lint 0/17, iOS/debug passati. I 22 nuovi test coprono
+ambiguità, metadati incompatibili, encoding, limiti, ordine, file omessi e guasto di persistenza.
+Il successivo audit dei caller ha individuato l'export smart da uniformare alla revisione
+degli omessi: correzione separata in corso, senza attribuirle questo risultato.
