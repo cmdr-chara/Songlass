@@ -32,15 +32,15 @@ varianti sono raggruppate qui per flusso; tutti i percorsi restano soggetti alla
 | Area effettivamente presente | Verifica dell'audit | Stato corrente |
 |---|---|---|
 | Home, personalizzazione, fissati, anniversari, recenti | Azioni, riferimenti di raccolta, filtri e statistiche | Revisione funzionale in corso |
-| Libreria, brani, preferiti, album, artisti, cartelle, facet | Risoluzione dei membri, indici, salto alfabetico, snapshot aggiornati | Revisione + misure comparabili in corso |
+| Libreria, brani, preferiti, album, artisti, cartelle, facet | Risoluzione dei membri, indici, salto alfabetico, snapshot aggiornati | Indice condiviso misurato; gate 741, UI nativa aperta |
 | Cerca e cronologia ricerca | Risultati coerenti, campi distinti, svuotamento e navigazione | Test preesistenti preservati; revisione in corso |
 | Impostazioni, ricerca e sottopagine | Destinazioni, indici lazy, evidenziazione, Indietro, bozze e accessibilità | Lettura di navigazione/mappature; QA UI aperta |
 | Mini player, player esteso, coda e aggiunte temporanee | Trasporto, overlay, artwork, ritorno alla raccolta, slot non disponibili | Artwork e trasporto corretti; gate 724, testo grande in audit |
 | Testi, importazione, sincronizzazione e condivisione | Identità, ordine dei risultati asincroni, errori, fonti di rete | Correzione dei testi importati in corso |
 | Segnalibri e ripresa per traccia | File mancanti, riferimenti legacy/canonici, backup, fine/seek | Gate blocchi 3–8; revisione integrata ulteriore aperta |
 | EQ, AutoEQ, profili per uscita, informazioni audio | Azioni e valori applicati, fallback, dati osservati vs sconosciuti | Mappature ricerca lette; prove audio native aperte |
-| Playlist manuali e intelligenti, editor/import/export | Identità, duplicati, mancanti, revisione prima di importare | Manuali/M3U corretti e gate 713; smart/export e pagine mancanti in audit |
-| Statistiche | Conteggi e date intatti, snapshot di backup coerenti, allocazioni | Persistenza/misure completate; aggiornamento al cambio giorno in corso |
+| Playlist manuali e intelligenti, editor/import/export | Identità, duplicati, mancanti, revisione prima di importare | Manuali/smart, export e bozze corretti; gate 741; picker in follow-up |
+| Statistiche | Conteggi e date intatti, snapshot di backup coerenti, allocazioni | Persistenza/misure e aggiornamento del periodo/giorno implementati; gate 741 |
 | Backup e ripristino | Snapshot completo, conferma rivalidata, fallimenti/cancellazioni | Probe AppGraph 21/21; estensione testi in corso |
 | Tag editor e recupero, Informazioni/licenze | Provenienza delle bozze, scrittura/rollback, uscita dalla UI, recupero | Gate 675 + artifact dal blocco 8; SAF/process death aperti |
 | Widget, notifiche, sessione, controlli esterni e Auto | Unica identità/stato, nessuna copertina tardiva o apertura obsoleta | Artwork/widget corretti e gate 691; trasporto corretto e gate 724; prove client/native aperte |
@@ -62,6 +62,13 @@ varianti sono raggruppate qui per flusso; tutti i percorsi restano soggetti alla
 | A2-PREFETCH-JOIN | Nuovo test riproduce Repeat One senza riarmo dopo consumo nativo del preparato | Corretto e stesso test passato: invalidazione prima degli observer |
 | A2-BROWSE-CANCEL | Il primo browser può cancellare la scansione attesa da altri; zero brani confuso con scan mancante | Corretto: scansione process-scoped condivisa; 21/21 probe AppGraph |
 | A2-RESUME-CACHE | Resumption risponde dallo stato Media3 ancora vuoto/vecchio; tap tardivo può annullare una nuova pausa | Corretto dal core/revisione intenti; probe Android compilato, runtime aperto |
+
+| A2-SMART-PERSIST | Nome/regole/indice scritti separatamente; errore o caricamento può esporre generazioni miste | Corretto con batch/snapshot, test rollback e gate 741 |
+| A2-SMART-EXPORT | Export smart saltava revisione omessi; confronto === rifiutava liste uguali dopo tick | Pipeline condivisa, witness correnti e confronto contenuto; gate 741 |
+| A2-SMART-DRAFT | Bozza con ID ancora presente poteva sovrascrivere un record appena ripristinato | Baseline salvata con bozza, confronto prima della scrittura, reload esplicito; otto test |
+| A2-LIBRARY-ROUTES | Dettagli/editor eliminati producevano schermata vuota | Pagina indisponibile condivisa con Indietro; native aperto |
+| A2-STATS-TIME | Cambio periodo/mezzanotte usava l'ora della vecchia apertura | Resume/periodo/confine calendario, niente tick frequente; native aperto |
+| A2-PLAYLIST-ALLOC | Una mappa dell'intera libreria per ogni playlist visualizzata | Indice unico; lookup 50k da 2.525.760 a 1.464,64 byte/op nel medesimo probe |
 
 ## Verifiche native ancora necessarie
 
@@ -111,3 +118,12 @@ del nuovo test di handover/Repeat One ha condotto alla correzione del prefetch c
 poi verificata mantenendo l'asserzione. La seconda revisione ha aggiunto la risposta di
 resumption dal core, scansioni condivise non cancellate dai client e token di intento per
 le gesture cuffia ritardate. Prove Android/Auto/BT e audio rimangono aperte.
+
+### Incremento 5 — flussi di libreria e statistiche
+
+[Report con confronti prima/dopo e revisione delle bozze](library-flows-audit-2026-10-21.md).
+Primo gate 733, revisione indipendente con due difetti aggiuntivi, fix e gate finale **741 core
++36 design system**, lint 0/17, iOS/debug. I benchmark seriali confermano stessi risultati
+ordinati; allocazioni lookup ridotte con il costo esplicito di una mappa per snapshot.
+La review ha coperto anche cancellazione con record corrente, restore, schermate assenti,
+menu/Indietro e confine di giorno. L'AVD resta fermo e le prove native sono ancora da eseguire.

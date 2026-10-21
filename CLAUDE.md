@@ -1777,3 +1777,12 @@ Roadmap aggiornata con lo stato e i prossimi blocchi: **[docs/ROADMAP.md](docs/R
   prima degli observer; regressione Repeat One riprodotta/corretta. Gate **724 core +36
   design system**, lint 0/17, iOS/debug; **21/21 AppGraph**. Report
   `docs/verification/external-controls-audit-2026-10-21.md`. Probe Android compilato, non eseguito.
+
+- Quinto incremento AUDIT2: SmartPlaylists in batch/snapshot, pagine mancanti con Indietro,
+  export smart attraverso la stessa revisione delle omissioni delle manuali. Confrontare la
+  membership per contenuto, non con === su rememberUpdatedState strutturale. La bozza smart
+  salva baseline+campi insieme e rifiuta un record cambiato/rimosso dal restore; ricaricare
+  solo con azione esplicita. Statistiche aggiornate a periodo/resume/mezzanotte, niente polling.
+  MusicLibrary riusa un indice ID per tutte le playlist; misure e tradeoff documentati.
+  Gate **741 core +36 design system**, lint 0/17, iOS/debug. Report
+  `docs/verification/library-flows-audit-2026-10-21.md`; UI/processo/SAF restano aperti.
