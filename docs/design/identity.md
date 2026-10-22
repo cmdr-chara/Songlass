@@ -12,18 +12,17 @@ Package Android attuale: `dev.cmdrchara.songlass`. Nessun contatto o dominio pub
 
 ## Simbolo e colori
 
-La bolla di vetro e le cinque barre sonore costituiscono il simbolo. È indipendente dai tre stili;
-non cambia passando da Liquid a Material o Miuix. Il generatore conserva la geometria originale.
-Il gradiente chiaro usa `#B396FB`, `#7C55F6`, `#4C22E4`; la variante scura usa una base carbone
-violacea (`#292337` → `#08090F`). I riflessi caldi/freddi rimangono parte dell’icona, non diventano
-colori obbligatori per i controlli. Il colore della copertina continua a guidare gli accenti del player.
+Le cinque barre sonore costituiscono il simbolo; la bolla di vetro è stata tolta il 22 ottobre 2026.
+Ogni stile ha la propria icona (vedi sotto), ma il simbolo resta lo stesso. Il gradiente Liquid va da
+`#B57BFF` a `#4A1CCB` (da `#8C5CFF` a `#2C0F86` nella variante scura). Il colore della copertina
+continua a guidare gli accenti del player.
 Miuix: base `#F6F6F8`/`#101011`, schede bianche/`#202023`, accento senza cover `#7146D8`/`#B49AFF`.
 Usare i token semantici del tema per testo e sfondi, mai i colori dell’icona come testo arbitrario.
 
-- Icona principale: bolla e barre sul gradiente viola, identità già presente nel progetto.
-- Scura: stesso simbolo su fondo carbone, senza invertire riflessi e luci.
-- A tema: silhouette delle cinque barre; niente dettagli fotometrici indispensabili alla lettura.
-- Android: foreground/background separati, drawable notturno e layer monochrome adattivo.
+- Icona principale: quella Liquid (stile predefinito); Material e Miuix hanno la propria.
+- Scura: stesso simbolo su viola più profondo (solo iOS e immagini interne).
+- A tema: silhouette delle barre (Liquid, Miuix) o del biscotto con le barre ritagliate (Material).
+- Android: foreground/background separati e layer monochrome adattivo per ognuna.
 - iOS: immagini opache 1024 × 1024 default/dark/tinted nel catalogo esistente. Non è un file
   Icon Composer stratificato; aspetto clear e resa sul dispositivo restano da verificare con Xcode.
 
@@ -34,23 +33,32 @@ I font dell’interfaccia restano quelli dei rispettivi temi: nessun SF Pro o Mi
 
 ## Sorgenti e rigenerazione
 
+Dal 22 ottobre 2026 ogni stile ha la propria icona, sempre con le cinque barre sonore e il viola
+(più vivo di prima). La bolla di vetro è stata tolta.
+
+| Stile | Icona |
+|---|---|
+| Liquid Glass | cinque barre di vetro (bordo luminoso, riempimento trasparente) su viola profondo |
+| Material Glass | forma espressiva a «biscotto» viola con barre bianche su lavanda chiara |
+| Miuix | cinque barre bianche e spesse su sfumatura viola-blu |
+
 Da `/home/chara/Songlass`:
 
 ```bash
-python design/icon/build_icon.py
+python3 design/icon/build_style_icons.py            # anteprime SVG in design/icon/styles/
+python3 design/icon/build_style_icons.py --apply    # anche risorse Android, splash, iOS e immagini interne
 ```
 
-Richiede Python e `rsvg-convert` già presenti nell’ambiente di sviluppo; nessuna nuova dipendenza
-app. Modificare il generatore, non gli XML/PNG derivati.
+Richiede Python e `rsvg-convert`; nessuna nuova dipendenza app. Modificare il generatore, non i file derivati.
 
-- `design/icon/songlass-icon.svg`: master principale.
-- `design/icon/variants/songlass-{light,dark,tinted,mark}.svg`: varianti vettoriali.
-- `androidApp/src/main/res/drawable/ic_launcher_{foreground,background,monochrome}.xml`.
-- `androidApp/src/main/res/drawable-night/ic_launcher_background.xml`.
-- `iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/`: tre immagini e catalogo.
-- `shared/src/commonMain/composeResources/drawable/songlass_brand_{light,dark}.png`.
+- `design/icon/styles/`: anteprime SVG e il foglio di confronto.
+- `androidApp/src/main/res/drawable/ic_launcher_{liquid,material,miuix}_{background,foreground,monochrome}.xml`
+  e `mipmap-anydpi/ic_launcher_{liquid,material,miuix}.xml`; `ic_launcher.xml` è la copia di quella Liquid.
+- `androidApp/src/main/res/drawable/splash_icon.xml`: disco viola con barre che crescono.
+- `iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/`: tre immagini (chiara, scura, a tinta).
+- `shared/src/commonMain/composeResources/drawable/songlass_brand_{light,dark}.png`: il segno mostrato in Informazioni e nel benvenuto.
 
-Il simbolo deriva dall’illustrazione originale già presente nel progetto, ricostruita dal generatore;
+Il simbolo nasce dall’idea originale del progetto, semplificata nel generatore;
 nessun asset o codice Apple, PixelPlayer o SukiSU è incorporato. La libreria ufficiale Miuix è usata
 secondo la sua licenza Apache-2.0; non è una fonte per il logo Songlass.
 

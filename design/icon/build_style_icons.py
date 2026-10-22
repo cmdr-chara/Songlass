@@ -1,7 +1,7 @@
 """
 Three launcher icons, one per interface style, from one description each.
 
-  liquid    glass bubble over a deep violet: iOS 26 Liquid Glass, kept to one rim and one highlight
+  liquid    five glass bars over a deep violet: iOS 26 Liquid Glass, with no container
   material  a light lavender square, a vivid expressive "cookie" and white bars: Material 3 Expressive
   miuix     bold white bars on a blue-violet gradient: HyperOS' flat, confident glyphs
 
@@ -9,8 +9,9 @@ Each icon has a background layer, a foreground layer and a one-colour monochrome
 108-unit adaptive grid (safe zone: the central 66 units). Only paths, linear/radial gradients and
 even-odd fills are used, so the same description writes the SVG previews and the VectorDrawables.
 
-  python3 design/icon/build_style_icons.py            # SVG previews in design/icon/styles/
-  python3 design/icon/build_style_icons.py --android  # also the Android resources
+  python3 design/icon/build_style_icons.py          # SVG previews in design/icon/styles/
+  python3 design/icon/build_style_icons.py --apply  # also the Android resources, the splash, the iOS icons
+                                                    # and the marks shown inside the app
 """
 import math
 import sys
@@ -88,24 +89,21 @@ def a(hex_, alpha=1.0): return (hex_, alpha)
 
 # --- the three icons --------------------------------------------------------------------------
 
-def liquid():
+def liquid(dark=False):
+    """Five glass bars: no container, the bars themselves are the glass."""
+    top, mid, bottom = ("8C5CFF", "5B2BE0", "2C0F86") if dark else ("B57BFF", "7A3BF2", "4A1CCB")
     background = [
-        Shape(rect(0, 0, 108, 108), Lin(20, 0, 88, 108, [(0, a("B57BFF")), (0.55, a("7A3BF2")), (1, a("4A1CCB"))])),
+        Shape(rect(0, 0, 108, 108), Lin(20, 0, 88, 108, [(0, a(top)), (0.55, a(mid)), (1, a(bottom))])),
         # One soft pool of light, as if the phone were lit from the top.
-        Shape(rect(0, 0, 108, 108), Rad(40, 8, 78, [(0, a("FFFFFF", 0.34)), (1, a("FFFFFF", 0))])),
+        Shape(rect(0, 0, 108, 108), Rad(40, 8, 78, [(0, a("FFFFFF", 0.20 if dark else 0.34)), (1, a("FFFFFF", 0))])),
     ]
-    bubble_r = 26.5
-    foreground = [
-        # The bubble: clear glass, brighter toward the rim.
-        Shape(circle(C, C, bubble_r), Rad(C - 3, C - 5, bubble_r + 3, [(0, a("FFFFFF", 0.08)), (0.75, a("FFFFFF", 0.16)), (1, a("FFFFFF", 0.36))])),
-        Shape(circle(C, C, bubble_r - 0.6), None, Lin(C - bubble_r, C - bubble_r, C + bubble_r, C + bubble_r,
-              [(0, a("FFFFFF", 1)), (0.5, a("FFFFFF", 0.55)), (1, a("FFFFFF", 0.95))]), 1.3),
-        # The single highlight.
-        Shape(arc_band(C, C, bubble_r - 2.2, bubble_r - 7.5, 205, 300), Lin(C - 14, C - 22, C - 2, C - 10,
-              [(0, a("FFFFFF", 0.85)), (1, a("FFFFFF", 0))])),
-    ] + [Shape(b, Lin(C, C - 14, C, C + 14, [(0, a("FFFFFF")), (1, a("EBDDFF"))])) for b in bars(4.6, 3.3, [11, 20, 30, 20, 11])]
-    mono = [Shape(circle(C, C, bubble_r) + circle(C, C, bubble_r - 2.0), "FFFFFF", evenodd=True)] + \
-           [Shape(b, "FFFFFF") for b in bars(4.6, 3.3, [11, 20, 30, 20, 11])]
+    heights = [16, 28, 40, 28, 16]
+    foreground = []
+    for b, h in zip(bars(7.2, 4.2, heights), heights):
+        foreground.append(Shape(
+            b, Lin(C - 20, C - h / 2, C - 20 + 12, C + h / 2, [(0, a("FFFFFF", 0.55)), (0.5, a("FFFFFF", 0.22)), (1, a("FFFFFF", 0.38))]),
+            Lin(C - 20, C - 20, C + 20, C + 20, [(0, a("FFFFFF", 1)), (0.5, a("FFFFFF", 0.5)), (1, a("FFFFFF", 0.95))]), 1.1))
+    mono = [Shape(b, "FFFFFF") for b in bars(7.2, 4.2, heights)]
     return background, foreground, mono
 
 
@@ -133,62 +131,6 @@ def miuix():
 ICONS = {"liquid": liquid, "material": material, "miuix": miuix}
 
 
-
-# --- alternatives to the bubble, for the Liquid icon ------------------------------------------
-
-def _liquid_background():
-    return [
-        Shape(rect(0, 0, 108, 108), Lin(20, 0, 88, 108, [(0, a("B57BFF")), (0.55, a("7A3BF2")), (1, a("4A1CCB"))])),
-        Shape(rect(0, 0, 108, 108), Rad(40, 8, 78, [(0, a("FFFFFF", 0.34)), (1, a("FFFFFF", 0))])),
-    ]
-
-
-def _glass_fill(x, y, w, h):
-    return Lin(x, y, x + w * 0.3, y + h, [(0, a("FFFFFF", 0.55)), (0.5, a("FFFFFF", 0.22)), (1, a("FFFFFF", 0.38))])
-
-
-def liquid_glass_bars():
-    """No container: the bars themselves are the glass."""
-    heights = [16, 28, 40, 28, 16]
-    shapes = []
-    for b, h in zip(bars(7.2, 4.2, heights), heights):
-        shapes.append(Shape(b, _glass_fill(C - 20, C - h / 2, 40, h), Lin(C - 20, C - 20, C + 20, C + 20, [(0, a("FFFFFF", 1)), (0.5, a("FFFFFF", 0.5)), (1, a("FFFFFF", 0.95))]), 1.1))
-    shapes.append(Shape(rect(0, 0, 0, 0), None))
-    mono = [Shape(b, "FFFFFF") for b in bars(7.2, 4.2, heights)]
-    return _liquid_background(), [s for s in shapes if s.d != rect(0, 0, 0, 0)], mono
-
-
-def liquid_glass_tile():
-    """A rounded glass tile, the shape of the app's cards, holding the bars."""
-    size, r = 56.0, 17.0
-    x = y = C - size / 2
-    tile = (f"M{x + r:.2f},{y:.2f}h{size - 2 * r:.2f}a{r},{r} 0 0,1 {r},{r}v{size - 2 * r:.2f}a{r},{r} 0 0,1 {-r},{r}"
-            f"h{-(size - 2 * r):.2f}a{r},{r} 0 0,1 {-r},{-r}v{-(size - 2 * r):.2f}a{r},{r} 0 0,1 {r},{-r}z")
-    heights = [12, 22, 32, 22, 12]
-    fg = [Shape(tile, Lin(x, y, x + size, y + size, [(0, a("FFFFFF", 0.42)), (0.5, a("FFFFFF", 0.14)), (1, a("FFFFFF", 0.3))]),
-                Lin(x, y, x + size, y + size, [(0, a("FFFFFF", 1)), (0.5, a("FFFFFF", 0.45)), (1, a("FFFFFF", 0.9))]), 1.3)]
-    fg += [Shape(b, Lin(C, C - 16, C, C + 16, [(0, a("FFFFFF")), (1, a("EBDDFF"))])) for b in bars(4.8, 3.2, heights)]
-    mono = [Shape(tile + "".join(bars(4.8, 3.2, heights)), "FFFFFF", evenodd=True)]
-    return _liquid_background(), fg, mono
-
-
-def liquid_glass_capsule():
-    """The app's own navigation capsule, as a glass lens."""
-    w, h = 64.0, 34.0
-    lens = capsule(C, C, h, w)  # tall capsule, rotated by drawing it sideways below
-    # A horizontal capsule: draw it directly.
-    r = h / 2
-    x, y = C - w / 2, C - h / 2
-    lens = f"M{x + r:.2f},{y:.2f}h{w - h:.2f}a{r},{r} 0 0,1 0,{h}h{-(w - h):.2f}a{r},{r} 0 0,1 0,{-h}z"
-    heights = [10, 17, 24, 17, 10]
-    fg = [Shape(lens, Lin(x, y, x + w, y + h, [(0, a("FFFFFF", 0.46)), (0.5, a("FFFFFF", 0.14)), (1, a("FFFFFF", 0.3))]),
-                Lin(x, y, x + w, y + h, [(0, a("FFFFFF", 1)), (0.5, a("FFFFFF", 0.45)), (1, a("FFFFFF", 0.9))]), 1.3)]
-    fg += [Shape(b, Lin(C, C - 12, C, C + 12, [(0, a("FFFFFF")), (1, a("EBDDFF"))])) for b in bars(4.2, 3.0, heights)]
-    mono = [Shape(lens + "".join(bars(4.2, 3.0, heights)), "FFFFFF", evenodd=True)]
-    return _liquid_background(), fg, mono
-
-
-LIQUID_VARIANTS = {"liquid-bars": liquid_glass_bars, "liquid-tile": liquid_glass_tile, "liquid-capsule": liquid_glass_capsule}
 
 # --- writers ----------------------------------------------------------------------------------
 
@@ -237,7 +179,7 @@ def vd_paint(p, attr="fillColor"):
     return f'<aapt:attr name="android:{attr}">{g}</aapt:attr>'
 
 
-def vector(layers):
+def vector_paths(layers):
     body = []
     for s in layers:
         attrs = [f'android:pathData="{s.d}"']
@@ -251,23 +193,77 @@ def vector(layers):
             else: inner += vd_paint(s.stroke, "strokeColor")
         if s.evenodd: attrs.append('android:fillType="evenOdd"')
         body.append("<path " + " ".join(attrs) + (f">{inner}</path>" if inner else "/>"))
+    return "".join(body)
+
+
+def vector(layers):
     return ('<?xml version="1.0" encoding="utf-8"?>\n<!-- Generated by design/icon/build_style_icons.py: edit the script, not this file. -->\n'
             '<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" '
             'android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">'
-            + "".join(body) + "</vector>\n")
+            + vector_paths(layers) + "</vector>\n")
+
+
+def splash():
+    """A violet disc whose glass bars grow from the middle, one after the other."""
+    disc_r = 30.0
+    fit = 35.4 / disc_r  # a hair inside the 36-unit circle the system shows, so the rim is not clipped
+    _, fg, _ = liquid()
+    disc = Shape(circle(C, C, disc_r), Lin(C - disc_r, C - disc_r, C + disc_r, C + disc_r, [(0, a("B57BFF")), (0.5, a("7A3BF2")), (1, a("4A1CCB"))]))
+    order = [2, 1, 3, 0, 4]
+    groups = "".join(
+        f'<group android:name="bar{i}" android:pivotX="{C}" android:pivotY="{C}" android:scaleY="0">{vector_paths([bar])}</group>'
+        for i, bar in enumerate(fg))
+    drawable = (f'<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" '
+                f'android:width="240dp" android:height="240dp" android:viewportWidth="108" android:viewportHeight="108">'
+                f'<group android:pivotX="{C}" android:pivotY="{C}" android:scaleX="{fit:.3f}" android:scaleY="{fit:.3f}">'
+                f'<group android:name="disc" android:pivotX="{C}" android:pivotY="{C}" android:scaleX="0.6" android:scaleY="0.6">{vector_paths([disc])}</group>'
+                f'{groups}</group></vector>')
+    targets = "".join(
+        f'<target android:name="bar{i}"><aapt:attr name="android:animation"><objectAnimator android:propertyName="scaleY" '
+        f'android:valueFrom="0" android:valueTo="1" android:startOffset="{180 + order.index(i) * 70}" android:duration="320" '
+        f'android:interpolator="@android:anim/overshoot_interpolator"/></aapt:attr></target>' for i in range(len(fg)))
+    return ('<?xml version="1.0" encoding="utf-8"?>\n<!-- Generated by design/icon/build_style_icons.py: edit the script, not this file. -->\n'
+            '<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">'
+            f'<aapt:attr name="android:drawable">{drawable}</aapt:attr>'
+            '<target android:name="disc"><aapt:attr name="android:animation"><set android:ordering="together">'
+            '<objectAnimator android:propertyName="scaleX" android:valueFrom="0.6" android:valueTo="1" android:duration="420" android:interpolator="@android:anim/overshoot_interpolator"/>'
+            '<objectAnimator android:propertyName="scaleY" android:valueFrom="0.6" android:valueTo="1" android:duration="420" android:interpolator="@android:anim/overshoot_interpolator"/>'
+            f'</set></aapt:attr></target>{targets}</animated-vector>\n')
+
+
+def render_png(background, foreground, size, path, mask="none"):
+    import subprocess, tempfile
+    with tempfile.NamedTemporaryFile("w", suffix=".svg", delete=False) as f:
+        f.write(svg(background, foreground, mask))
+    subprocess.run(["rsvg-convert", "-w", str(size), "-h", str(size), f.name, "-o", str(path)], check=True)
+
+
+def write_apply():
+    import json
+    bg, fg, mono = liquid()
+    dark_bg, dark_fg, _ = liquid(dark=True)
+    # The main icon is the Liquid one (it is the default style); Android reads its layers from the liquid files.
+    (RES / "mipmap-anydpi/ic_launcher.xml").write_text(
+        (RES / "mipmap-anydpi/ic_launcher_liquid.xml").read_text())
+    (RES / "drawable/splash_icon.xml").write_text(splash())
+    ios = ROOT / "iosApp/iosApp/Assets.xcassets/AppIcon.appiconset"
+    render_png(bg, fg, 1024, ios / "AppIcon.png")
+    render_png(dark_bg, dark_fg, 1024, ios / "AppIcon-dark.png")
+    # Tinted icons are grey values that iOS recolours: white bars on black.
+    render_png([Shape(rect(0, 0, 108, 108), "141414")], [Shape(b, "FFFFFF") for b in bars(7.2, 4.2, [16, 28, 40, 28, 16])], 1024, ios / "AppIcon-tinted.png")
+    shared = ROOT / "shared/src/commonMain/composeResources/drawable"
+    render_png(bg, fg, 256, shared / "songlass_brand_light.png")
+    render_png(dark_bg, dark_fg, 256, shared / "songlass_brand_dark.png")
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    icons = dict(ICONS)
-    if "--variants" in sys.argv:
-        icons = LIQUID_VARIANTS
-    for name, make in icons.items():
+    for name, make in ICONS.items():
         bg, fg, mono = make()
         (OUT / f"{name}.svg").write_text(svg(bg, fg, "none"))
         (OUT / f"{name}-squircle.svg").write_text(svg(bg, fg, "squircle"))
         (OUT / f"{name}-circle.svg").write_text(svg(bg, fg, "circle"))
-        if "--android" in sys.argv:
+        if "--apply" in sys.argv:
             (RES / f"drawable/ic_launcher_{name}_background.xml").write_text(vector(bg))
             (RES / f"drawable/ic_launcher_{name}_foreground.xml").write_text(vector(fg))
             (RES / f"drawable/ic_launcher_{name}_monochrome.xml").write_text(vector(mono))
@@ -278,6 +274,8 @@ def main():
                 f'    <foreground android:drawable="@drawable/ic_launcher_{name}_foreground" />\n'
                 f'    <monochrome android:drawable="@drawable/ic_launcher_{name}_monochrome" />\n'
                 '</adaptive-icon>\n')
+    if "--apply" in sys.argv:
+        write_apply()
 
 
 if __name__ == "__main__":
