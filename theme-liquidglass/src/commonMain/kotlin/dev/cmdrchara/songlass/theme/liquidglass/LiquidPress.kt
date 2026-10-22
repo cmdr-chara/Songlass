@@ -264,4 +264,4 @@ internal fun metaballNeck(c1: Offset, r1: Float, c2: Offset, r2: Float, spread: 
 private const val HANDLE_SIZE = 2.4f
 
 /** Live draw-time lens geometry, local to its pressable body before body transforms. */
-internal class LiquidLens(val bounds: () -> Rect, val opacity: () -> Float)
+internal class LiquidLens(val bounds: () -> Rect, val opacity: () -> Float, val pressure: () -> Float = { 0f })

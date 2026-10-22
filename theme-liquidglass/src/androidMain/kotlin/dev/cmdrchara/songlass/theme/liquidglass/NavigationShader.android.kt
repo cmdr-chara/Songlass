@@ -18,12 +18,13 @@ internal actual fun createNavigationShader(): NavigationShader? = runCatching {
             program.setFloatUniform("pillLens", frame.pillLens)
             program.setFloatUniform("searchLens", frame.searchLens)
             program.setFloatUniform("lensOpacity", frame.lensOpacity)
+            program.setFloatUniform("lensPressure", frame.lensPressure)
             program.setFloatUniform("smoothing", frame.smoothing)
             program.setFloatUniform("px", frame.density)
             program.setFloatUniform("dark", if (frame.dark) 1f else 0f)
             if (blurDensity != frame.density) {
                 blurDensity = frame.density
-                blur = RenderEffect.createBlurEffect(18f * frame.density, 18f * frame.density, Shader.TileMode.CLAMP)
+                blur = RenderEffect.createBlurEffect(8f * frame.density, 8f * frame.density, Shader.TileMode.CLAMP)
             }
             return RenderEffect.createChainEffect(
                 RenderEffect.createRuntimeShaderEffect(program, "backdrop"), requireNotNull(blur),
@@ -31,3 +32,18 @@ internal actual fun createNavigationShader(): NavigationShader? = runCatching {
         }
     }
 }.onFailure { android.util.Log.w("NavigationGlass", "Custom shader unavailable; using solid fallback", it) }.getOrNull()
+
+
+internal actual fun createNavigationInkShader(): NavigationInkShader? = runCatching {
+    val program = RuntimeShader(NavigationInkProgram)
+    object : NavigationInkShader {
+        override fun effect(bounds: androidx.compose.ui.geometry.Rect, pressure: Float, opacity: Float, density: Float): androidx.compose.ui.graphics.RenderEffect {
+            program.setFloatUniform("lens", bounds.center.x, bounds.center.y,
+                ((bounds.width-bounds.height)/2f).coerceAtLeast(0f), bounds.height/2f)
+            program.setFloatUniform("pressure", pressure)
+            program.setFloatUniform("opacity", opacity)
+            program.setFloatUniform("px", density)
+            return RenderEffect.createRuntimeShaderEffect(program, "ink").asComposeRenderEffect()
+        }
+    }
+}.onFailure { android.util.Log.w("NavigationGlass", "Ink shader unavailable; using clipped scene", it) }.getOrNull()

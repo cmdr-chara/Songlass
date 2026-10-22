@@ -44,6 +44,7 @@ internal class NavigationOpticsFrame {
     val pillLens = FloatArray(4)
     val searchLens = FloatArray(4)
     val lensOpacity = FloatArray(2)
+    val lensPressure = FloatArray(2)
     var smoothing = 0f
     var density = 1f
     var dark = false
@@ -105,6 +106,7 @@ private class NavigationGlassRenderer : HazeEffectRenderer<NavigationGlassStyle>
             val lens = style.link.lenses[side]
             val rect = lens?.bounds()
             val opacity = lens?.opacity()?.coerceIn(0f, 1f) ?: 0f
+            frame.lensPressure[index] = lens?.pressure()?.coerceIn(0f, 1f) ?: 0f
             frame.lensOpacity[index] = if (rect != null && rect.width > 0f) opacity else 0f
             if (rect == null || opacity <= 0f) return
             target[0] = body[0] + (rect.center.x - bodyWidth / 2f) * scale
@@ -176,6 +178,7 @@ internal val NavigationGlassProgram = """
     uniform float4 pillLens;
     uniform float4 searchLens;
     uniform float2 lensOpacity;
+    uniform float2 lensPressure;
     uniform float smoothing;
     uniform float px;
     uniform float dark;
@@ -200,14 +203,21 @@ internal val NavigationGlassProgram = """
     float3 material(float2 p, float3 geometry, float lifted) {
         float2 normal = geometry.yz / max(length(geometry.yz), 0.001);
         float depth = max(-geometry.x, 0.0) / px;
-        float band = 1.0 - smoothstep(0.0, mix(10.0, 7.0, lifted), depth);
-        float2 ray = normal * (mix(3.8, 5.0, lifted) * px * band * band);
+        float band = 1.0 - smoothstep(0.0, mix(10.0, 13.0, lifted), depth);
+        float2 ray = normal * (mix(3.8, 9.0, lifted) * px * band * band);
         half4 sample = backdrop.eval(p - ray);
         float3 rgb = float3(sample.rgb) / max(float(sample.a), 0.001);
+        if (lifted > 0.01 && band > 0.01) {
+            float2 fringe = normal * (0.65 * px * lifted * band);
+            half4 red = backdrop.eval(p - ray + fringe);
+            half4 blue = backdrop.eval(p - ray - fringe);
+            rgb.r = float(red.r) / max(float(red.a),0.001);
+            rgb.b = float(blue.b) / max(float(blue.a),0.001);
+        }
         float luminance = dot(rgb, float3(0.2126,0.7152,0.0722));
         rgb = mix(float3(luminance), rgb, 1.04);
         float3 base = mix(float3(0.98 + lifted*0.02), float3(0.08 + lifted*0.10), dark);
-        rgb = mix(rgb, base, mix(0.56, 0.48, dark) - lifted * 0.10);
+        rgb = mix(rgb, base, mix(0.56, 0.48, dark) - lifted * 0.20);
         // One nearby-colour sample at the contour; no second blur or spectral tap loop.
         if (depth < 8.0) {
             half4 reflected = backdrop.eval(p + normal * (7.0 * px));
@@ -218,11 +228,11 @@ internal val NavigationGlassProgram = """
         float bottomLight = max(normal.y, 0.0) * 0.45;
         float rim = exp(-depth / 0.65);
         float soft = exp(-depth / 4.0);
-        rgb += (topLight + bottomLight) * (rim * mix(0.20,0.30,lifted) + soft * 0.035);
+        rgb += (topLight + bottomLight) * (rim * mix(0.055,0.23,lifted) + soft * 0.012);
         rgb -= (1.0-abs(normal.y)) * rim * 0.035;
         return clamp(rgb, 0.0, 1.0);
     }
-    half4 lensLayer(float2 p, float4 body, float opacity, half4 behind) {
+    half4 lensLayer(float2 p, float4 body, float opacity, float pressure, half4 behind) {
         if (opacity <= 0.001) return behind;
         float3 geometry = capsule(p, body);
         float aa = max(px * 0.35, 0.65);
@@ -237,9 +247,9 @@ internal val NavigationGlassProgram = """
         if (coverage <= 0.0) return under;
         // A shallow neutral lens keeps the indicator inside the capsule visually.
         // Retain the shared refracted input without the raised-button white rim.
-        float3 rgb = material(p,geometry,0.0);
+        float3 rgb = material(p,geometry,pressure);
         float3 selectionTint = mix(float3(0.0),float3(1.0),dark);
-        rgb = mix(rgb,selectionTint,mix(0.09,0.12,dark));
+        rgb = mix(rgb,selectionTint,mix(0.10,0.12,dark)*(1.0-pressure));
         return half4(half3(rgb*coverage),half(coverage)) + under * half(1.0-coverage);
     }
     half4 main(float2 p) {
@@ -257,7 +267,7 @@ internal val NavigationGlassProgram = """
             float3 rgb = material(p,geometry,0.0);
             color = half4(half3(rgb*coverage),half(coverage+shadow*(1.0-coverage)));
         }
-        color = lensLayer(p,pillLens,lensOpacity.x,color);
-        return lensLayer(p,searchLens,lensOpacity.y,color);
+        color = lensLayer(p,pillLens,lensOpacity.x,lensPressure.x,color);
+        return lensLayer(p,searchLens,lensOpacity.y,lensPressure.y,color);
     }
 """.trimIndent()
