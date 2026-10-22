@@ -12,7 +12,7 @@ Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Re
 ## Stato (22 ottobre 2026)
 
 - Roadmap (8 blocchi) e 14 incrementi correttivi completati; primo incremento «fase visibile V1» (player con Audio, coda divisa per
-  provenienza, salva coda in playlist). Gate Android noto: 1039 test (1003 core + 36 designsystem), lint 0 errori / 18 avvisi e APK debug
+  provenienza, salva coda in playlist). Gate Android noto: 1062 test (1026 core + 36 designsystem), lint 0 errori / 18 avvisi e APK debug
   compilato. Ultimo iOS Arm64 compilato prima dell’incremento effetti audio; non rieseguito per funzione su richiesta dell’utente.
   Il gate è offline e incrementale, non una build pulita.
 - Fatto il 22/10: **icona unica** (cuore con dieci barre radiali, viola; alternativa «Notte» nelle impostazioni), benvenuto per
@@ -71,7 +71,7 @@ Albero di composizione stabile `LiquidGlassTheme > MiuixLayer > MaterialGlassLay
   referenziale della richiesta, ticket restore).
 - **Persistenza ordinaria:** preferenze e history in un solo batch prima di pubblicare lo stato; formati su disco compatibili all'indietro;
   `apply` Android e lock iOS non sono barriere di durabilità. Backup `.songlass` v1 (tutte le chiavi `settings.*`/`library.*`/`home.*`; le `onboarding.*` no).
-- **Audio:** EQ nel `DefaultAudioSink` (non `android.media.audiofx`); crossfade a due voci con un solo proprietario del focus; gapless
+- **Audio:** EQ nel `DefaultAudioSink` (non `android.media.audiofx`); crossfade a due voci con una sola richiesta focus di sessione; gapless
   con `setNext`; ReplayGain solo attenuazione per default, boost/preamplificazione/limitatore PCM solo con attivazione esplicita. Copertina/Auto/widget usano la cover frontale. La coda è di sessione.
 - **Impostazioni:** le pagine dichiarano la posizione dei controlli con `SettingsItems.mark` (la ricerca scorre per quelli); ogni preferenza
   ha un `SettingsTarget` con sinonimi IT/EN, una `SettingsArea` per «Ripristina predefiniti» e un test.

@@ -1959,3 +1959,15 @@ Roadmap aggiornata con lo stato e i prossimi blocchi: **[docs/ROADMAP.md](ROADMA
   lint 0/19, iOS/debug e integrità APK; 13 test causali nuovi. Report
   `docs/verification/ordinary-persistence-audit-2026-10-21.md`; apply non è una barriera di
   durabilità, lock iOS non è una transazione su disco; UI e process death restano aperti.
+
+
+## Focus di sessione configurabile (2026-10-22)
+
+- Incremento 5: una richiesta Android per entrambe le voci sostituisce la gestione Media3
+  per decoder, per avere ducking 10/20/50% o pausa e riprese generica/chiamata indipendenti.
+  Policy in core; nessuna dipendenza o permesso nuovo. Gli overlap interrotti continuano
+  a richiedere Play esplicito. Curve, ReplayGain, volume utente e fade restano separati.
+- Chiamate/VoIP riconosciute dalle modalità AudioManager, senza dati telefonici. Se il
+  firmware non le segnala resta la policy focus generica: prova reale sospesa dall'utente.
+  Gate Android 1026 core +36 design system e otto probe POCO passati; iOS non ricompilato.
+  Dettagli e limiti: [verifica focus](verification/audio-focus-2026-10-22.md).
