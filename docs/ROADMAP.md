@@ -33,6 +33,12 @@ una riproduzione iOS. Le parti native Android e le prove hardware sono dichiarat
 
 ## Rifinitura visiva Liquid — 22 ottobre 2026
 
+- [x] Feedback utente applicato: navbar Liquid più compatta (272×56 dp, adattiva), lente meno ingombrante,
+  selezione integrata nella cattura comune e risposta cromatica sul bordo. Confronto circoscritto e limiti:
+  [report](verification/liquid-compact-2026-10-22.md).
+- [x] Home: singolo anniversario/ricordo in riga orizzontale nei tre stili, senza cambiare i criteri della sezione.
+  [Verifica](verification/single-anniversary-layout-2026-10-22.md).
+
 - [x] Prototipo Android a superficie ottica unificata: capsula/ponte/Cerca condividono distanza, normali,
   rifrazione e luci. Shader originale tramite Haze, senza codice GPUI/Apple importato. Gate Android e
   compilazione iOS con fallback passati; confronto GPU circoscritto e crash QEMU documentati.

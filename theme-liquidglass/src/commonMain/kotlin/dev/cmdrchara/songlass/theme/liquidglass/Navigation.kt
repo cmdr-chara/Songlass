@@ -3,6 +3,8 @@ package dev.cmdrchara.songlass.theme.liquidglass
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.animation.core.Animatable
@@ -349,8 +351,9 @@ internal fun LiquidNavigationBar(tabs: List<TabItem>, selectedTab: Int, onTabSel
     val link = remember { LiquidLink() }
     val sharedSurface = searchIndex >= 0 && unifiedNavigationSupported &&
         LocalGlassSource.current != null && !AppTheme.accessibility.reduceTransparency
+    val preferredWidth = with(LocalDensity.current) { maxOf(272.dp, 212.dp + 60.sp.toDp()) }
     Box(
-        modifier.fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = 360.dp).fillMaxWidth(),
+        modifier.fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = preferredWidth).fillMaxWidth(),
         contentAlignment = Alignment.CenterEnd,
     ) {
         if (sharedSurface) {
@@ -425,7 +428,28 @@ private fun TabPill(tabs: List<TabItem>, selectedTab: Int, onTabSelected: (Int) 
     val shownSlot by remember(slots, selectedSlot) {
         derivedStateOf { if (dragging) slotAt(bubbleX.value) else selectedSlot }
     }
-    val inset = 5.dp
+    val inset = 4.dp
+    val opticalLens = remember(link, density, reduceMotion, rtl, barHeight) {
+        LiquidLens(bounds = {
+            with(density) {
+                val l = if (reduceMotion) 0f else maxOf(lift.value, travelLift.value).coerceIn(0f, 1f)
+                val bodyWidth = link?.bodies?.get(LinkSide.Start)?.widthPx
+                    ?: (slotWidth * slots.size + inset.toPx() * 2f)
+                val logicalCenter = inset.toPx() + bubbleX.value + slotWidth / 2f
+                val cx = if (rtl) bodyWidth - logicalCenter else logicalCenter
+                val cy = barHeight.toPx() / 2f - 2.dp.toPx() * l
+                val halfWidth = slotWidth * (1f + 0.04f * l) / 2f
+                val halfHeight = (barHeight - inset * 2).toPx() * (1f + 0.16f * l) / 2f
+                Rect(cx-halfWidth, cy-halfHeight, cx+halfWidth, cy+halfHeight)
+            }
+        }, opacity = { bubbleAlphaState.value })
+    }
+    DisposableEffect(link, sharedSurface, opticalLens) {
+        if (sharedSurface && link != null) link.lenses[LinkSide.Start] = opticalLens
+        onDispose {
+            if (link?.lenses?.get(LinkSide.Start) === opticalLens) link.lenses.remove(LinkSide.Start)
+        }
+    }
 
     Box(
         modifier = modifier
@@ -501,7 +525,7 @@ private fun TabPill(tabs: List<TabItem>, selectedTab: Int, onTabSelected: (Int) 
         Box(Modifier.fillMaxSize().padding(inset).onSizeChanged {
             slotWidth = it.width / slots.size.coerceAtLeast(1).toFloat()
         }) {
-            Box(
+            if (!sharedSurface) Box(
                 Modifier
                     .offset { IntOffset(bubbleX.value.roundToInt(), 0) }
                     .width(with(density) { slotWidth.toDp() })
@@ -510,8 +534,8 @@ private fun TabPill(tabs: List<TabItem>, selectedTab: Int, onTabSelected: (Int) 
                         val l = if (reduceMotion) 0f else maxOf(lift.value, travelLift.value).coerceIn(0f, 1f)
                         alpha = bubbleAlpha
                         // More volume while held, with the rim free to rise above the capsule.
-                        scaleX = 1f + 0.10f * l
-                        scaleY = 1f + 0.42f * l
+                        scaleX = 1f + 0.04f * l
+                        scaleY = 1f + 0.16f * l
                         translationY = -2.dp.toPx() * l
                     }
                     .then(if (bubbleShown) LocalGlassLook.current.navigationSelectionSurface(Modifier, Capsule) else Modifier),
@@ -672,6 +696,18 @@ private fun GlassCircleButton(icon: ImageVector, label: String, selected: Boolea
     val selectionAlpha by selectionAlphaState
     // A fully transparent lens still costs a glass pass every frame the circle moves.
     val lensShown by remember { derivedStateOf { selectionAlphaState.value > 0f } }
+    val density = LocalDensity.current
+    val opticalLens = remember(size, density) {
+        LiquidLens(bounds = {
+            with(density) { Rect(4.dp.toPx(), 4.dp.toPx(), (size-4.dp).toPx(), (size-4.dp).toPx()) }
+        }, opacity = { selectionAlphaState.value })
+    }
+    DisposableEffect(link, sharedSurface, opticalLens) {
+        if (sharedSurface && link != null) link.lenses[LinkSide.End] = opticalLens
+        onDispose {
+            if (link?.lenses?.get(LinkSide.End) === opticalLens) link.lenses.remove(LinkSide.End)
+        }
+    }
     Box(
         modifier = Modifier
             .size(size)
@@ -685,7 +721,7 @@ private fun GlassCircleButton(icon: ImageVector, label: String, selected: Boolea
             },
         contentAlignment = Alignment.Center,
     ) {
-        if (lensShown) {
+        if (lensShown && !sharedSurface) {
             Box(
                 Modifier.matchParentSize().padding(4.dp).graphicsLayer { alpha = selectionAlpha }
                     .then(LocalGlassLook.current.navigationSelectionSurface(Modifier, Capsule)),

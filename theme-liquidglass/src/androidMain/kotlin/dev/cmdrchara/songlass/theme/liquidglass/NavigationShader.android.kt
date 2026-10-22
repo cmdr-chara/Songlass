@@ -12,15 +12,18 @@ internal actual fun createNavigationShader(): NavigationShader? = runCatching {
     object : NavigationShader {
         private var blurDensity = -1f
         private var blur: RenderEffect? = null
-        override fun effect(pill: FloatArray, search: FloatArray, smoothing: Float, density: Float, dark: Boolean): androidx.compose.ui.graphics.RenderEffect {
-            program.setFloatUniform("pill", pill)
-            program.setFloatUniform("search", search)
-            program.setFloatUniform("smoothing", smoothing)
-            program.setFloatUniform("px", density)
-            program.setFloatUniform("dark", if (dark) 1f else 0f)
-            if (blurDensity != density) {
-                blurDensity = density
-                blur = RenderEffect.createBlurEffect(18f * density, 18f * density, Shader.TileMode.CLAMP)
+        override fun effect(frame: NavigationOpticsFrame): androidx.compose.ui.graphics.RenderEffect {
+            program.setFloatUniform("pill", frame.pill)
+            program.setFloatUniform("search", frame.search)
+            program.setFloatUniform("pillLens", frame.pillLens)
+            program.setFloatUniform("searchLens", frame.searchLens)
+            program.setFloatUniform("lensOpacity", frame.lensOpacity)
+            program.setFloatUniform("smoothing", frame.smoothing)
+            program.setFloatUniform("px", frame.density)
+            program.setFloatUniform("dark", if (frame.dark) 1f else 0f)
+            if (blurDensity != frame.density) {
+                blurDensity = frame.density
+                blur = RenderEffect.createBlurEffect(18f * frame.density, 18f * frame.density, Shader.TileMode.CLAMP)
             }
             return RenderEffect.createChainEffect(
                 RenderEffect.createRuntimeShaderEffect(program, "backdrop"), requireNotNull(blur),

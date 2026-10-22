@@ -13,12 +13,14 @@ Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Re
 
 - Roadmap (8 blocchi) e 14 incrementi correttivi completati; primo incremento «fase visibile V1» (player con Audio, coda divisa per
   provenienza, salva coda in playlist). Gate Android noto: 1087 test (1051 core + 36 designsystem), lint 0 errori / 18 avvisi e APK debug
-  compilato. Ultimo iOS Arm64 compilato prima dell’incremento effetti audio; non rieseguito per funzione su richiesta dell’utente.
+  compilato. Shared iOS Arm64 compilato nel controllo di compatibilità della navbar compatta; nessuna prova runtime iOS.
   Il gate è offline e incrementale, non una build pulita.
-- Navbar Liquid espansa Android: renderer ottico originale unificato via API pubblica Haze (nessuna nuova dipendenza),
-  ispirazione architetturale da gpui-glass-demo, senza porting. iOS/minimizzata/mini player mantengono Haze precedente.
-  Gate Android e iOS compilati; confronto emulatore e crash host gfxstream, stabilità telefono ancora aperta:
-  `docs/verification/unified-liquid-navigation-2026-10-22.md`.
+- Navbar Liquid espansa Android: cattura e shader originali condivisi anche dalla lente; proporzioni compatte richieste
+  dall’utente (272×56 dp al testo normale, adattive), Cerca separata e ponte conservati. Nessuna nuova dipendenza.
+  iOS conserva Haze precedente con le nuove proporzioni. Gate Android/iOS compilati, confronto emulatore e limiti:
+  `docs/verification/liquid-compact-2026-10-22.md`. Stabilità telefono ancora aperta.
+- Home: anniversari/ricordi con un solo risultato in riga compatta nei tre stili; criteri di data e limite 12 invariati.
+  Verifica sei aspetti: `docs/verification/single-anniversary-layout-2026-10-22.md`.
 - Rifinitura locale navbar Liquid: bordo condiviso con il ponte, rimossa la schiaritura aggiuntiva del collo,
   riflessi della lente attenuati; confronti emulatore chiaro/scuro. Nessun porting del codice Apple dallo ZIP.
   Dettagli e limiti: `docs/verification/liquid-navigation-lighting-2026-10-22.md`.

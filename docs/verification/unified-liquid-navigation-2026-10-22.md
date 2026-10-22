@@ -1,5 +1,7 @@
 # Superficie ottica unificata Liquid — 22 ottobre 2026
 
+Stato storico del primo prototipo. La successiva integrazione della lente e la nuova geometria sono descritte in [Liquid compatto](liquid-compact-2026-10-22.md).
+
 ## Risultato e perimetro
 
 La navbar Liquid espansa Android usa ora una superficie ottica comune per capsula, collo e Cerca. Il precedente ponte riempito separatamente non viene disegnato in questo percorso. Una sola funzione di distanza controlla copertura, normali, rifrazione, luci e ombra esterna: la luce segue anche il contorno concavo della fusione. Rimane separata la lente di selezione, che rappresenta un oggetto rialzato e continua a campionare la pagina.
