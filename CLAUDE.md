@@ -12,8 +12,9 @@ Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Re
 ## Stato (22 ottobre 2026)
 
 - Roadmap (8 blocchi) e 14 incrementi correttivi completati; primo incremento «fase visibile V1» (player con Audio, coda divisa per
-  provenienza, salva coda in playlist). Gate noto: 998 test (962 core + 36 designsystem), lint 0 errori / ~8–19 avvisi, APK debug e
-  `:shared:compileKotlinIosArm64` compilati. Il gate è offline e incrementale, non una build pulita.
+  provenienza, salva coda in playlist). Gate Android noto: 1019 test (983 core + 36 designsystem), lint 0 errori / 18 avvisi e APK debug
+  compilato. Ultimo iOS Arm64 compilato prima dell’incremento effetti audio; non rieseguito per funzione su richiesta dell’utente.
+  Il gate è offline e incrementale, non una build pulita.
 - Fatto il 22/10: **icona unica** (cuore con dieci barre radiali, viola; alternativa «Notte» nelle impostazioni), benvenuto per
   piattaforma, **Impostazioni riorganizzate** (`docs/design/settings-structure-2026-10-22.md`), opzioni focus audio / pausa allo
   scollegamento / tasti cuffie / LRCLIB.
@@ -81,8 +82,11 @@ Albero di composizione stabile `LiquidGlassTheme > MiuixLayer > MaterialGlassLay
 ## Verifica
 
 ```bash
-./gradlew --offline -q :core:testAndroidHostTest :designsystem:testAndroidHostTest :androidApp:assembleDebug :androidApp:lintDebug :shared:compileKotlinIosArm64
+./gradlew --offline -q :core:testAndroidHostTest :designsystem:testAndroidHostTest :androidApp:assembleDebug :androidApp:lintDebug
 ```
+
+Dal 22/10, su richiesta dell’utente senza dispositivo iOS, il gate per funzione è Android.
+Compilare `:shared:compileKotlinIosArm64` soltanto nei controlli occasionali di compatibilità, dichiarandolo separatamente.
 
 Non usare `:core:allTests` per la sola verifica JVM (include gli artefatti iOS). Gli output Gradle possono stare in `/tmp` tramite un init script
 locale. Release di prova firmata con la chiave debug (`-Pandroid.injected.signing.*`, keystore `~/.config/.android/debug.keystore`).
