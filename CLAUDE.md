@@ -12,7 +12,7 @@ Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Re
 ## Stato (22 ottobre 2026)
 
 - Roadmap (8 blocchi) e 14 incrementi correttivi completati; primo incremento «fase visibile V1» (player con Audio, coda divisa per
-  provenienza, salva coda in playlist). Gate noto: ~960 test (core + designsystem), lint 0 errori / ~8–19 avvisi, APK debug e
+  provenienza, salva coda in playlist). Gate noto: 998 test (962 core + 36 designsystem), lint 0 errori / ~8–19 avvisi, APK debug e
   `:shared:compileKotlinIosArm64` compilati. Il gate è offline e incrementale, non una build pulita.
 - Fatto il 22/10: **icona unica** (cuore con dieci barre radiali, viola; alternativa «Notte» nelle impostazioni), benvenuto per
   piattaforma, **Impostazioni riorganizzate** (`docs/design/settings-structure-2026-10-22.md`), opzioni focus audio / pausa allo
@@ -71,7 +71,7 @@ Albero di composizione stabile `LiquidGlassTheme > MiuixLayer > MaterialGlassLay
 - **Persistenza ordinaria:** preferenze e history in un solo batch prima di pubblicare lo stato; formati su disco compatibili all'indietro;
   `apply` Android e lock iOS non sono barriere di durabilità. Backup `.songlass` v1 (tutte le chiavi `settings.*`/`library.*`/`home.*`; le `onboarding.*` no).
 - **Audio:** EQ nel `DefaultAudioSink` (non `android.media.audiofx`); crossfade a due voci con un solo proprietario del focus; gapless
-  con `setNext`; ReplayGain solo attenuazione. Copertina/Auto/widget usano la cover frontale. La coda è di sessione.
+  con `setNext`; ReplayGain solo attenuazione per default, boost/preamplificazione/limitatore PCM solo con attivazione esplicita. Copertina/Auto/widget usano la cover frontale. La coda è di sessione.
 - **Impostazioni:** le pagine dichiarano la posizione dei controlli con `SettingsItems.mark` (la ricerca scorre per quelli); ogni preferenza
   ha un `SettingsTarget` con sinonimi IT/EN, una `SettingsArea` per «Ripristina predefiniti» e un test.
 - **Icona:** unica per tutti gli stili (`design/icon/build_style_icons.py`, non modificare i file derivati); alias `.LauncherViolet` /

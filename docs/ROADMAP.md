@@ -15,7 +15,7 @@ Una funzione per incremento, senza nuove dipendenze né pubblicazione. I commit 
 | Ordine | Funzione | Stato |
 |---|---|---|
 | 1 | Dissolvenze separate di pausa/ripresa, stop e seek | Implementate su Android; gate automatico e probe POCO passati. Tre stili controllati in scuro; ascolto, matrice accessibilità e motore iOS restano aperti. [Verifica](verification/transport-fades-2026-10-22.md) |
-| 2 | ReplayGain: preamplificazione e limitatore | Da implementare |
+| 2 | ReplayGain: preamplificazione e limitatore | Implementati su Android con attivazione esplicita; gate e probe PCM/Media3 POCO passati. [Verifica](verification/replaygain-processing-2026-10-22.md) |
 | 3 | Bilanciamento, stereo expand, tempo e riverbero | Da implementare |
 | 4 | EQ: bassi/alti e bande configurabili | Da implementare |
 | 5 | Focus: abbassamento e ripresa dopo chiamata | Da implementare |
@@ -312,8 +312,10 @@ passati. Verifica Bluetooth/USB/cavo e ascolto ancora aperti; decisioni nel [rep
 
 - [x] Migliorare la gestione dei profili EQ esistenti: dispositivo attivo, associazione, valore manuale
   di riserva, richiamo automatico ed eliminazione del profilo chiaramente distinti.
-- [x] Valutata preamplificazione ReplayGain e prevenzione del clipping: comportamento di sola
-  attenuazione e headroom EQ spiegati; boost/limiter aggiuntivi rinviati a prove DSP/hardware.
+- [x] Alla milestone originaria boost/limiter erano rinviati. Il rinvio Android è superato
+  dall'incremento 2 del 22 ottobre: preamplificazioni con/senza tag e limitatore dei picchi PCM,
+  attivazione esplicita e percorso precedente conservato per default.
+  [Evidenze e limiti](verification/replaygain-processing-2026-10-22.md).
 - [x] Regole di pausa/ripresa esplicite e token annullato da comandi manuali; clock anomalo
   rifiutato. Verifica fisica di cavo, Bluetooth e USB ancora aperta.
 - [x] Valutate protezioni per head unit: rinviate, perché non esiste una riproduzione
