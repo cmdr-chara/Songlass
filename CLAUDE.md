@@ -20,6 +20,9 @@ Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Re
   Nessun codice SukiSU copiato né dipendenza aggiunta. iOS conserva Haze/lente precedenti con proporzioni aggiornate.
   Fonte, confronto, gate Android/iOS e limiti: `docs/verification/liquid-navigation-scene-2026-10-22.md`.
   Approvazione visiva utente, stabilità/performance release sul telefono e runtime iOS ancora aperti.
+- Navbar Material ricostruita con indicatore tonale 56×32 dp dietro l’icona, label separata, barra adattiva 304×64 dp,
+  ruoli secondari dei colori Android e feedback locale. Liquid/Miuix invariati. Gate Android e confronto emulatore passati;
+  telefono/QA accessibilità aperti: `docs/verification/material-navigation-rework-2026-10-22.md`.
 - Home: anniversari/ricordi con un solo risultato in riga compatta nei tre stili; criteri di data e limite 12 invariati.
   Verifica sei aspetti: `docs/verification/single-anniversary-layout-2026-10-22.md`.
 - Rifinitura locale navbar Liquid: bordo condiviso con il ponte, rimossa la schiaritura aggiuntiva del collo,
