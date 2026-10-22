@@ -33,6 +33,12 @@ una riproduzione iOS. Le parti native Android e le prove hardware sono dichiarat
 
 ## Rifinitura visiva Liquid — 22 ottobre 2026
 
+- [x] Prototipo Android a superficie ottica unificata: capsula/ponte/Cerca condividono distanza, normali,
+  rifrazione e luci. Shader originale tramite Haze, senza codice GPUI/Apple importato. Gate Android e
+  compilazione iOS con fallback passati; confronto GPU circoscritto e crash QEMU documentati.
+  [Implementazione e limiti](verification/unified-liquid-navigation-2026-10-22.md).
+- [ ] Stabilità e qualità release sul telefono prima di considerare concluso il nuovo renderer; iOS resta sul materiale precedente.
+
 - [x] Bordo e riflessi di navbar, lente e ponte calibrati con codice originale; confronto prima/dopo
   sull’emulatore in chiaro/scuro, senza nuove dipendenze o geometria diversa.
 - [ ] Validazione release su telefono e accessibilità completa. [Ambito e prove](verification/liquid-navigation-lighting-2026-10-22.md).

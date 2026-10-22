@@ -15,6 +15,10 @@ Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Re
   provenienza, salva coda in playlist). Gate Android noto: 1087 test (1051 core + 36 designsystem), lint 0 errori / 18 avvisi e APK debug
   compilato. Ultimo iOS Arm64 compilato prima dell’incremento effetti audio; non rieseguito per funzione su richiesta dell’utente.
   Il gate è offline e incrementale, non una build pulita.
+- Navbar Liquid espansa Android: renderer ottico originale unificato via API pubblica Haze (nessuna nuova dipendenza),
+  ispirazione architetturale da gpui-glass-demo, senza porting. iOS/minimizzata/mini player mantengono Haze precedente.
+  Gate Android e iOS compilati; confronto emulatore e crash host gfxstream, stabilità telefono ancora aperta:
+  `docs/verification/unified-liquid-navigation-2026-10-22.md`.
 - Rifinitura locale navbar Liquid: bordo condiviso con il ponte, rimossa la schiaritura aggiuntiva del collo,
   riflessi della lente attenuati; confronti emulatore chiaro/scuro. Nessun porting del codice Apple dallo ZIP.
   Dettagli e limiti: `docs/verification/liquid-navigation-lighting-2026-10-22.md`.
