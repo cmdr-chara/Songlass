@@ -133,6 +133,63 @@ def miuix():
 ICONS = {"liquid": liquid, "material": material, "miuix": miuix}
 
 
+
+# --- alternatives to the bubble, for the Liquid icon ------------------------------------------
+
+def _liquid_background():
+    return [
+        Shape(rect(0, 0, 108, 108), Lin(20, 0, 88, 108, [(0, a("B57BFF")), (0.55, a("7A3BF2")), (1, a("4A1CCB"))])),
+        Shape(rect(0, 0, 108, 108), Rad(40, 8, 78, [(0, a("FFFFFF", 0.34)), (1, a("FFFFFF", 0))])),
+    ]
+
+
+def _glass_fill(x, y, w, h):
+    return Lin(x, y, x + w * 0.3, y + h, [(0, a("FFFFFF", 0.55)), (0.5, a("FFFFFF", 0.22)), (1, a("FFFFFF", 0.38))])
+
+
+def liquid_glass_bars():
+    """No container: the bars themselves are the glass."""
+    heights = [16, 28, 40, 28, 16]
+    shapes = []
+    for b, h in zip(bars(7.2, 4.2, heights), heights):
+        shapes.append(Shape(b, _glass_fill(C - 20, C - h / 2, 40, h), Lin(C - 20, C - 20, C + 20, C + 20, [(0, a("FFFFFF", 1)), (0.5, a("FFFFFF", 0.5)), (1, a("FFFFFF", 0.95))]), 1.1))
+    shapes.append(Shape(rect(0, 0, 0, 0), None))
+    mono = [Shape(b, "FFFFFF") for b in bars(7.2, 4.2, heights)]
+    return _liquid_background(), [s for s in shapes if s.d != rect(0, 0, 0, 0)], mono
+
+
+def liquid_glass_tile():
+    """A rounded glass tile, the shape of the app's cards, holding the bars."""
+    size, r = 56.0, 17.0
+    x = y = C - size / 2
+    tile = (f"M{x + r:.2f},{y:.2f}h{size - 2 * r:.2f}a{r},{r} 0 0,1 {r},{r}v{size - 2 * r:.2f}a{r},{r} 0 0,1 {-r},{r}"
+            f"h{-(size - 2 * r):.2f}a{r},{r} 0 0,1 {-r},{-r}v{-(size - 2 * r):.2f}a{r},{r} 0 0,1 {r},{-r}z")
+    heights = [12, 22, 32, 22, 12]
+    fg = [Shape(tile, Lin(x, y, x + size, y + size, [(0, a("FFFFFF", 0.42)), (0.5, a("FFFFFF", 0.14)), (1, a("FFFFFF", 0.3))]),
+                Lin(x, y, x + size, y + size, [(0, a("FFFFFF", 1)), (0.5, a("FFFFFF", 0.45)), (1, a("FFFFFF", 0.9))]), 1.3)]
+    fg += [Shape(b, Lin(C, C - 16, C, C + 16, [(0, a("FFFFFF")), (1, a("EBDDFF"))])) for b in bars(4.8, 3.2, heights)]
+    mono = [Shape(tile + "".join(bars(4.8, 3.2, heights)), "FFFFFF", evenodd=True)]
+    return _liquid_background(), fg, mono
+
+
+def liquid_glass_capsule():
+    """The app's own navigation capsule, as a glass lens."""
+    w, h = 64.0, 34.0
+    lens = capsule(C, C, h, w)  # tall capsule, rotated by drawing it sideways below
+    # A horizontal capsule: draw it directly.
+    r = h / 2
+    x, y = C - w / 2, C - h / 2
+    lens = f"M{x + r:.2f},{y:.2f}h{w - h:.2f}a{r},{r} 0 0,1 0,{h}h{-(w - h):.2f}a{r},{r} 0 0,1 0,{-h}z"
+    heights = [10, 17, 24, 17, 10]
+    fg = [Shape(lens, Lin(x, y, x + w, y + h, [(0, a("FFFFFF", 0.46)), (0.5, a("FFFFFF", 0.14)), (1, a("FFFFFF", 0.3))]),
+                Lin(x, y, x + w, y + h, [(0, a("FFFFFF", 1)), (0.5, a("FFFFFF", 0.45)), (1, a("FFFFFF", 0.9))]), 1.3)]
+    fg += [Shape(b, Lin(C, C - 12, C, C + 12, [(0, a("FFFFFF")), (1, a("EBDDFF"))])) for b in bars(4.2, 3.0, heights)]
+    mono = [Shape(lens + "".join(bars(4.2, 3.0, heights)), "FFFFFF", evenodd=True)]
+    return _liquid_background(), fg, mono
+
+
+LIQUID_VARIANTS = {"liquid-bars": liquid_glass_bars, "liquid-tile": liquid_glass_tile, "liquid-capsule": liquid_glass_capsule}
+
 # --- writers ----------------------------------------------------------------------------------
 
 def _stops(stops):
@@ -202,7 +259,10 @@ def vector(layers):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, make in ICONS.items():
+    icons = dict(ICONS)
+    if "--variants" in sys.argv:
+        icons = LIQUID_VARIANTS
+    for name, make in icons.items():
         bg, fg, mono = make()
         (OUT / f"{name}.svg").write_text(svg(bg, fg, "none"))
         (OUT / f"{name}-squircle.svg").write_text(svg(bg, fg, "squircle"))
