@@ -1,12 +1,35 @@
 # Roadmap di Songlass
 
-Aggiornata il **21 ottobre 2026**, con il primo incremento visibile dopo gli otto blocchi
+Aggiornata il **22 ottobre 2026**, con le dissolvenze di trasporto Android e il primo incremento visibile dopo gli otto blocchi
 e gli audit successivi allo [studio di Poweramp 1032](research/poweramp-2026-10-20.md).
 Questa è la roadmap operativa corrente. La [roadmap precedente](ROADMAP-2026-10-20-before-poweramp.md)
 conserva integralmente lo storico dei blocchi e i relativi report.
 
 L’obiettivo è rendere le funzioni avanzate precise e comprensibili, mantenendo semplice l’uso quotidiano.
 Poweramp è un riferimento funzionale: Songlass mantiene i propri tre linguaggi visivi e il proprio codice.
+
+## Sequenza Poweramp richiesta — 22 ottobre 2026
+
+Una funzione per incremento, senza nuove dipendenze né pubblicazione. I commit sono solo locali.
+
+| Ordine | Funzione | Stato |
+|---|---|---|
+| 1 | Dissolvenze separate di pausa/ripresa, stop e seek | Implementate su Android; gate automatico e probe POCO passati. Tre stili controllati in scuro; ascolto, matrice accessibilità e motore iOS restano aperti. [Verifica](verification/transport-fades-2026-10-22.md) |
+| 2 | ReplayGain: preamplificazione e limitatore | Da implementare |
+| 3 | Bilanciamento, stereo expand, tempo e riverbero | Da implementare |
+| 4 | EQ: bassi/alti e bande configurabili | Da implementare |
+| 5 | Focus: abbassamento e ripresa dopo chiamata | Da implementare |
+| 6 | Cuffie: ripresa cavo/BT e filtro comandi | Da implementare |
+| 7 | Cambio categoria dal player e stelle | Da implementare |
+| 8 | Brani lunghi: override cartella/playlist | Da implementare |
+| 9 | Ricerca e download copertine | Da implementare |
+| 10 | Notifica e schermata di blocco | Da implementare |
+| 11 | Font e intensità dello sfondo sfocato | Da implementare |
+| 12 | Scrobbling Last.fm | Da implementare |
+
+Esclusi: resampler, dither, USB esclusivo, bit-perfect, DSD, skin e visualizzazioni.
+iOS continua a usare il player demo muto: la compilazione condivisa e i tre look non provano
+una riproduzione iOS. Le parti native Android e le prove hardware sono dichiarate separatamente.
 
 ## Fase visibile — funzioni raggiungibili e frontend coerente
 
@@ -188,8 +211,9 @@ ancora verifica UI nativa e ascolto su hardware reale.
   Accetta esattamente `0` oppure `250–12000` ms; Indietro annulla prima di lasciare la pagina.
 - [x] Transizione automatica distinta dal cambio manuale (Avanti/Indietro, coda e raccolta).
   Durata manuale indipendente, disattivata per default; vecchio valore automatico e backup v1 conservati.
-- [x] Valutati i fade brevi separati per Play/Pausa/Stop e seek: rinviati. Richiedono una politica
-  dedicata per cancellazioni e focus; le pause di sistema restano immediate, senza nuovi interruttori.
+- [x] Alla milestone originaria i fade separati erano rinviati. Il rinvio Android è superato
+  dall'incremento 1 del 22 ottobre: rampe cancellabili per pausa/ripresa, stop e seek;
+  interruzioni di sistema immediate. [Evidenze e limiti](verification/transport-fades-2026-10-22.md).
 - [x] Esito dell’ultimo tentativo e motivi di esclusione leggibili. Il piano applicato non viene
   presentato come durata acustica misurata. Conservati i percorsi gapless e Ripeti uno.
 - [x] Generazioni degli eventi per ignorare fine/avanzamento obsoleti dopo un comando manuale;
