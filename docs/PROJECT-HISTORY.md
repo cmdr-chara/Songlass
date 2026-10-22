@@ -1971,3 +1971,23 @@ Roadmap aggiornata con lo stato e i prossimi blocchi: **[docs/ROADMAP.md](ROADMA
   firmware non le segnala resta la policy focus generica: prova reale sospesa dall'utente.
   Gate Android 1026 core +36 design system e otto probe POCO passati; iOS non ricompilato.
   Dettagli e limiti: [verifica focus](verification/audio-focus-2026-10-22.md).
+
+
+## Ripresa separata e filtro Bluetooth (2026-10-22)
+
+- Incremento 6: preferenze cavo e Bluetooth indipendenti, con fallback individuale alla
+  vecchia `settings.resume_on_reconnect`. Nessuna scrittura di migrazione all'avvio;
+  il reset Riproduzione rimuove anche la chiave storica. Restano pausa da scollegamento,
+  scadenza di un'ora, consumo singolo e annullamento tramite intento volontario.
+- Il filtro opzionale 1/2/3/5/10/20 s usa elapsedRealtime per includere lo standby;
+  i timestamp KeyEvent in uptime vengono stimati per età. Enumerazione iniziale e
+  callback duplicati non aprono finestre. Revisione della connessione per gesti e richieste
+  asincrone; disattivato, il filtro lascia passare anche quelli già in attesa.
+- Filtrati i tasti di trasporto e i controller Bluetooth Android noti; player, controller
+  dell'app e widget restano utilizzabili. I KeyEvent non identificano sempre la sorgente:
+  nella finestra vengono filtrati anche i tasti cablati. Package di firmware diversi
+  richiedono prove specifiche; nessuna pretesa universale AVRCP.
+- Gate Android 1051 core +36 design system e dieci casi probe POCO passati (nove feature,
+  uno comandi esterni). Sono prove sintetiche distinte dalla verifica fisica Bluetooth,
+  interrotta su richiesta dell’utente; cavo USB non disponibile. iOS non ricompilato. Evidenze e stato hardware:
+  [verifica cuffie](verification/headphone-controls-2026-10-22.md).

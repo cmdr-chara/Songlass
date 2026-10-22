@@ -19,7 +19,7 @@ Una funzione per incremento, senza nuove dipendenze né pubblicazione. I commit 
 | 3 | Bilanciamento, stereo expand, tempo e riverbero | Implementati su Android; gate e probe PCM/Media3 POCO passati, QA visiva parziale. [Verifica](verification/audio-effects-2026-10-22.md) |
 | 4 | EQ: bassi/alti e bande configurabili | Implementati su Android: 5/10/15/31 bande, curve conservate per formato/uscita. Gate e probe PCM/Media3 POCO passati; pulsanti Liquid confermati leggibili dall’utente, QA visiva restante aperta. [Verifica](verification/equalizer-tuning-2026-10-22.md) |
 | 5 | Focus: abbassamento e ripresa dopo chiamata | Implementato su Android: volume 10/20/50% o pausa, riprese focus/chiamata indipendenti. Gate e otto probe POCO passati; prova di chiamata reale sospesa su richiesta dell’utente. [Verifica](verification/audio-focus-2026-10-22.md) |
-| 6 | Cuffie: ripresa cavo/BT e filtro comandi | Da implementare |
+| 6 | Cuffie: ripresa cavo/BT e filtro comandi | Implementati su Android; gate, nove probe e regressioni comandi esterni POCO passati. Preparazione Bluetooth confermata; prova fisica interrotta su richiesta dell’utente, cavo USB non disponibile. [Verifica](verification/headphone-controls-2026-10-22.md) |
 | 7 | Cambio categoria dal player e stelle | Da implementare |
 | 8 | Brani lunghi: override cartella/playlist | Da implementare |
 | 9 | Ricerca e download copertine | Da implementare |
