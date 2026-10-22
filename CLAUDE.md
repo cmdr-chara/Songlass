@@ -12,7 +12,7 @@ Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Re
 ## Stato (22 ottobre 2026)
 
 - Roadmap (8 blocchi) e 14 incrementi correttivi completati; primo incremento «fase visibile V1» (player con Audio, coda divisa per
-  provenienza, salva coda in playlist). Gate Android noto: 1019 test (983 core + 36 designsystem), lint 0 errori / 18 avvisi e APK debug
+  provenienza, salva coda in playlist). Gate Android noto: 1039 test (1003 core + 36 designsystem), lint 0 errori / 18 avvisi e APK debug
   compilato. Ultimo iOS Arm64 compilato prima dell’incremento effetti audio; non rieseguito per funzione su richiesta dell’utente.
   Il gate è offline e incrementale, non una build pulita.
 - Fatto il 22/10: **icona unica** (cuore con dieci barre radiali, viola; alternativa «Notte» nelle impostazioni), benvenuto per

@@ -17,7 +17,7 @@ Una funzione per incremento, senza nuove dipendenze né pubblicazione. I commit 
 | 1 | Dissolvenze separate di pausa/ripresa, stop e seek | Implementate su Android; gate automatico e probe POCO passati. Tre stili controllati in scuro; ascolto, matrice accessibilità e motore iOS restano aperti. [Verifica](verification/transport-fades-2026-10-22.md) |
 | 2 | ReplayGain: preamplificazione e limitatore | Implementati su Android con attivazione esplicita; gate e probe PCM/Media3 POCO passati. [Verifica](verification/replaygain-processing-2026-10-22.md) |
 | 3 | Bilanciamento, stereo expand, tempo e riverbero | Implementati su Android; gate e probe PCM/Media3 POCO passati, QA visiva parziale. [Verifica](verification/audio-effects-2026-10-22.md) |
-| 4 | EQ: bassi/alti e bande configurabili | Da implementare |
+| 4 | EQ: bassi/alti e bande configurabili | Implementati su Android: 5/10/15/31 bande, curve conservate per formato/uscita. Gate e probe PCM/Media3 POCO passati; pulsanti Liquid confermati leggibili dall’utente, QA visiva restante aperta. [Verifica](verification/equalizer-tuning-2026-10-22.md) |
 | 5 | Focus: abbassamento e ripresa dopo chiamata | Da implementare |
 | 6 | Cuffie: ripresa cavo/BT e filtro comandi | Da implementare |
 | 7 | Cambio categoria dal player e stelle | Da implementare |
