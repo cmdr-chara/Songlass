@@ -424,6 +424,7 @@ Schermate iniziali: Libreria (brani/album/artisti), In riproduzione, Coda, Impos
   svanisce mentre lo splash si dissolve (`MainActivity`). Poi la pagina entra da leggermente più grande e le barre
   salgono dal basso con un attimo di ritardo (`LiquidGlassScaffold`, anche su iOS). Riduci movimento: solo dissolvenze.
   `adb shell am start` mostra lo splash senza icona: per provarlo usare `--splashscreen-show-icon`.
+- **Icona (2026-10-22, sostituisce le tre icone per stile):** un'unica icona per tutti gli stili, cuore con dieci barre radiali bianche su viola `#6C3BEE`; alternativa «Notte» (barre oro, cuore rosso su nero) scelta in Impostazioni → Aspetto → Icona dell'app (`AppIconChoice`, chiave `settings.app_icon`, alias `.LauncherViolet`/`.LauncherNight` commutati quando l'app esce dal primo piano). `SonglassMark` anima il segno nei tre benvenuti. Dettagli in `docs/design/identity.md`.
 - **Icona** (2026-10-18): bolla di vetro con cinque barre sonore su gradiente viola. Idea generata dall'utente con
   GPT image (`design/icon/songlass-icon-source.webp`), **ridisegnata in vettoriale** da `design/icon/build_icon.py`:
   un'unica descrizione genera l'SVG master, i livelli Android (sfondo + bolla, adattiva vera con parallasse),
