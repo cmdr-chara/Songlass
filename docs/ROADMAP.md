@@ -31,7 +31,9 @@ Esclusi: resampler, dither, USB esclusivo, bit-perfect, DSD, skin e visualizzazi
 iOS continua a usare il player demo muto: la compilazione condivisa e i tre look non provano
 una riproduzione iOS. Le parti native Android e le prove hardware sono dichiarate separatamente.
 
-## Navbar Material — 22 ottobre 2026
+## Navbar Material — 22–23 ottobre 2026
+
+- [x] Su richiesta utente, bolla tonale che avvolge icona e label, trascinabile e con volume/sollevamento. Prototipo piatto rivisto dopo il feedback negativo; gate Android e confronto emulatore chiaro/scuro passati. [Verifica e limiti](verification/material-bubble-2026-10-23.md).
 
 - [x] Rework con anatomia M3 Expressive: indicatore dell’icona, label separata, ruoli secondari dinamici, feedback locale e superficie flottante più compatta. Gate Android, tre tab, chiaro/scuro e testo al 150% controllati nell’emulatore. [Verifica e limiti](verification/material-navigation-rework-2026-10-22.md).
 - [ ] Conferma visiva dell’utente, verifica dei colori e delle prestazioni release sul telefono, accessibilità completa.

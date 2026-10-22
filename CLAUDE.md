@@ -9,7 +9,7 @@ Questo file è la sintesi operativa. Il «perché» di ogni scelta, con date, mi
 **[docs/PROJECT-HISTORY.md](docs/PROJECT-HISTORY.md)** (ex CLAUDE.md completo): cercarvi prima di cambiare una decisione.
 Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Reference private: `references/README.md`.
 
-## Stato (22 ottobre 2026)
+## Stato (23 ottobre 2026)
 
 - Roadmap (8 blocchi) e 14 incrementi correttivi completati; primo incremento «fase visibile V1» (player con Audio, coda divisa per
   provenienza, salva coda in playlist). Gate Android noto: 1087 test (1051 core + 36 designsystem), lint 0 errori / 18 avvisi e APK debug
@@ -20,9 +20,9 @@ Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Re
   Nessun codice SukiSU copiato né dipendenza aggiunta. iOS conserva Haze/lente precedenti con proporzioni aggiornate.
   Fonte, confronto, gate Android/iOS e limiti: `docs/verification/liquid-navigation-scene-2026-10-22.md`.
   Approvazione visiva utente, stabilità/performance release sul telefono e runtime iOS ancora aperti.
-- Navbar Material ricostruita con indicatore tonale 56×32 dp dietro l’icona, label separata, barra adattiva 304×64 dp,
-  ruoli secondari dei colori Android e feedback locale. Liquid/Miuix invariati. Gate Android e confronto emulatore passati;
-  telefono/QA accessibilità aperti: `docs/verification/material-navigation-rework-2026-10-22.md`.
+- Navbar Material: bolla tonale a capsula intorno a icona e label, trascinabile, con volume e sollevamento al tocco;
+  barra adattiva 304×64 dp e colori secondari Android. Sostituisce l’indicatore della sola icona dopo il feedback utente.
+  Gate Android e confronto emulatore passati; conferma visiva e QA telefono aperte: `docs/verification/material-bubble-2026-10-23.md`.
 - Home: anniversari/ricordi con un solo risultato in riga compatta nei tre stili; criteri di data e limite 12 invariati.
   Verifica sei aspetti: `docs/verification/single-anniversary-layout-2026-10-22.md`.
 - Rifinitura locale navbar Liquid: bordo condiviso con il ponte, rimossa la schiaritura aggiuntiva del collo,
