@@ -31,6 +31,12 @@ Esclusi: resampler, dither, USB esclusivo, bit-perfect, DSD, skin e visualizzazi
 iOS continua a usare il player demo muto: la compilazione condivisa e i tre look non provano
 una riproduzione iOS. Le parti native Android e le prove hardware sono dichiarate separatamente.
 
+## Rifinitura visiva Liquid — 22 ottobre 2026
+
+- [x] Bordo e riflessi di navbar, lente e ponte calibrati con codice originale; confronto prima/dopo
+  sull’emulatore in chiaro/scuro, senza nuove dipendenze o geometria diversa.
+- [ ] Validazione release su telefono e accessibilità completa. [Ambito e prove](verification/liquid-navigation-lighting-2026-10-22.md).
+
 ## Fase visibile — funzioni raggiungibili e frontend coerente
 
 La [matrice aggiornata Poweramp → Songlass](research/poweramp-gap-analysis-2026-10-21.md)

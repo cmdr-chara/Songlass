@@ -15,6 +15,9 @@ Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Re
   provenienza, salva coda in playlist). Gate Android noto: 1087 test (1051 core + 36 designsystem), lint 0 errori / 18 avvisi e APK debug
   compilato. Ultimo iOS Arm64 compilato prima dell’incremento effetti audio; non rieseguito per funzione su richiesta dell’utente.
   Il gate è offline e incrementale, non una build pulita.
+- Rifinitura locale navbar Liquid: bordo condiviso con il ponte, rimossa la schiaritura aggiuntiva del collo,
+  riflessi della lente attenuati; confronti emulatore chiaro/scuro. Nessun porting del codice Apple dallo ZIP.
+  Dettagli e limiti: `docs/verification/liquid-navigation-lighting-2026-10-22.md`.
 - Fatto il 22/10: **icona unica** (cuore con dieci barre radiali, viola; alternativa «Notte» nelle impostazioni), benvenuto per
   piattaforma, **Impostazioni riorganizzate** (`docs/design/settings-structure-2026-10-22.md`), opzioni focus audio / pausa allo
   scollegamento / tasti cuffie / LRCLIB.
