@@ -10,7 +10,7 @@ Poweramp è un riferimento funzionale: Songlass mantiene i propri tre linguaggi 
 
 ## Sequenza Poweramp richiesta — 22 ottobre 2026
 
-Una funzione per incremento, senza nuove dipendenze né pubblicazione. I commit sono solo locali.
+Una funzione per incremento, senza nuove dipendenze. Il 22 ottobre 2026 l’utente ha autorizzato la pubblicazione dei commit su `main` della repository privata; le verifiche native ancora aperte restano tali.
 
 | Ordine | Funzione | Stato |
 |---|---|---|
