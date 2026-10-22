@@ -33,6 +33,8 @@ una riproduzione iOS. Le parti native Android e le prove hardware sono dichiarat
 
 ## Rifinitura visiva Liquid — 22 ottobre 2026
 
+- [x] Selezione Liquid più piatta e neutra, etichette più leggere e salto attenuato dalla reference SukiSU; Cerca separata conservata. [Verifica e differenze](verification/liquid-sukisu-selection-2026-10-22.md).
+
 - [x] Feedback utente applicato: navbar Liquid più compatta (272×56 dp, adattiva), lente meno ingombrante,
   selezione integrata nella cattura comune e risposta cromatica sul bordo. Confronto circoscritto e limiti:
   [report](verification/liquid-compact-2026-10-22.md).

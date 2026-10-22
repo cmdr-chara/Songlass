@@ -408,7 +408,7 @@ private fun TabPill(tabs: List<TabItem>, selectedTab: Int, onTabSelected: (Int) 
             travelLift.snapTo(0f)
         } else if (abs(target - bubbleX.value) > 1f) {
             launch {
-                travelLift.animateTo(0.65f, tween(80))
+                travelLift.animateTo(0.3f, tween(80))
                 travelLift.animateTo(0f, spring(dampingRatio = 0.72f, stiffness = 500f))
             }
             bubbleX.animateTo(target, spring(dampingRatio = 0.76f, stiffness = 480f))
@@ -550,7 +550,7 @@ private fun TabPill(tabs: List<TabItem>, selectedTab: Int, onTabSelected: (Int) 
                             .fillMaxHeight()
                             .graphicsLayer {
                                 val magnification = if (slot == shownSlot && !reduceMotion) {
-                                    1f + 0.08f * maxOf(lift.value, travelLift.value).coerceIn(0f, 1f)
+                                    1f + 0.035f * maxOf(lift.value, travelLift.value).coerceIn(0f, 1f)
                                 } else 1f
                                 scaleX = magnification
                                 scaleY = magnification
@@ -658,11 +658,12 @@ private fun LiquidBridge(link: LiquidLink) {
  */
 @Composable
 private fun TabLabel(tab: TabItem, highlighted: () -> Boolean) {
-    val tint = tabTint(highlighted())
+    val selected = highlighted()
+    val tint = tabTint(selected)
     AppIcon(tab.icon, contentDescription = null, size = 26.dp, tint = tint)
     AppText(
         text = tab.label,
-        style = AppTheme.typography.caption2.copy(fontSize = 12.sp, lineHeight = 14.sp, fontWeight = FontWeight.SemiBold),
+        style = AppTheme.typography.caption2.copy(fontSize = 12.sp, lineHeight = 14.sp, fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal),
         color = tint,
         maxLines = 1,
     )

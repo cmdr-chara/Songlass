@@ -19,6 +19,8 @@ Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Re
   dall’utente (272×56 dp al testo normale, adattive), Cerca separata e ponte conservati. Nessuna nuova dipendenza.
   iOS conserva Haze precedente con le nuove proporzioni. Gate Android/iOS compilati, confronto emulatore e limiti:
   `docs/verification/liquid-compact-2026-10-22.md`. Stabilità telefono ancora aperta.
+- Selezione Liquid Android resa più piatta e neutra dalla reference visiva SukiSU, senza copiarne codice; Cerca separata conservata.
+  Differenze e verifica: `docs/verification/liquid-sukisu-selection-2026-10-22.md`.
 - Home: anniversari/ricordi con un solo risultato in riga compatta nei tre stili; criteri di data e limite 12 invariati.
   Verifica sei aspetti: `docs/verification/single-anniversary-layout-2026-10-22.md`.
 - Rifinitura locale navbar Liquid: bordo condiviso con il ponte, rimossa la schiaritura aggiuntiva del collo,

@@ -231,11 +231,15 @@ internal val NavigationGlassProgram = """
         float shadow = 0.0;
         if (geometry.x > -aa) {
             float depth = max(capsule(p-float2(0.0,px),body).x / px, 0.0);
-            shadow = exp(-depth/1.5) * 0.14 * opacity;
+            shadow = exp(-depth/1.5) * 0.025 * opacity;
         }
         half4 under = half4(behind.rgb * half(1.0-shadow), behind.a + half(shadow)*(half(1.0)-behind.a));
         if (coverage <= 0.0) return under;
-        float3 rgb = material(p,geometry,1.0);
+        // A shallow neutral lens keeps the indicator inside the capsule visually.
+        // Retain the shared refracted input without the raised-button white rim.
+        float3 rgb = material(p,geometry,0.0);
+        float3 selectionTint = mix(float3(0.0),float3(1.0),dark);
+        rgb = mix(rgb,selectionTint,mix(0.09,0.12,dark));
         return half4(half3(rgb*coverage),half(coverage)) + under * half(1.0-coverage);
     }
     half4 main(float2 p) {
