@@ -51,6 +51,8 @@ Build della rifinitura: `f4eadd6c3b52385c3fc8c5419b56fb22fea898e04151a7c55dbadf8
 
 Prova nativa: dialogo stile/Back, Tema chiaro/scuro con persistenza, font150 e scorrimento dal margine fino a Ripristina predefiniti (`personality-final-qa.log`). Verifica statica indipendente: nessun problema concreto, Coda mantiene le opzioni di default e le callback. `personality-final-artifact.json` conferma hash locale/installato coincidenti, preferenze originali byte per byte e font1.0. Screenshot `appearance-personality-final.png`, `appearance-personality-final-light.png`, `appearance-personality-final-font150.png` e `appearance-personality-final-font150-lower.png`. Approvazione finale dell’utente ancora aperta.
 
+La segnalazione successiva di un alone sulle righe ha portato a un fix del renderer Material condiviso. L’APK integrato più recente e il confronto prima/dopo sono nel [report del feedback](material-feedback-bounds-2026-10-23.md).
+
 ## Limiti
 
 Nessuna prova sul telefono o runtime iOS, TalkBack/RTL completi, tablet, QWERTY software a piena altezza o prestazioni release. Nessun giudizio su qualità sonora, precisione dei fade o uscite fisiche. Il backend grafico di questo AVD ha avuto crash in prove precedenti: la stabilità del telefono non è dedotta dall’emulatore. Il confronto visivo non equivale ad approvazione finale dell’utente.
