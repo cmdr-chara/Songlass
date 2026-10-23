@@ -30,13 +30,13 @@ Non è una dichiarazione che ogni valore coincida con il default Google: è una 
 
 ## Forme
 
-`MaterialShapes` fornisce Small 8, Medium 12, Large 16, LargeIncreased 20, ExtraLarge 28, ExtraLargeIncreased 32 dp. Le capsule restano specifiche del ruolo. Home distingue il contenitore dell’azione principale dalla raccomandazione; Impostazioni usa gruppi esterni e angoli interni più contenuti. Il vecchio moltiplicatore globale 1,6 è sostituito da una mappatura discreta delle richieste legacy dei componenti condivisi.
+`MaterialShapes` fornisce Small 8, Medium 12, Large 16, LargeIncreased 20, ExtraLarge 28, ExtraLargeIncreased 32 dp. Le capsule restano specifiche del ruolo. Home distingue l’azione compatta dalla raccomandazione editoriale; Impostazioni usa una superficie continua per gruppo, con icone semplici e righe ad altezza naturale. Il vecchio moltiplicatore globale 1,6 è sostituito da una mappatura discreta delle richieste legacy dei componenti condivisi.
 
 ## Movimento e stati
 
 `MaterialMotion` separa geometria, pressione ed effetti cromatici/opacità. I valori sono scelte Songlass: non sono presentati come trascrizione numerica dei token Google. Ruoli applicati a navbar, radio, switch, segmenti, trasporto, carte, gruppi di pulsanti, pulsanti icona, maniglia volume e punti del benvenuto. Fisica dello snap del carosello, risposta dell’onda del seek e apertura/chiusura del player conservano contratti dedicati.
 
-La bolla mantiene anteprima, trascinamento, assestamento e annullamento con `SpringFollower`; usa un riempimento secondario uniforme e una lieve elevazione, rimuovendo il gradiente e il bordo lucido del prototipo precedente. Una sola superficie ottica continua a catturare lo sfondo.
+La bolla mantiene anteprima, trascinamento, assestamento e annullamento con `SpringFollower`; usa il ruolo primario con contenuto onPrimary e una lieve elevazione. Icona e nome sono affiancati nella barra da 56 dp; oltre il 120% di scala font tornano impilati, con altezza adattiva. Una sola superficie ottica continua a catturare lo sfondo.
 
 Il feedback Material rappresenta press/release/cancel, focus e hover; le coppie vengono seguite per identità, evitando che un rilascio vecchio dissolva una nuova pressione. Riduci movimento rende immediati i cambi geometrici dei controlli e ferma l’espansione del ripple. Il fallback solido conserva contrasto e selezione.
 
@@ -48,3 +48,9 @@ Il feedback Material rappresenta press/release/cancel, focus e hover; le coppie 
 - [Interazioni](https://developer.android.com/develop/ui/compose/touch-input/user-interactions/handling-interactions) e [accessibilità](https://developer.android.com/develop/ui/compose/accessibility/api-defaults).
 
 La ricerca estesa con fonti, snapshot e limiti resta in `/home/chara/Work/material-official-study-2026-10-23/ANALISI.md`. [Verifiche del candidato](../verification/material-system-2026-10-23.md).
+
+## Revisione della composizione dopo il confronto
+
+L’utente ha giudicato troppo simili le schermate del primo intervento: la sistemazione dei token resta utile come base, ma non vale come approvazione visiva. La revisione successiva modifica la composizione: Shuffle All in riga con mosaico 56 dp e azione da 48 dp; raccomandazione con cover 80 dp e titolo 18/24 sp; scorciatoie con testo 14/20 sp e raggi 12 dp; Impostazioni con gruppi continui e righe minimo 64 dp. Nessun cambiamento a dati, ordine, callback o destinazioni.
+
+La navbar mantiene tutte e tre le destinazioni e la bolla trascinabile; cambia disposizione e contrasto della selezione. Non è una riproduzione letterale del componente Google. [Verifica della composizione](../verification/material-visible-2026-10-23.md).
