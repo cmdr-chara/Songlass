@@ -307,7 +307,7 @@ internal class MaterialLook(private val base: SeaPalette) : GlassLook {
 
     @Composable
     override fun SettingsAppearanceModeOptions(title: String, labels: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, closeLabel: String, modifier: Modifier, legacy: @Composable () -> Unit) =
-        MaterialSettingsChoiceOptions(title, labels, selectedIndex, onSelect, closeLabel, modifier, inlineTitle = true)
+        MaterialSettingsChoiceOptions(title, labels, selectedIndex, onSelect, closeLabel, modifier, inlineTitle = true, leadingIcon = AppIcons.Contrast)
 
     @Composable
     override fun SettingsVisualChoices(kind: dev.cmdrchara.songlass.designsystem.SettingsVisualChoiceKind, title: String, choices: List<dev.cmdrchara.songlass.designsystem.SettingsVisualChoice>, closeLabel: String, description: String?, modifier: Modifier) =

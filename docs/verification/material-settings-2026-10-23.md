@@ -29,7 +29,7 @@ Incidente di automazione: un gesto dentro l’editor EQ ha intercettato uno slid
 
 La cartella privata `/home/chara/Work/songlass-settings-rework-2026-10-23/` conserva baseline, screenshot, XML e log. I log conservano i tentativi dei selettori dell’automazione poi corretti con le etichette effettive; nessun errore del selettore viene contato come PASS dell’app. Le preferenze originali non sono incluse nel repository.
 
-## Artefatto finale
+## Artefatto della prima revisione senza anteprime
 
 APK `/home/chara/Songlass/androidApp/build/outputs/apk/debug/androidApp-debug.apk`, SHA256 del candidato senza anteprime:
 
@@ -42,6 +42,14 @@ Build precedenti: `c985bd04cc8c08262debd627ff50e86649d936f4fa188af141f53481cfd0d
 Preferenze originali ed EQ ripristinati byte per byte, font di sistema iniziale `1.0`. Nessuna prova di riproduzione, modifica ai file musicali o applicazione di profili AutoEQ. Commit locale noreply, nessun push.
 
 Screenshot finali: `appearance-no-previews-dark.png`, `appearance-no-previews-light.png`, `appearance-no-previews-font150.png`, `appearance-style-text-dialog.png` e `appearance-artwork-text-dialog.png`. `comparison.png` e `settings-after.png` documentano il tentativo precedente. Lo screenshot finale dopo il ripristino è `appearance-no-previews-final.png`.
+
+## Rifinitura della personalità e densità
+
+Dopo il feedback «sembra migliore» ma «più personalità», Aspetto mantiene le quattro preferenze e i dialoghi testuali. Lo stile corrente è l’unica superficie primaria tonale, con simbolo Palette su badge Cookie e valore22/28. Tema, Copertina e Icona hanno icone originali; minimo64 dp per le righe standard, senza nuovi spaziatori/sezioni. Simboli Palette/Contrast/AppTile in designsystem, nessun asset o dipendenza aggiunto. I valori riprendono la palette del telefono.
+
+Build della rifinitura: `f4eadd6c3b52385c3fc8c5419b56fb22fea898e04151a7c55dbadf80e8102fdb`, installata e avviata. Gate Android offline incrementale passato:1056 core +36 designsystem, zero errori/fallimenti/skipped; lint0 errori/18 avvisi (`gate-personality-final.log`, `gate-personality-result.json`). Il controllo iOS non è stato ripetuto per questa rifinitura; il precedente compile condiviso resta distinto dal runtime.
+
+Prova nativa: dialogo stile/Back, Tema chiaro/scuro con persistenza, font150 e scorrimento dal margine fino a Ripristina predefiniti (`personality-final-qa.log`). Verifica statica indipendente: nessun problema concreto, Coda mantiene le opzioni di default e le callback. `personality-final-artifact.json` conferma hash locale/installato coincidenti, preferenze originali byte per byte e font1.0. Screenshot `appearance-personality-final.png`, `appearance-personality-final-light.png`, `appearance-personality-final-font150.png` e `appearance-personality-final-font150-lower.png`. Approvazione finale dell’utente ancora aperta.
 
 ## Limiti
 

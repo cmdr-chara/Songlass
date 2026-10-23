@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -51,27 +52,52 @@ internal fun MaterialSettingsChoiceOptions(
     modifier: Modifier,
     inlineTitle: Boolean = false,
     description: String? = null,
+    leadingIcon: ImageVector? = null,
+    emphasized: Boolean = false,
 ) {
     var expanded by remember(title) { mutableStateOf(false) }
     val palette = currentPalette()
     val value = labels.getOrNull(selectedIndex).orEmpty()
-    Row(modifier.fillMaxWidth().clip(RoundedCornerShape(MaterialShapes.Large))
-        .then(if (inlineTitle) Modifier else Modifier.background(palette.container))
+    val rowShape = RoundedCornerShape(if (emphasized) MaterialShapes.ExtraLarge else MaterialShapes.Large)
+    Row(modifier.fillMaxWidth().clip(rowShape)
+        .then(when {
+            emphasized -> Modifier.background(palette.primaryContainer)
+            inlineTitle -> Modifier
+            else -> Modifier.background(palette.container)
+        })
         .semantics(mergeDescendants = true) { contentDescription = title; stateDescription = value }
         .clickable(remember { MutableInteractionSource() }, MaterialRipple,
             enabled = labels.isNotEmpty(), role = Role.Button, onClick = { expanded = true })
-        .heightIn(min = if (inlineTitle) 76.dp else 64.dp)
-        .padding(horizontal = 16.dp, vertical = if (inlineTitle) 14.dp else 16.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        Column(Modifier.weight(1f).clearAndSetSemantics { }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (inlineTitle) AppText(title,
-                AppTheme.typography.body.copy(fontSize = 17.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium),
-                color = palette.label)
-            AppText(value, if (inlineTitle) AppTheme.typography.subheadline
-                else AppTheme.typography.body.copy(fontWeight = FontWeight.Medium),
-                color = if (inlineTitle) palette.secondaryLabel else palette.label)
+        .heightIn(min = if (emphasized) 80.dp else 64.dp)
+        .padding(horizontal = if (inlineTitle) 14.dp else 16.dp,
+            vertical = if (inlineTitle) 10.dp else 16.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (inlineTitle) 14.dp else 16.dp)) {
+        leadingIcon?.let { icon ->
+            Box(Modifier.size(if (emphasized) 48.dp else 40.dp)
+                .clip(if (emphasized) ExpressiveShapes.Cookie else RoundedCornerShape(MaterialShapes.Medium))
+                .background(if (emphasized) palette.primary else palette.primaryContainer),
+                contentAlignment = Alignment.Center) {
+                AppIcon(icon, null, size = 24.dp,
+                    tint = if (emphasized) palette.onPrimary else palette.onPrimaryContainer)
+            }
         }
-        AppIcon(AppIcons.ChevronDown, null, size = 20.dp, tint = palette.secondaryLabel)
+        Column(Modifier.weight(1f).clearAndSetSemantics { }, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            if (inlineTitle) AppText(title,
+                AppTheme.typography.body.copy(fontSize = if (emphasized) 12.sp else 16.sp,
+                    lineHeight = if (emphasized) 16.sp else 22.sp, fontWeight = FontWeight.Medium),
+                color = if (emphasized) palette.onPrimaryContainer else palette.label)
+            AppText(value, when {
+                emphasized -> AppTheme.typography.title2.copy(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold)
+                inlineTitle -> AppTheme.typography.subheadline
+                else -> AppTheme.typography.body.copy(fontWeight = FontWeight.Medium)
+            }, color = when {
+                emphasized -> palette.onPrimaryContainer
+                inlineTitle -> palette.primary
+                else -> palette.label
+            })
+        }
+        AppIcon(AppIcons.ChevronDown, null, size = 20.dp,
+            tint = if (emphasized) palette.onPrimaryContainer else palette.secondaryLabel)
     }
     if (!expanded) return
     Dialog(onDismissRequest = { expanded = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -93,6 +119,9 @@ internal fun MaterialSettingsChoiceOptions(
                     .semantics { paneTitle = title }) {
                     Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        leadingIcon?.let { icon ->
+                            AppIcon(icon, null, size = 24.dp, tint = palette.primary)
+                        }
                         AppText(title, AppTheme.typography.title2.copy(fontSize = 24.sp, lineHeight = 32.sp),
                             color = palette.label, modifier = Modifier.weight(1f).semantics { heading() })
                         IconButton(AppIcons.Close, closeLabel, { expanded = false }, Modifier.size(48.dp))

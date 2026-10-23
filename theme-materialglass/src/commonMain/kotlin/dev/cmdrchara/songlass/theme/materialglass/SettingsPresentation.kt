@@ -132,9 +132,15 @@ internal fun MaterialSettingsVisualChoices(
             selectedIndex = choices.indexOfFirst { it.selected },
             onSelect = { index -> choices[index].onClick() },
             closeLabel = closeLabel,
-            modifier = modifier,
+            modifier = modifier.then(if (kind == SettingsVisualChoiceKind.InterfaceStyle) Modifier.padding(bottom = 4.dp) else Modifier),
             inlineTitle = true,
             description = description,
+            leadingIcon = when (kind) {
+                SettingsVisualChoiceKind.InterfaceStyle -> AppIcons.Palette
+                SettingsVisualChoiceKind.Artwork -> AppIcons.Album
+                SettingsVisualChoiceKind.AppIcon -> AppIcons.AppTile
+            },
+            emphasized = kind == SettingsVisualChoiceKind.InterfaceStyle,
         )
     }
 }

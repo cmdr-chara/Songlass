@@ -67,6 +67,7 @@ Il feedback successivo dell’utente segnala identità Material ancora discontin
 ## Impostazioni Material — rework del 23 ottobre 2026
 
 - [x] Indice e tutte le pagine preferenze collegati al sistema Material: gerarchia, gruppi, controlli e azioni coerenti; Aspetto con quattro righe e alternative testuali al tocco, senza anteprime stilizzate; Coda con selettori compatti.
+- [x] Aspetto Material rifinito dopo il feedback: stile attivo tonale, icone originali e righe più compatte; nessuna anteprima o sezione aggiuntiva.
 - [x] Ricerca, ancore, bozza millisecondi, capability e preferenze conservati; fallback degli altri stili protetti. [Direzione](design/material-settings-2026-10-23.md) · [Prove e limiti](verification/material-settings-2026-10-23.md).
 - [ ] Approvazione visiva, telefono, accessibilità completa, tablet e runtime iOS.
 
