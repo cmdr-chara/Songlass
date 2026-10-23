@@ -50,6 +50,12 @@ una riproduzione iOS. Le parti native Android e le prove hardware sono dichiarat
 
 [Direzione e confini](design/liquid-miuix-composition-2026-10-23.md) · [Gate, prove e limiti](verification/liquid-miuix-composition-2026-10-23.md).
 
+## Spaziatura delle card impostazioni — 23 ottobre 2026
+
+- [x] Mappati i contenitori delle pagine principali e ausiliarie; margine minimo 8 dp applicato nel wrapper comune delle card indipendenti, incluso ReplayGain. Margini di effetti/Coda normalizzati; gruppi continui preservati.
+- [x] Gate Android e verifica visiva nei tre temi in scuro, Miuix al 150%; confronto ReplayGain prima/dopo 0→8 dp, valori originali ripristinati. [Mappa, prove e limiti](verification/settings-card-spacing-2026-10-23.md).
+- [ ] Approvazione visiva e controlli su telefono/accessibilità completa.
+
 ## Gruppi audio e Interruzioni — 23 ottobre 2026
 
 - [x] Gruppi continui nei tre temi per Interruzioni e Pausa/Stop/Seek; valore compatto con picker per10/20/50% o Pausa, testi EN/IT abbreviati. Nessuna modifica al motore audio.

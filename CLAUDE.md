@@ -24,6 +24,8 @@ Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Re
   Liquid editoriale e neutro; Miuix conserva componenti nativi, categorie compatte e comandi playlist separati dalle cover.
   Navbar Miuix senza ombra esterna in scuro; ottica e bordo conservati, contorno blu utente non riprodotto nell’AVD.
   Direzione/prove: `docs/design/liquid-miuix-composition-2026-10-23.md`, `docs/verification/liquid-miuix-composition-2026-10-23.md`.
+- Card indipendenti delle impostazioni: margine minimo 8 dp nel wrapper condiviso, normalizzati gli inset già presenti;
+  mappate anche le pagine ausiliarie. `docs/verification/settings-card-spacing-2026-10-23.md`.
 - Suono: Interruzioni e Pausa/Stop/Seek in gruppi continui nei tre temi; picker compatto del volume e testi brevi EN/IT.
   Motore e preferenze audio conservati. `docs/verification/interruptions-ui-2026-10-23.md`.
 - Aspetto Liquid/Miuix: quattro righe compatte senza anteprime, valori adattivi, picker con spunte Liquid / controlli Miuix nativi;
@@ -115,6 +117,8 @@ Albero di composizione stabile `LiquidGlassTheme > MiuixLayer > MaterialGlassLay
   con `setNext`; ReplayGain solo attenuazione per default, boost/preamplificazione/limitatore PCM solo con attivazione esplicita. Copertina/Auto/widget usano la cover frontale. La coda è di sessione.
 - **Impostazioni:** le pagine dichiarano la posizione dei controlli con `SettingsItems.mark` (la ricerca scorre per quelli); ogni preferenza
   ha un `SettingsTarget` con sinonimi IT/EN, una `SettingsArea` per «Ripristina predefiniti» e un test.
+  Nelle pagine principali le card indipendenti usano `SettingsFormGroup` (minimo 8 dp fra card); per righe continue usare `SettingsGroupFragment`.
+  Non spostare il margine nei renderer generici, condivisi anche con dialoghi e liste.
 - **Icona:** unica per tutti gli stili (`design/icon/build_style_icons.py`, non modificare i file derivati); alias `.LauncherViolet` /
   `.LauncherNight`, il cambio avviene quando l'app esce dal primo piano.
 - Testi/lyrics: AMLL e LRCLIB sono disattivabili; nessuna ricerca in rete durante la scansione; mai inviare audio o percorsi.
