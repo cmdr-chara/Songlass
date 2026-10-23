@@ -33,6 +33,7 @@ una riproduzione iOS. Le parti native Android e le prove hardware sono dichiarat
 
 ## Sistema Material — 23 ottobre 2026
 
+- [x] Estensione a Libreria e Cerca: categorie compatte, singolo fissato in riga, renderer delle liste Material autonomo, campo con focus esplicito e filtri con target 48 dp. Nessun cambiamento a ricerca/dati/audio. [Verifica](verification/material-library-search-2026-10-23.md).
 - [x] Dopo il feedback «non vedo cambiamenti», revisione della composizione: Home con Shuffle All compatto e titoli più leggibili, navbar con tab in linea e bolla primaria, Impostazioni a gruppi continui più densi. L’intervento precedente sui token non equivale ad approvazione visiva. [Prove e limiti](verification/material-visible-2026-10-23.md).
 - [x] Tipografia, forme per ruolo, motion condiviso e feedback focus/hover; integrazione in Home, Impostazioni e navbar conservando bolla e colori del telefono. [Direzione](design/material-system-2026-10-23.md).
 - [x] Gate Android e compilazione condivisa iOS; confronto emulatore chiaro/scuro, testo 150%, focus, gesti e fallback solido. Crash QEMU e recupero senza wipe documentati, preferenze ripristinate. [Verifica e limiti](verification/material-system-2026-10-23.md).

@@ -54,3 +54,11 @@ La ricerca estesa con fonti, snapshot e limiti resta in `/home/chara/Work/materi
 L’utente ha giudicato troppo simili le schermate del primo intervento: la sistemazione dei token resta utile come base, ma non vale come approvazione visiva. La revisione successiva modifica la composizione: Shuffle All in riga con mosaico 56 dp e azione da 48 dp; raccomandazione con cover 80 dp e titolo 18/24 sp; scorciatoie con testo 14/20 sp e raggi 12 dp; Impostazioni con gruppi continui e righe minimo 64 dp. Nessun cambiamento a dati, ordine, callback o destinazioni.
 
 La navbar mantiene tutte e tre le destinazioni e la bolla trascinabile; cambia disposizione e contrasto della selezione. Non è una riproduzione letterale del componente Google. [Verifica della composizione](../verification/material-visible-2026-10-23.md).
+
+## Libreria e ricerca
+
+La revisione successiva estende la composizione a Libreria e Cerca. Le categorie privilegiano icona, conteggio e titolo, con minimo 104 dp e altezza naturale; le pile di copertine decorative sono omesse per dare spazio al testo. Un solo fissato diventa una riga con cover 64 dp; più fissati e carosello multi-browse mantengono il comportamento precedente.
+
+Le liste Material usano un renderer autonomo anche nei gruppi: fondo neutro per i contenuti ordinari e contenitore tonale soltanto per la riga evidenziata. Questo riguarda anche i consumer esistenti in Home, dettagli raccolta e impostazioni, senza cambiare le loro azioni. Titolo e sottotitolo possono usare due righe.
+
+La ricerca usa una superficie da 20 dp con bordo primario al focus, campo editabile di almeno 48 dp e cancellazione separata. I filtri hanno target minimo 48 dp e superficie interna compatta, testo 14 sp, stato selezionato e check. [Prove e limiti](../verification/material-library-search-2026-10-23.md).

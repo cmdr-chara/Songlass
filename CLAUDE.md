@@ -22,6 +22,8 @@ Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Re
   Approvazione visiva utente, stabilità/performance release sul telefono e runtime iOS ancora aperti.
 - Material: dopo il confronto giudicato troppo simile dall’utente, composizione rifatta: Shuffle All compatto, scorciatoie più leggibili,
   Impostazioni a gruppi continui e navbar da 56 dp con tab in linea/bolla primaria (testo grande adattivo).
+  Libreria: categorie compatte e singolo fissato in riga; Cerca: campo con focus, filtri accessibili e risultati puliti.
+  Righe/gruppi Material autonomi anche nei consumer esistenti; prove: `docs/verification/material-library-search-2026-10-23.md`.
   Tipografia dedicata, token di forma e motion condivisi; focus/hover espliciti, Home/Impostazioni/navbar integrati.
   Bolla trascinabile e colori Android conservati; rimosso il rilievo lucido del prototipo a favore di una superficie tonale.
   Gate Android e shared iOS Arm64 passati; confronto chiaro/scuro, testo 150%, focus e gesti nell’emulatore.
