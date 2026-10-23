@@ -1,5 +1,7 @@
 # Material Glass — token estratti da Figma
 
+**Riferimento storico del concept.** Dal 23 ottobre il sistema corrente di tipografia, forme e movimento è descritto in [Material Glass: sistema del tema](material-system-2026-10-23.md). Le misure Figma sotto non sono specifiche ufficiali Google.
+
 Fonte: file Figma Community "Google Sea Glass (Community)", esportato il 2026-10-17,
 decodificato dal formato `fig-kiwi` (valori esatti, non campionati da immagine).
 Verificare e rispettare la licenza del file Community. Non usare marchi Google/Gemini né il font

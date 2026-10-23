@@ -1,6 +1,6 @@
 # Roadmap di Songlass
 
-Aggiornata il **22 ottobre 2026**, con le dissolvenze di trasporto Android e il primo incremento visibile dopo gli otto blocchi
+Aggiornata il **23 ottobre 2026**, con le dissolvenze di trasporto Android e il primo incremento visibile dopo gli otto blocchi
 e gli audit successivi allo [studio di Poweramp 1032](research/poweramp-2026-10-20.md).
 Questa è la roadmap operativa corrente. La [roadmap precedente](ROADMAP-2026-10-20-before-poweramp.md)
 conserva integralmente lo storico dei blocchi e i relativi report.
@@ -30,6 +30,12 @@ Una funzione per incremento, senza nuove dipendenze. Il 22 ottobre 2026 l’uten
 Esclusi: resampler, dither, USB esclusivo, bit-perfect, DSD, skin e visualizzazioni.
 iOS continua a usare il player demo muto: la compilazione condivisa e i tre look non provano
 una riproduzione iOS. Le parti native Android e le prove hardware sono dichiarate separatamente.
+
+## Sistema Material — 23 ottobre 2026
+
+- [x] Tipografia, forme per ruolo, motion condiviso e feedback focus/hover; integrazione in Home, Impostazioni e navbar conservando bolla e colori del telefono. [Direzione](design/material-system-2026-10-23.md).
+- [x] Gate Android e compilazione condivisa iOS; confronto emulatore chiaro/scuro, testo 150%, focus, gesti e fallback solido. Crash QEMU e recupero senza wipe documentati, preferenze ripristinate. [Verifica e limiti](verification/material-system-2026-10-23.md).
+- [ ] Approvazione visiva, stabilità/performance release sul telefono, hover reale e accessibilità completa.
 
 ## Navbar Material — 22–23 ottobre 2026
 

@@ -20,9 +20,11 @@ Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Re
   Nessun codice SukiSU copiato né dipendenza aggiunta. iOS conserva Haze/lente precedenti con proporzioni aggiornate.
   Fonte, confronto, gate Android/iOS e limiti: `docs/verification/liquid-navigation-scene-2026-10-22.md`.
   Approvazione visiva utente, stabilità/performance release sul telefono e runtime iOS ancora aperti.
-- Navbar Material: bolla tonale a capsula intorno a icona e label, trascinabile, con volume e sollevamento al tocco;
-  barra adattiva 304×64 dp e colori secondari Android. Sostituisce l’indicatore della sola icona dopo il feedback utente.
-  Gate Android e confronto emulatore passati; conferma visiva e QA telefono aperte: `docs/verification/material-bubble-2026-10-23.md`.
+- Material: tipografia dedicata, token di forma e motion condivisi; focus/hover espliciti, Home/Impostazioni/navbar integrati.
+  Bolla trascinabile e colori Android conservati; rimosso il rilievo lucido del prototipo a favore di una superficie tonale.
+  Gate Android e shared iOS Arm64 passati; confronto chiaro/scuro, testo 150%, focus e gesti nell’emulatore.
+  QEMU ha avuto un crash nel backend grafico durante la QA: riavviato senza wipe, preferenze/font ripristinati; stabilità telefono aperta.
+  Direzione: `docs/design/material-system-2026-10-23.md`; prove/limiti: `docs/verification/material-system-2026-10-23.md`.
 - Home: anniversari/ricordi con un solo risultato in riga compatta nei tre stili; criteri di data e limite 12 invariati.
   Verifica sei aspetti: `docs/verification/single-anniversary-layout-2026-10-22.md`.
 - Rifinitura locale navbar Liquid: bordo condiviso con il ponte, rimossa la schiaritura aggiuntiva del collo,

@@ -1,0 +1,50 @@
+# Material Glass: sistema del tema
+
+23 ottobre 2026. Questo documento definisce la direzione corrente del tema. La [ricetta Sea Glass](material-glass.md) conserva il concept Figma storico; il concept non viene usato come prova dei componenti standard Google.
+
+## Direzione
+
+Tipografia, superfici, forme e feedback hanno ruoli coerenti in Home, navigazione, Impostazioni e controlli Material. I colori Android nativi sono conservati. Il vetro rimane nella navigazione; i contenuti usano superfici tonali. La bolla trascinabile richiesta dall’utente è una personalizzazione Songlass e non viene rimossa per riprodurre letteralmente la navigation bar standard.
+
+Font, icone e implementazione restano quelli di Songlass. Nessuna libreria Material3 CMP aggiunta e nessun componente AndroidX copiato: i sorgenti ufficiali sono stati consultati fuori dal progetto, alla revisione `517b0d61080bc234d91e20cf65a275ba4b9ef848`.
+
+## Tipografia
+
+Google Sans Flex esistente, con pesi e tracking espliciti. I nomi del contratto condiviso sono mappati a una gerarchia Material indipendente dalle misure Liquid:
+
+| Ruolo condiviso | Dimensione/interlinea sp | Peso |
+|---|---|---|
+| largeTitle | 32/40 | Semibold |
+| title1 | 28/36 | Regular |
+| title2 | 24/32 | Regular |
+| title3 | 22/28 | Medium |
+| headline | 16/24 | Semibold |
+| body | 16/24 | Regular |
+| callout | 16/24 | Medium |
+| subheadline | 14/20 | Regular |
+| footnote | 12/16 | Regular |
+| caption1 | 12/16 | Medium |
+| caption2 | 11/16 | Medium |
+
+Non è una dichiarazione che ogni valore coincida con il default Google: è una mappatura intenzionale al contratto dell’app. Righe e pannelli devono crescere e andare a capo quando il testo aumenta.
+
+## Forme
+
+`MaterialShapes` fornisce Small 8, Medium 12, Large 16, LargeIncreased 20, ExtraLarge 28, ExtraLargeIncreased 32 dp. Le capsule restano specifiche del ruolo. Home distingue il contenitore dell’azione principale dalla raccomandazione; Impostazioni usa gruppi esterni e angoli interni più contenuti. Il vecchio moltiplicatore globale 1,6 è sostituito da una mappatura discreta delle richieste legacy dei componenti condivisi.
+
+## Movimento e stati
+
+`MaterialMotion` separa geometria, pressione ed effetti cromatici/opacità. I valori sono scelte Songlass: non sono presentati come trascrizione numerica dei token Google. Ruoli applicati a navbar, radio, switch, segmenti, trasporto, carte, gruppi di pulsanti, pulsanti icona, maniglia volume e punti del benvenuto. Fisica dello snap del carosello, risposta dell’onda del seek e apertura/chiusura del player conservano contratti dedicati.
+
+La bolla mantiene anteprima, trascinamento, assestamento e annullamento con `SpringFollower`; usa un riempimento secondario uniforme e una lieve elevazione, rimuovendo il gradiente e il bordo lucido del prototipo precedente. Una sola superficie ottica continua a catturare lo sfondo.
+
+Il feedback Material rappresenta press/release/cancel, focus e hover; le coppie vengono seguite per identità, evitando che un rilascio vecchio dissolva una nuova pressione. Riduci movimento rende immediati i cambi geometrici dei controlli e ferma l’espansione del ripple. Il fallback solido conserva contrasto e selezione.
+
+## Fonti primarie
+
+- [Material 3 in Compose](https://developer.android.com/develop/ui/compose/designsystems/material3): ruoli di colore, tipo e forma.
+- [Motion](https://m3.material.io/styles/motion) e [MotionScheme AndroidX](https://github.com/androidx/androidx/blob/517b0d61080bc234d91e20cf65a275ba4b9ef848/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/MotionScheme.kt): separazione fra movimento geometrico ed effetti.
+- [Button groups](https://github.com/material-components/material-components-android/blob/master/docs/components/ButtonGroup.md): forma e larghezza come risposta all’interazione.
+- [Interazioni](https://developer.android.com/develop/ui/compose/touch-input/user-interactions/handling-interactions) e [accessibilità](https://developer.android.com/develop/ui/compose/accessibility/api-defaults).
+
+La ricerca estesa con fonti, snapshot e limiti resta in `/home/chara/Work/material-official-study-2026-10-23/ANALISI.md`. [Verifiche del candidato](../verification/material-system-2026-10-23.md).
