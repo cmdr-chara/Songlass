@@ -62,3 +62,7 @@ La revisione successiva estende la composizione a Libreria e Cerca. Le categorie
 Le liste Material usano un renderer autonomo anche nei gruppi: fondo neutro per i contenuti ordinari e contenitore tonale soltanto per la riga evidenziata. Questo riguarda anche i consumer esistenti in Home, dettagli raccolta e impostazioni, senza cambiare le loro azioni. Titolo e sottotitolo possono usare due righe.
 
 La ricerca usa una superficie da 20 dp con bordo primario al focus, campo editabile di almeno 48 dp e cancellazione separata. I filtri hanno target minimo 48 dp e superficie interna compatta, testo 14 sp, stato selezionato e check. [Prove e limiti](../verification/material-library-search-2026-10-23.md).
+
+## Fondo scuro neutro
+
+Dopo il feedback sul blu, il canvas generale Material scuro è `#111111`; le pagine raccolta usano lo stesso ruolo. Colori dinamici di controlli/superfici tonali e palette del player restano separati e invariati. La modalità chiara conserva il fondo nativo Android. [Verifica](../verification/material-neutral-2026-10-23.md).

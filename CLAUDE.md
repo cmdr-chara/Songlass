@@ -26,6 +26,7 @@ Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Re
   Direzione/prove: `docs/design/liquid-miuix-composition-2026-10-23.md`, `docs/verification/liquid-miuix-composition-2026-10-23.md`.
 - Material: dopo il confronto giudicato troppo simile dall’utente, composizione rifatta: Shuffle All compatto, scorciatoie più leggibili,
   Impostazioni a gruppi continui e navbar da 56 dp con tab in linea/bolla primaria (testo grande adattivo).
+  Canvas Material scuro neutro `#111111`, con accenti/superfici dinamici e palette player separati; `docs/verification/material-neutral-2026-10-23.md`.
   Libreria: categorie compatte e singolo fissato in riga; Cerca: campo con focus, filtri accessibili e risultati puliti.
   Righe/gruppi Material autonomi anche nei consumer esistenti; prove: `docs/verification/material-library-search-2026-10-23.md`.
   Tipografia dedicata, token di forma e motion condivisi; focus/hover espliciti, Home/Impostazioni/navbar integrati.
