@@ -50,6 +50,12 @@ una riproduzione iOS. Le parti native Android e le prove hardware sono dichiarat
 
 [Direzione e confini](design/liquid-miuix-composition-2026-10-23.md) · [Gate, prove e limiti](verification/liquid-miuix-composition-2026-10-23.md).
 
+## Aspetto Liquid e Miuix — 23 ottobre 2026
+
+- [x] Quattro righe compatte senza anteprime: gruppo Liquid con separatori e spunte; gruppo e selettori Miuix nativi. Valori adattivi, note solo al tocco, nessuna sezione aggiunta.
+- [x] Gate Android e compilazione condivisa iOS; scelte persistite, ricerca/Back, testo150, feedback contenuto e passaggi tra stili provati nell’emulatore. Preferenze originali ripristinate. [Direzione](design/liquid-miuix-appearance-2026-10-23.md) · [Prove e limiti](verification/liquid-miuix-appearance-2026-10-23.md).
+- [ ] Approvazione visiva, telefono, accessibilità completa e runtime iOS.
+
 ## Sistema Material — 23 ottobre 2026
 
 - [x] Feedback di pressione ritagliato al controllo: corretto l’arco che invadeva righe vicine, riprodotto e confrontato prima/dopo nel selettore e nell’indice. [Prove e limiti](verification/material-feedback-bounds-2026-10-23.md).

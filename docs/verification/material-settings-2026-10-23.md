@@ -8,6 +8,8 @@ Rework di indice e Aspetto, controlli comuni e pagine Suono/Riproduzione/Coda/Li
 
 La revisione indipendente ha fatto correggere prima della consegna il canvas che avrebbe reintrodotto una tinta blu e l’applicazione dei nuovi contenitori alle pagine ausiliarie degli altri temi. I titoli lunghi AutoEQ conservano il ritorno a capo. La ricerca mantiene mark, indici e ancore.
 
+Nota successiva: la presentazione di Aspetto nei due fallback è stata poi rifatta intenzionalmente; vedi [Liquid e Miuix](liquid-miuix-appearance-2026-10-23.md). Le prove storiche di questo report restano associate alle rispettive build.
+
 ## Gate automatico
 
 Offline incrementale:1056 test core / 130 suite +36 designsystem / 4 suite; zero fallimenti/errori/skipped. Lint Android 0 errori / 18 avvisi. APK debug e shared iOS Arm64 compilati; iOS non eseguito. Gate iniziale in `gate-verified.log`; gate del candidato senza anteprime in `gate-no-previews-isolated.log` (exit 0), conteggi in `gate-no-previews-result.json`. Nessun test nuovo che si limiti a riprodurre il layout.
