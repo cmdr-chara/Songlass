@@ -31,6 +31,16 @@ Esclusi: resampler, dither, USB esclusivo, bit-perfect, DSD, skin e visualizzazi
 iOS continua a usare il player demo muto: la compilazione condivisa e i tre look non provano
 una riproduzione iOS. Le parti native Android e le prove hardware sono dichiarate separatamente.
 
+## Menu del brano e suoni di sistema — 23 ottobre 2026
+
+- [x] Cinque azioni frequenti nel primo livello; Altro, Artisti e Usa come conservano i comandi precedenti senza sovrapporre più menu.
+- [x] Android: conferma per suoneria e suono sveglia predefiniti, copia separata verificata, permesso speciale esplicito e nessuna applicazione automatica al ritorno.
+- [x] Gate Android e compatibilità shared iOS Arm64; probe con IO MediaStore reale e impostazioni simulate, sei casi passati, suoni reali invariati.
+- [x] Menu controllato nei tre stili chiaro/scuro; Back annidato Miuix corretto, testata Material su una riga anche con font 150%, ritorno dai permessi senza Apply. Preferenze originali ripristinate.
+- [ ] Applicazione reale del default/ascolto chiamata-sveglia e comportamento OEM su telefono; runtime iOS non supportato da questa funzione.
+
+[Ambito, verifiche e limiti](verification/track-menu-default-sounds-2026-10-23.md). Ogni applicazione riuscita conserva una nuova copia: nessuna deduplicazione o cancellazione automatica dei suoni precedenti.
+
 ## Liquid e Miuix — composizione del 23 ottobre 2026
 
 - [x] Liquid: comandi Home compatti, singola raccomandazione/fissato in riga, ricerca e scope con target 44 dp e testo adattivo; direzione editoriale con metadati esterni.
@@ -48,6 +58,10 @@ una riproduzione iOS. Le parti native Android e le prove hardware sono dichiarat
 - [x] Tipografia, forme per ruolo, motion condiviso e feedback focus/hover; integrazione in Home, Impostazioni e navbar conservando bolla e colori del telefono. [Direzione](design/material-system-2026-10-23.md).
 - [x] Gate Android e compilazione condivisa iOS; confronto emulatore chiaro/scuro, testo 150%, focus, gesti e fallback solido. Crash QEMU e recupero senza wipe documentati, preferenze ripristinate. [Verifica e limiti](verification/material-system-2026-10-23.md).
 - [ ] Approvazione visiva, stabilità/performance release sul telefono, hover reale e accessibilità completa.
+
+Il feedback successivo dell’utente segnala identità Material ancora discontinua: i componenti autonomi non coprono tutti gli overlay e le testate. La chiusura dei gate tecnici sopra non equivale a una composizione Material approvata.
+
+- [ ] Valutare un rework coerente di menu/dialoghi e testate album Material, oggi in parte ereditati da Liquid, mantenendo colori dinamici, accessibilità e bolla richiesta. Proposta successiva; non implementata da questo incremento.
 
 ## Navbar Material — 22–23 ottobre 2026
 

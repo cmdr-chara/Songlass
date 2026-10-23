@@ -12,7 +12,7 @@ Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Re
 ## Stato (23 ottobre 2026)
 
 - Roadmap (8 blocchi) e 14 incrementi correttivi completati; primo incremento «fase visibile V1» (player con Audio, coda divisa per
-  provenienza, salva coda in playlist). Gate Android noto: 1087 test (1051 core + 36 designsystem), lint 0 errori / 18 avvisi e APK debug
+  provenienza, salva coda in playlist). Gate Android noto: 1092 test (1056 core + 36 designsystem), lint 0 errori / 18 avvisi e APK debug
   compilato. Shared iOS Arm64 compilato nel controllo di compatibilità della navbar compatta; nessuna prova runtime iOS.
   Il gate è offline e incrementale, non una build pulita.
 - Navbar Liquid espansa Android: lente ricostruita con scena delle icone/etichette rifratta e ingrandita, distinta dalla pagina sfocata;
@@ -35,6 +35,12 @@ Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Re
   QEMU ha avuto un crash nel backend grafico durante la QA: riavviato senza wipe, preferenze/font ripristinati; stabilità telefono aperta.
   Direzione: `docs/design/material-system-2026-10-23.md`; prove/limiti del sistema: `docs/verification/material-system-2026-10-23.md`,
   della composizione: `docs/verification/material-visible-2026-10-23.md`. Approvazione visiva ancora aperta.
+- Menu brano compatto: cinque azioni principali e livelli Altro / Artisti / Usa come; comandi precedenti conservati.
+  Android: copia verificata del brano e conferma per suoneria/suono sveglia predefiniti, permesso speciale esplicito e nessun
+  Apply al ritorno dalle impostazioni. File originale invariato; ogni applicazione riuscita conserva una nuova copia pubblica.
+  Menu verificato nei tre stili chiaro/scuro, Back Miuix annidato e header Material corretti (anche font 150%).
+  Probe nativo con copie reali e writer dei default simulato passato; suoni reali invariati, applicazione/ascolto fisico non provati.
+  Verifiche e limiti: `docs/verification/track-menu-default-sounds-2026-10-23.md`.
 - Home: anniversari/ricordi con un solo risultato in riga compatta nei tre stili; criteri di data e limite 12 invariati.
   Verifica sei aspetti: `docs/verification/single-anniversary-layout-2026-10-22.md`.
 - Rifinitura locale navbar Liquid: bordo condiviso con il ponte, rimossa la schiaritura aggiuntiva del collo,
