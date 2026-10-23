@@ -64,6 +64,12 @@ Il feedback successivo dell’utente segnala identità Material ancora discontin
 - [x] Menu, info, prompt e pannelli audio Material autonomi: palette del tema, gruppi tonali, metadati di lettura, prompt centrato e CTA centrata. Conferma suoneria/sveglia abbreviata nei tre stili. [Verifiche e limiti](verification/material-panels-2026-10-23.md).
 - [ ] Valutare le testate album e gli altri consumer Material ancora ereditati da Liquid, mantenendo colori dinamici, accessibilità e bolla richiesta. Non rifatti nell’incremento dei pannelli.
 
+## Impostazioni Material — rework del 23 ottobre 2026
+
+- [x] Indice e tutte le pagine preferenze collegati al sistema Material: gerarchia, gruppi, controlli e azioni coerenti; Aspetto con quattro righe e alternative testuali al tocco, senza anteprime stilizzate; Coda con selettori compatti.
+- [x] Ricerca, ancore, bozza millisecondi, capability e preferenze conservati; fallback degli altri stili protetti. [Direzione](design/material-settings-2026-10-23.md) · [Prove e limiti](verification/material-settings-2026-10-23.md).
+- [ ] Approvazione visiva, telefono, accessibilità completa, tablet e runtime iOS.
+
 ## Navbar Material — 22–23 ottobre 2026
 
 - [x] Su richiesta utente, bolla tonale che avvolge icona e label, trascinabile e con volume/sollevamento. Prototipo piatto rivisto dopo il feedback negativo; gate Android e confronto emulatore chiaro/scuro passati. [Verifica e limiti](verification/material-bubble-2026-10-23.md).

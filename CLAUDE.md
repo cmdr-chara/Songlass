@@ -28,6 +28,8 @@ Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Re
   Impostazioni a gruppi continui e navbar da 56 dp con tab in linea/bolla primaria (testo grande adattivo).
   Canvas Material scuro neutro `#111111`, con accenti/superfici dinamici e palette player separati; `docs/verification/material-neutral-2026-10-23.md`.
   Libreria: categorie compatte e singolo fissato in riga; Cerca: campo con focus, filtri accessibili e risultati puliti.
+  Impostazioni Material rifatte: indice, Aspetto senza anteprime con valori in riga e scelte al tocco, Coda con selettori compatti, controlli e pagine ausiliarie coerenti;
+  ricerca e preferenze conservate, fallback Liquid/Miuix protetti. `docs/verification/material-settings-2026-10-23.md`.
   Menu/info/prompt/pannelli audio Material ora autonomi, con palette del tema e dettagli senza card ripetute; prompt centrato.
   CTA suoneria/sveglia centrata nei tre stili e spiegazioni abbreviate; `docs/verification/material-panels-2026-10-23.md`.
   Righe/gruppi Material autonomi anche nei consumer esistenti; prove: `docs/verification/material-library-search-2026-10-23.md`.
