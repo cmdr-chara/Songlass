@@ -61,7 +61,8 @@ una riproduzione iOS. Le parti native Android e le prove hardware sono dichiarat
 
 Il feedback successivo dell’utente segnala identità Material ancora discontinua: i componenti autonomi non coprono tutti gli overlay e le testate. La chiusura dei gate tecnici sopra non equivale a una composizione Material approvata.
 
-- [ ] Valutare un rework coerente di menu/dialoghi e testate album Material, oggi in parte ereditati da Liquid, mantenendo colori dinamici, accessibilità e bolla richiesta. Proposta successiva; non implementata da questo incremento.
+- [x] Menu, info, prompt e pannelli audio Material autonomi: palette del tema, gruppi tonali, metadati di lettura, prompt centrato e CTA centrata. Conferma suoneria/sveglia abbreviata nei tre stili. [Verifiche e limiti](verification/material-panels-2026-10-23.md).
+- [ ] Valutare le testate album e gli altri consumer Material ancora ereditati da Liquid, mantenendo colori dinamici, accessibilità e bolla richiesta. Non rifatti nell’incremento dei pannelli.
 
 ## Navbar Material — 22–23 ottobre 2026
 

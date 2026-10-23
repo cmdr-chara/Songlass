@@ -28,6 +28,8 @@ Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Re
   Impostazioni a gruppi continui e navbar da 56 dp con tab in linea/bolla primaria (testo grande adattivo).
   Canvas Material scuro neutro `#111111`, con accenti/superfici dinamici e palette player separati; `docs/verification/material-neutral-2026-10-23.md`.
   Libreria: categorie compatte e singolo fissato in riga; Cerca: campo con focus, filtri accessibili e risultati puliti.
+  Menu/info/prompt/pannelli audio Material ora autonomi, con palette del tema e dettagli senza card ripetute; prompt centrato.
+  CTA suoneria/sveglia centrata nei tre stili e spiegazioni abbreviate; `docs/verification/material-panels-2026-10-23.md`.
   Righe/gruppi Material autonomi anche nei consumer esistenti; prove: `docs/verification/material-library-search-2026-10-23.md`.
   Tipografia dedicata, token di forma e motion condivisi; focus/hover espliciti, Home/Impostazioni/navbar integrati.
   Bolla trascinabile e colori Android conservati; rimosso il rilievo lucido del prototipo a favore di una superficie tonale.

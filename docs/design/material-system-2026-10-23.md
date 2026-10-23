@@ -66,3 +66,12 @@ La ricerca usa una superficie da 20 dp con bordo primario al focus, campo editab
 ## Fondo scuro neutro
 
 Dopo il feedback sul blu, il canvas generale Material scuro è `#111111`; le pagine raccolta usano lo stesso ruolo. Colori dinamici di controlli/superfici tonali e palette del player restano separati e invariati. La modalità chiara conserva il fondo nativo Android. [Verifica](../verification/material-neutral-2026-10-23.md).
+
+
+## Pannelli e conferme Material Expressive
+
+I contratti ActionSheet, InfoSheet e PromptSheet hanno ora renderer Material autonomi; anche PlaybackTools usa un host Material dedicato. La palette arriva dalla radice del tema: i menu sopra una cover non ne prendono più la tinta. Il contenuto mantiene superfici opache, header fisso con titolo/copertina opzionale e controlli48dp, corpo scorrevole con insetIME/navigazione, raggio superiore28dp e larghezza massima640dp. Le azioni sono connesse tonalmente; informazioni e metadati sono testo di lettura, senza una card per ogni coppia.
+
+Il prompt è un dialog centrato con campo outlined e azioni adattive; conferma, annullamento e nomi lunghi sono conservati. La nuova variante `PlaybackToolRow.prominent` distingue una CTA centrata da una riga che apre una destinazione. Le conferme suoneria/sveglia usano questa variante nei tre stili, con testo ridotto a effetto, copia e permesso. File originali, consenso e callback non cambiano.
+
+I componenti sono implementazioni Songlass sulle Foundation esistenti nello spirito M3 Expressive, senza nuova libreria Material3CMP o codice Google copiato. Testate album e gli altri consumer legacy ancora ereditati non sono stati rifatti in questo incremento. [Verifiche e limiti](../verification/material-panels-2026-10-23.md).
