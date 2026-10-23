@@ -50,6 +50,12 @@ una riproduzione iOS. Le parti native Android e le prove hardware sono dichiarat
 
 [Direzione e confini](design/liquid-miuix-composition-2026-10-23.md) · [Gate, prove e limiti](verification/liquid-miuix-composition-2026-10-23.md).
 
+## Gruppi audio e Interruzioni — 23 ottobre 2026
+
+- [x] Gruppi continui nei tre temi per Interruzioni e Pausa/Stop/Seek; valore compatto con picker per10/20/50% o Pausa, testi EN/IT abbreviati. Nessuna modifica al motore audio.
+- [x] Gate Android e compilazione condivisa iOS; verifica UI e persistenza nell’emulatore, master disattivato e testo grande. [Prove e limiti](verification/interruptions-ui-2026-10-23.md).
+- [ ] Approvazione visiva, telefono, accessibilità completa e runtime iOS.
+
 ## Aspetto Liquid e Miuix — 23 ottobre 2026
 
 - [x] Quattro righe compatte senza anteprime: gruppo Liquid con separatori e spunte; gruppo e selettori Miuix nativi. Valori adattivi, note solo al tocco, nessuna sezione aggiunta.

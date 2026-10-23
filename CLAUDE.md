@@ -24,6 +24,8 @@ Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Re
   Liquid editoriale e neutro; Miuix conserva componenti nativi, categorie compatte e comandi playlist separati dalle cover.
   Navbar Miuix senza ombra esterna in scuro; ottica e bordo conservati, contorno blu utente non riprodotto nell’AVD.
   Direzione/prove: `docs/design/liquid-miuix-composition-2026-10-23.md`, `docs/verification/liquid-miuix-composition-2026-10-23.md`.
+- Suono: Interruzioni e Pausa/Stop/Seek in gruppi continui nei tre temi; picker compatto del volume e testi brevi EN/IT.
+  Motore e preferenze audio conservati. `docs/verification/interruptions-ui-2026-10-23.md`.
 - Aspetto Liquid/Miuix: quattro righe compatte senza anteprime, valori adattivi, picker con spunte Liquid / controlli Miuix nativi;
   preferenze, ricerca e Material conservati. `docs/verification/liquid-miuix-appearance-2026-10-23.md`.
 - Material: dopo il confronto giudicato troppo simile dall’utente, composizione rifatta: Shuffle All compatto, scorciatoie più leggibili,
