@@ -31,6 +31,15 @@ Esclusi: resampler, dither, USB esclusivo, bit-perfect, DSD, skin e visualizzazi
 iOS continua a usare il player demo muto: la compilazione condivisa e i tre look non provano
 una riproduzione iOS. Le parti native Android e le prove hardware sono dichiarate separatamente.
 
+## Liquid e Miuix — composizione del 23 ottobre 2026
+
+- [x] Liquid: comandi Home compatti, singola raccomandazione/fissato in riga, ricerca e scope con target 44 dp e testo adattivo; direzione editoriale con metadati esterni.
+- [x] Miuix: ruoli tipografici nativi, categorie compatte, fissato singolo in card e comandi playlist come pulsanti nativi; conservati InputField, query/IME e tab nativi.
+- [x] Alone della navbar Miuix: esclusa l’ombra esterna in scuro; vetro e bordo ottico conservati. Il contorno blu netto dell’immagine utente non è stato riprodotto nell’AVD corrente.
+- [ ] Approvazione visiva, TalkBack/RTL completi, stabilità e prestazioni release sul telefono, runtime iOS.
+
+[Direzione e confini](design/liquid-miuix-composition-2026-10-23.md) · [Gate, prove e limiti](verification/liquid-miuix-composition-2026-10-23.md).
+
 ## Sistema Material — 23 ottobre 2026
 
 - [x] Estensione a Libreria e Cerca: categorie compatte, singolo fissato in riga, renderer delle liste Material autonomo, campo con focus esplicito e filtri con target 48 dp. Nessun cambiamento a ricerca/dati/audio. [Verifica](verification/material-library-search-2026-10-23.md).

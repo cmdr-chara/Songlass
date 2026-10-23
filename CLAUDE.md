@@ -20,6 +20,10 @@ Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Re
   Nessun codice SukiSU copiato né dipendenza aggiunta. iOS conserva Haze/lente precedenti con proporzioni aggiornate.
   Fonte, confronto, gate Android/iOS e limiti: `docs/verification/liquid-navigation-scene-2026-10-22.md`.
   Approvazione visiva utente, stabilità/performance release sul telefono e runtime iOS ancora aperti.
+- Liquid/Miuix: nuova composizione di Home/Libreria/Cerca, singoli fissati in riga, controlli di ricerca adattivi.
+  Liquid editoriale e neutro; Miuix conserva componenti nativi, categorie compatte e comandi playlist separati dalle cover.
+  Navbar Miuix senza ombra esterna in scuro; ottica e bordo conservati, contorno blu utente non riprodotto nell’AVD.
+  Direzione/prove: `docs/design/liquid-miuix-composition-2026-10-23.md`, `docs/verification/liquid-miuix-composition-2026-10-23.md`.
 - Material: dopo il confronto giudicato troppo simile dall’utente, composizione rifatta: Shuffle All compatto, scorciatoie più leggibili,
   Impostazioni a gruppi continui e navbar da 56 dp con tab in linea/bolla primaria (testo grande adattivo).
   Libreria: categorie compatte e singolo fissato in riga; Cerca: campo con focus, filtri accessibili e risultati puliti.
