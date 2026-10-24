@@ -9,7 +9,7 @@ Questo file è la sintesi operativa. Il «perché» di ogni scelta, con date, mi
 **[docs/PROJECT-HISTORY.md](docs/PROJECT-HISTORY.md)** (ex CLAUDE.md completo): cercarvi prima di cambiare una decisione.
 Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Reference private: `references/README.md`.
 
-## Stato (23 ottobre 2026)
+## Stato (24 ottobre 2026)
 
 - Roadmap (8 blocchi) e 14 incrementi correttivi completati; primo incremento «fase visibile V1» (player con Audio, coda divisa per
   provenienza, salva coda in playlist). Gate Android noto: 1092 test (1056 core + 36 designsystem), lint 0 errori / 18 avvisi e APK debug
@@ -24,6 +24,9 @@ Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Re
   Liquid editoriale e neutro; Miuix conserva componenti nativi, categorie compatte e comandi playlist separati dalle cover.
   Navbar Miuix senza ombra esterna in scuro; ottica e bordo conservati, contorno blu utente non riprodotto nell’AVD.
   Direzione/prove: `docs/design/liquid-miuix-composition-2026-10-23.md`, `docs/verification/liquid-miuix-composition-2026-10-23.md`.
+- Polish UI: titoli album/cartelle su due righe, fissati Material con metadati disponibili, CTA e riepiloghi adattivi senza righe vuote;
+  trasporto Material simmetrico su schermi stretti, filtri leggibili e testo delle card con contrasto legato alla superficie reale.
+  `docs/design/ui-polish-2026-10-24.md`, `docs/verification/ui-polish-2026-10-24.md`.
 - Card indipendenti delle impostazioni: margine minimo 8 dp nel wrapper condiviso, normalizzati gli inset già presenti;
   mappate anche le pagine ausiliarie. `docs/verification/settings-card-spacing-2026-10-23.md`.
 - Suono: Interruzioni e Pausa/Stop/Seek in gruppi continui nei tre temi; picker compatto del volume e testi brevi EN/IT.
@@ -60,7 +63,7 @@ Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Re
 - Fatto il 22/10: **icona unica** (cuore con dieci barre radiali, viola; alternativa «Notte» nelle impostazioni), benvenuto per
   piattaforma, **Impostazioni riorganizzate** (`docs/design/settings-structure-2026-10-22.md`), opzioni focus audio / pausa allo
   scollegamento / tasti cuffie / LRCLIB.
-- **Mai verificato:** iOS su iPhone (la libreria e il player iOS sono ancora una demo muta), TalkBack, testo grande, hardware audio,
+- **Verifiche complete ancora aperte:** iOS su iPhone (la libreria e il player iOS sono ancora una demo muta), TalkBack/RTL, testo grande in tutti i flussi, hardware audio,
   Android Auto reale, matrice completa 3 stili × chiaro/scuro. Compilare iOS non dimostra l'esecuzione.
 - Nessun commit pubblico: repository privato `cmdr-chara/Songlass`. Commit locali liberi; **push solo su richiesta**, autore e committer
   `Commander Chara <249489759+cmdr-chara@users.noreply.github.com>`, mai force-push né cambio di visibilità. Nessuna nuova

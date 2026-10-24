@@ -1,6 +1,6 @@
 # Roadmap di Songlass
 
-Aggiornata il **23 ottobre 2026**, con le dissolvenze di trasporto Android e il primo incremento visibile dopo gli otto blocchi
+Aggiornata il **24 ottobre 2026**, con le dissolvenze di trasporto Android e il primo incremento visibile dopo gli otto blocchi
 e gli audit successivi allo [studio di Poweramp 1032](research/poweramp-2026-10-20.md).
 Questa è la roadmap operativa corrente. La [roadmap precedente](ROADMAP-2026-10-20-before-poweramp.md)
 conserva integralmente lo storico dei blocchi e i relativi report.
@@ -30,6 +30,13 @@ Una funzione per incremento, senza nuove dipendenze. Il 22 ottobre 2026 l’uten
 Esclusi: resampler, dither, USB esclusivo, bit-perfect, DSD, skin e visualizzazioni.
 iOS continua a usare il player demo muto: la compilazione condivisa e i tre look non provano
 una riproduzione iOS. Le parti native Android e le prove hardware sono dichiarate separatamente.
+
+## Polish generale UI — 24 ottobre 2026
+
+- [x] Mappati i flussi principali e secondari; titoli album/cartelle e fissati Material più leggibili, CTA raccolte/condivisione misurate, riepiloghi compatti quando le colonne non entrano. Nessuna riga vuota aggiunta per il pin o per allineare i controlli.
+- [x] Trasporto Material simmetrico su finestra stretta; segmenti con label integre e selezione visibile; corretto il testo bianco sul riquadro chiaro delle card.
+- [x] Gate Android e campioni nativi nei tre temi, testo 150% e riepiloghi a 320 dp/200%; snapshot originali ripristinati. [Direzione](design/ui-polish-2026-10-24.md) · [Prove e limiti](verification/ui-polish-2026-10-24.md).
+- [ ] Approvazione visiva, matrice completa accessibilità/chiaro-scuro e verifica release sul telefono.
 
 ## Menu del brano e suoni di sistema — 23 ottobre 2026
 
