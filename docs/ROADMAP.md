@@ -1,12 +1,25 @@
 # Roadmap di Songlass
 
-Aggiornata il **25 ottobre 2026**, con l’audit UI/prestazioni e le impostazioni Miuix ispirate a HyperOS, dopo gli otto blocchi
+Aggiornata il **25 ottobre 2026**, con le varianti icona app, l’audit UI/prestazioni e le impostazioni Miuix ispirate a HyperOS, dopo gli otto blocchi
 e gli audit successivi allo [studio di Poweramp 1032](research/poweramp-2026-10-20.md).
 Questa è la roadmap operativa corrente. La [roadmap precedente](ROADMAP-2026-10-20-before-poweramp.md)
 conserva integralmente lo storico dei blocchi e i relativi report.
 
 L’obiettivo è rendere le funzioni avanzate precise e comprensibili, mantenendo semplice l’uso quotidiano.
 Poweramp è un riferimento funzionale: Songlass mantiene i propri tre linguaggi visivi e il proprio codice.
+
+## Varianti icona app — 25 ottobre 2026
+
+- [x] Sei scelte nelle impostazioni dei tre stili: Automatica, Liquid Glass, Material Glass, Miuix, Viola e Notte;
+  otto asset concreti con glifo comune. Viola predefinita e compatibilità di preferenze, reset e backup conservati.
+- [x] Automatica segue stile/aspetto dell’app e modalità Sistema; alias Android differiti allo stop di tutte le Activity,
+  bridge UIKit pubblico con capability gate, serializzazione e aggiornamento al ritorno in primo piano.
+- [x] Generatore unico: 99 output deterministici su due esecuzioni, 22 derivati legacy identici; sette cataloghi alternativi iOS.
+- [x] 1060 test core, build/lint Android (0 errori, 18 avvisi) e shared iOS Arm64 passati; sei opzioni controllate e
+  cambio Automatica → Miuix scuro verificato su emulator-5556, con un solo alias e applicazione differita. Preferenze e icona originali ripristinate.
+- [ ] Build Xcode e prova iPhone aperte: nessuna verifica runtime iOS da Linux.
+
+[Prove e limiti](verification/app-icon-variants-2026-10-25.md). Gli aperti dell’audit UI seguente restano invariati.
 
 ## Chiusura dell’audit — 25 ottobre 2026
 

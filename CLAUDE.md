@@ -11,6 +11,12 @@ Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Re
 
 ## Stato (25 ottobre 2026)
 
+- **Icone app:** implementate sei scelte (Automatica, Liquid Glass, Material Glass, Miuix, Viola, Notte) e otto asset concreti,
+  con un solo glifo cuore/dieci barre. Automatica segue stile e aspetto dell’app, incluso Sistema; Viola resta il predefinito
+  compatibile con i dati esistenti. Generazione deterministica, 1060 test core, build/lint Android e shared iOS Arm64 passati;
+  cambio automatico verificato su emulator-5556 e originali ripristinati. Build Xcode e runtime iOS aperti.
+  [Implementazione, prove e limiti](docs/verification/app-icon-variants-2026-10-25.md).
+
 La matrice estesa è stata fermata per contenere i tempi dopo il riscontro dell’utente. Le modifiche implementate e le prove residue restano distinte.
 
 - Rivisti i sei profili normali e le sei ricatture dei pannelli/contrasti. Miuix conserva il grigio dell’app, RGB 16/16/17; Material rende scorrevole la riga azioni con Importa M3U.
@@ -131,8 +137,10 @@ Albero di composizione stabile `LiquidGlassTheme > MiuixLayer > MaterialGlassLay
   ha un `SettingsTarget` con sinonimi IT/EN, una `SettingsArea` per «Ripristina predefiniti» e un test.
   Nelle pagine principali le card indipendenti usano `SettingsFormGroup` (minimo 8 dp fra card); per righe continue usare `SettingsGroupFragment`.
   Non spostare il margine nei renderer generici, condivisi anche con dialoghi e liste.
-- **Icona:** unica per tutti gli stili (`design/icon/build_style_icons.py`, non modificare i file derivati); alias `.LauncherViolet` /
-  `.LauncherNight`, il cambio avviene quando l'app esce dal primo piano.
+- **Icona:** un solo glifo cuore/dieci barre, con finiture Viola, Notte e Liquid/Material/Miuix chiaro/scuro.
+  Rigenerare con `python3 design/icon/build_style_icons.py --apply`, senza modificare i derivati. Viola resta il default;
+  Automatica risolve stile e aspetto dell’app, incluso Sistema. Android cambia alias solo dopo lo stop di tutte le Activity;
+  iOS usa l’API pubblica UIKit quando supportata e attiva. Tinte monocromatiche/di sistema restano sotto il controllo del launcher/OS.
 - Testi/lyrics: AMLL e LRCLIB sono disattivabili; nessuna ricerca in rete durante la scansione; mai inviare audio o percorsi.
 
 ## Verifica
