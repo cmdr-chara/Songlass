@@ -28,8 +28,6 @@ jobs:
   build:
     runs-on: macos-26
     timeout-minutes: 40
-    env:
-      GRADLE_USER_HOME: ${{ runner.temp }}/songlass-gradle
     steps:
       - name: Check out source without private reference media
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -50,8 +48,10 @@ jobs:
       - name: Limit first-build memory and concurrency
         shell: bash
         run: |
-          mkdir -p "$GRADLE_USER_HOME"
-          cat > "$GRADLE_USER_HOME/gradle.properties" <<'PROPERTIES'
+          task_gradle_home="$RUNNER_TEMP/songlass-gradle"
+          mkdir -p "$task_gradle_home"
+          echo "GRADLE_USER_HOME=$task_gradle_home" >> "$GITHUB_ENV"
+          cat > "$task_gradle_home/gradle.properties" <<'PROPERTIES'
           org.gradle.jvmargs=-Xmx3072m -Dfile.encoding=UTF-8
           org.gradle.workers.max=2
           org.gradle.parallel=false
