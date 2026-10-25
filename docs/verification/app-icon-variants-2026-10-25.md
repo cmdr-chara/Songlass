@@ -70,3 +70,17 @@ Evidenze locali aggiuntive: `gates.log`, `native-check.json`, `restore-proof.jso
 La copia privata delle preferenze usata per il ripristino resta fuori dalla repository.
 
 Questo incremento non completa gli aperti precedenti su matrice UI, TalkBack o hardware audio.
+
+## Anteprime nel selettore — 25 ottobre 2026
+
+Su richiesta successiva, ciascuna opzione mostra il PNG reale da 36 dp accanto al nome nei tre stili.
+Automatica usa il resolver esistente e aggiorna la miniatura con stile/aspetto; label e controllo di selezione
+restano nella stessa riga accessibile. Le immagini sono decorative, senza target aggiuntivi. Gli altri picker
+non compongono anteprime. Nessun nuovo asset, preferenza o dipendenza.
+
+Gate Android offline incrementale passato in 1m57s (47 task eseguiti, 154 aggiornati), lint 0 errori / 18 avvisi;
+core/designsystem aggiornati. APK `44e7cf3da0abe0ce9b188a8103f3befa6c29f57f656338bb7ec3af3e478b163e`
+installato su emulator-5556. Selettore aperto/chiuso e sei opzioni visibili in Material, Liquid e Miuix scuri;
+le tre catture sono state riviste. Preferenze originali ripristinate byte per byte prima del riavvio,
+Violet ripristinata e MainActivity visibile. Evidenze locali nella sottocartella `preview/` del percorso sopra,
+con log `preview-gates.log` e `preview-check.log`. Non rieseguiti iOS, testo grande o matrice chiara in questo ritocco.

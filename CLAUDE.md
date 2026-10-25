@@ -15,6 +15,7 @@ Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Re
   con un solo glifo cuore/dieci barre. Automatica segue stile e aspetto dell’app, incluso Sistema; Viola resta il predefinito
   compatibile con i dati esistenti. Generazione deterministica, 1060 test core, build/lint Android e shared iOS Arm64 passati;
   cambio automatico verificato su emulator-5556 e originali ripristinati. Build Xcode e runtime iOS aperti.
+  Anteprime reali compatte nel selettore verificate nei tre stili scuri; gate Android passato.
   [Implementazione, prove e limiti](docs/verification/app-icon-variants-2026-10-25.md).
 
 La matrice estesa è stata fermata per contenere i tempi dopo il riscontro dell’utente. Le modifiche implementate e le prove residue restano distinte.

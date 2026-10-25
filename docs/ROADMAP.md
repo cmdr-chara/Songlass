@@ -14,6 +14,7 @@ Poweramp è un riferimento funzionale: Songlass mantiene i propri tre linguaggi 
   otto asset concreti con glifo comune. Viola predefinita e compatibilità di preferenze, reset e backup conservati.
 - [x] Automatica segue stile/aspetto dell’app e modalità Sistema; alias Android differiti allo stop di tutte le Activity,
   bridge UIKit pubblico con capability gate, serializzazione e aggiornamento al ritorno in primo piano.
+- [x] Anteprime reali compatte nelle sei opzioni del selettore; controllate nei tre stili scuri nell’emulatore.
 - [x] Generatore unico: 99 output deterministici su due esecuzioni, 22 derivati legacy identici; sette cataloghi alternativi iOS.
 - [x] 1060 test core, build/lint Android (0 errori, 18 avvisi) e shared iOS Arm64 passati; sei opzioni controllate e
   cambio Automatica → Miuix scuro verificato su emulator-5556, con un solo alias e applicazione differita. Preferenze e icona originali ripristinate.
