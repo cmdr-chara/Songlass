@@ -1,15 +1,14 @@
 # Verifica: densità delle impostazioni
 
-## Chiusura dell’audit esteso — 25 ottobre 2026
+## Chiusura dell’audit — 25 ottobre 2026
 
-Le modifiche funzionali sono implementate; l’audit esteso è stato **interrotto su indicazione dell’utente per la durata**, senza trasformare le verifiche residue in requisiti per dichiarare implementate le modifiche.
+La matrice estesa è stata fermata per contenere i tempi dopo il riscontro dell’utente. Le modifiche implementate e le prove residue restano distinte.
 
-- Sei profili normali e sei profili dopo le correzioni acquisiti e rivisti. Il clipping reale di Importa M3U Material è stato corretto rendendo scorrevole orizzontalmente la riga azioni; due aperture dell’anteprima sono riuscite. Nuovo header root Miuix: corretto l’offset del titolo compatto da 72 dp e lettura density hoisted; verifica nativa finale circoscritta in corso.
-- Font 150%: sei profili acquisiti, 136/138 casi con la vecchia ricetta, due errori di footer Durata distinti dai difetti dell’app. Review disponibili: Miuix 139 PNG, Liquid 135 PNG, Material chiaro 71 PNG. La review Material scuro non è dichiarata completa. In Material chiaro il frame Durata finale mostra Salva e Annulla; alias Welcome accesso e fondi pagina non raggiunti restano limiti espliciti.
-- Square estesa **STOPPED / NON SUPERATA**: il driver cercava la vecchia descrizione Chiudi, mentre la maniglia usa onClickLabel. Gli staging diretti Coda/Testi non raggiunti non dimostrano un difetto di produzione; il percorso reale Artwork → tab resta aperto. Nessuna certificazione Square.
-- Confronto release accoppiato **NON ESEGUITO**, fermato per il tempo richiesto; nessuna conclusione FPS. Restano valide le misure host di statistiche e scope navbar già documentate.
-- Gate header finale 41307: BUILD SUCCESSFUL in 8m 34s, lint 0 errori / 18 avvisi e shared iOS Arm64 compilato. Ultimo debug `307b7cc…` installato nell’emulatore dedicato secondo il coordinatore; release `137300…` firmata Android Debug per sola QA locale. Report qualità finale: tutti i DEX ispezionati, cinque fingerprint grafici e player identici alla base. Compilazione/installazione non equivalgono a runtime completo né ad ascolto.
-- **PENDING, a cura del coordinatore:** `focused-finish-summary.json` con soli header Miuix 150% chiaro/scuro e anteprime M3U Material normale chiaro/scuro; ripristino e verifica di preferenze originali, font, locale e IME 0. Commit solo locali, nessun push. Hardware Bluetooth/USB, TalkBack e runtime iOS restano aperti.
+- Rivisti i sei profili normali e le sei ricatture dei pannelli/contrasti. Miuix conserva il grigio dell’app, RGB 16/16/17; Material rende scorrevole la riga azioni con Importa M3U.
+- **Verifica finale mirata superata:** titolo Miuix compatto centrato, ritorno al titolo grande e ricerca con focus/IME al 150%, in chiaro/scuro; apertura M3U Material e dettagli sintetici leggibili nei due aspetti. Nessuna importazione o ripristino confermati.
+- Gate Android debug/release e shared iOS Arm64 riuscito; lint 0 errori / 18 avvisi. Debug finale `307b7cc…` installato e avviato su `emulator-5556`; release `137300…` firmata Debug solo per QA. Artefatti ispezionati, cinque fingerprint grafici e Playback identici alla base.
+- Preferenze originali ripristinate con verifica esatta dei byte prima dell’avvio; font 1.0, locale originale `[]`, IME 0 e display originale verificati. MainActivity lasciata visibile. Commit locali noreply, nessun push.
+- **Aperti:** completamento font150 (136/138 acquisizioni; alias Welcome/alcuni footer e review Material scuro incompleti), Square e confronto release accoppiato. Il driver Square usava una descrizione assente della maniglia; staging diretto Coda/Testi da rivalutare col percorso reale Artwork → tab. Nessuna certificazione Square o FPS. Hardware audio, TalkBack e runtime iOS restano aperti.
 
 
 25 ottobre 2026 — **Implementazione conclusa; QA estesa interrotta con limiti dichiarati**. Questa nota distingue compilazione, prove native circoscritte e copertura ancora da completare; non certifica una release.
@@ -23,7 +22,7 @@ Primo candidato grigio acquisito nei sei profili normali: debug SHA-256
 Le immagini di questa build sono state riviste con path/SHA delle sorgenti. Hanno evidenziato layering errato di pannelli locali Liquid/Material e alcuni contrasti: **non sono prove delle correzioni successive**.
 
 Ultimo debug locale compilato e installato nell’emulatore dedicato: SHA-256
-`78771a7f1a64bce958057f6b5f2f5bb1a31cab311a3e1b8cf7e6a278a26c4258`.
+`307b7cc72d651b7a32594018347c50c354f65528d50d4186cfd38f0a53b9ede9`.
 Installazione non equivale a verifica di tutti i flussi. Il gate modale è successivamente passato; anche il gate header 41307 è passato. Vedi aggiornamento di chiusura sopra.
 
 Il precedente `hyperos-final-gates.log` termina con BUILD SUCCESSFUL per debug/release, lint e shared iOS Arm64: lint **0 errori / 18 avvisi**, con una safe call Kotlin non necessaria in BackupScreen. Anche `modal-window-build.log` compila debug e iOS con il primo host finestra; `modal-final-debug-build.log` termina con BUILD SUCCESSFUL. Questi esiti non sostituiscono il gate integrato finale né provano runtime iOS.

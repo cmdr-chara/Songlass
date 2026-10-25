@@ -8,25 +8,25 @@ conserva integralmente lo storico dei blocchi e i relativi report.
 L’obiettivo è rendere le funzioni avanzate precise e comprensibili, mantenendo semplice l’uso quotidiano.
 Poweramp è un riferimento funzionale: Songlass mantiene i propri tre linguaggi visivi e il proprio codice.
 
-## Chiusura dell’audit esteso — 25 ottobre 2026
+## Chiusura dell’audit — 25 ottobre 2026
 
-Le modifiche funzionali sono implementate; l’audit esteso è stato **interrotto su indicazione dell’utente per la durata**, senza trasformare le verifiche residue in requisiti per dichiarare implementate le modifiche.
+La matrice estesa è stata fermata per contenere i tempi dopo il riscontro dell’utente. Le modifiche implementate e le prove residue restano distinte.
 
-- Sei profili normali e sei profili dopo le correzioni acquisiti e rivisti. Il clipping reale di Importa M3U Material è stato corretto rendendo scorrevole orizzontalmente la riga azioni; due aperture dell’anteprima sono riuscite. Nuovo header root Miuix: corretto l’offset del titolo compatto da 72 dp e lettura density hoisted; verifica nativa finale circoscritta in corso.
-- Font 150%: sei profili acquisiti, 136/138 casi con la vecchia ricetta, due errori di footer Durata distinti dai difetti dell’app. Review disponibili: Miuix 139 PNG, Liquid 135 PNG, Material chiaro 71 PNG. La review Material scuro non è dichiarata completa. In Material chiaro il frame Durata finale mostra Salva e Annulla; alias Welcome accesso e fondi pagina non raggiunti restano limiti espliciti.
-- Square estesa **STOPPED / NON SUPERATA**: il driver cercava la vecchia descrizione Chiudi, mentre la maniglia usa onClickLabel. Gli staging diretti Coda/Testi non raggiunti non dimostrano un difetto di produzione; il percorso reale Artwork → tab resta aperto. Nessuna certificazione Square.
-- Confronto release accoppiato **NON ESEGUITO**, fermato per il tempo richiesto; nessuna conclusione FPS. Restano valide le misure host di statistiche e scope navbar già documentate.
-- Gate header finale 41307: BUILD SUCCESSFUL in 8m 34s, lint 0 errori / 18 avvisi e shared iOS Arm64 compilato. Ultimo debug `307b7cc…` installato nell’emulatore dedicato secondo il coordinatore; release `137300…` firmata Android Debug per sola QA locale. Report qualità finale: tutti i DEX ispezionati, cinque fingerprint grafici e player identici alla base. Compilazione/installazione non equivalgono a runtime completo né ad ascolto.
-- **PENDING, a cura del coordinatore:** `focused-finish-summary.json` con soli header Miuix 150% chiaro/scuro e anteprime M3U Material normale chiaro/scuro; ripristino e verifica di preferenze originali, font, locale e IME 0. Commit solo locali, nessun push. Hardware Bluetooth/USB, TalkBack e runtime iOS restano aperti.
+- Rivisti i sei profili normali e le sei ricatture dei pannelli/contrasti. Miuix conserva il grigio dell’app, RGB 16/16/17; Material rende scorrevole la riga azioni con Importa M3U.
+- **Verifica finale mirata superata:** titolo Miuix compatto centrato, ritorno al titolo grande e ricerca con focus/IME al 150%, in chiaro/scuro; apertura M3U Material e dettagli sintetici leggibili nei due aspetti. Nessuna importazione o ripristino confermati.
+- Gate Android debug/release e shared iOS Arm64 riuscito; lint 0 errori / 18 avvisi. Debug finale `307b7cc…` installato e avviato su `emulator-5556`; release `137300…` firmata Debug solo per QA. Artefatti ispezionati, cinque fingerprint grafici e Playback identici alla base.
+- Preferenze originali ripristinate con verifica esatta dei byte prima dell’avvio; font 1.0, locale originale `[]`, IME 0 e display originale verificati. MainActivity lasciata visibile. Commit locali noreply, nessun push.
+- **Aperti:** completamento font150 (136/138 acquisizioni; alias Welcome/alcuni footer e review Material scuro incompleti), Square e confronto release accoppiato. Il driver Square usava una descrizione assente della maniglia; staging diretto Coda/Testi da rivalutare col percorso reale Artwork → tab. Nessuna certificazione Square o FPS. Hardware audio, TalkBack e runtime iOS restano aperti.
 
 ## Audit UI e prestazioni — 25 ottobre 2026
 
-- [x] Acquisiti e rivisti i sei profili normali, conservando path/SHA delle sorgenti effettivamente osservate. Revisione completata non significa tutti i casi superati: restano difetti corretti nel codice da ricatturare e stati non raggiunti/errori di ricetta distinti dai difetti dell’app.
+- [x] Acquisiti e rivisti i sei profili normali, conservando path/SHA delle sorgenti effettivamente osservate. Le successive ricatture correttive e i gap residui sono distinti nella chiusura sopra.
 - [x] Ottimizzata l’aggregazione diretta di `ListeningStats.compare`: 84 confronti differenziali esatti in ciascuno di otto fork; CPU mediana ridotta nelle quattro celle sintetiche da 609/1000 brani e allocazioni inferiori in ogni coppia misurata. Scope di navigazione Material: mediana 520 → 40 chiamate; self time di tutti gli scope 102,755 → 44,717 ms per protocollo. Sono misure host/scope, non FPS.
 - [x] Implementati grigio Miuix coerente con l’app, gruppi e titoli HyperOS adattivi con icone originali, header Back e logo allineati, testi EN/IT più brevi, righe statistiche uniformi e Backup iniziale compatto. Nessuna nuova dipendenza o riduzione di qualità grafica.
 - [x] Corretto il remount del player da CompositionLocal condizionale; tre cicli reali Main passati prima dell’ultimo ritocco Back. Corretto il livello finestra dei pannelli locali Liquid/Material preservando motion, focus e ritorno annidato; correzioni di contrasto applicate.
-- [ ] QA residua: limiti font 150% e Square estesa interrotta, controlli nativi non eseguiti; non bloccano la dichiarazione di implementazione. Gate finale compilazione passato, prove circoscritte ancora in chiusura.
-- [ ] Confronto release accoppiato non eseguito per interruzione dell’audit. Ripristino e verifica degli originali ancora PENDING al coordinatore.
+- [ ] QA residua: limiti font 150% e Square estesa interrotta, controlli nativi non eseguiti; non bloccano la dichiarazione di implementazione. Gate finale compilazione passato, prove finali mirate superate.
+- [x] Verifiche finali mirate Miuix/M3U e ripristino degli originali completati.
+- [ ] Confronto release accoppiato non eseguito: restano le sole misure host/scope già validate.
 - [ ] Hardware Bluetooth/USB, TalkBack e runtime iOS: aperti, senza inferenza dalle prove dell’emulatore o dalla compilazione.
 
 [Report con misure e limiti](verification/ui-performance-audit-2026-10-25.md) · [Direzione HyperOS](design/hyperos-settings-2026-10-25.md) · [Densità e verifiche](verification/settings-density-2026-10-25.md). Nessun push in questo incremento.
