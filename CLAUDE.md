@@ -13,7 +13,7 @@ Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Re
 
 - **IPA iOS:** prima app Release iPhone arm64 compilata con Xcode 26.6 su GitHub Actions, scaricata e verificata.
   File unsigned da firmare per sideload: `/home/chara/Work/songlass-ipa-2026-10-25/Songlass-unsigned.ipa`.
-  Workflow e script sul solo branch `build/ios-ipa-2026-10-25`, repo privata, main remoto invariato. Nessuna prova iPhone;
+  Workflow e script integrati in `main` su richiesta dell’utente; branch CI conservato e repo privata. Nessuna prova iPhone;
   libreria/player iOS ancora demo muta. [Build, hash e limiti](docs/build-ios-ipa.md).
 
 - **Icone app:** implementate sei scelte (Automatica, Liquid Glass, Material Glass, Miuix, Viola, Notte) e otto asset concreti,

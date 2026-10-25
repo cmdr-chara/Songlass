@@ -9,7 +9,7 @@ Non è un pacchetto App Store/TestFlight. Non servono certificati o credenziali 
 
 Il primo avvio avviene con un push su un branch `build/ios-ipa-*` che modifica codice, configurazione o script di build.
 È previsto anche `workflow_dispatch`: GitHub mostra normalmente l’avvio manuale quando il workflow è presente sul branch
-predefinito. Il branch iniziale `build/ios-ipa-2026-10-25` conserva separatamente queste modifiche, senza aggiornare main.
+predefinito. Il workflow è ora integrato in `main`; il branch iniziale `build/ios-ipa-2026-10-25` è conservato.
 
 Aprire il run GitHub Actions linkato sotto e scaricare l’artifact **Songlass-unsigned-iphoneos**.
 Gli artifact sono conservati per tre giorni; i log sono nell’artifact **Songlass-ios-build-logs**.
@@ -54,5 +54,7 @@ Catalogo compilato presente; nessun profilo di provisioning incluso. Nessun runt
 - SHA-256: `9839fb1119e1977c8fb13e3cadcf561c547b460160140c0c23ed9077d6ba1007`
 - Evidenze locali: `verification.json`, `build-state.json`, artifact originali e log nella stessa cartella.
 
-La repository è stata riconfermata privata dopo il run; il branch remoto main resta a `5e4f1a99d9f5f0b18d1b59783ae5c2317e151ae2`.
-Script, workflow e correzione Xcode sono pubblicati soltanto su `build/ios-ipa-2026-10-25`.
+La repository è stata riconfermata privata dopo il run. Durante la prima build, main era rimasto a
+`5e4f1a99d9f5f0b18d1b59783ae5c2317e151ae2`; in seguito l’utente ha richiesto commit e push in repo privata.
+Workflow, script, correzione Xcode e aggiornamenti precedenti sono quindi integrati in `main` con fast-forward,
+senza force-push né cambio di visibilità. Il branch CI e il commit dell’IPA restano disponibili.

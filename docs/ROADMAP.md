@@ -13,7 +13,8 @@ Poweramp è un riferimento funzionale: Songlass mantiene i propri tre linguaggi 
 - [x] Workflow privato macOS e script per una vera app iPhone arm64, impacchettata come IPA non firmata per firma successiva.
   Checkout senza musica/reference, permessi minimi e artifact limitati a tre giorni; nessun certificato nella CI.
 - [x] Prima build Xcode Release riuscita e IPA scaricata/verificata (Mach-O arm64 iPhoneOS, ZIP, checksum,
-  sette icone alternative e 88 risorse Compose). Branch `build/ios-ipa-2026-10-25`; main invariato.
+  sette icone alternative e 88 risorse Compose). Prima build sul branch `build/ios-ipa-2026-10-25`; workflow, script e
+  aggiornamenti successivamente integrati in `main` su richiesta dell’utente, senza riscrivere la cronologia.
 - [ ] Firma/installazione e runtime iPhone. Il player iOS rimane una demo muta; nessuna nuova funzione audio implicata dalla build.
 
 [Procedura, stato e limiti](build-ios-ipa.md).
