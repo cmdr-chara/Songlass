@@ -9,10 +9,19 @@ Questo file è la sintesi operativa. Il «perché» di ogni scelta, con date, mi
 **[docs/PROJECT-HISTORY.md](docs/PROJECT-HISTORY.md)** (ex CLAUDE.md completo): cercarvi prima di cambiare una decisione.
 Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Reference private: `references/README.md`.
 
-## Stato (24 ottobre 2026)
+## Stato (25 ottobre 2026)
 
+La matrice estesa è stata fermata per contenere i tempi dopo il riscontro dell’utente. Le modifiche implementate e le prove residue restano distinte.
+
+- Rivisti i sei profili normali e le sei ricatture dei pannelli/contrasti. Miuix conserva il grigio dell’app, RGB 16/16/17; Material rende scorrevole la riga azioni con Importa M3U.
+- **Verifica finale mirata superata:** titolo Miuix compatto centrato, ritorno al titolo grande e ricerca con focus/IME al 150%, in chiaro/scuro; apertura M3U Material e dettagli sintetici leggibili nei due aspetti. Nessuna importazione o ripristino confermati.
+- Gate Android debug/release e shared iOS Arm64 riuscito; lint 0 errori / 18 avvisi. Debug finale `307b7cc…` installato e avviato su `emulator-5556`; release `137300…` firmata Debug solo per QA. Artefatti ispezionati, cinque fingerprint grafici e Playback identici alla base.
+- Preferenze originali ripristinate con verifica esatta dei byte prima dell’avvio; font 1.0, locale originale `[]`, IME 0 e display originale verificati. MainActivity lasciata visibile. Commit locali noreply, nessun push.
+- **Aperti:** completamento font150 (136/138 acquisizioni; alias Welcome/alcuni footer e review Material scuro incompleti), Square e confronto release accoppiato. Il driver Square usava una descrizione assente della maniglia; staging diretto Coda/Testi da rivalutare col percorso reale Artwork → tab. Nessuna certificazione Square o FPS. Hardware audio, TalkBack e runtime iOS restano aperti.
+
+- Audit e misure: [report](docs/verification/ui-performance-audit-2026-10-25.md); direzione [HyperOS](docs/design/hyperos-settings-2026-10-25.md).
 - Roadmap (8 blocchi) e 14 incrementi correttivi completati; primo incremento «fase visibile V1» (player con Audio, coda divisa per
-  provenienza, salva coda in playlist). Gate Android noto: 1092 test (1056 core + 36 designsystem), lint 0 errori / 18 avvisi e APK debug
+  provenienza, salva coda in playlist). Gate Android noto: 1093 test (1057 core + 36 designsystem), lint 0 errori / 18 avvisi e APK debug
   compilato. Shared iOS Arm64 compilato nel controllo di compatibilità della navbar compatta; nessuna prova runtime iOS.
   Il gate è offline e incrementale, non una build pulita.
 - Navbar Liquid espansa Android: lente ricostruita con scena delle icone/etichette rifratta e ingrandita, distinta dalla pagina sfocata;
@@ -64,7 +73,7 @@ Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Re
   piattaforma, **Impostazioni riorganizzate** (`docs/design/settings-structure-2026-10-22.md`), opzioni focus audio / pausa allo
   scollegamento / tasti cuffie / LRCLIB.
 - **Verifiche complete ancora aperte:** iOS su iPhone (la libreria e il player iOS sono ancora una demo muta), TalkBack/RTL, testo grande in tutti i flussi, hardware audio,
-  Android Auto reale, matrice completa 3 stili × chiaro/scuro. Compilare iOS non dimostra l'esecuzione.
+  Android Auto reale e ricatture finali della matrice 3 stili × chiaro/scuro dopo le correzioni. Compilare iOS non dimostra l'esecuzione.
 - Nessun commit pubblico: repository privato `cmdr-chara/Songlass`. Commit locali liberi; **push solo su richiesta**, autore e committer
   `Commander Chara <249489759+cmdr-chara@users.noreply.github.com>`, mai force-push né cambio di visibilità. Nessuna nuova
   dipendenza senza conferma.
