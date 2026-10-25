@@ -8,6 +8,16 @@ conserva integralmente lo storico dei blocchi e i relativi report.
 L’obiettivo è rendere le funzioni avanzate precise e comprensibili, mantenendo semplice l’uso quotidiano.
 Poweramp è un riferimento funzionale: Songlass mantiene i propri tre linguaggi visivi e il proprio codice.
 
+## Pacchetto iOS — 25 ottobre 2026
+
+- [x] Workflow privato macOS e script per una vera app iPhone arm64, impacchettata come IPA non firmata per firma successiva.
+  Checkout senza musica/reference, permessi minimi e artifact limitati a tre giorni; nessun certificato nella CI.
+- [x] Prima build Xcode Release riuscita e IPA scaricata/verificata (Mach-O arm64 iPhoneOS, ZIP, checksum,
+  sette icone alternative e 88 risorse Compose). Branch `build/ios-ipa-2026-10-25`; main invariato.
+- [ ] Firma/installazione e runtime iPhone. Il player iOS rimane una demo muta; nessuna nuova funzione audio implicata dalla build.
+
+[Procedura, stato e limiti](build-ios-ipa.md).
+
 ## Varianti icona app — 25 ottobre 2026
 
 - [x] Sei scelte nelle impostazioni dei tre stili: Automatica, Liquid Glass, Material Glass, Miuix, Viola e Notte;
@@ -21,7 +31,8 @@ Poweramp è un riferimento funzionale: Songlass mantiene i propri tre linguaggi 
 - [x] Generatore unico: 99 output deterministici su due esecuzioni, 22 derivati legacy identici; sette cataloghi alternativi iOS.
 - [x] 1060 test core, build/lint Android (0 errori, 18 avvisi) e shared iOS Arm64 passati; sei opzioni controllate e
   cambio Automatica → Miuix scuro verificato su emulator-5556, con un solo alias e applicazione differita. Preferenze e icona originali ripristinate.
-- [ ] Build Xcode e prova iPhone aperte: nessuna verifica runtime iOS da Linux.
+- [x] Asset compilati nella successiva build Xcode/IPA, sette icone alternative verificate nel bundle.
+- [ ] Firma/installazione e prova iPhone aperte; nessuna verifica runtime iOS.
 
 [Prove e limiti](verification/app-icon-variants-2026-10-25.md). Gli aperti dell’audit UI seguente restano invariati.
 

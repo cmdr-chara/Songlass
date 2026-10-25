@@ -11,10 +11,15 @@ Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Re
 
 ## Stato (25 ottobre 2026)
 
+- **IPA iOS:** prima app Release iPhone arm64 compilata con Xcode 26.6 su GitHub Actions, scaricata e verificata.
+  File unsigned da firmare per sideload: `/home/chara/Work/songlass-ipa-2026-10-25/Songlass-unsigned.ipa`.
+  Workflow e script sul solo branch `build/ios-ipa-2026-10-25`, repo privata, main remoto invariato. Nessuna prova iPhone;
+  libreria/player iOS ancora demo muta. [Build, hash e limiti](docs/build-ios-ipa.md).
+
 - **Icone app:** implementate sei scelte (Automatica, Liquid Glass, Material Glass, Miuix, Viola, Notte) e otto asset concreti,
   con un solo glifo cuore/dieci barre. Automatica segue stile e aspetto dell’app, incluso Sistema; Viola resta il predefinito
   compatibile con i dati esistenti. Generazione deterministica, 1060 test core, build/lint Android e shared iOS Arm64 passati;
-  cambio automatico verificato su emulator-5556 e originali ripristinati. Build Xcode e runtime iOS aperti.
+  cambio automatico verificato su emulator-5556 e originali ripristinati. Asset iOS compilati nella successiva IPA; runtime aperto.
   Android: Liquid/Material/Miuix seguono la palette del telefono con finiture proprie; anteprima dal medesimo drawable
   del launcher, memorizzata per configurazione/palette/densità. Viola/Notte restano fisse. Due palette e chiaro/scuro
   controllati nell’emulatore; gate Android e shared iOS Arm64 passati. iOS conserva PNG inclusi e tinta Home di sistema.

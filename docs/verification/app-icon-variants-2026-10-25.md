@@ -135,3 +135,10 @@ con log `preview-gates.log` e `preview-check.log`. Non rieseguiti iOS, testo gra
 Evidenze locali: `dynamic-generation-proof.json`, `dynamic-gates.log`, `dynamic-check-final.log` e la sottocartella
 `dynamic/` (nove PNG/XML, `native-check.json`, `restore-proof.json`, `contrast-proof.json`) nel percorso di verifica già indicato.
 Le copie private delle preferenze e dello stato OS restano fuori dalla repository.
+
+## Successiva build IPA
+
+La [prima build Xcode completa](../build-ios-ipa.md) è ora riuscita su GitHub Actions con Xcode 26.6:
+asset catalog compilato e sette icone alternative presenti nel plist dell’IPA verificata. Le precedenti note
+«build Xcode aperta» descrivono lo stato al momento dei gate locali iniziali. Firma/installazione, tinta Home
+e cambio reale dell’icona su iPhone restano da verificare; nessuna inferenza runtime dalla build.
