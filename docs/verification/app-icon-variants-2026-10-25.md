@@ -4,6 +4,30 @@ Implementate sei scelte in Impostazioni → Aspetto, nei tre stili: **Automatica
 **Miuix**, **Viola**, **Notte**. Un solo glifo originale (cuore e dieci barre radiali), otto risorse concrete.
 Nessuna dipendenza aggiunta, nessuna generazione immagini AI, nessun push.
 
+## Stato corrente: palette dinamiche Android
+
+Le sei finiture Android Liquid/Material/Miuix leggono ora i colori pubblici della palette del telefono.
+La tabella esadecimale iniziale sotto descrive **soltanto i fallback PNG/SVG/iOS**; non i colori attuali Android.
+Violet/Night rimangono fisse. Il medesimo adaptive drawable in `shared/src/androidMain/res` è usato dagli alias e
+rasterizzato per l’anteprima: nessuna palette simulata con PNG statiche su Android. Forma e tinta finale possono
+comunque dipendere dalle personalizzazioni del launcher.
+
+Liquid conserva un gradiente neutro con cuore accentato; Material un fondo tonale; Miuix un fondo colorato più deciso.
+Colori di sfondo, barre e cuore cambiano insieme. Le sei geometrie e maschere monocromatiche restano invariate.
+I 24 XML di stile sono stati spostati da androidApp a shared mantenendo nomi e riferimenti; Violet/Night e splash
+restano nel modulo Android principale. Nessuna nuova dipendenza, preferenza, accesso allo sfondo o generazione immagini.
+Il dettaglio dei riferimenti `system_*` è in `design/icon/generated-manifest.json` e nel generatore.
+
+La preview Android è memorizzata per drawable, configurazione, densità e **tutti i colori risolti effettivamente usati**
+(22 riferimenti per le sei varianti, 19 distinti). Una palette cambiata invalida la bitmap; nessuna rasterizzazione per frame.
+iOS mantiene i PNG inclusi; l’API pubblica seleziona solo icone nel bundle e la tinta della Home resta una scelta di sistema.
+Il selettore ha descrizioni EN/IT distinte per evitare di promettere colori Android dinamici su iPhone.
+
+Fonti: [palette Android](https://source.android.com/docs/core/display/material),
+[icone adaptive e tinta del launcher](https://developer.android.com/develop/ui/compose/system/icon_design_adaptive),
+[icone alternative UIKit](https://developer.apple.com/documentation/uikit/uiapplication/setalternateiconname(_:completionhandler:)),
+[aspetti delle icone Apple](https://developer.apple.com/design/human-interface-guidelines/app-icons).
+
 ## Comportamento e compatibilità
 
 Automatica sceglie la famiglia dello stile attivo e il chiaro/scuro dell’aspetto dell’app. Le tre famiglie esplicite seguono
@@ -84,3 +108,30 @@ installato su emulator-5556. Selettore aperto/chiuso e sei opzioni visibili in M
 le tre catture sono state riviste. Preferenze originali ripristinate byte per byte prima del riavvio,
 Violet ripristinata e MainActivity visibile. Evidenze locali nella sottocartella `preview/` del percorso sopra,
 con log `preview-gates.log` e `preview-check.log`. Non rieseguiti iOS, testo grande o matrice chiara in questo ritocco.
+
+## Verifica delle palette dinamiche
+
+- Generatore: due esecuzioni `--android-only` con manifest completo dei 99 output byte-identico, SHA
+  `0e19ef90686a736f165982726264bca1bae2b3a50f3a7a59d217c154e6b9f439`.
+  Tutti i 22 legacy e i fallback SVG/iOS/PNG comuni identici alla base; 12 layer colore modificati,
+  sei adaptive e sei monochrome identici dopo lo spostamento. Simboli pubblici verificati nell’SDK installato.
+- Gate offline incrementale Android + shared iOS Arm64 passato in 2m32s (56 eseguiti, 5 da cache, 165 aggiornati).
+  Lint: 0 errori / 18 avvisi. Core e designsystem aggiornati: XML precedenti con 1060 + 36 test, zero failure/error/skipped;
+  nessun nuovo test core necessario per questo aggiornamento di risorse/presentazione. Task shared iOS effettivamente eseguito.
+- APK debug `8cad441b69c1f013a02ac85ec7a4e92e5416fc63dae76af693b5e62ca98d7f13` installato conservando i dati su emulator-5556.
+  Palette iniziale blu e palette verde impostata attraverso l’opzione di sistema; selettori dei tre stili scuri acquisiti
+  con entrambe, più tre stili chiari con il verde. Le anteprime cambiano; Violet/Night restano fisse.
+  Palette verde stabilizzata su due letture complete consecutive; nove catture riviste, cinque anche da un revisore indipendente.
+  Contrasto glifo/sfondo sulle sei varianti × due palette: minimo 4,981:1, inclusi campioni dei gradienti;
+  misura dei colori risolti, non certificazione di accessibilità o di tutte le palette possibili.
+  Android ha ricreato l’Activity durante il cambio della palette: il selettore è stato riaperto, non dichiarato persistente.
+- Automatica risolta nel solo alias `LauncherMiuixLight` dopo Home; preferenze originali ripristinate byte per byte prima
+  del riavvio e solo alias `LauncherViolet` ripristinato. Palette OS e impostazione originale verificate dopo il ripristino.
+  MainActivity visibile; font 1.0, locale `[]`, IME chiusa, display e densità originali conservati.
+- Revisione sorgenti indipendente: mapping dei colori XML/cache coincidente per tutte le sei finiture; nessuna discrepanza aperta.
+- Aperti: cache/maschere dei launcher OEM sul telefono, modalità icone a tema del launcher, font grande e matrice completa
+  dei colori, build Xcode e runtime iPhone. Il PNG iOS non rappresenta la tinta effettiva scelta sulla Home.
+
+Evidenze locali: `dynamic-generation-proof.json`, `dynamic-gates.log`, `dynamic-check-final.log` e la sottocartella
+`dynamic/` (nove PNG/XML, `native-check.json`, `restore-proof.json`, `contrast-proof.json`) nel percorso di verifica già indicato.
+Le copie private delle preferenze e dello stato OS restano fuori dalla repository.
