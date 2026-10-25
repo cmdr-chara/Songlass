@@ -66,9 +66,8 @@ Il confronto release definitivo resta PENDING: baseline e candidato devono esser
 
 - Ricatture dei fix modali e dei contrasti, inclusi Back annidato, focus, IME e azioni Backup senza disporre il proprietario dello stato.
 - Font 150% nelle 23 famiglie e Square nelle sette famiglie per ciascuno dei sei profili; titolo compatto Miuix quando il contenuto scorre realmente, senza spazio fittizio.
-- Controlli nativi restanti, sequenza Mostra tutto/Mostra meno con il controllo riportato in vista e gate integrato finale.
+- Controlli nativi restanti, sequenza Mostra tutto/Mostra meno con il controllo riportato in vista ; il gate integrato finale è passato.
 - Confronto release accoppiato e verifica dell’assenza di lavoro concorrente che alteri la misura.
-- Ripristino e verifica finale dei byte originali delle preferenze e delle impostazioni font, locale, display e tastiera.
 - TalkBack, runtime iOS e prove su hardware audio reale.
 
 Nessuna nuova dipendenza, push o riduzione della qualità grafica. Nel repository restano solo sintesi tecniche: niente APK, preferenze private, cache/backup, immagini della libreria utente o screenshot originali contenenti dati di connettività. SAF usa esclusivamente documenti sintetici autorizzati; le evidenze private restano nell’indice locale.

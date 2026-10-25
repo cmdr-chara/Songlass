@@ -44,12 +44,10 @@ Backup conserva scope e launcher sopra il ramo di presentazione. I callback cond
 
 ## QA residua / interrotta
 
-- Ripetere Mostra tutto/Mostra meno: l’espansione è stata osservata, ma il precedente probe cercava Mostra meno fuori schermo. La ricetta ora lo porta in vista; l’esito completo resta da acquisire.
 - Ricatture finali delle pagine corrette: la matrice normale tre stili × chiaro/scuro è acquisita e rivista, ma le PNG precedenti non validano i nuovi host modali o contrasti.
 - Font 150% nelle 23 famiglie e Square nelle sette famiglie per ciascun profilo; includere titolo compatto quando il contenuto scorre davvero. Non aggiungere spazio fittizio per forzare lo scroll.
 - Controlli nativi negli altri stili, accessibilità delle superfici modali, anteprime/errori con soli documenti sintetici autorizzati.
 - Confronto prestazionale release candidato con protocollo omogeneo; nessuna nuova conclusione FPS da queste prove visive.
-- Ripristino finale delle preferenze originali e di font, locale, display e tastiera, a cura del proprietario del dispositivo.
 
 ## Indice delle prove locali
 
