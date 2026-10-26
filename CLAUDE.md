@@ -9,7 +9,13 @@ Questo file è la sintesi operativa. Il «perché» di ogni scelta, con date, mi
 **[docs/PROJECT-HISTORY.md](docs/PROJECT-HISTORY.md)** (ex CLAUDE.md completo): cercarvi prima di cambiare una decisione.
 Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Reference private: `references/README.md`.
 
-## Stato (25 ottobre 2026)
+## Stato (26 ottobre 2026)
+
+- **Welcome, navigazione bidirezionale:** Indietro visibile accanto all’azione primaria nelle pagine successive
+  alla scelta stile, con primitive proprie dei tre temi; ritorno di sistema coerente e «Non ora» distinto.
+  Accesso già concesso: la pagina rivisitata mostra Continua. Gate Android passato, APK debug installato,
+  percorsi avanti/indietro provati nei tre stili sull’AVD; iOS e accessibilità estesa aperti.
+  [Prove e limiti](docs/verification/welcome-navigation-2026-10-26.md). Nessuna nuova dipendenza o push.
 
 - **Audit frontend, candidato locale compilato:** rivisti tre temi, UI condivisa e widget sulla base
   `85266305abe8605e6c31bf183499579ba99d6cec`. Conservate le dodici correzioni del primo audit. Implementati anche

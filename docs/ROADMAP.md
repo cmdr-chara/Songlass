@@ -1,12 +1,22 @@
 # Roadmap di Songlass
 
-Aggiornata il **25 ottobre 2026**, con le varianti icona app, l’audit UI/prestazioni e le impostazioni Miuix ispirate a HyperOS, dopo gli otto blocchi
+Aggiornata il **26 ottobre 2026**, con le varianti icona app, l’audit UI/prestazioni e le impostazioni Miuix ispirate a HyperOS, dopo gli otto blocchi
 e gli audit successivi allo [studio di Poweramp 1032](research/poweramp-2026-10-20.md).
 Questa è la roadmap operativa corrente. La [roadmap precedente](ROADMAP-2026-10-20-before-poweramp.md)
 conserva integralmente lo storico dei blocchi e i relativi report.
 
 L’obiettivo è rendere le funzioni avanzate precise e comprensibili, mantenendo semplice l’uso quotidiano.
 Poweramp è un riferimento funzionale: Songlass mantiene i propri tre linguaggi visivi e il proprio codice.
+
+## Benvenuto: avanti e indietro — 26 ottobre 2026
+
+- [x] Pulsante Indietro visibile nelle pagine successive alla scelta dello stile, nei tre temi; prima pagina senza spazio riservato.
+  Ritorno separato da «Non ora» e Continua quando si rivisita la pagina con accesso già concesso.
+- [x] Gate Android passato e percorsi avanti/indietro verificati nell’emulatore nei tre stili; controllo accesso già concesso
+  e ritorno di sistema passato in Material. Permesso di nuovo negato e Welcome lasciato visibile.
+- [ ] iOS, accessibilità estesa e accettazione del dialogo di permessi Android; la prova dello stato concesso usa ADB.
+
+[Implementazione e prove](verification/welcome-navigation-2026-10-26.md).
 
 ## Audit frontend e gate Android - candidato del 25 ottobre 2026
 
