@@ -20,9 +20,14 @@ jobs:
     env:
       BASELINE_REF: 0ffb850f563373ae9bb05267718cd9e03b4ec1a9
       CANDIDATE_REF: ${{ github.sha }}
-      AUDIT_OUTPUT: ${{ runner.temp }}/songlass-ui-platform
       DISPLAY: ':99'
     steps:
+      - name: Initialize audit output on the assigned runner
+        shell: bash
+        run: |
+          task_audit_output="$RUNNER_TEMP/songlass-ui-platform"
+          mkdir -p "$task_audit_output/build" "$task_audit_output/environment"
+          echo "AUDIT_OUTPUT=$task_audit_output" >> "$GITHUB_ENV"
       - name: Check out candidate without private reference media
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
