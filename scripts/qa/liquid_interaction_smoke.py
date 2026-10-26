@@ -123,6 +123,7 @@ def main() -> int:
     mode.add_argument("--audit-output", type=Path, help="Completed comparison on this running emulator")
     mode.add_argument("--candidate-apk", type=Path, help="Standalone mode: install this actual debug APK")
     parser.add_argument("--candidate-ref", help="Exact 40-character Git SHA for standalone mode")
+    parser.add_argument("--appearance", choices=("light", "dark"), default="dark", help="Liquid appearance for the gesture evidence")
     parser.add_argument("--serial", required=True)
     parser.add_argument("--avd-name")
     parser.add_argument("--output", required=True, type=Path)
@@ -157,7 +158,7 @@ def main() -> int:
         apk = audit.shell("pm", "path", PACKAGE).splitlines()
         if len(apk) != 1 or not apk[0].startswith("package:") or audit.shell("sha256sum", apk[0][8:]).split()[0] != candidate["sha256"]:
             raise RuntimeError("Installed APK does not match the recorded candidate hash")
-        profile = dict(style="liquid_glass", appearance="dark", variant="normal", cases=("player", "home"))
+        profile = dict(style="liquid_glass", appearance=args.appearance, variant="normal", cases=("player", "home"))
         audit.configure(profile, audit.output)
         audit.stage("player", audit.output)
         audit.stage("home", audit.output)
@@ -182,14 +183,14 @@ def main() -> int:
             pass
     finally:
         save_json(audit.output / "result.json", {"status": status, "failure": failure, "evidence": evidence, "candidate": candidate,
-                  "mode": "standalone" if standalone else "completed-comparison",
+                  "mode": "standalone" if standalone else "completed-comparison", "appearance": args.appearance,
                   "visual_review": "pending; inspect full original PNGs for lens response and return to rest",
                   "stability_gate": "repeated tab selection and bounds; whole-frame hashes are informational",
                   "limitations": "No cancellation, frame-rate, or visual-equivalence assertion"})
         (audit.output / "summary.md").write_text(
             f"## Liquid interaction smoke\n\nStatus: **{status}**. Evidence frames: {len(evidence)}/7.\n\n"
             f"Candidate: `{candidate['ref']}`. APK SHA-256: `{candidate['sha256']}`.\n\n"
-            "Native press/release and Home → Library → Home drag on Liquid dark, with the real QA track paused. "
+            f"Native press/release and Home → Library → Home drag on Liquid {args.appearance}, with the real QA track paused. "
             "Inspect original PNGs for the optical response and return to rest; visual review remains pending. "
             "No baseline comparison, gesture cancellation or FPS claim is made by this smoke.\n"
             + (f"\nFailure: {failure}\n" if failure else ""), encoding="utf-8")

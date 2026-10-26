@@ -562,7 +562,31 @@ private fun TabPill(tabs: List<TabItem>, selectedTab: Int, onTabSelected: (Int) 
                     }
                     .then(if (bubbleShown) LocalGlassLook.current.navigationSelectionSurface(Modifier, Capsule) else Modifier),
             )
-            Row(Modifier.fillMaxSize().then(if (sharedSurface) Modifier.navigationInkCutout(sceneBounds, opticalLens.opacity) else Modifier)) {
+            if (sharedSurface) {
+                // Only the decorative icons are split across the lens boundary. Keep their
+                // normal ink outside and the refracted accent ink inside, with matching layout.
+                Row(Modifier.fillMaxSize().clearAndSetSemantics {}
+                    .navigationInkCutout(sceneBounds, opticalLens.opacity)) {
+                    slots.forEach { index ->
+                        Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterVertically)) {
+                            TabLabel(tabs[index], opticalScene = true, drawLabel = false) { false }
+                        }
+                    }
+                }
+                Row(Modifier.fillMaxSize().clearAndSetSemantics {}
+                    .navigationInkScene(sceneBounds, opticalLens.pressure, opticalLens.opacity)) {
+                    slots.forEach { index ->
+                        Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterVertically)) {
+                            TabLabel(tabs[index], opticalScene = true, drawLabel = false) { true }
+                        }
+                    }
+                }
+            }
+            // The interactive row paints the label once, above the optical material. Its
+            // ink remains whole even while the lens edge crosses the middle of a word.
+            Row(Modifier.fillMaxSize()) {
                 slots.forEachIndexed { slot, index ->
                     val tab = tabs[index]
                     val selected = index == selectedTab
@@ -581,19 +605,7 @@ private fun TabPill(tabs: List<TabItem>, selectedTab: Int, onTabSelected: (Int) 
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterVertically),
                     ) {
-                        TabLabel(tab, opticalScene = sharedSurface) { !sharedSurface && slot == shownSlot }
-                    }
-                }
-            }
-            if (sharedSurface) {
-                // A paint-only duplicate: no second selectable, pointer handler or accessibility node.
-                Row(Modifier.fillMaxSize().clearAndSetSemantics {}
-                    .navigationInkScene(sceneBounds, opticalLens.pressure, opticalLens.opacity)) {
-                    slots.forEach { index ->
-                        Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterVertically)) {
-                            TabLabel(tabs[index], opticalScene = true) { true }
-                        }
+                        TabLabel(tab, opticalScene = sharedSurface, drawIcon = !sharedSurface) { slot == shownSlot }
                     }
                 }
             }
@@ -695,15 +707,24 @@ private fun LiquidBridge(link: LiquidLink) {
  * recomposes only this item, never the capsule with its glass modifiers.
  */
 @Composable
-private fun TabLabel(tab: TabItem, opticalScene: Boolean = false, highlighted: () -> Boolean) {
+private fun TabLabel(
+    tab: TabItem,
+    opticalScene: Boolean = false,
+    drawIcon: Boolean = true,
+    drawLabel: Boolean = true,
+    highlighted: () -> Boolean,
+) {
     val selected = highlighted()
     val tint = if (opticalScene) {
         if (selected) AppTheme.colors.accent else AppTheme.colors.label
     } else tabTint(selected)
-    AppIcon(tab.icon, contentDescription = null, size = 24.dp, tint = tint)
+    if (drawIcon) AppIcon(tab.icon, contentDescription = null, size = 24.dp, tint = tint)
+    else Spacer(Modifier.size(24.dp))
     AppText(
         text = tab.label,
         style = AppTheme.typography.caption2.copy(fontSize = 11.sp, lineHeight = 14.sp, fontWeight = if (opticalScene) FontWeight.Normal else if (selected) FontWeight.Medium else FontWeight.Normal),
+        // Keep the real label's measured height, including scaled text, in icon-only layers.
+        modifier = if (drawLabel) Modifier else Modifier.drawWithContent {},
         color = tint,
         maxLines = 1,
     )
