@@ -611,10 +611,11 @@ private fun LiquidBridge(link: LiquidLink) {
     val merging by remember(link) { derivedStateOf { link.merge() > 0.02f } }
     if (!merging) return
     val density = LocalDensity.current
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val dark = AppTheme.colors.isDark
     val barHeight = LocalGlassLook.current.navigationBarHeight()
     val width = barHeight / 2 + BarSpacing + barHeight + 8.dp
-    val neck by remember(link, density) {
+    val neck by remember(link, density, width, barHeight, rtl) {
         derivedStateOf {
             with(density) {
                 val start = link.bodies[LinkSide.Start] ?: return@derivedStateOf null
@@ -625,13 +626,14 @@ private fun LiquidBridge(link: LiquidLink) {
                 // The pill scales around its own centre, which moves its end cap outwards.
                 val s1 = start.scale()
                 val o1 = start.offset(link, LinkSide.Start)
-                val capX = w - h - BarSpacing.toPx() - r + (start.widthPx / 2f - r) * (s1 - 1f) + o1.x
+                val capX = w - h - BarSpacing.toPx() - r + (start.widthPx / 2f - r) * (s1 - 1f)
                 val s2 = end.scale()
                 val o2 = end.offset(link, LinkSide.End)
+                // Mirror the resting/scaled geometry; body offsets are already physical.
                 metaballNeck(
-                    c1 = Offset(capX, r + o1.y),
+                    c1 = Offset((if (rtl) w - capX else capX) + o1.x, r + o1.y),
                     r1 = r * s1,
-                    c2 = Offset(w - r + o2.x, r + o2.y),
+                    c2 = Offset((if (rtl) r else w - r) + o2.x, r + o2.y),
                     r2 = r * s2,
                     spread = 0.6f * link.merge(),
                     inset = 3.dp.toPx(),
@@ -642,13 +644,15 @@ private fun LiquidBridge(link: LiquidLink) {
     // Keep a fixed capture around the gap: changing its size/position with the path would
     // invalidate Haze's retained blur on every move, even over a stationary page. The slot
     // and vertical gradient stay unchanged; Haze still samples its normal blur margins.
-    val viewport by remember(link, density, width, barHeight) {
+    val viewport by remember(link, density, width, barHeight, rtl) {
         derivedStateOf {
             val bounds = neck?.fill?.getBounds()
             val fullWidth = with(density) { width.roundToPx() }
             val height = with(density) { barHeight.roundToPx() }
-            val left = with(density) { (barHeight / 4).roundToPx() }
-            val right = fullWidth - height / 2
+            val inset = with(density) { (barHeight / 4).roundToPx() }
+            val end = fullWidth - height / 2
+            val left = if (rtl) fullWidth - end else inset
+            val right = if (rtl) fullWidth - inset else end
             // Keep an AA pixel of padding. Unusual geometry always gets the complete slot.
             if (bounds != null && bounds.left >= left + 1 && bounds.right <= right - 1) {
                 IntRect(left, 0, right, height)

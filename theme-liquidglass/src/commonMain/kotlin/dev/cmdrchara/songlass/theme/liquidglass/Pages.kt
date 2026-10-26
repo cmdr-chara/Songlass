@@ -70,16 +70,16 @@ internal fun LiquidGlassCollectionDetails(
         }
         AppText(title, AppTheme.typography.title2, textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(top = 4.dp), maxLines = 4)
-        if (subtitle != null) AppText(subtitle, AppTheme.typography.body,
+        if (!subtitle.isNullOrBlank()) AppText(subtitle, AppTheme.typography.body,
             color = if (onSubtitleClick != null) colors.accent else colors.secondaryLabel,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth()
                 .then(if (onSubtitleClick != null) Modifier.heightIn(min = 44.dp)
                     .clickable(role = Role.Button, onClick = onSubtitleClick) else Modifier)
                 .padding(vertical = 8.dp))
-        AppText(meta, AppTheme.typography.footnote, color = colors.secondaryLabel,
-            textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(bottom = 18.dp))
-        Row(Modifier.fillMaxWidth().padding(bottom = 18.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (meta.isNotBlank()) AppText(meta, AppTheme.typography.footnote, color = colors.secondaryLabel,
+            textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 2.dp))
+        Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             LiquidCollectionAction(playLabel, AppIcons.Play, true, onPlay, Modifier.weight(1f))
             LiquidCollectionAction(shuffleLabel, AppIcons.Shuffle, false, onShuffle, Modifier.weight(1f))
         }
@@ -95,13 +95,19 @@ private fun LiquidCollectionAction(text: String, icon: ImageVector, prominent: B
     val scale = pressScale(interaction)
     val surface = if (prominent) colors.accent else colors.fill
     val foreground = if (prominent) colors.background else colors.accent
-    Row(modifier.heightIn(min = 48.dp).graphicsLayer { scaleX = scale; scaleY = scale }
-        .clip(RoundedCornerShape(16.dp)).background(surface.copy(alpha = if (pressed) .7f else surface.alpha))
+    val shape = RoundedCornerShape(16.dp)
+    // Keep the hit target and keyboard focus stationary while only the face responds.
+    Box(modifier.heightIn(min = 48.dp).liquidFocusIndicator(interaction, shape)
         .clickable(interaction, indication = null, role = Role.Button, onClick = onClick)
-        .padding(horizontal = 14.dp, vertical = 12.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-        AppIcon(icon, null, size = 19.dp, tint = foreground)
-        Spacer(Modifier.width(8.dp))
-        AppText(text, AppTheme.typography.headline, color = foreground, modifier = Modifier.weight(1f, fill = false), textAlign = TextAlign.Center)
+    ) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            .graphicsLayer { scaleX = scale; scaleY = scale }
+            .clip(shape).background(surface.copy(alpha = if (pressed) .7f else surface.alpha))
+            .padding(horizontal = 14.dp, vertical = 12.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            AppIcon(icon, null, size = 19.dp, tint = foreground)
+            Spacer(Modifier.width(8.dp))
+            AppText(text, AppTheme.typography.headline, color = foreground, modifier = Modifier.weight(1f, fill = false), textAlign = TextAlign.Center)
+        }
     }
 }
 

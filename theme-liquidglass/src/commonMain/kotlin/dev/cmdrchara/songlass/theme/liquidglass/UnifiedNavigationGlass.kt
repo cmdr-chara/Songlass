@@ -217,7 +217,16 @@ internal val NavigationGlassProgram = """
         float luminance = dot(rgb, float3(0.2126,0.7152,0.0722));
         rgb = mix(float3(luminance), rgb, 1.04);
         float3 base = mix(float3(0.98 + lifted*0.02), float3(0.08 + lifted*0.10), dark);
-        rgb = mix(rgb, base, mix(0.56, 0.48, dark) - lifted * 0.20);
+        // Regular glass adapts to the same blurred sample it refracts. A fixed tint lets
+        // bright artwork wash out light labels in dark appearance (and vice versa).
+        // Preserve colour on compatible backgrounds; add diffusion only where needed.
+        // Pressure changes the lens depth, but never removes this legibility response.
+        float contrastRisk = mix(1.0-smoothstep(0.18,0.72,luminance),
+                                 smoothstep(0.15,0.70,luminance), dark);
+        float restingTint = mix(0.56,0.48,dark) - lifted*0.12;
+        float protectiveTint = mix(0.72,0.78,dark);
+        float tint = mix(restingTint,protectiveTint,contrastRisk*(1.0-lifted*0.15));
+        rgb = mix(rgb, base, tint);
         // One nearby-colour sample at the contour; no second blur or spectral tap loop.
         if (depth < 8.0) {
             half4 reflected = backdrop.eval(p + normal * (7.0 * px));

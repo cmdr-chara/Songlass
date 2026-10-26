@@ -1,0 +1,169 @@
+name: UI platform audit
+
+on:
+  push:
+    branches:
+      - ui/platform-audit-20261026
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ui-platform-audit-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      BASELINE_REF: 0ffb850f563373ae9bb05267718cd9e03b4ec1a9
+      CANDIDATE_REF: ${{ github.sha }}
+      AUDIT_OUTPUT: ${{ runner.temp }}/songlass-ui-platform
+      DISPLAY: ':99'
+    steps:
+      - name: Check out candidate without private reference media
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: candidate
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/references/
+            !/test-media/
+            !/.claude/
+      - name: Check out immutable baseline
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 0ffb850f563373ae9bb05267718cd9e03b4ec1a9
+          path: baseline
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/references/
+            !/test-media/
+            !/.claude/
+      - name: Set up JDK 21
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Prepare build identity and bounded Gradle resources
+        shell: bash
+        run: |
+          mkdir -p "$AUDIT_OUTPUT/build" "$AUDIT_OUTPUT/environment"
+          test "$(git -C baseline rev-parse HEAD)" = "$BASELINE_REF"
+          test "$(git -C candidate rev-parse HEAD)" = "$CANDIDATE_REF"
+          task_gradle_home="$RUNNER_TEMP/songlass-ui-gradle"
+          mkdir -p "$task_gradle_home"
+          echo "GRADLE_USER_HOME=$task_gradle_home" >> "$GITHUB_ENV"
+          cat > "$task_gradle_home/gradle.properties" <<'PROPERTIES'
+          org.gradle.jvmargs=-Xmx3072m -Dfile.encoding=UTF-8
+          org.gradle.workers.max=2
+          org.gradle.parallel=false
+          kotlin.compiler.execution.strategy=in-process
+          PROPERTIES
+          python3 - <<'PY'
+          import json, os, pathlib
+          output = pathlib.Path(os.environ['AUDIT_OUTPUT'])
+          identity = {key: os.environ[key] for key in ('BASELINE_REF', 'CANDIDATE_REF', 'GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT')}
+          identity['scope'] = 'Native Android visual evidence; human review required; no physical-device performance claim.'
+          (output / 'build' / 'identity.json').write_text(json.dumps(identity, indent=2) + '\n')
+          PY
+          java -version 2> "$AUDIT_OUTPUT/environment/java.txt"
+      - name: Install media and host OpenGL tools
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y ffmpeg xvfb mesa-utils libgl1-mesa-dri libegl1
+          ffmpeg -version > "$AUDIT_OUTPUT/environment/ffmpeg.txt"
+      - name: Install the repository compile SDK
+        shell: bash
+        run: |
+          # sdkmanager may close its input early; inspect its status, not yes's SIGPIPE.
+          set +o pipefail
+          yes | sdkmanager --licenses > "$AUDIT_OUTPUT/build/sdk-licenses.log" 2>&1
+          task_sdk_status=${PIPESTATUS[1]}
+          set -o pipefail
+          test "$task_sdk_status" -eq 0
+          # Google's stable catalog publishes API 37 as android-37.0.
+          sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0' 2>&1 | tee "$AUDIT_OUTPUT/build/sdk-install.log"
+          test -f "$ANDROID_HOME/platforms/android-37.0/android.jar"
+          sdkmanager --list_installed > "$AUDIT_OUTPUT/environment/sdk-packages.txt"
+      - name: Assemble baseline once
+        working-directory: baseline
+        shell: bash
+        run: bash ./gradlew --no-daemon --console=plain :androidApp:assembleDebug 2>&1 | tee "$AUDIT_OUTPUT/build/baseline.log"
+      - name: Run candidate host tests, lint and debug assembly once
+        working-directory: candidate
+        shell: bash
+        run: bash ./gradlew --no-daemon --console=plain :core:testAndroidHostTest :designsystem:testAndroidHostTest :androidApp:lintDebug :androidApp:assembleDebug 2>&1 | tee "$AUDIT_OUTPUT/build/candidate.log"
+      - name: Require KVM and prepare host OpenGL
+        shell: bash
+        run: |
+          test -c /dev/kvm
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          test -r /dev/kvm && test -w /dev/kvm
+          ls -l /dev/kvm > "$AUDIT_OUTPUT/environment/kvm.txt"
+          Xvfb :99 -screen 0 1280x2560x24 -ac -nolisten tcp > "$AUDIT_OUTPUT/environment/xvfb.log" 2>&1 &
+          task_gl_ready=false
+          for task_attempt in {1..10}; do
+            if glxinfo -B > "$AUDIT_OUTPUT/environment/host-opengl.txt" 2>&1; then
+              task_gl_ready=true
+              break
+            fi
+            sleep 1
+          done
+          test "$task_gl_ready" = true
+          # A hosted runner can expose Mesa llvmpipe. Record the renderer honestly;
+          # do not substitute the emulator's SwiftShader backend or disable KVM.
+      - name: Capture matching native before and after screens
+        # Upstream v2.38.0, including build-tools 37 support. Its default GPU
+        # is SwiftShader, so the complete emulator options are overridden below.
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7_pro
+          avd-name: songlass_platform_audit
+          cores: 2
+          ram-size: 2048M
+          heap-size: 256M
+          disk-size: 3072M
+          force-avd-creation: true
+          emulator-boot-timeout: 600
+          disable-linux-hw-accel: false
+          disable-animations: false
+          disable-spellchecker: true
+          emulator-options: -no-window -gpu host -accel on -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: python3 candidate/scripts/qa/platform_audit.py --before-apk baseline/androidApp/build/outputs/apk/debug/androidApp-debug.apk --after-apk candidate/androidApp/build/outputs/apk/debug/androidApp-debug.apk --before-ref "$BASELINE_REF" --after-ref "$CANDIDATE_REF" --output "$AUDIT_OUTPUT"
+      - name: Publish capture status, including failures
+        if: always()
+        shell: bash
+        run: |
+          if test -f "$AUDIT_OUTPUT/summary.md"; then
+            cat "$AUDIT_OUTPUT/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'UI capture did not complete. Inspect build and emulator logs; no visual PASS is claimed.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload original screenshots, fixture provenance, logs and reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Songlass-ui-platform-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/songlass-ui-platform/
+            candidate/core/build/reports/tests/
+            candidate/designsystem/build/reports/tests/
+            candidate/androidApp/build/reports/lint-results-debug.*
+          if-no-files-found: error
+          retention-days: 7
