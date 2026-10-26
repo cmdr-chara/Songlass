@@ -11,6 +11,19 @@ Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Re
 
 ## Stato (25 ottobre 2026)
 
+- **Audit frontend, candidato locale compilato:** rivisti tre temi, UI condivisa e widget sulla base
+  `85266305abe8605e6c31bf183499579ba99d6cec`. Conservate le dodici correzioni del primo audit. Implementati anche
+  Welcome adattivo con snapshot delle cover in uscita, segmenti Liquid misurati, feedback delle tile, categorie
+  vuote con recupero, Play/Shuffle adattivo, cancellazione verticale Miuix e foreground premuto/focus dei widget.
+  Reference desktop valutata con limiti espliciti, senza importarne codice/asset o cambiare i coefficienti ottici.
+  Gate Android del codice `44f05c55` passato: report di 1060 test core e 36 design system senza fallimenti,
+  lint 0 errori/18 avvisi invariati e APK debug verificato anche nei byte delle risorse. Ultimo gate con output
+  androidApp rigenerati, 52 task eseguiti/149 aggiornati e risultati test riutilizzati. Nessuna nuova dipendenza o push.
+  Due tentativi nell'emulatore senza KVM non hanno prodotto una UI stabile. Il secondo è stato fermato per ANR
+  di quattro servizi Android prima dell'avvio di Songlass. Verifica visiva, launcher, gesti e runtime iOS restano aperti.
+  [Primo audit](docs/verification/frontend-source-audit-2026-10-25.md) e
+  [seguito, build e limiti nativi](docs/verification/frontend-native-followup-2026-10-25.md).
+
 - **IPA iOS:** prima app Release iPhone arm64 compilata con Xcode 26.6 su GitHub Actions, scaricata e verificata.
   File unsigned da firmare per sideload: `/home/chara/Work/songlass-ipa-2026-10-25/Songlass-unsigned.ipa`.
   Workflow e script integrati in `main` su richiesta dell’utente; branch CI conservato e repo privata. Nessuna prova iPhone;

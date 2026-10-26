@@ -8,6 +8,25 @@ conserva integralmente lo storico dei blocchi e i relativi report.
 L’obiettivo è rendere le funzioni avanzate precise e comprensibili, mantenendo semplice l’uso quotidiano.
 Poweramp è un riferimento funzionale: Songlass mantiene i propri tre linguaggi visivi e il proprio codice.
 
+## Audit frontend e gate Android - candidato del 25 ottobre 2026
+
+- [x] Rivisti tre temi, design system, schermate condivise e widget sulla base `85266305abe8605e6c31bf183499579ba99d6cec`.
+  Primo audit su 219 file verificati, seguito con snapshot completo per la build. Distinti sorgenti, compilazione e accettazione visiva.
+- [x] Preparate correzioni locali di contrasto Liquid, focus/toggle, semantica player e pulsanti Material, didascalie su cover chiare,
+  righe Miuix, tag adattivi, durata/menu album e altezza/riordino delle playlist. Nessuna nuova dipendenza.
+- [x] Calcoli di contrasto, controllo XML e revisione incrociata dei sorgenti. Autore/committer noreply, nessuna pubblicazione remota.
+- [x] Welcome dei tre temi su finestre basse e cover in uscita conservate, segmenti Liquid misurati, feedback tile album/cartelle,
+  categorie vuote con recupero corretto e coppia Play/Shuffle adattiva. Cancellazione verticale Miuix e stati dei 12 comandi widget.
+- [x] Reference Liquid Glass desktop valutata senza importare codice/asset o cambiare i coefficienti ottici. Nessuna nuova dipendenza.
+- [x] SDK/JDK installati e gate Android del codice `44f05c55` passato. Report di 1060 test core +36 design system senza fallimenti,
+  riutilizzati nell'ultimo gate. Lint 0 errori/18 avvisi identici al primo candidato. APK debug, firma e risorse compilate verificati.
+- [ ] QA nativa bloccata qui: due tentativi senza KVM, frame neri e ANR dei servizi Android prima dell'avvio dell'app.
+  Il secondo è stato fermato dopo 11,17 minuti. Restano matrice testo grande/chiaro-scuro, gesti, launcher, TalkBack/RTL,
+  font non lineare Android 14+, performance su telefono e runtime iOS.
+
+[Primo audit](verification/frontend-source-audit-2026-10-25.md) e
+[seguito con patch cumulativa, build e limiti](verification/frontend-native-followup-2026-10-25.md).
+
 ## Pacchetto iOS — 25 ottobre 2026
 
 - [x] Workflow privato macOS e script per una vera app iPhone arm64, impacchettata come IPA non firmata per firma successiva.
