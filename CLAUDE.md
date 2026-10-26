@@ -11,6 +11,11 @@ Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Re
 
 ## Stato (26 ottobre 2026)
 
+- **Rifinitura materiale Liquid:** ispirazione dal kit privato; piccolo aumento della base fumé scura e
+  blur Android unico da 8 a 6,5 dp. Build/lint e confronto mirato sul POCO; variante chiara provata in AVD.
+  Tempi sul telefono variabili, nessuna equivalenza di performance dimostrata; bug intermittente della linea
+  non diagnosticato. [Evidenze](docs/verification/liquid-material-kit-2026-10-26.md).
+
 - **Navbar Liquid:** su `review/platform-ui-20261026`, etichette disegnate intere sopra il vetro e
   rifrazione delle icone attenuata sul bordo, ispirandosi alla separazione foreground/materiale del kit privato.
   Build/lint Android passati e gesti provati su AVD in chiaro/scuro e con movimento/trasparenza ridotti;
