@@ -216,7 +216,8 @@ internal val NavigationGlassProgram = """
         }
         float luminance = dot(rgb, float3(0.2126,0.7152,0.0722));
         rgb = mix(float3(luminance), rgb, 1.04);
-        float3 base = mix(float3(0.98 + lifted*0.02), float3(0.08 + lifted*0.10), dark);
+        // A restrained smoked base gives dark glass definition even over black content.
+        float3 base = mix(float3(0.98 + lifted*0.02), float3(0.12 + lifted*0.10), dark);
         // Regular glass adapts to the same blurred sample it refracts. A fixed tint lets
         // bright artwork wash out light labels in dark appearance (and vice versa).
         // Preserve colour on compatible backgrounds; add diffusion only where needed.

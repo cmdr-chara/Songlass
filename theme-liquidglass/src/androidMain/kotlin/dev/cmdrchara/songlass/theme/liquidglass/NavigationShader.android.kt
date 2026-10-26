@@ -7,6 +7,9 @@ import androidx.compose.ui.graphics.asComposeRenderEffect
 
 internal actual val unifiedNavigationSupported: Boolean = true
 
+// A slightly clearer single backdrop preserves nearby detail within small glass capsules.
+private const val NavigationBackdropBlurDp = 6.5f
+
 internal actual fun createNavigationShader(): NavigationShader? = runCatching {
     val program = RuntimeShader(NavigationGlassProgram)
     object : NavigationShader {
@@ -24,7 +27,8 @@ internal actual fun createNavigationShader(): NavigationShader? = runCatching {
             program.setFloatUniform("dark", if (frame.dark) 1f else 0f)
             if (blurDensity != frame.density) {
                 blurDensity = frame.density
-                blur = RenderEffect.createBlurEffect(8f * frame.density, 8f * frame.density, Shader.TileMode.CLAMP)
+                val radius = NavigationBackdropBlurDp * frame.density
+                blur = RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP)
             }
             return RenderEffect.createChainEffect(
                 RenderEffect.createRuntimeShaderEffect(program, "backdrop"), requireNotNull(blur),
