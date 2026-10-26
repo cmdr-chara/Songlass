@@ -4,13 +4,22 @@ on:
   push:
     branches:
       - ui/platform-audit-20261026
+      - ui/liquid-interaction-audit-20261026
   workflow_dispatch:
+    inputs:
+      audit_mode:
+        description: Native comparison or standalone Liquid interactions
+        type: choice
+        default: comparison
+        options:
+          - comparison
+          - interactions
 
 permissions:
   contents: read
 
 concurrency:
-  group: ui-platform-audit-${{ github.ref }}
+  group: ui-platform-audit-${{ github.ref }}-${{ github.ref == 'refs/heads/ui/liquid-interaction-audit-20261026' && 'interactions' || inputs.audit_mode || 'comparison' }}
   cancel-in-progress: true
 
 jobs:
@@ -18,6 +27,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
+      AUDIT_MODE: ${{ github.ref == 'refs/heads/ui/liquid-interaction-audit-20261026' && 'interactions' || inputs.audit_mode || 'comparison' }}
       BASELINE_REF: 0ffb850f563373ae9bb05267718cd9e03b4ec1a9
       CANDIDATE_REF: ${{ github.sha }}
       DISPLAY: ':99'
@@ -42,6 +52,7 @@ jobs:
             !/test-media/
             !/.claude/
       - name: Check out immutable baseline
+        if: env.AUDIT_MODE == 'comparison'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: 0ffb850f563373ae9bb05267718cd9e03b4ec1a9
@@ -63,7 +74,9 @@ jobs:
         shell: bash
         run: |
           mkdir -p "$AUDIT_OUTPUT/build" "$AUDIT_OUTPUT/environment"
-          test "$(git -C baseline rev-parse HEAD)" = "$BASELINE_REF"
+          if test "$AUDIT_MODE" = comparison; then
+            test "$(git -C baseline rev-parse HEAD)" = "$BASELINE_REF"
+          fi
           test "$(git -C candidate rev-parse HEAD)" = "$CANDIDATE_REF"
           task_gradle_home="$RUNNER_TEMP/songlass-ui-gradle"
           mkdir -p "$task_gradle_home"
@@ -77,7 +90,9 @@ jobs:
           python3 - <<'PY'
           import json, os, pathlib
           output = pathlib.Path(os.environ['AUDIT_OUTPUT'])
-          identity = {key: os.environ[key] for key in ('BASELINE_REF', 'CANDIDATE_REF', 'GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT')}
+          identity = {key: os.environ[key] for key in ('AUDIT_MODE', 'CANDIDATE_REF', 'GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT')}
+          if os.environ['AUDIT_MODE'] == 'comparison':
+              identity['BASELINE_REF'] = os.environ['BASELINE_REF']
           identity['scope'] = 'Native Android visual evidence; human review required; no physical-device performance claim.'
           (output / 'build' / 'identity.json').write_text(json.dumps(identity, indent=2) + '\n')
           PY
@@ -135,6 +150,7 @@ jobs:
           sdkmanager --sdk_root="$task_sdk_root" --version 2>&1 | tee "$AUDIT_OUTPUT/environment/sdkmanager-version.txt"
           cp "$task_sdk_root/cmdline-tools/latest/source.properties" "$AUDIT_OUTPUT/environment/commandline-tools.properties"
           sha256sum "$task_cli_archive" > "$AUDIT_OUTPUT/environment/commandline-tools.sha256"
+          rm "$task_cli_archive"
       - name: Install the repository compile SDK
         shell: bash
         run: |
@@ -148,14 +164,114 @@ jobs:
           sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0' 2>&1 | tee "$AUDIT_OUTPUT/build/sdk-install.log"
           test -f "$ANDROID_HOME/platforms/android-37.0/android.jar"
           sdkmanager --list_installed > "$AUDIT_OUTPUT/environment/sdk-packages.txt"
+      - name: Verify and provision the native system image before building
+        timeout-minutes: 20
+        shell: bash
+        run: |
+          # Preload the exact prerequisites requested by the pinned emulator action.
+          sdkmanager --install platform-tools 'platforms;android-35' emulator --channel=0 \
+            2>&1 | tee "$AUDIT_OUTPUT/build/emulator-sdk-prerequisites.log"
+          task_image_catalog="$AUDIT_OUTPUT/environment/google-apis-system-images.xml"
+          curl --fail --location --retry 2 --retry-all-errors --connect-timeout 20 --max-time 60 \
+            'https://dl.google.com/android/repository/sys-img/google_apis/sys-img2-3.xml' \
+            --output "$task_image_catalog"
+          python3 - <<'PY'
+          import copy, json, os, pathlib, xml.etree.ElementTree as ET
+          output = pathlib.Path(os.environ['AUDIT_OUTPUT']) / 'environment'
+          source = ET.parse(output / 'google-apis-system-images.xml').getroot()
+          packages = [p for p in source.findall('remotePackage')
+                      if p.get('path') == 'system-images;android-35;google_apis;x86_64'
+                      and p.find('channelRef').get('ref') == 'channel-0']
+          assert len(packages) == 1, 'Expected one stable system-image package'
+          package = packages[0]
+          expected = {'revision/major': '9', 'type-details/api-level': '35',
+                      'type-details/extension-level': '13', 'type-details/abi': 'x86_64',
+                      'type-details/tag/id': 'google_apis', 'type-details/base-extension': 'true'}
+          for key, value in expected.items():
+              assert package.findtext(key) == value, f'Official package changed: {key}'
+          archive = package.find('archives/archive/complete')
+          assert archive.findtext('url') == 'x86_64-35_r09.zip'
+          assert archive.findtext('size') == '1738815903'
+          checksum = archive.find('checksum')
+          assert checksum.get('type') == 'sha1' and checksum.text == '0103e6dab21290c4b9d16550a3ce99476f884eef'
+          common = 'http://schemas.android.com/repository/android/common/02'
+          ET.register_namespace('repo', common)
+          ET.register_namespace('xsi', 'http://www.w3.org/2001/XMLSchema-instance')
+          # xsi:type contains a textual QName: preserve its explicit namespace.
+          repository = ET.Element(f'{{{common}}}repository',
+                                  {'xmlns:sys-img': 'http://schemas.android.com/sdk/android/repo/sys-img2/03'})
+          license_id = package.find('uses-license').get('ref')
+          licenses = [item for item in source.findall('license') if item.get('id') == license_id]
+          assert len(licenses) == 1, 'Official package license missing or ambiguous'
+          repository.append(copy.deepcopy(licenses[0]))
+          local = ET.SubElement(repository, 'localPackage', {'path': package.get('path'), 'obsolete': 'false'})
+          for child in package:
+              if child.tag not in ('archives', 'channelRef'):
+                  local.append(copy.deepcopy(child))
+          ET.ElementTree(repository).write(output / 'system-image-package.xml', encoding='utf-8', xml_declaration=True)
+          identity = {'package': package.get('path'), 'revision': 9, 'bytes': 1738815903,
+                      'url': 'https://dl.google.com/android/repository/sys-img/google_apis/x86_64-35_r09.zip',
+                      'sha1': checksum.text,
+                      'sha256': 'c67b9ba0ff5bc0eb6d046871bfa228af14d4d47b02f0cdae94f048e511b7566e'}
+          (output / 'system-image.json').write_text(json.dumps(identity, indent=2) + '\n')
+          PY
+          task_image_archive="$RUNNER_TEMP/songlass-google-apis-35-r09.zip"
+          curl --fail --location --retry 2 --retry-all-errors --connect-timeout 20 --max-time 600 \
+            'https://dl.google.com/android/repository/sys-img/google_apis/x86_64-35_r09.zip' \
+            --output "$task_image_archive"
+          test "$(stat -c %s "$task_image_archive")" = 1738815903
+          echo "c67b9ba0ff5bc0eb6d046871bfa228af14d4d47b02f0cdae94f048e511b7566e  $task_image_archive" | sha256sum --check
+          echo "0103e6dab21290c4b9d16550a3ce99476f884eef  $task_image_archive" | sha1sum --check
+          task_image_parent="$ANDROID_HOME/system-images/android-35/google_apis"
+          mkdir -p "$task_image_parent"
+          unzip -q "$task_image_archive" -d "$task_image_parent"
+          test -s "$task_image_parent/x86_64/system.img"
+          test -s "$task_image_parent/x86_64/vendor.img"
+          cp "$AUDIT_OUTPUT/environment/system-image-package.xml" "$task_image_parent/x86_64/package.xml"
+          cp "$task_image_parent/x86_64/source.properties" "$AUDIT_OUTPUT/environment/system-image.properties"
+          sdkmanager --list_installed > "$AUDIT_OUTPUT/environment/sdk-packages-preflight.txt"
+          # Validate the real installed image with the same AVD/profile as the action.
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd --force --name songlass_platform_audit \
+            --package 'system-images;android-35;google_apis;x86_64' --device pixel_7_pro \
+            2>&1 | tee "$AUDIT_OUTPUT/build/avd-preflight-create.log"
+          avdmanager list avd 2>&1 | tee "$AUDIT_OUTPUT/environment/avd-preflight.txt"
+          test -f "$ANDROID_AVD_HOME/songlass_platform_audit.avd/config.ini"
+          rm "$task_image_archive"
       - name: Assemble baseline once
+        if: env.AUDIT_MODE == 'comparison'
         working-directory: baseline
         shell: bash
         run: bash ./gradlew --no-daemon --console=plain :androidApp:assembleDebug 2>&1 | tee "$AUDIT_OUTPUT/build/baseline.log"
       - name: Run candidate host tests, lint and debug assembly once
+        if: env.AUDIT_MODE == 'comparison'
         working-directory: candidate
         shell: bash
         run: bash ./gradlew --no-daemon --console=plain :core:testAndroidHostTest :designsystem:testAndroidHostTest :androidApp:lintDebug :androidApp:assembleDebug 2>&1 | tee "$AUDIT_OUTPUT/build/candidate.log"
+      - name: Assemble candidate for standalone Liquid interactions
+        if: env.AUDIT_MODE == 'interactions'
+        working-directory: candidate
+        shell: bash
+        run: bash ./gradlew --no-daemon --console=plain :androidApp:assembleDebug 2>&1 | tee "$AUDIT_OUTPUT/build/candidate.log"
+      - name: Record exact built APK identities before emulator launch
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib
+          apks = {'candidate': ('candidate', os.environ['CANDIDATE_REF'])}
+          if os.environ['AUDIT_MODE'] == 'comparison':
+              apks['baseline'] = ('baseline', os.environ['BASELINE_REF'])
+          records = {}
+          for label, (checkout, ref) in apks.items():
+              path = pathlib.Path(checkout) / 'androidApp/build/outputs/apk/debug/androidApp-debug.apk'
+              with path.open('rb') as apk:
+                  checksum = hashlib.file_digest(apk, 'sha256').hexdigest()
+              records[label] = {'ref': ref, 'sha256': checksum, 'bytes': path.stat().st_size, 'path': str(path)}
+          output = pathlib.Path(os.environ['AUDIT_OUTPUT']) / 'build/apks.json'
+          output.write_text(json.dumps({'mode': os.environ['AUDIT_MODE'], 'apks': records}, indent=2) + '\n')
+          PY
       - name: Require KVM and prepare host OpenGL
         shell: bash
         run: |
@@ -177,7 +293,7 @@ jobs:
           test "$task_gl_ready" = true
           # A hosted runner can expose Mesa llvmpipe. Record the renderer honestly;
           # do not substitute the emulator's SwiftShader backend or disable KVM.
-      - name: Capture matching native before and after screens
+      - name: Capture native UI and Liquid interactions
         # Upstream v2.38.0, including build-tools 37 support. Its default GPU
         # is SwiftShader, so the complete emulator options are overridden below.
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
@@ -198,23 +314,40 @@ jobs:
           disable-animations: false
           disable-spellchecker: true
           emulator-options: -no-window -gpu host -accel on -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
-          script: python3 candidate/scripts/qa/platform_audit.py --serial emulator-5554 --avd-name songlass_platform_audit --before-apk baseline/androidApp/build/outputs/apk/debug/androidApp-debug.apk --after-apk candidate/androidApp/build/outputs/apk/debug/androidApp-debug.apk --before-ref "$BASELINE_REF" --after-ref "$CANDIDATE_REF" --output "$AUDIT_OUTPUT"
+          # The pinned action executes each script line in a separate sh process.
+          # Fold the conditional into one command and stop if comparison fails.
+          script: >-
+            if [ "$AUDIT_MODE" = comparison ]; then
+            python3 candidate/scripts/qa/platform_audit.py --serial emulator-5554 --avd-name songlass_platform_audit --before-apk baseline/androidApp/build/outputs/apk/debug/androidApp-debug.apk --after-apk candidate/androidApp/build/outputs/apk/debug/androidApp-debug.apk --before-ref "$BASELINE_REF" --after-ref "$CANDIDATE_REF" --output "$AUDIT_OUTPUT" &&
+            python3 candidate/scripts/qa/liquid_interaction_smoke.py --serial emulator-5554 --avd-name songlass_platform_audit --audit-output "$AUDIT_OUTPUT" --output "$AUDIT_OUTPUT/liquid-interaction";
+            else
+            python3 candidate/scripts/qa/liquid_interaction_smoke.py --serial emulator-5554 --avd-name songlass_platform_audit --candidate-apk candidate/androidApp/build/outputs/apk/debug/androidApp-debug.apk --candidate-ref "$CANDIDATE_REF" --output "$AUDIT_OUTPUT/liquid-interaction";
+            fi
       - name: Publish capture status, including failures
         if: always()
         shell: bash
         run: |
-          if test -f "$AUDIT_OUTPUT/summary.md"; then
-            cat "$AUDIT_OUTPUT/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          task_summary="$AUDIT_OUTPUT/summary.md"
+          if test "$AUDIT_MODE" = interactions; then
+            task_summary="$AUDIT_OUTPUT/liquid-interaction/summary.md"
+          fi
+          if test -f "$task_summary"; then
+            cat "$task_summary" >> "$GITHUB_STEP_SUMMARY"
           else
-            echo 'UI capture did not complete. Inspect build and emulator logs; no visual PASS is claimed.' >> "$GITHUB_STEP_SUMMARY"
+            echo "$AUDIT_MODE did not produce a result. Inspect build and emulator logs; no visual PASS is claimed." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if test "$AUDIT_MODE" = comparison && test -f "$AUDIT_OUTPUT/liquid-interaction/summary.md"; then
+            cat "$AUDIT_OUTPUT/liquid-interaction/summary.md" >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Upload original screenshots, fixture provenance, logs and reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Songlass-ui-platform-${{ github.run_id }}-${{ github.run_attempt }}
+          name: Songlass-ui-${{ env.AUDIT_MODE }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/songlass-ui-platform/
+            baseline/androidApp/build/outputs/apk/debug/androidApp-debug.apk
+            candidate/androidApp/build/outputs/apk/debug/androidApp-debug.apk
             candidate/core/build/reports/tests/
             candidate/designsystem/build/reports/tests/
             candidate/androidApp/build/reports/lint-results-debug.*
