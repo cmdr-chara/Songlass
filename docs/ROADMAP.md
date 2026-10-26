@@ -10,6 +10,10 @@ Poweramp è un riferimento funzionale: Songlass mantiene i propri tre linguaggi 
 
 ## Candidato UI delle tre piattaforme — revisione 26 ottobre 2026
 
+- [x] Lente Liquid: testi interi durante il trascinamento, bordo icone con rifrazione attenuata;
+  prove mirate Android in chiaro/scuro e con movimento/trasparenza ridotti. [Dettagli](verification/liquid-foreground-2026-10-26.md).
+- [ ] Prestazioni sul telefono, contrasto su copertine reali e runtime iOS per la modifica Liquid.
+
 - [x] Candidato `98f2155`: prova Liquid pressione/rilascio e trascinamento superata dopo la correzione
   del selettore di test; acquisite 18 schermate dei tre stili, con media sintetici in AVD isolato.
 - [ ] Confronto completo con main, qualità della lente Liquid durante i gesti, leggibilità delle card Material,

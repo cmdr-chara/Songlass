@@ -11,6 +11,11 @@ Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Re
 
 ## Stato (26 ottobre 2026)
 
+- **Navbar Liquid:** su `review/platform-ui-20261026`, etichette disegnate intere sopra il vetro e
+  rifrazione delle icone attenuata sul bordo, ispirandosi alla separazione foreground/materiale del kit privato.
+  Build/lint Android passati e gesti provati su AVD in chiaro/scuro e con movimento/trasparenza ridotti;
+  prestazioni fisiche, contrasto su copertine reali e runtime iOS aperti. [Report](docs/verification/liquid-foreground-2026-10-26.md).
+
 - **Candidato UI 98f2155 in revisione:** tre stili acquisiti in Home, player e Aspetto, chiaro/scuro,
   con media sintetici in AVD isolato. Prova Liquid di pressione e trascinamento completata dopo il fix
   dello script. Rimangono problemi visivi osservati e verifiche su baseline, accessibilità, prestazioni e iOS;
