@@ -38,3 +38,15 @@ Il percorso senza superficie condivisa conserva il comportamento precedente.
 Nessuna misurazione comparativa delle prestazioni: la riga ora misura un testo aggiuntivo per scheda.
 Da verificare contrasto su copertine reali e sfondi estremi, tutte le posizioni, TalkBack, RTL e testo grande,
 frame timing sul telefono e runtime iOS. Le prove automatiche non dimostrano gradimento o fedeltà Apple.
+
+## Controllo sul POCO — segnalazione della linea nel vetro
+
+L'utente ha segnalato una divisione orizzontale visibile anche a schermata ferma. Una cattura reale
+mostrava la linea su entrambe le capsule; una build diagnostica temporanea ha mostrato un input opaco
+su tutta la barra e contenuto campionato anche nella metà inferiore in un'altra posa. Non è stata
+individuata una causa certa. Dopo le reinstallazioni/riavvii il difetto non è più stato osservato e
+l'utente ha confermato che non lo vedeva più; 187 frame di scorrimento non lo riproducevano.
+Non è stata applicata una correzione del materiale e non si può escludere una ricomparsa.
+Sul telefono è stata ripristinata la build normale, SHA-256 `27c216de4c6fb7fa3981db36f48d83f3ec8baec1d8f320652955b355e4fd026e`;
+nessun dato o preferenza è stato cancellato. Il codice diagnostico rimane non committato nel solo
+worktree isolato `/home/chara/Work/songlass-glass-probe` e non è incluso nell'APK normale.
