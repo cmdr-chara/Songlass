@@ -8,6 +8,15 @@ conserva integralmente lo storico dei blocchi e i relativi report.
 L’obiettivo è rendere le funzioni avanzate precise e comprensibili, mantenendo semplice l’uso quotidiano.
 Poweramp è un riferimento funzionale: Songlass mantiene i propri tre linguaggi visivi e il proprio codice.
 
+## Candidato UI delle tre piattaforme — revisione 26 ottobre 2026
+
+- [x] Candidato `98f2155`: prova Liquid pressione/rilascio e trascinamento superata dopo la correzione
+  del selettore di test; acquisite 18 schermate dei tre stili, con media sintetici in AVD isolato.
+- [ ] Confronto completo con main, qualità della lente Liquid durante i gesti, leggibilità delle card Material,
+  accessibilità, prestazioni su telefono e runtime iOS. I risultati non equivalgono a un'approvazione visiva.
+
+[Revisione, prove e limiti](verification/platform-review-2026-10-26.md).
+
 ## Benvenuto: avanti e indietro — 26 ottobre 2026
 
 - [x] Pulsante Indietro visibile nelle pagine successive alla scelta dello stile, nei tre temi; prima pagina senza spazio riservato.

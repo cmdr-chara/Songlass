@@ -11,6 +11,11 @@ Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Re
 
 ## Stato (26 ottobre 2026)
 
+- **Candidato UI 98f2155 in revisione:** tre stili acquisiti in Home, player e Aspetto, chiaro/scuro,
+  con media sintetici in AVD isolato. Prova Liquid di pressione e trascinamento completata dopo il fix
+  dello script. Rimangono problemi visivi osservati e verifiche su baseline, accessibilità, prestazioni e iOS;
+  nessuna fusione o push. [Evidenze e limiti](docs/verification/platform-review-2026-10-26.md).
+
 - **Welcome, navigazione bidirezionale:** Indietro visibile accanto all’azione primaria nelle pagine successive
   alla scelta stile, con primitive proprie dei tre temi; ritorno di sistema coerente e «Non ora» distinto.
   Accesso già concesso: la pagina rivisitata mostra Continua. Gate Android passato, APK debug installato,

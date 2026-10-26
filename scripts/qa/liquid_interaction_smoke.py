@@ -34,7 +34,10 @@ def navigation(audit: Audit, name: str) -> dict:
         raise RuntimeError("The real QA track must remain visible and paused")
     matches = {"home": [], "library": []}
     for node in app_nodes:
-        if node.get("clickable") != "true" or node.get("enabled") != "true":
+        # Android may omit the click action from the selected tab's semantics.
+        # The destination tab must still be actionable; never infer a disabled tab.
+        if (node.get("enabled") != "true" or node.get("focusable") != "true"
+                or (node.get("selected") != "true" and node.get("clickable") != "true")):
             continue
         labels = {child.get(key) for child in node.iter("node") for key in ("text", "content-desc")}
         for key, titles in (("home", {"Home"}), ("library", {"Library", "Libreria"})):
@@ -46,7 +49,7 @@ def navigation(audit: Audit, name: str) -> dict:
                 if 0 <= box[0] < box[2] <= audit.viewport[0] and audit.viewport[1] * .65 < box[1] < box[3] <= audit.viewport[1]:
                     matches[key].append({"bounds": box, "selected": node.get("selected") == "true"})
     if any(len(nodes) != 1 for nodes in matches.values()):
-        raise RuntimeError("Expected one enabled, clickable Home and Library tab in the bottom navbar")
+        raise RuntimeError("Expected one enabled Home and Library tab; unselected tabs must be clickable")
     result = {key: nodes[0] for key, nodes in matches.items()}
     home, library = result["home"]["bounds"], result["library"]["bounds"]
     if min(home[3], library[3]) <= max(home[1], library[1]) or not (home[2] <= library[0] or library[2] <= home[0]):

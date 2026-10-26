@@ -367,7 +367,7 @@ class Audit:
         if not any(any(expected in label for expected in required) for label in labels):
             raise RuntimeError(f"Unexpected route hierarchy for {case}: {labels}")
         top = self.shell("dumpsys", "activity", "activities")
-        if not any("mResumedActivity" in line and "VisualAuditActivity" in line for line in top.splitlines()):
+        if not any(("mResumedActivity" in line or "topResumedActivity" in line) and "VisualAuditActivity" in line for line in top.splitlines()):
             raise RuntimeError("VisualAuditActivity is not the resumed native activity")
         logs = self.adb("logcat", "-d", "-v", "threadtime").decode("utf-8", errors="replace")
         self.assert_healthy(logs)
