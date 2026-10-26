@@ -11,7 +11,7 @@ permissions:
 
 concurrency:
   group: ui-platform-audit-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   compare:
@@ -83,10 +83,30 @@ jobs:
           PY
           java -version 2> "$AUDIT_OUTPUT/environment/java.txt"
       - name: Install media and host OpenGL tools
+        timeout-minutes: 5
         shell: bash
         run: |
-          sudo apt-get update
-          sudo apt-get install --no-install-recommends -y curl unzip ffmpeg xvfb mesa-utils libgl1-mesa-dri libegl1
+          task_missing_packages=()
+          for task_package in curl unzip ffmpeg xvfb mesa-utils libgl1-mesa-dri libegl1; do
+            task_package_status=$(dpkg-query -W -f='${Status}' "$task_package" 2>/dev/null || true)
+            if test "$task_package_status" != 'install ok installed'; then
+              task_missing_packages+=("$task_package")
+            fi
+          done
+          if ((${#task_missing_packages[@]})); then
+            echo "Installing missing host packages: ${task_missing_packages[*]}"
+            task_apt_options=(
+              -o Acquire::Retries=1
+              -o Acquire::http::Timeout=20
+              -o Acquire::https::Timeout=20
+              -o DPkg::Lock::Timeout=30
+            )
+            sudo env DEBIAN_FRONTEND=noninteractive apt-get "${task_apt_options[@]}" update
+            sudo env DEBIAN_FRONTEND=noninteractive apt-get "${task_apt_options[@]}" \
+              --no-install-recommends --no-upgrade -y install "${task_missing_packages[@]}"
+          else
+            echo 'Required host packages are already installed.'
+          fi
           ffmpeg -version > "$AUDIT_OUTPUT/environment/ffmpeg.txt"
       - name: Bootstrap verified Android command-line tools 23
         shell: bash
