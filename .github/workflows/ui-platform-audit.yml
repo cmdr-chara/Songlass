@@ -86,8 +86,35 @@ jobs:
         shell: bash
         run: |
           sudo apt-get update
-          sudo apt-get install --no-install-recommends -y ffmpeg xvfb mesa-utils libgl1-mesa-dri libegl1
+          sudo apt-get install --no-install-recommends -y curl unzip ffmpeg xvfb mesa-utils libgl1-mesa-dri libegl1
           ffmpeg -version > "$AUDIT_OUTPUT/environment/ffmpeg.txt"
+      - name: Bootstrap verified Android command-line tools 23
+        shell: bash
+        run: |
+          task_sdk_root="$RUNNER_TEMP/songlass-android-sdk"
+          task_cli_archive="$RUNNER_TEMP/songlass-commandlinetools-23.zip"
+          curl --fail --location --retry 3 \
+            'https://dl.google.com/android/repository/commandlinetools-linux-16111833_latest.zip' \
+            --output "$task_cli_archive"
+          echo "0877a1d048fe4a24efe2eff536ca4223f7adeb58648bb81909d33c446918cfa8  $task_cli_archive" | sha256sum --check
+          mkdir -p "$task_sdk_root/cmdline-tools"
+          unzip -q "$task_cli_archive" -d "$task_sdk_root/cmdline-tools"
+          mv "$task_sdk_root/cmdline-tools/cmdline-tools" "$task_sdk_root/cmdline-tools/latest"
+          test -x "$task_sdk_root/cmdline-tools/latest/bin/sdkmanager"
+          export ANDROID_HOME="$task_sdk_root"
+          export ANDROID_SDK_ROOT="$task_sdk_root"
+          export PATH="$task_sdk_root/cmdline-tools/latest/bin:$PATH"
+          echo "ANDROID_HOME=$task_sdk_root" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$task_sdk_root" >> "$GITHUB_ENV"
+          echo "$task_sdk_root/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$task_sdk_root/platform-tools" >> "$GITHUB_PATH"
+          echo "$task_sdk_root/emulator" >> "$GITHUB_PATH"
+          test "$(command -v sdkmanager)" = "$task_sdk_root/cmdline-tools/latest/bin/sdkmanager"
+          # CLI 23's sdkmanager delegates to its native Android CLI. Bundled
+          # Java tools use class format <= 61 (Java 17), supported by JDK 21.
+          sdkmanager --sdk_root="$task_sdk_root" --version 2>&1 | tee "$AUDIT_OUTPUT/environment/sdkmanager-version.txt"
+          cp "$task_sdk_root/cmdline-tools/latest/source.properties" "$AUDIT_OUTPUT/environment/commandline-tools.properties"
+          sha256sum "$task_cli_archive" > "$AUDIT_OUTPUT/environment/commandline-tools.sha256"
       - name: Install the repository compile SDK
         shell: bash
         run: |
@@ -140,6 +167,7 @@ jobs:
           arch: x86_64
           profile: pixel_7_pro
           avd-name: songlass_platform_audit
+          emulator-port: 5554
           cores: 2
           ram-size: 2048M
           heap-size: 256M
@@ -150,7 +178,7 @@ jobs:
           disable-animations: false
           disable-spellchecker: true
           emulator-options: -no-window -gpu host -accel on -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
-          script: python3 candidate/scripts/qa/platform_audit.py --before-apk baseline/androidApp/build/outputs/apk/debug/androidApp-debug.apk --after-apk candidate/androidApp/build/outputs/apk/debug/androidApp-debug.apk --before-ref "$BASELINE_REF" --after-ref "$CANDIDATE_REF" --output "$AUDIT_OUTPUT"
+          script: python3 candidate/scripts/qa/platform_audit.py --serial emulator-5554 --avd-name songlass_platform_audit --before-apk baseline/androidApp/build/outputs/apk/debug/androidApp-debug.apk --after-apk candidate/androidApp/build/outputs/apk/debug/androidApp-debug.apk --before-ref "$BASELINE_REF" --after-ref "$CANDIDATE_REF" --output "$AUDIT_OUTPUT"
       - name: Publish capture status, including failures
         if: always()
         shell: bash

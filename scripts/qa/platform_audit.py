@@ -322,6 +322,8 @@ class Audit:
     def assert_healthy(logs: str) -> None:
         if re.search(r"VisualAudit\s*:\s*UNAVAILABLE\b", logs):
             raise RuntimeError("VisualAuditActivity reported UNAVAILABLE")
+        if re.search(r"NavigationGlass\s*:\s*(?:Custom|Ink) shader unavailable\b", logs):
+            raise RuntimeError("Navigation glass shader unavailable; an unintended fallback is not valid optical evidence")
         if "FATAL EXCEPTION" in logs or re.search(r"\bANR in\b", logs):
             raise RuntimeError("Emulator/app crash or ANR detected; capture is invalid")
 

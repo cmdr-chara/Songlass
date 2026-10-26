@@ -259,6 +259,20 @@ internal val NavigationGlassProgram = """
         float3 rgb = material(p,geometry,pressure);
         float3 selectionTint = mix(float3(0.0),float3(1.0),dark);
         rgb = mix(rgb,selectionTint,mix(0.10,0.12,dark)*(1.0-pressure));
+        // Protect the accent ink in the core, including over black/white artwork.
+        // These bounds derive from Songlass's own light/dark accent colours. Keep
+        // the thin optical contour free to reflect colour and reveal the lens depth.
+        float3 bounded;
+        if (dark > 0.5) {
+            float peak = max(rgb.r,max(rgb.g,rgb.b));
+            bounded = rgb * min(1.0,0.18/max(peak,0.001));
+        } else {
+            float trough = min(rgb.r,min(rgb.g,rgb.b));
+            float whiteWeight = clamp((0.89-trough)/max(1.0-trough,0.001),0.0,1.0);
+            bounded = mix(rgb,float3(1.0),whiteWeight);
+        }
+        float core = smoothstep(1.5,5.0,max(-geometry.x,0.0)/px);
+        rgb = mix(rgb,bounded,core);
         return half4(half3(rgb*coverage),half(coverage)) + under * half(1.0-coverage);
     }
     half4 main(float2 p) {
