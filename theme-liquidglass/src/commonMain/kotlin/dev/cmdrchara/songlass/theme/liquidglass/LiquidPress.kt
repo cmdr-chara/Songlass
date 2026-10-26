@@ -13,18 +13,12 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateMapOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.isSpecified
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -52,8 +46,8 @@ import kotlin.math.tanh
 /**
  * The touch response of interactive Liquid Glass, kept restrained as the HIG asks ("use Liquid
  * Glass effects sparingly", motion that looks purposeful): on touch the element grows slightly,
- * leans a little toward the finger and lights up softly where it is touched; on release it
- * settles back. The whole element moves, glass and content together. Gestures are only
+ * leans a little toward the finger; on release it settles back. The material renderer owns
+ * lighting so no post-composition wash reduces ink contrast. Glass and content move together. Gestures are only
  * observed, never consumed, so clicks work as before. Disabled with Reduce Motion.
  *
  * @param grow extra scale while pressed (0.04 = 4% bigger).
@@ -80,8 +74,6 @@ internal fun Modifier.liquidPress(
             layoutDirection = direction,
         )
     }
-    var touch by remember { mutableStateOf(Offset.Unspecified) }
-    val dark = AppTheme.colors.isDark
     if (link != null) {
         DisposableEffect(link, side, body) {
             link.bodies[side] = body
@@ -95,7 +87,6 @@ internal fun Modifier.liquidPress(
             // Follows the finger closely at first, then saturates at the reach.
             fun rubber(d: Float) = if (body.reachPx > 0f) body.reachPx * tanh(d / (body.reachPx * 4f)) else 0f
             fun pullFor(position: Offset) = (position - center).let { Offset(rubber(it.x), rubber(it.y)) }
-            touch = down.position
             scope.launch { body.press.animateTo(1f, spring(dampingRatio = 0.8f, stiffness = 600f)) }
             scope.launch { body.pull.animateTo(pullFor(down.position) * 0.5f, spring(dampingRatio = 0.85f, stiffness = 700f)) }
             // The lean pursues the finger with one spring per axis; restarting animateTo on
@@ -109,7 +100,6 @@ internal fun Modifier.liquidPress(
                     val event = awaitPointerEvent(PointerEventPass.Initial)
                     val change = event.changes.firstOrNull { it.id == down.id } ?: break
                     if (!change.pressed) break
-                    touch = change.position
                     goal = pullFor(change.position)
                     if (leaning?.isActive != true) {
                         val start = body.pull.value
@@ -146,20 +136,6 @@ internal fun Modifier.liquidPress(
         scaleY = scale
         translationX = offset.x
         translationY = offset.y
-    }.drawWithContent {
-        drawContent()
-        // Soft light spreading from the touch point, like iOS glass lighting up under a finger.
-        val p = body.press.value
-        if (p > 0.01f && touch.isSpecified) {
-            drawRoundRect(
-                brush = Brush.radialGradient(
-                    listOf(Color.White.copy(alpha = (if (dark) 0.10f else 0.16f) * p), Color.Transparent),
-                    center = touch,
-                    radius = size.height * 1.3f,
-                ),
-                cornerRadius = CornerRadius(size.height / 2f),
-            )
-        }
     }
 }
 
