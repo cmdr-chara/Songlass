@@ -26,9 +26,16 @@ La revisione e le correzioni ai driver sono su un worktree isolato; non indicano
   applica opacità a entrambi è invariato rispetto a main. Contrastare il problema richiede una prova
   di scorrimento e delle copertine, oltre alla cattura statica.
 - La deformazione durante il trascinamento taglia e disallinea visibilmente le etichette quando la lente passa
-  sopra i glifi. Il percorso di ritaglio/rifrazione è già presente su main; da solo non dimostra una regressione
-  introdotta dal branch. Non è una prova di prestazioni, accessibilità o qualità della resa su telefono.
+  sopra i glifi. Ripetuta la stessa prova sull'APK baseline `0ffb850` (SHA-256
+  `ff079ddd68cd3b64088269561e2d63addb46efbc5fa452707f37bfabebcb8342`): l'immagine
+  `/home/chara/Work/songlass-main-review-smoke-20261026/04-drag-library.png` mostra lo stesso problema.
+  Non è una prova di prestazioni, accessibilità o qualità della resa su telefono.
 
 Sono aperti il confronto completo con main e le prove complete di accessibilità, testo grande,
 prestazioni, telefono e iOS. I dati dell'AVD personale sono conservati. Non è stata eseguita alcuna fusione
 né pubblicazione di questi cambiamenti.
+
+Il primo cambio di APK nell'AVD isolato si è bloccato con errori del renderer grafico. Dopo il riavvio
+senza cancellazione dell'AVD, la prova baseline ha completato sette acquisizioni; non si attribuisce il
+blocco a Songlass. Lo screenshot Material segnala il problema preesistente di opacità, ma non è stato
+ancora acquisito un confronto baseline corrispondente.
