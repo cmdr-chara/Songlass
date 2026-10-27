@@ -13,7 +13,8 @@ Poweramp è un riferimento funzionale: Songlass mantiene i propri tre linguaggi 
 Le modifiche UI locali sono conservate in `576b14c` e unite ai sei commit Poweramp fino a `c3b4064`
 nel candidato `8cde506`. Le sezioni sotto mantengono entrambe le serie: i blocchi #7–#12 sono implementati,
 non sono più il prossimo lavoro da iniziare. Gate integrato passato (1229 core + 40 design system,
-APK debug e lint 0 errori / 18 avvisi); verifica visiva/audio del candidato integrato ancora aperta.
+APK debug e lint 0 errori / 18 avvisi). Release ottimizzata `ec0a81b` compilata, installata e avviata
+sul POCO senza cancellare dati, con hash verificato; verifica visiva/audio delle nuove funzioni ancora aperta.
 [Recupero e limiti](verification/ui-poweramp-integration-2026-10-27.md).
 
 ## Sequenza Poweramp completata — 27 ottobre 2026

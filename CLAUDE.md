@@ -17,8 +17,9 @@ Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Re
   la sola linea UI e non descrive le nuove feature. Gate integrato: 1229 test core + 40 design system,
   zero fallimenti/errori/skipped, APK debug compilato e lint 0 errori / 18 avvisi. La forza del blur è collegata
   anche al renderer unificato Liquid; Default conserva i raggi UI provati prima dell'integrazione.
-  Nessuna installazione/prova sul telefono del candidato integrato; i test UI precedenti non coprono le
-  nuove feature. [Recupero e verifiche](docs/verification/ui-poweramp-integration-2026-10-27.md).
+  Release ottimizzata `ec0a81b` compilata, installata sul POCO senza cancellare dati e avviata; hash
+  installato verificato. Questo controllo non copre la resa visiva, le nuove feature o l’ascolto.
+  [Recupero e verifiche](docs/verification/ui-poweramp-integration-2026-10-27.md).
 
 - **Sequenza Poweramp completata:** le sei funzioni rimaste sono implementate con logica in `core`, test, UI nei
   tre stili e doc dedicate: #7 valutazione a 5 stelle e cambio categoria dal player, #8 override di ripresa per
