@@ -42,7 +42,8 @@ Android, il dispositivo e le altre app possono avere proprie impostazioni diagno
 ## Quando viene usata la rete
 
 La ricerca e la riproduzione della libreria sono locali. I flussi di rete applicativi
-identificati riguardano testi e profili AutoEQ. Le richieste usano HTTPS; il codice limita
+identificati riguardano testi, profili AutoEQ e, solo se l'utente la attiva, la ricerca delle
+copertine. Le richieste usano HTTPS; il codice limita
 dimensioni delle risposte, attese e redirect. Non invia file audio ai servizi elencati.
 Questi servizi ricevono i parametri della richiesta e i normali dati di connessione, compreso
 l'indirizzo IP. Le richieste identificano l'app con un header User-Agent Songlass. L'assenza
@@ -54,6 +55,9 @@ di un account nell'app non rende queste richieste anonime per il server.
 | Testi, `lrclib.net` | Nel flusso di caricamento dei testi, quando le sorgenti precedenti non danno un risultato sufficiente e non è disponibile un risultato in cache. | Titolo, artista, album se presente e durata se compresa tra un secondo e un'ora. |
 | Profilo AutoEQ, `raw.githubusercontent.com` | Quando si seleziona una correzione non già disponibile localmente. La ricerca nel catalogo incluso nell'app avviene offline. | Percorso del modello/profilo selezionato e revisione del catalogo nel progetto AutoEq. Non vengono aggiunti metadati dei brani o la libreria musicale. |
 | Collegamento AMLL su `github.com` | Solo quando si preme il collegamento alla fonte nella schermata Informazioni. | Apertura dell'URL nel gestore del dispositivo; il browser/app destinataria gestisce la visita. |
+| Scrobbling, `ws.audioscrobbler.com` | Solo con lo scrobbling Last.fm attivo e un account collegato: «now playing» all'inizio di un brano, ascolti validi in coda e inviati a gruppi. | Artista, titolo, album se presente, durata, numero di traccia e ora di inizio dell'ascolto, più la chiave API e la chiave di sessione necessarie alla firma. Mai percorsi, nomi di file, audio o il resto della libreria. |
+| Autorizzazione Last.fm, `www.last.fm` | Solo quando l'utente preme «Collega» e poi «Apri Last.fm» nella pagina Impostazioni → Last.fm. | Apertura della pagina di autorizzazione nel browser del dispositivo, con chiave API e token temporaneo; il browser e Last.fm gestiscono la visita e l'accesso all'account. |
+| Copertine, `itunes.apple.com` | Solo con «Copertine online» attivo e dopo che l'utente apre «Cerca copertina online» da una pagina album: la ricerca parte all'apertura, l'immagine viene scaricata solo dopo la conferma di una copertina. | Artista e nome dell'album dell'album logico, come termine di ricerca, più i parametri della richiesta (media, entity, limite, store country) e l'URL dell'immagine scelta. Mai titoli di brani, nomi di file, percorsi, audio o identificativi di libreria. |
 
 Fonti: [pannello testi](../shared/src/commonMain/kotlin/dev/cmdrchara/songlass/ui/LyricsPane.kt),
 [ordine delle sorgenti](../shared/src/commonMain/kotlin/dev/cmdrchara/songlass/AppGraph.kt),
@@ -70,6 +74,40 @@ Testi importati o incorporati hanno precedenza sulle sorgenti remote. Non aprire
 testi evita questo flusso di ricerca online; la riproduzione non lo richiede.
 Fonte: [preferenze](../core/src/commonMain/kotlin/dev/cmdrchara/songlass/core/settings/AppPreferences.kt)
 e [repository testi](../core/src/commonMain/kotlin/dev/cmdrchara/songlass/core/lyrics/LyricsRepository.kt).
+
+**Le copertine online sono disattivate per impostazione iniziale.** Con l'interruttore spento
+l'app non contatta `itunes.apple.com`: la voce nelle Impostazioni descrive il flusso ma la
+ricerca e il download restano bloccati dal codice. Con «Scarica solo in Wi-Fi» (predefinito)
+il download attende una rete non a consumo; se il sistema non può indicare il tipo di
+connessione, l'app assume la connessione a consumo e attende invece di scaricare. Non viene
+mai scritto nulla nei file audio né nella raccolta multimediale. Le immagini scaricate restano
+in una directory privata dell'app (`files/online-covers`), sono associate all'album logico
+(artista e album, non a un identificativo di file) e si eliminano dalla stessa pagina o dalle
+Impostazioni, oppure con la cancellazione dei dati dell'app.
+Fonti: [preferenze](../core/src/commonMain/kotlin/dev/cmdrchara/songlass/core/settings/AppPreferences.kt),
+[provider e filtro](../core/src/commonMain/kotlin/dev/cmdrchara/songlass/core/artwork/ITunesArtwork.kt),
+[ricerca](../core/src/commonMain/kotlin/dev/cmdrchara/songlass/core/artwork/ArtworkSearch.kt),
+[cache privata](../core/src/commonMain/kotlin/dev/cmdrchara/songlass/core/artwork/DownloadedArtworks.kt),
+[directory e downloader](../shared/src/androidMain/kotlin/dev/cmdrchara/songlass/ui/OnlineArtworkPlatform.android.kt).
+
+**Lo scrobbling Last.fm è disattivato per impostazione iniziale e richiede una chiave API
+propria.** Songlass non include chiavi Last.fm: l'utente incolla la chiave e il segreto di un
+account API personale nella pagina Impostazioni → Last.fm, e solo dopo può collegare l'account
+e attivare l'invio. Con la funzione spenta o senza chiave il codice non contatta
+`ws.audioscrobbler.com` e non invia nulla, e i brani non ascoltati per almeno metà durata (o
+quattro minuti) non vengono inviati. Chiave API, segreto, chiave di sessione e coda degli
+ascolti in attesa sono conservati nelle preferenze private dell'app in testo semplice, protetti
+dallo spazio dati del sistema operativo ma non cifrati da Songlass: è un limite dichiarato.
+Queste voci usano il prefisso `lastfm.*` e quindi non entrano nel backup `.songlass` v1 (che
+esporta `settings.*`, `library.*`, `home.*`): dopo un ripristino su un altro dispositivo lo
+scrobbling va riconfigurato. «Scollega» cancella chiave di sessione e coda; «Scollega e
+dimentica» cancella anche chiave e segreto e disattiva la funzione.
+Fonti: [preferenze](../core/src/commonMain/kotlin/dev/cmdrchara/songlass/core/settings/AppPreferences.kt),
+[chiavi](../core/src/commonMain/kotlin/dev/cmdrchara/songlass/core/scrobble/LastFmStorageKeys.kt),
+[client](../core/src/commonMain/kotlin/dev/cmdrchara/songlass/core/scrobble/LastFmClient.kt),
+[coda](../core/src/commonMain/kotlin/dev/cmdrchara/songlass/core/scrobble/ScrobbleQueue.kt),
+[regola d'ascolto](../core/src/commonMain/kotlin/dev/cmdrchara/songlass/core/scrobble/LastFmListenRule.kt),
+[pagina Impostazioni](../shared/src/commonMain/kotlin/dev/cmdrchara/songlass/ui/LastFmSettingsPage.kt).
 
 La conservazione dei log, le sedi di trattamento e le condizioni dei servizi esterni non
 sono determinate dal codice Songlass. Prima di pubblicare questa informativa, il titolare
@@ -154,7 +192,9 @@ Le cache dei testi conservano fino a 32 risultati per provider; dopo 30 giorni u
 non viene più riutilizzato. Questa scadenza di lettura non garantisce l'eliminazione fisica
 esattamente al trentesimo giorno. Le schede testi più vecchie di un giorno sono pulite quando
 si prepara una nuova scheda. La cache AutoEQ limita i profili scaricati a 32, con dimensione
-massima di 64 KiB ciascuno. Android può eliminare i file nella directory cache; i profili
+massima di 64 KiB ciascuno. Le copertine scaricate, quando la funzione è attiva, sono limitate
+a 32 MiB e a 120 elementi in una directory privata dell'app; oltre il limite la copertina più
+vecchia viene eliminata. Android può eliminare i file nella directory cache; i profili
 AutoEQ scaricati sono invece conservati nello store delle preferenze e non sono rimossi
 dalla sola pulizia della cache Android. Non esiste nel codice esaminato un servizio che
 cancelli copie già consegnate ad altre app o provider.
