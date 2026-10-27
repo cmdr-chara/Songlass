@@ -51,6 +51,63 @@ chiave e account (nessuna chiamata eseguita), prova reale del download copertine
 delle nuove superfici nei tre stili, TalkBack/RTL e testo grande delle nuove pagine, runtime iOS (le due funzioni
 di rete sono nascoste su iOS perché `platformHttpTransport()` restituisce null).
 
+## Candidato UI delle tre piattaforme — revisione 26 ottobre 2026
+
+- [x] Comandi Playlist con etichette brevi e ordinamento Cartelle compatto senza scorrimento laterale;
+  corretta la prima variante troppo alta. Release installata e osservata in Material sul POCO, con tre azioni
+  playlist in una sola riga. Successiva variante con pulsanti di uguale larghezza su tutta la riga
+  compilata e installata, hash e disposizione nell'albero UI controllati; controllo visivo finale aperto.
+  [Verifica](verification/library-actions-wrap-2026-10-27.md).
+- [x] Anche Cartelle usa tutta la riga con opzioni di uguale larghezza nei tre stili;
+  release installata e riga osservata in Liquid sul POCO. Material/Miuix e testo grande da ricontrollare.
+- [ ] Verificare la variante finale in Liquid/Miuix, con testo ingrandito, TalkBack/RTL e runtime iOS.
+
+- [x] Ritirata la finitura lucida di card e pulsanti dopo il riscontro negativo sul telefono;
+  mantenuto il comando Indietro animato e resa più compatta la testata raccolte Material, con prova italiana
+  a testo normale e ingrandito su AVD. Release corretta installata e osservata sul POCO, con confronto breve dello scorrimento.
+  [Dettagli](verification/content-glass-regression-2026-10-27.md).
+- [ ] Verificare la resa e la fluidità su telefono reale e altre palette, accessibilità completa e runtime iOS.
+
+- [x] Material Glass: vetro più percepibile nella barra; ritirata la finitura in rilievo sulle card;
+  verifiche mirate su AVD e release di prova installata sul POCO. [Dettagli](verification/material-glass-depth-2026-10-27.md).
+- [ ] Verificare la resa sul telefono, fluidità e contrasto su palette e copertine differenti; runtime iOS da provare.
+
+- [x] Android: una miniatura delle copertine grandi rimane nella cache separata per attenuare i segnaposto al
+  ritorno fra schede; confronto mirato Home–Cerca sul POCO. [Dettagli](verification/artwork-tab-cache-2026-10-26.md).
+- [ ] Verificare altre raccolte e navigazioni, pressione memoria, primo caricamento e prestazioni; iOS non modificato.
+
+- [x] Navbar Material: eliminata la doppia evidenziazione alla pressione e corretto l'annullamento del trascinamento;
+  gesti mirati su AVD, release di prova installata sul POCO. [Dettagli](verification/material-nav-press-2026-10-26.md).
+- [ ] Verificare i gesti sul telefono, con tastiera/TalkBack, RTL e runtime iOS.
+
+- [x] Material Glass: navbar più traslucida e bolla con rilievo tonale, conservando colori dinamici e fallback di accessibilità.
+  Confronto chiaro/scuro e gesti su AVD, release di prova installata sul POCO. [Dettagli](verification/material-liquid-accent-2026-10-26.md).
+- [ ] Verificare fluidità, contrasto su altre palette e sfondi estremi e runtime iOS.
+
+- [x] Navbar Liquid Android: alone esterno rimosso e bordo leggermente più visibile su chiaro/scuro; release di prova installata sul POCO.
+  [Confronto e limiti](verification/liquid-contour-2026-10-26.md).
+- [ ] Verificare fluidità della nuova rifinitura con un confronto controllato e contrasto su sfondi estremi; runtime iOS da verificare separatamente.
+
+- [x] Scorrimento Home sul POCO: l'utente riferisce fluidità con la build release ottimizzata; la build debug precedente scattava.
+  Il confronto è soggettivo e non isola una singola causa. [Prove e limiti](verification/liquid-home-scroll-2026-10-26.md).
+- [ ] Misurare la release su più schermate, temi e con mini-player; verificare il comportamento su altri dispositivi.
+
+- [x] Materiale Liquid Android: dettaglio del backdrop leggermente maggiore e vetro scuro più distinguibile;
+  confronto mirato sul POCO e gesto in chiaro sull'AVD. [Prove e limiti](verification/liquid-material-kit-2026-10-26.md).
+- [ ] Benchmark release controllato e contrasto su tinte/copertine estreme; la linea intermittente resta non diagnosticata.
+
+- [x] Lente Liquid: testi interi durante il trascinamento, bordo icone con rifrazione attenuata;
+  prove mirate Android in chiaro/scuro e con movimento/trasparenza ridotti. [Dettagli](verification/liquid-foreground-2026-10-26.md).
+- [ ] Prestazioni sul telefono, contrasto su copertine reali e runtime iOS per la modifica Liquid. Linea nel vetro osservata
+  sul POCO, scomparsa dopo riavvio senza causa dimostrata: monitorare eventuali ricomparse.
+
+- [x] Candidato `98f2155`: prova Liquid pressione/rilascio e trascinamento superata dopo la correzione
+  del selettore di test; acquisite 18 schermate dei tre stili, con media sintetici in AVD isolato.
+- [ ] Confronto completo con main, qualità della lente Liquid durante i gesti, leggibilità delle card Material,
+  accessibilità, prestazioni su telefono e runtime iOS. I risultati non equivalgono a un'approvazione visiva.
+
+[Revisione, prove e limiti](verification/platform-review-2026-10-26.md).
+
 ## Benvenuto: avanti e indietro — 26 ottobre 2026
 
 - [x] Pulsante Indietro visibile nelle pagine successive alla scelta dello stile, nei tre temi; prima pagina senza spazio riservato.

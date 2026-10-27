@@ -1,0 +1,504 @@
+name: UI platform audit
+
+on:
+  push:
+    branches:
+      - ui/platform-audit-20261026
+      - ui/liquid-interaction-audit-20261026
+      - ui/platform-audit-replay-20261026
+  workflow_dispatch:
+    inputs:
+      audit_mode:
+        description: Native comparison or standalone Liquid interactions
+        type: choice
+        default: comparison
+        options:
+          - comparison
+          - interactions
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: ui-platform-audit-${{ github.ref }}-${{ github.ref == 'refs/heads/ui/platform-audit-replay-20261026' && 'comparison' || github.ref == 'refs/heads/ui/liquid-interaction-audit-20261026' && 'interactions' || inputs.audit_mode || 'comparison' }}
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      AUDIT_MODE: ${{ github.ref == 'refs/heads/ui/platform-audit-replay-20261026' && 'comparison' || github.ref == 'refs/heads/ui/liquid-interaction-audit-20261026' && 'interactions' || inputs.audit_mode || 'comparison' }}
+      REPLAY_APKS: ${{ github.ref == 'refs/heads/ui/platform-audit-replay-20261026' }}
+      BASELINE_REF: 0ffb850f563373ae9bb05267718cd9e03b4ec1a9
+      CANDIDATE_REF: ${{ github.ref == 'refs/heads/ui/platform-audit-replay-20261026' && 'f270ba9fd623cacd3ee3727c35cd69ab5a335120' || github.sha }}
+      WORKFLOW_REF: ${{ github.sha }}
+      DISPLAY: ':99'
+    steps:
+      - name: Initialize audit output on the assigned runner
+        shell: bash
+        run: |
+          task_audit_output="$RUNNER_TEMP/songlass-ui-platform"
+          mkdir -p "$task_audit_output/build" "$task_audit_output/environment"
+          echo "AUDIT_OUTPUT=$task_audit_output" >> "$GITHUB_ENV"
+      - name: Check out candidate without private reference media
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.CANDIDATE_REF }}
+          path: candidate
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/references/
+            !/test-media/
+            !/.claude/
+      - name: Check out immutable baseline
+        if: env.AUDIT_MODE == 'comparison' && env.REPLAY_APKS != 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 0ffb850f563373ae9bb05267718cd9e03b4ec1a9
+          path: baseline
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/references/
+            !/test-media/
+            !/.claude/
+      - name: Set up JDK 21
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Prepare build identity and bounded Gradle resources
+        shell: bash
+        run: |
+          mkdir -p "$AUDIT_OUTPUT/build" "$AUDIT_OUTPUT/environment"
+          if test "$AUDIT_MODE" = comparison && test "$REPLAY_APKS" != true; then
+            test "$(git -C baseline rev-parse HEAD)" = "$BASELINE_REF"
+          fi
+          test "$(git -C candidate rev-parse HEAD)" = "$CANDIDATE_REF"
+          task_gradle_home="$RUNNER_TEMP/songlass-ui-gradle"
+          mkdir -p "$task_gradle_home"
+          echo "GRADLE_USER_HOME=$task_gradle_home" >> "$GITHUB_ENV"
+          cat > "$task_gradle_home/gradle.properties" <<'PROPERTIES'
+          org.gradle.jvmargs=-Xmx3072m -Dfile.encoding=UTF-8
+          org.gradle.workers.max=2
+          org.gradle.parallel=false
+          kotlin.compiler.execution.strategy=in-process
+          PROPERTIES
+          python3 - <<'PY'
+          import json, os, pathlib
+          output = pathlib.Path(os.environ['AUDIT_OUTPUT'])
+          identity = {key: os.environ[key] for key in ('AUDIT_MODE', 'CANDIDATE_REF', 'WORKFLOW_REF', 'REPLAY_APKS', 'GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT')}
+          if os.environ['AUDIT_MODE'] == 'comparison':
+              identity['BASELINE_REF'] = os.environ['BASELINE_REF']
+          identity['scope'] = 'Native Android visual evidence; human review required; no physical-device performance claim.'
+          identity['build_execution'] = ('Reusing immutable APKs from run 40365730022; builds, host tests and lint are not rerun.'
+                                         if os.environ['REPLAY_APKS'] == 'true' else 'Fresh build in this workflow run.')
+          (output / 'build' / 'identity.json').write_text(json.dumps(identity, indent=2) + '\n')
+          PY
+          java -version 2> "$AUDIT_OUTPUT/environment/java.txt"
+      - name: Install media and host OpenGL and Vulkan tools
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          task_missing_packages=()
+          for task_package in curl unzip ffmpeg xvfb mesa-utils libgl1-mesa-dri libegl1 mesa-vulkan-drivers libvulkan1 vulkan-tools; do
+            task_package_status=$(dpkg-query -W -f='${Status}' "$task_package" 2>/dev/null || true)
+            if test "$task_package_status" != 'install ok installed'; then
+              task_missing_packages+=("$task_package")
+            fi
+          done
+          if ((${#task_missing_packages[@]})); then
+            echo "Installing missing host packages: ${task_missing_packages[*]}"
+            task_apt_options=(
+              -o Acquire::Retries=1
+              -o Acquire::http::Timeout=20
+              -o Acquire::https::Timeout=20
+              -o DPkg::Lock::Timeout=30
+            )
+            sudo env DEBIAN_FRONTEND=noninteractive apt-get "${task_apt_options[@]}" update
+            sudo env DEBIAN_FRONTEND=noninteractive apt-get "${task_apt_options[@]}" \
+              --no-install-recommends --no-upgrade -y install "${task_missing_packages[@]}"
+          else
+            echo 'Required host packages are already installed.'
+          fi
+          ffmpeg -version > "$AUDIT_OUTPUT/environment/ffmpeg.txt"
+      - name: Reuse only the verified immutable baseline and candidate APKs
+        if: env.REPLAY_APKS == 'true'
+        timeout-minutes: 5
+        env:
+          ARTIFACT_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          task_replay_archive="$RUNNER_TEMP/songlass-replay-12672740316.zip"
+          curl --fail --location --retry 2 --connect-timeout 20 --max-time 180 \
+            --header "Authorization: Bearer $ARTIFACT_TOKEN" \
+            --header 'Accept: application/vnd.github+json' \
+            --header 'X-GitHub-Api-Version: 2026-03-10' \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/12672740316/zip" \
+            --output "$task_replay_archive"
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, stat, zipfile
+          archive = pathlib.Path(os.environ['RUNNER_TEMP']) / 'songlass-replay-12672740316.zip'
+          archive_sha = '51bddc6e82470bbab98f253fc70ccf30ea056b088f093a244fade5c4dcf0294b'
+          with archive.open('rb') as stream:
+              assert hashlib.file_digest(stream, 'sha256').hexdigest() == archive_sha, 'Artifact ZIP digest mismatch'
+          expected = {
+              'baseline': ('0ffb850f563373ae9bb05267718cd9e03b4ec1a9', 'ff079ddd68cd3b64088269561e2d63addb46efbc5fa452707f37bfabebcb8342'),
+              'candidate': ('f270ba9fd623cacd3ee3727c35cd69ab5a335120', '77413b278a5fe8b3c38545106a1734dbf732d88da758737ab525264c375c8222'),
+          }
+          assert os.environ['BASELINE_REF'] == expected['baseline'][0]
+          assert os.environ['CANDIDATE_REF'] == expected['candidate'][0]
+          manifest_entry = '_temp/songlass-ui-platform/build/apks.json'
+          output = pathlib.Path(os.environ['AUDIT_OUTPUT']) / 'build'
+          with zipfile.ZipFile(archive) as bundle:
+              entries = bundle.infolist()
+              names = [entry.filename for entry in entries]
+              assert len(names) == len(set(names)), 'Duplicate ZIP entries'
+              for entry in entries:
+                  path = pathlib.PurePosixPath(entry.filename)
+                  assert entry.filename and not path.is_absolute() and '..' not in path.parts
+                  assert '\\' not in entry.filename and '\x00' not in entry.filename
+                  assert path.as_posix() == entry.filename.rstrip('/'), 'Noncanonical ZIP path'
+                  assert not stat.S_ISLNK(entry.external_attr >> 16) and not entry.flag_bits & 1
+              manifest_info = bundle.getinfo(manifest_entry)
+              assert manifest_info.file_size < 16384 and stat.S_ISREG(manifest_info.external_attr >> 16)
+              manifest_bytes = bundle.read(manifest_info)
+              manifest = json.loads(manifest_bytes)
+              assert manifest['mode'] == 'comparison' and set(manifest['apks']) == set(expected)
+              verified = {}
+              for label, (ref, checksum) in expected.items():
+                  relative = f'{label}/androidApp/build/outputs/apk/debug/androidApp-debug.apk'
+                  record = manifest['apks'][label]
+                  assert record == {'ref': ref, 'sha256': checksum, 'bytes': 52751081, 'path': relative}
+                  entry = bundle.getinfo(f'Songlass/Songlass/{relative}')
+                  assert entry.file_size == record['bytes'] and stat.S_ISREG(entry.external_attr >> 16)
+                  content = bundle.read(entry)
+                  assert hashlib.sha256(content).hexdigest() == checksum, f'{label} APK digest mismatch'
+                  verified[pathlib.Path(relative)] = content
+              # Only these two known APKs and the verified original manifest are extracted.
+              for path, content in verified.items():
+                  assert not path.exists(), f'Refusing to overwrite {path}'
+                  path.parent.mkdir(parents=True, exist_ok=True)
+                  path.write_bytes(content)
+              (output / 'apks.json').write_bytes(manifest_bytes)
+          provenance = {'source_run_id': 40365730022, 'artifact_id': 12672740316,
+                        'artifact_sha256': archive_sha, 'workflow_ref': os.environ['WORKFLOW_REF'],
+                        'candidate_ref': os.environ['CANDIDATE_REF'], 'baseline_ref': os.environ['BASELINE_REF'],
+                        'builds_tests_lint_rerun': False, 'extracted_files': 3}
+          (output / 'replay-provenance.json').write_text(json.dumps(provenance, indent=2) + '\n')
+          PY
+          rm "$task_replay_archive"
+      - name: Reclaim only the hosted runner's unused preinstalled .NET toolchain
+        env:
+          AUDIT_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        shell: bash
+        run: |
+          test "$GITHUB_ACTIONS" = true
+          test "$AUDIT_RUNNER_ENVIRONMENT" = github-hosted
+          df -PB1 "$RUNNER_TEMP" > "$AUDIT_OUTPUT/environment/disk-before-sdk.txt"
+          if test -d /usr/share/dotnet; then
+            sudo du -sb /usr/share/dotnet >> "$AUDIT_OUTPUT/environment/disk-before-sdk.txt"
+          fi
+          sudo rm -rf -- /usr/share/dotnet
+          df -PB1 "$RUNNER_TEMP" >> "$AUDIT_OUTPUT/environment/disk-before-sdk.txt"
+      - name: Bootstrap verified Android command-line tools 23
+        shell: bash
+        run: |
+          task_sdk_root="$RUNNER_TEMP/songlass-android-sdk"
+          task_cli_archive="$RUNNER_TEMP/songlass-commandlinetools-23.zip"
+          curl --fail --location --retry 3 \
+            'https://dl.google.com/android/repository/commandlinetools-linux-16111833_latest.zip' \
+            --output "$task_cli_archive"
+          echo "0877a1d048fe4a24efe2eff536ca4223f7adeb58648bb81909d33c446918cfa8  $task_cli_archive" | sha256sum --check
+          mkdir -p "$task_sdk_root/cmdline-tools"
+          unzip -q "$task_cli_archive" -d "$task_sdk_root/cmdline-tools"
+          mv "$task_sdk_root/cmdline-tools/cmdline-tools" "$task_sdk_root/cmdline-tools/latest"
+          test -x "$task_sdk_root/cmdline-tools/latest/bin/sdkmanager"
+          export ANDROID_HOME="$task_sdk_root"
+          export ANDROID_SDK_ROOT="$task_sdk_root"
+          export PATH="$task_sdk_root/cmdline-tools/latest/bin:$PATH"
+          echo "ANDROID_HOME=$task_sdk_root" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$task_sdk_root" >> "$GITHUB_ENV"
+          echo "$task_sdk_root/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$task_sdk_root/platform-tools" >> "$GITHUB_PATH"
+          echo "$task_sdk_root/emulator" >> "$GITHUB_PATH"
+          test "$(command -v sdkmanager)" = "$task_sdk_root/cmdline-tools/latest/bin/sdkmanager"
+          # CLI 23's sdkmanager delegates to its native Android CLI. Bundled
+          # Java tools use class format <= 61 (Java 17), supported by JDK 21.
+          sdkmanager --sdk_root="$task_sdk_root" --version 2>&1 | tee "$AUDIT_OUTPUT/environment/sdkmanager-version.txt"
+          cp "$task_sdk_root/cmdline-tools/latest/source.properties" "$AUDIT_OUTPUT/environment/commandline-tools.properties"
+          sha256sum "$task_cli_archive" > "$AUDIT_OUTPUT/environment/commandline-tools.sha256"
+          rm "$task_cli_archive"
+      - name: Install the repository compile SDK
+        shell: bash
+        run: |
+          # sdkmanager may close its input early; inspect its status, not yes's SIGPIPE.
+          set +o pipefail
+          yes | sdkmanager --licenses > "$AUDIT_OUTPUT/build/sdk-licenses.log" 2>&1
+          task_sdk_status=${PIPESTATUS[1]}
+          set -o pipefail
+          test "$task_sdk_status" -eq 0
+          # Google's stable catalog publishes API 37 as android-37.0.
+          sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0' 2>&1 | tee "$AUDIT_OUTPUT/build/sdk-install.log"
+          test -f "$ANDROID_HOME/platforms/android-37.0/android.jar"
+          sdkmanager --list_installed > "$AUDIT_OUTPUT/environment/sdk-packages.txt"
+      - name: Require KVM and verify host OpenGL and Vulkan before AVD creation
+        shell: bash
+        run: |
+          test -c /dev/kvm
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          test -r /dev/kvm && test -w /dev/kvm
+          ls -l /dev/kvm > "$AUDIT_OUTPUT/environment/kvm.txt"
+          Xvfb :99 -screen 0 1280x2560x24 -ac -nolisten tcp > "$AUDIT_OUTPUT/environment/xvfb.log" 2>&1 &
+          task_gl_ready=false
+          for task_attempt in {1..10}; do
+            if glxinfo -B > "$AUDIT_OUTPUT/environment/host-opengl.txt" 2>&1; then
+              task_gl_ready=true
+              break
+            fi
+            sleep 1
+          done
+          test "$task_gl_ready" = true
+          vulkaninfo --summary > "$AUDIT_OUTPUT/environment/host-vulkan.txt" 2>&1
+          # Record host Mesa honestly; do not replace GPU host with SwiftShader,
+          # disable Vulkan, or make a physical-device performance claim.
+      - name: Verify and provision the native system image before building
+        timeout-minutes: 20
+        shell: bash
+        run: |
+          # Preload the exact prerequisites requested by the pinned emulator action.
+          sdkmanager --install platform-tools 'platforms;android-35' emulator --channel=0 \
+            2>&1 | tee "$AUDIT_OUTPUT/build/emulator-sdk-prerequisites.log"
+          task_image_catalog="$AUDIT_OUTPUT/environment/google-apis-system-images.xml"
+          curl --fail --location --retry 2 --retry-all-errors --connect-timeout 20 --max-time 60 \
+            'https://dl.google.com/android/repository/sys-img/google_apis/sys-img2-3.xml' \
+            --output "$task_image_catalog"
+          python3 - <<'PY'
+          import copy, json, os, pathlib, xml.etree.ElementTree as ET
+          output = pathlib.Path(os.environ['AUDIT_OUTPUT']) / 'environment'
+          source = ET.parse(output / 'google-apis-system-images.xml').getroot()
+          packages = [p for p in source.findall('remotePackage')
+                      if p.get('path') == 'system-images;android-35;google_apis;x86_64'
+                      and p.find('channelRef').get('ref') == 'channel-0']
+          assert len(packages) == 1, 'Expected one stable system-image package'
+          package = packages[0]
+          expected = {'revision/major': '9', 'type-details/api-level': '35',
+                      'type-details/extension-level': '13', 'type-details/abi': 'x86_64',
+                      'type-details/tag/id': 'google_apis', 'type-details/base-extension': 'true'}
+          for key, value in expected.items():
+              assert package.findtext(key) == value, f'Official package changed: {key}'
+          archive = package.find('archives/archive/complete')
+          assert archive.findtext('url') == 'x86_64-35_r09.zip'
+          assert archive.findtext('size') == '1738815903'
+          checksum = archive.find('checksum')
+          assert checksum.get('type') == 'sha1' and checksum.text == '0103e6dab21290c4b9d16550a3ce99476f884eef'
+          common = 'http://schemas.android.com/repository/android/common/02'
+          ET.register_namespace('repo', common)
+          ET.register_namespace('xsi', 'http://www.w3.org/2001/XMLSchema-instance')
+          # xsi:type contains a textual QName: preserve its explicit namespace.
+          repository = ET.Element(f'{{{common}}}repository',
+                                  {'xmlns:sys-img': 'http://schemas.android.com/sdk/android/repo/sys-img2/03'})
+          license_id = package.find('uses-license').get('ref')
+          licenses = [item for item in source.findall('license') if item.get('id') == license_id]
+          assert len(licenses) == 1, 'Official package license missing or ambiguous'
+          repository.append(copy.deepcopy(licenses[0]))
+          local = ET.SubElement(repository, 'localPackage', {'path': package.get('path'), 'obsolete': 'false'})
+          for child in package:
+              if child.tag not in ('archives', 'channelRef'):
+                  local.append(copy.deepcopy(child))
+          ET.ElementTree(repository).write(output / 'system-image-package.xml', encoding='utf-8', xml_declaration=True)
+          identity = {'package': package.get('path'), 'revision': 9, 'bytes': 1738815903,
+                      'url': 'https://dl.google.com/android/repository/sys-img/google_apis/x86_64-35_r09.zip',
+                      'sha1': checksum.text,
+                      'sha256': 'c67b9ba0ff5bc0eb6d046871bfa228af14d4d47b02f0cdae94f048e511b7566e'}
+          (output / 'system-image.json').write_text(json.dumps(identity, indent=2) + '\n')
+          PY
+          task_image_archive="$RUNNER_TEMP/songlass-google-apis-35-r09.zip"
+          curl --fail --location --retry 2 --retry-all-errors --connect-timeout 20 --max-time 600 \
+            'https://dl.google.com/android/repository/sys-img/google_apis/x86_64-35_r09.zip' \
+            --output "$task_image_archive"
+          test "$(stat -c %s "$task_image_archive")" = 1738815903
+          echo "c67b9ba0ff5bc0eb6d046871bfa228af14d4d47b02f0cdae94f048e511b7566e  $task_image_archive" | sha256sum --check
+          echo "0103e6dab21290c4b9d16550a3ce99476f884eef  $task_image_archive" | sha1sum --check
+          task_image_parent="$ANDROID_HOME/system-images/android-35/google_apis"
+          mkdir -p "$task_image_parent"
+          unzip -q "$task_image_archive" -d "$task_image_parent"
+          test -s "$task_image_parent/x86_64/system.img"
+          test -s "$task_image_parent/x86_64/vendor.img"
+          cp "$AUDIT_OUTPUT/environment/system-image-package.xml" "$task_image_parent/x86_64/package.xml"
+          cp "$task_image_parent/x86_64/source.properties" "$AUDIT_OUTPUT/environment/system-image.properties"
+          sdkmanager --list_installed > "$AUDIT_OUTPUT/environment/sdk-packages-preflight.txt"
+          rm "$task_image_archive"
+          # Validate the real installed image with the same AVD/profile as the action.
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+          mkdir -p "$ANDROID_AVD_HOME"
+          python3 - <<'PY'
+          import json, os, pathlib, shutil
+          directory = pathlib.Path(os.environ['ANDROID_AVD_HOME'])
+          free = shutil.disk_usage(directory).free
+          record = {'avd_directory': str(directory), 'free_bytes': free, 'required_bytes': 9 * 1024**3}
+          (pathlib.Path(os.environ['AUDIT_OUTPUT']) / 'environment/disk-before-avd.json').write_text(json.dumps(record, indent=2) + '\n')
+          assert free >= record['required_bytes'], f'At least 9 GiB must remain before AVD creation; available {free} bytes'
+          PY
+          echo no | avdmanager create avd --force --name songlass_platform_audit \
+            --package 'system-images;android-35;google_apis;x86_64' --device pixel_7_pro \
+            2>&1 | tee "$AUDIT_OUTPUT/build/avd-preflight-create.log"
+          avdmanager list avd 2>&1 | tee "$AUDIT_OUTPUT/environment/avd-preflight.txt"
+          test -f "$ANDROID_AVD_HOME/songlass_platform_audit.avd/config.ini"
+      - name: Assemble baseline once
+        if: env.AUDIT_MODE == 'comparison' && env.REPLAY_APKS != 'true'
+        working-directory: baseline
+        shell: bash
+        run: bash ./gradlew --no-daemon --console=plain :androidApp:assembleDebug 2>&1 | tee "$AUDIT_OUTPUT/build/baseline.log"
+      - name: Run candidate host tests, lint and debug assembly once
+        if: env.AUDIT_MODE == 'comparison' && env.REPLAY_APKS != 'true'
+        working-directory: candidate
+        shell: bash
+        run: bash ./gradlew --no-daemon --console=plain :core:testAndroidHostTest :designsystem:testAndroidHostTest :androidApp:lintDebug :androidApp:assembleDebug 2>&1 | tee "$AUDIT_OUTPUT/build/candidate.log"
+      - name: Assemble candidate for standalone Liquid interactions
+        if: env.AUDIT_MODE == 'interactions' && env.REPLAY_APKS != 'true'
+        working-directory: candidate
+        shell: bash
+        run: bash ./gradlew --no-daemon --console=plain :androidApp:assembleDebug 2>&1 | tee "$AUDIT_OUTPUT/build/candidate.log"
+      - name: Record exact built APK identities before emulator launch
+        if: env.REPLAY_APKS != 'true'
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib
+          apks = {'candidate': ('candidate', os.environ['CANDIDATE_REF'])}
+          if os.environ['AUDIT_MODE'] == 'comparison':
+              apks['baseline'] = ('baseline', os.environ['BASELINE_REF'])
+          records = {}
+          for label, (checkout, ref) in apks.items():
+              path = pathlib.Path(checkout) / 'androidApp/build/outputs/apk/debug/androidApp-debug.apk'
+              with path.open('rb') as apk:
+                  checksum = hashlib.file_digest(apk, 'sha256').hexdigest()
+              records[label] = {'ref': ref, 'sha256': checksum, 'bytes': path.stat().st_size, 'path': str(path)}
+          output = pathlib.Path(os.environ['AUDIT_OUTPUT']) / 'build/apks.json'
+          output.write_text(json.dumps({'mode': os.environ['AUDIT_MODE'], 'apks': records}, indent=2) + '\n')
+          PY
+      - name: Preserve completed APKs and reports, then reclaim the dedicated Gradle cache
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, shutil
+          output = pathlib.Path(os.environ['AUDIT_OUTPUT']) / 'build'
+          manifest = json.loads((output / 'apks.json').read_text())
+          for record in manifest['apks'].values():
+              path = pathlib.Path(record['path'])
+              assert path.is_file() and path.stat().st_size == record['bytes']
+              with path.open('rb') as stream:
+                  assert hashlib.file_digest(stream, 'sha256').hexdigest() == record['sha256']
+          # APKs remain in their artifact paths outside GRADLE_USER_HOME.
+          # Preserve existing reports separately before releasing only that cache.
+          sources = list(pathlib.Path('candidate').glob('*/build/reports/tests'))
+          sources += list(pathlib.Path('candidate/androidApp/build/reports').glob('lint-results-debug.*'))
+          for source in sources:
+              target = output / 'reports' / source.relative_to('candidate')
+              target.parent.mkdir(parents=True, exist_ok=True)
+              if source.is_dir():
+                  shutil.copytree(source, target)
+              else:
+                  shutil.copy2(source, target)
+          (output / 'preserved-reports.json').write_text(json.dumps([str(p) for p in sources], indent=2) + '\n')
+          PY
+          test -n "$RUNNER_TEMP"
+          test "$GRADLE_USER_HOME" = "$RUNNER_TEMP/songlass-ui-gradle"
+          du -sb "$GRADLE_USER_HOME" > "$AUDIT_OUTPUT/environment/gradle-cache-reclaimed.txt"
+          rm -rf -- "$RUNNER_TEMP/songlass-ui-gradle"
+      - name: Require at least 9 GiB free immediately before emulator boot
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, shutil
+          directory = pathlib.Path(os.environ['ANDROID_AVD_HOME'])
+          free = shutil.disk_usage(directory).free
+          record = {'avd_directory': str(directory), 'free_bytes': free, 'required_bytes': 9 * 1024**3,
+                    'userdata_mib': 6144, 'ram_mib': 4096}
+          (pathlib.Path(os.environ['AUDIT_OUTPUT']) / 'environment/disk-before-boot.json').write_text(json.dumps(record, indent=2) + '\n')
+          assert free >= record['required_bytes'], f'At least 9 GiB must remain before emulator boot; available {free} bytes'
+          PY
+      - name: Capture native UI and Liquid interactions
+        # Upstream v2.38.0, including build-tools 37 support. Its default GPU
+        # is SwiftShader, so the complete emulator options are overridden below.
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7_pro
+          avd-name: songlass_platform_audit
+          emulator-port: 5554
+          cores: 2
+          ram-size: 4096M
+          heap-size: 256M
+          disk-size: 6144M
+          force-avd-creation: true
+          emulator-boot-timeout: 600
+          disable-linux-hw-accel: false
+          disable-animations: false
+          disable-spellchecker: true
+          emulator-options: -no-window -gpu host -accel on -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
+          # The pinned action executes each script line in a separate sh process.
+          # Fold the conditional into one command and stop if comparison fails.
+          script: >-
+            if [ "$AUDIT_MODE" = comparison ]; then
+            python3 candidate/scripts/qa/platform_audit.py --serial emulator-5554 --avd-name songlass_platform_audit --before-apk baseline/androidApp/build/outputs/apk/debug/androidApp-debug.apk --after-apk candidate/androidApp/build/outputs/apk/debug/androidApp-debug.apk --before-ref "$BASELINE_REF" --after-ref "$CANDIDATE_REF" --output "$AUDIT_OUTPUT" &&
+            python3 candidate/scripts/qa/liquid_interaction_smoke.py --serial emulator-5554 --avd-name songlass_platform_audit --audit-output "$AUDIT_OUTPUT" --output "$AUDIT_OUTPUT/liquid-interaction";
+            else
+            python3 candidate/scripts/qa/liquid_interaction_smoke.py --serial emulator-5554 --avd-name songlass_platform_audit --candidate-apk candidate/androidApp/build/outputs/apk/debug/androidApp-debug.apk --candidate-ref "$CANDIDATE_REF" --output "$AUDIT_OUTPUT/liquid-interaction";
+            fi
+      - name: Publish capture status, including failures
+        if: always()
+        shell: bash
+        run: |
+          if test "$REPLAY_APKS" = true; then
+            {
+              echo '## Immutable APK replay'
+              echo "Workflow commit: $WORKFLOW_REF. Candidate source and harness: $CANDIDATE_REF. Baseline: $BASELINE_REF."
+              if test -f "$AUDIT_OUTPUT/build/replay-provenance.json"; then
+                echo 'Reused checksum-verified APKs from run 40365730022, artifact 12672740316. Provenance: build/replay-provenance.json.'
+              else
+                echo 'Immutable APK retrieval or verification did not complete. No successful reuse is claimed.'
+              fi
+              echo 'Builds, host tests and lint were not rerun; their original reports belong to run 40365730022.'
+              echo
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          task_summary="$AUDIT_OUTPUT/summary.md"
+          if test "$AUDIT_MODE" = interactions; then
+            task_summary="$AUDIT_OUTPUT/liquid-interaction/summary.md"
+          fi
+          if test -f "$task_summary"; then
+            cat "$task_summary" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "$AUDIT_MODE did not produce a result. Inspect build and emulator logs; no visual PASS is claimed." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if test "$AUDIT_MODE" = comparison && test -f "$AUDIT_OUTPUT/liquid-interaction/summary.md"; then
+            cat "$AUDIT_OUTPUT/liquid-interaction/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload original screenshots, fixture provenance, logs and reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Songlass-ui-${{ env.AUDIT_MODE }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/songlass-ui-platform/
+            baseline/androidApp/build/outputs/apk/debug/androidApp-debug.apk
+            candidate/androidApp/build/outputs/apk/debug/androidApp-debug.apk
+            candidate/core/build/reports/tests/
+            candidate/designsystem/build/reports/tests/
+            candidate/androidApp/build/reports/lint-results-debug.*
+          if-no-files-found: error
+          retention-days: 7

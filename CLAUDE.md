@@ -25,6 +25,64 @@ Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Re
   (le due funzioni di rete sono nascoste perché `platformHttpTransport()` è null). Nessun push. Dettagli e limiti
   in [ROADMAP](docs/ROADMAP.md) e nei report di verifica per funzione (`docs/verification/*2026-10-27.md`).
 
+- **Comandi Libreria compatti (27 ottobre):** Playlist mostra Nuova/Smart/Importa, distribuiti a larghezza
+  uguale su tutta la riga in Material/Miuix (Liquid lo faceva già), con nomi completi
+  nell'albero accessibile; anche Cartelle distribuisce le opzioni a larghezza uguale su tutta la riga.
+  Niente scorrimento laterale per i comandi;
+  ritorno a capo con spazio ridotto. La prima variante con etichette lunghe è stata respinta perché ingombrante.
+  Release finale installata e osservata sul POCO in Material italiano scuro: tre azioni in una riga, bersagli
+  da 48 dp. Successiva release a larghezza completa installata, con hash verificato e tre comandi
+  sulla stessa riga nell'albero UI; controllo visivo definitivo da completare. Build/lint passati;
+  resa finale Liquid/Miuix, testo ingrandito e TalkBack da verificare.
+  [Dettagli](docs/verification/library-actions-wrap-2026-10-27.md).
+  Successiva estensione Cartelle: release installata con hash verificato; riga completa osservata
+  in Liquid italiano scuro sul POCO. Material/Miuix compilati, da ricontrollare visivamente.
+
+- **Correzione della finitura lucida (27 ottobre):** il confronto sul telefono e il riscontro dell'utente hanno
+  respinto le sfumature/bordi in rilievo su card e pulsanti. Rimossi in Material e Liquid; mantenute animazione
+  di Indietro e correzione cache. Testata raccolte Material più compatta: titolo ridotto, azioni da almeno 48 dp,
+  pin spostato prima di impilare i pulsanti. Italiano provato su AVD a 100/150/200%; release installata e osservata
+  sul POCO nello stesso album. Confronto breve scorrimento: p50 6 ms/p95 7 ms prima e dopo, senza conclusioni generali.
+  [Dettagli](docs/verification/content-glass-regression-2026-10-27.md).
+
+- **Material Glass più presente (27 ottobre):** barra più trasparente e rifrangente; riflesso della bolla attenuato
+  dopo il rifiuto delle finiture in rilievo. Confronto mirato su AVD in chiaro/scuro,
+  trascinamento e fallback opaco; release firmata per sviluppo installata in background sul POCO. Fluidità e
+  contrasto su copertine/palette reali e runtime iOS da verificare. [Evidenze](docs/verification/material-glass-depth-2026-10-27.md).
+
+- **Copertine tornando da Cerca:** Android conserva una miniatura delle copertine grandi in una cache separata,
+  mentre recupera l'immagine completa. Su POCO, sei cambi rapidi Home–Cerca: il segnaposto verde sulla prima
+  card Home è presente prima e non rilevato dopo; primo caricamento di Cerca ancora visibile. Release firmata
+  per sviluppo installata, test host design system passati. [Prova e limiti](docs/verification/artwork-tab-cache-2026-10-26.md).
+
+- **Pressione navbar Material:** bolla solo su rilascio o trascinamento e niente evidenziazione di pressione duplicata;
+  annullamento corretto. Gesti mirati verificati su AVD, release di prova installata sul POCO; tastiera/TalkBack,
+  RTL, gesti fisici e iOS ancora da verificare. [Evidenze](docs/verification/material-nav-press-2026-10-26.md).
+
+- **Accenti Liquid in Material Glass:** navbar più traslucida, bolla primaria con bordi tonali; mini-player e fallback
+  di trasparenza restano protetti. Confronto chiaro/scuro e gesti su AVD; release di prova installata e vista sul POCO.
+  Performance sul telefono, altre palette e runtime iOS restano aperti. [Evidenze](docs/verification/material-liquid-accent-2026-10-26.md).
+
+- **Contorno navbar Liquid Android:** rimosso l'alone esterno, aggiunto un bordo delicato per mantenere la separazione
+  su chiaro e scuro. Release di prova firmata con la chiave di sviluppo installata sul POCO; confronto visivo chiaro
+  e trascinamento su AVD, controllo scuro sul telefono. Prestazioni e iOS non certificati.
+  [Evidenze](docs/verification/liquid-contour-2026-10-26.md).
+
+- **Rifinitura materiale Liquid:** ispirazione dal kit privato; piccolo aumento della base fumé scura e
+  blur Android unico da 8 a 6,5 dp. Build/lint e confronto mirato sul POCO; variante chiara provata in AVD.
+  Tempi sul telefono variabili, nessuna equivalenza di performance dimostrata; bug intermittente della linea
+  non diagnosticato. [Evidenze](docs/verification/liquid-material-kit-2026-10-26.md).
+
+- **Navbar Liquid:** su `review/platform-ui-20261026`, etichette disegnate intere sopra il vetro e
+  rifrazione delle icone attenuata sul bordo, ispirandosi alla separazione foreground/materiale del kit privato.
+  Build/lint Android passati e gesti provati su AVD in chiaro/scuro e con movimento/trasparenza ridotti;
+  prestazioni fisiche, contrasto su copertine reali e runtime iOS aperti. [Report](docs/verification/liquid-foreground-2026-10-26.md).
+
+- **Candidato UI 98f2155 in revisione:** tre stili acquisiti in Home, player e Aspetto, chiaro/scuro,
+  con media sintetici in AVD isolato. Prova Liquid di pressione e trascinamento completata dopo il fix
+  dello script. Rimangono problemi visivi osservati e verifiche su baseline, accessibilità, prestazioni e iOS;
+  nessuna fusione o push. [Evidenze e limiti](docs/verification/platform-review-2026-10-26.md).
+
 - **Welcome, navigazione bidirezionale:** Indietro visibile accanto all’azione primaria nelle pagine successive
   alla scelta stile, con primitive proprie dei tre temi; ritorno di sistema coerente e «Non ora» distinto.
   Accesso già concesso: la pagina rivisitata mostra Continua. Gate Android passato, APK debug installato,
