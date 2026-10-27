@@ -30,20 +30,25 @@ Search API e download opt-in. Direzione e scelte: `docs/design/copertine-online-
 
 ## Test automatici (nessuna rete)
 
-`core/src/commonTest/.../core/artwork/` (41 test nuovi, tutti verdi):
+`core/src/commonTest/.../core/artwork/` (42 test nuovi, tutti verdi):
 
 | File | Test | Copre |
 | --- | --- | --- |
 | `ITunesArtworkTest` | 11 | URL (parametri, `%20`/UTF-8, country non valido, limit), parsing della fixture, match artista/album, suffissi di edizione, upgrade 600/1000 px e fallback, deduplica, limit, payload vuoto/malformato, entry scartate |
+| `ITunesArtworkLiveShapeTest` | 1 | forma di una risposta reale del provider (vedi sotto): URL con `.jpg` anche nel percorso e token di dimensione solo in coda, riscritto a 600 px |
 | `ArtworkSearchTest` | 7 | trasporto finto: candidati, nessun risultato, 400/403/404/429/500/503 → provider error, timeout/offline/malformed distinti, corpo non JSON, nessuna richiesta senza album, country configurabile |
 | `DownloadedArtworksTest` | 11 | salvataggio e rilettura byte per byte, indice dopo un riavvio, file sparito potato, rimozione, svuotamento, indice corrotto/sconosciuto, entry con nome estraneo ignorata, sfratto per numero e per byte, copertina singola oltre il tetto conservata, scrittura rifiutata, revisione |
 | `ArtworkCoversTest` | 6 | matrice di precedenza, identità artista+album, chiavi normalizzate, nomi file deterministici, policy di rete |
 | `OnlineArtworkSettingsTest` | 6 | default off/on, persistenza, reset di Aspetto, altre aree non toccate, ricerca IT/EN, voci nascoste senza motore |
 
 Fixture JSON: scritte a mano sulla forma documentata pubblicamente dalla iTunes Search API
-(`wrapperType`, `collectionId`, `artistName`, `collectionName`, `artworkUrl100`, `artworkUrl60`).
-**Nessuna risposta reale è stata catturata**, quindi la variabilità effettiva del provider è
-verificata solo per la forma, non per il contenuto.
+(`wrapperType`, `collectionId`, `artistName`, `collectionName`, `artworkUrl100`, `artworkUrl60`),
+poi **confrontate con una risposta reale** del provider (`term=The Beatles Abbey Road`,
+`country=IT`, `limit=2`) recuperata il 27 ottobre 2026 **fuori dall'app** (strumento del banco di
+lavoro, non una richiesta dell'app): la forma dei campi coincide e gli URL hanno rivelato una
+struttura non prevista dalla fixture scritta a mano — un `.jpg` anche nel percorso e il token di
+dimensione solo in coda. Quel caso ora è un test (`ITunesArtworkLiveShapeTest`). Resta non
+provato ciò che l'app riceve eseguendo davvero la richiesta (TLS, User-Agent, timeout, CDN).
 
 Trasporto e store sono finti: `FakeHttpTransport` (già in `core/commonTest/net`) e
 `FakeArtworkFileStore` (in memoria). Nessun test apre una socket o scrive su disco.
@@ -58,7 +63,7 @@ Comandi eseguiti con lo script sandbox serializzato, offline:
 ./.sandbox/gradle.sh --offline -q :shared:compileKotlinIosArm64
 ```
 
-- `:core:testAndroidHostTest`: **1228 test, 0 fallimenti** (151 classi di test, incluse le 41
+- `:core:testAndroidHostTest`: **1229 test, 0 fallimenti** (152 classi di test, incluse le 42
   aggiunte da questa feature), verde offline.
 - `:androidApp:assembleDebug`: **verde offline**; APK debug in
   `androidApp/build/outputs/apk/debug/androidApp-debug.apk` (61.318.709 byte), ricompilato dopo
@@ -76,7 +81,8 @@ L'esito è stato verificato *dopo* che il lato core di Last.fm (task-7) ha smess
 ## Non verificato (dichiarato, non provato)
 
 - **Nessuna richiesta HTTP reale** è partita dall'app: ricerca, download dell'immagine, redirect del
-  CDN, contenuto effettivo delle risposte iTunes, disponibilità delle risoluzioni 600/1000 px.
+  CDN, disponibilità effettiva delle risoluzioni 600/1000 px sul CDN Apple. La sola cosa verificata
+  contro il provider reale è la forma del JSON di ricerca (fuori dall'app, vedi sopra).
 - **Nessuna prova su dispositivo o emulatore** della feature: apertura della pagina, anteprime,
   conferma, copertina scaricata sulla pagina album, rimozione, tre stili, testo al 150%, TalkBack,
   connessione a consumo reale.

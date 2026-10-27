@@ -1,12 +1,55 @@
 # Roadmap di Songlass
 
-Aggiornata il **26 ottobre 2026**, con le varianti icona app, l’audit UI/prestazioni e le impostazioni Miuix ispirate a HyperOS, dopo gli otto blocchi
-e gli audit successivi allo [studio di Poweramp 1032](research/poweramp-2026-10-20.md).
+Aggiornata il **27 ottobre 2026**, con le sei funzioni rimaste della sequenza Poweramp, dopo le varianti icona app, l’audit UI/prestazioni
+e le impostazioni Miuix ispirate a HyperOS, e gli otto blocchi e gli audit successivi allo [studio di Poweramp 1032](research/poweramp-2026-10-20.md).
 Questa è la roadmap operativa corrente. La [roadmap precedente](ROADMAP-2026-10-20-before-poweramp.md)
 conserva integralmente lo storico dei blocchi e i relativi report.
 
 L’obiettivo è rendere le funzioni avanzate precise e comprensibili, mantenendo semplice l’uso quotidiano.
 Poweramp è un riferimento funzionale: Songlass mantiene i propri tre linguaggi visivi e il proprio codice.
+
+## Sequenza Poweramp completata — 27 ottobre 2026
+
+Le sei funzioni rimaste della sequenza richiesta il 22 ottobre sono implementate, ognuna con logica in `core`,
+test, UI nei tre stili e documentazione di verifica. Il gate Android offline integrato passa con **1229 test
+core / 152 suite** e **40 test design system / 5 suite**, zero fallimenti/errori/skipped; lint **0 errori /
+18 avvisi** invariati; APK debug ricompilato. Nessun push.
+
+- [x] **#7 Valutazione a 5 stelle e cambio categoria dal player** — store `library.ratings` per identità
+  applicativa (mai il solo ID MediaStore), sottopagina «Valutazione» nel menu del brano, indicatore accessibile
+  nel player, comandi «Categoria successiva/precedente» con semantica documentata per album, artisti, cartelle
+  (`FolderSort`) e playlist utente.
+  [Design](design/rating-e-cambio-categoria-2026-10-27.md) · [Verifica](verification/rating-cambio-categoria-2026-10-27.md)
+- [x] **#8 Override di ripresa per cartella e playlist** — store `library.resume_overrides` (backup v1),
+  politica effettiva calcolata nel `PlaybackController` sui tre punti reali, pulsante «Ripresa» su cartelle,
+  playlist utente e smart, sezione «Ripresa per raccolta» in Impostazioni → Libreria con rimozione singola/totale.
+  [Design](design/resume-overrides-2026-10-27.md) · [Verifica](verification/resume-overrides-2026-10-27.md)
+- [x] **#9 Ricerca e download copertine** — provider iTunes Search con match artista/album, preferenza
+  **spenta per default**, download solo Wi-Fi per default, cache privata `files/online-covers`, precedenza
+  locale > scaricata > generata, rimozione e ripristino della copertina locale. Solo artista e album vengono
+  inviati; nessuna scrittura nei file audio o in MediaStore.
+  [Design](design/copertine-online-2026-10-27.md) · [Verifica](verification/copertine-online-2026-10-27.md)
+- [x] **#10 Notifica e schermata di blocco** — content intent verso l’app (tap senza effetto prima), icona di
+  stato propria derivata dal glifo launcher, sottotitolo «artista · album». Artwork, azioni, seekbar e visibilità
+  restano quelli Media3 già presenti; nessuna nuova preferenza.
+  [Verifica](verification/notifica-lockscreen-2026-10-27.md)
+- [x] **#11 Scala del testo e intensità dello sfondo sfocato** — `settings.text_scale` 0.85–1.5 combinato con la
+  scala di sistema e limitato a 2.0 (solo `fontScale`, densità invariata), `BlurIntensity` Off/Bassa/Default/Alta
+  con i raggi esistenti scalati nei tre temi, nessun coefficiente animato e nessuno strato aggiuntivo.
+  [Design](design/aspetto-scala-blur-2026-10-27.md) · [Verifica](verification/aspetto-scala-blur-2026-10-27.md)
+- [x] **#12 Scrobbling Last.fm nativo** — chiavi API fornite dall’utente (nessun segreto nel repository),
+  firma MD5, auth token → sessione, «now playing» e scrobble in batch con coda persistente (tetto 200, batch 50,
+  backoff 30 s–6 h), regola Last.fm (>30 s e metà durata o 4 min), opt-in **spento per default**; prefisso
+  `lastfm.*` escluso dal backup v1.
+  [Design](design/lastfm-scrobbling-2026-10-27.md) · [Verifica](verification/lastfm-scrobbling-2026-10-27.md)
+
+**Aperti di questo incremento:** la QA nativa non è stata eseguita. L’emulatore disponibile in questo ambiente
+gira senza KVM né GPU (`/dev/kvm` assente, GPU host non inizializzabile): prima il primo avvio con `-wipe-data`
+e poi i riavvii hanno perso `system_server`, il servizio pacchetti e lo storage esterno FUSE, quindi nessuna
+schermata, notifica o sessione audio è dichiarata come prova. Restano aperti anche: prova reale di Last.fm con
+chiave e account (nessuna chiamata eseguita), prova reale del download copertine su rete, approvazione visiva
+delle nuove superfici nei tre stili, TalkBack/RTL e testo grande delle nuove pagine, runtime iOS (le due funzioni
+di rete sono nascoste su iOS perché `platformHttpTransport()` restituisce null).
 
 ## Benvenuto: avanti e indietro — 26 ottobre 2026
 
@@ -101,12 +144,12 @@ Una funzione per incremento, senza nuove dipendenze. Il 22 ottobre 2026 l’uten
 | 4 | EQ: bassi/alti e bande configurabili | Implementati su Android: 5/10/15/31 bande, curve conservate per formato/uscita. Gate e probe PCM/Media3 POCO passati; pulsanti Liquid confermati leggibili dall’utente, QA visiva restante aperta. [Verifica](verification/equalizer-tuning-2026-10-22.md) |
 | 5 | Focus: abbassamento e ripresa dopo chiamata | Implementato su Android: volume 10/20/50% o pausa, riprese focus/chiamata indipendenti. Gate e otto probe POCO passati; prova di chiamata reale sospesa su richiesta dell’utente. [Verifica](verification/audio-focus-2026-10-22.md) |
 | 6 | Cuffie: ripresa cavo/BT e filtro comandi | Implementati su Android; gate, nove probe e regressioni comandi esterni POCO passati. Preparazione Bluetooth confermata; prova fisica interrotta su richiesta dell’utente, cavo USB non disponibile. [Verifica](verification/headphone-controls-2026-10-22.md) |
-| 7 | Cambio categoria dal player e stelle | Da implementare |
-| 8 | Brani lunghi: override cartella/playlist | Da implementare |
-| 9 | Ricerca e download copertine | Da implementare |
-| 10 | Notifica e schermata di blocco | Da implementare |
-| 11 | Font e intensità dello sfondo sfocato | Da implementare |
-| 12 | Scrobbling Last.fm | Da implementare |
+| 7 | Cambio categoria dal player e stelle | Implementate su Android; gate verde, QA nativa e approvazione visiva aperte. [Verifica](verification/rating-cambio-categoria-2026-10-27.md) |
+| 8 | Brani lunghi: override cartella/playlist | Implementati su Android; gate verde, QA nativa aperta. [Verifica](verification/resume-overrides-2026-10-27.md) |
+| 9 | Ricerca e download copertine | Implementati su Android con provider iTunes e opt-in; nessuna richiesta HTTP reale eseguita. [Verifica](verification/copertine-online-2026-10-27.md) |
+| 10 | Notifica e schermata di blocco | Implementate su Android (content intent, icona, sottotitolo); runtime non provato. [Verifica](verification/notifica-lockscreen-2026-10-27.md) |
+| 11 | Font e intensità dello sfondo sfocato | Implementate su Android; gate verde, QA nativa e approvazione visiva aperte. [Verifica](verification/aspetto-scala-blur-2026-10-27.md) |
+| 12 | Scrobbling Last.fm | Implementato su Android con chiavi utente e coda persistente; nessuna chiamata reale eseguita. [Verifica](verification/lastfm-scrobbling-2026-10-27.md) |
 
 Esclusi: resampler, dither, USB esclusivo, bit-perfect, DSD, skin e visualizzazioni.
 iOS continua a usare il player demo muto: la compilazione condivisa e i tre look non provano
@@ -636,8 +679,9 @@ la matrice nativa dei tre look nelle due modalità di aspetto.
   Serve una decisione architetturale separata, prove di supporto/qualità/consumi e consenso a eventuali
   dipendenze. La presenza di questi controlli in Poweramp non basta a giustificarne l’aggiunta.
 - **Visualizer e sistema di skin esterne:** priorità bassa; Songlass ha già tre temi completi.
-- **Ulteriori fonti testi/estensioni TTML e scrobbling:** valutare utilità, manutenzione e privacy prima
-  di integrare nuovi servizi. Conservare l’opzione AMLL e la precedenza dei testi locali esistenti.
+- **Ulteriori fonti testi/estensioni TTML e altri servizi di scrobbling:** Last.fm nativo è implementato
+  (vedi sopra); per ListenBrainz o altri servizi valutare utilità, manutenzione e privacy prima di integrare
+  nuove reti. Conservare l’opzione AMLL e la precedenza dei testi locali esistenti.
 
 ## Reference e tracciabilità
 

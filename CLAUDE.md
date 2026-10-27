@@ -9,7 +9,21 @@ Questo file è la sintesi operativa. Il «perché» di ogni scelta, con date, mi
 **[docs/PROJECT-HISTORY.md](docs/PROJECT-HISTORY.md)** (ex CLAUDE.md completo): cercarvi prima di cambiare una decisione.
 Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Reference private: `references/README.md`.
 
-## Stato (26 ottobre 2026)
+## Stato (27 ottobre 2026)
+
+- **Sequenza Poweramp completata:** le sei funzioni rimaste sono implementate con logica in `core`, test, UI nei
+  tre stili e doc dedicate: #7 valutazione a 5 stelle e cambio categoria dal player, #8 override di ripresa per
+  cartella/playlist, #9 ricerca e download copertine (iTunes, opt-in spento per default), #10 notifica e schermata
+  di blocco (content intent, icona di stato, sottotitolo artista · album), #11 scala del testo e intensità dello
+  sfondo sfocato, #12 scrobbling Last.fm nativo con chiavi API fornite dall’utente e coda persistente.
+  Gate Android offline: **1229 test core / 152 suite** e **40 design system / 5 suite**, zero fallimenti,
+  lint **0 errori / 18 avvisi**, APK debug compilato. Nessuna nuova dipendenza oltre a Ktor e
+  kotlinx-serialization-json approvate. **Nessuna prova nativa:** l’emulatore senza KVM/GPU di questo ambiente
+  (primo avvio e riavvii) ha perso `system_server`, il servizio pacchetti e lo storage FUSE, quindi niente
+  screenshot, notifica o ascolto sono dichiarati come prova. Restano aperti: chiamata reale a Last.fm (serve
+  chiave/account), richiesta reale di copertine, approvazione visiva e TalkBack delle nuove pagine, runtime iOS
+  (le due funzioni di rete sono nascoste perché `platformHttpTransport()` è null). Nessun push. Dettagli e limiti
+  in [ROADMAP](docs/ROADMAP.md) e nei report di verifica per funzione (`docs/verification/*2026-10-27.md`).
 
 - **Welcome, navigazione bidirezionale:** Indietro visibile accanto all’azione primaria nelle pagine successive
   alla scelta stile, con primitive proprie dei tre temi; ritorno di sistema coerente e «Non ora» distinto.
