@@ -11,6 +11,15 @@ Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Re
 
 ## Stato (27 ottobre 2026)
 
+- **Integrazione UI + Poweramp:** il commit `576b14c` conserva i 34 file che erano rimasti non committati
+  nel worktree UI; `8cde506` li unisce alla storia di DeepSeek fino a `c3b4064`, mantenendo entrambe le serie.
+  Checkout principale: `/home/chara/Songlass`, branch `main`; il worktree `songlass-liquid-review` conserva
+  la sola linea UI e non descrive le nuove feature. Gate integrato: 1229 test core + 40 design system,
+  zero fallimenti/errori/skipped, APK debug compilato e lint 0 errori / 18 avvisi. La forza del blur è collegata
+  anche al renderer unificato Liquid; Default conserva i raggi UI provati prima dell'integrazione.
+  Nessuna installazione/prova sul telefono del candidato integrato; i test UI precedenti non coprono le
+  nuove feature. [Recupero e verifiche](docs/verification/ui-poweramp-integration-2026-10-27.md).
+
 - **Sequenza Poweramp completata:** le sei funzioni rimaste sono implementate con logica in `core`, test, UI nei
   tre stili e doc dedicate: #7 valutazione a 5 stelle e cambio categoria dal player, #8 override di ripresa per
   cartella/playlist, #9 ricerca e download copertine (iTunes, opt-in spento per default), #10 notifica e schermata
@@ -18,7 +27,7 @@ Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md). Verifiche: `docs/verification/`. Re
   sfondo sfocato, #12 scrobbling Last.fm nativo con chiavi API fornite dall’utente e coda persistente.
   Gate Android offline: **1229 test core / 152 suite** e **40 design system / 5 suite**, zero fallimenti,
   lint **0 errori / 18 avvisi**, APK debug compilato. Nessuna nuova dipendenza oltre a Ktor e
-  kotlinx-serialization-json approvate. **Nessuna prova nativa:** l’emulatore senza KVM/GPU di questo ambiente
+  kotlinx-serialization-json approvate. **Nessuna prova nativa delle sei nuove funzioni:** l’emulatore senza KVM/GPU di questo ambiente
   (primo avvio e riavvii) ha perso `system_server`, il servizio pacchetti e lo storage FUSE, quindi niente
   screenshot, notifica o ascolto sono dichiarati come prova. Restano aperti: chiamata reale a Last.fm (serve
   chiave/account), richiesta reale di copertine, approvazione visiva e TalkBack delle nuove pagine, runtime iOS

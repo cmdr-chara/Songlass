@@ -8,6 +8,14 @@ conserva integralmente lo storico dei blocchi e i relativi report.
 L’obiettivo è rendere le funzioni avanzate precise e comprensibili, mantenendo semplice l’uso quotidiano.
 Poweramp è un riferimento funzionale: Songlass mantiene i propri tre linguaggi visivi e il proprio codice.
 
+## Integrazione dei rami — 27 ottobre 2026
+
+Le modifiche UI locali sono conservate in `576b14c` e unite ai sei commit Poweramp fino a `c3b4064`
+nel candidato `8cde506`. Le sezioni sotto mantengono entrambe le serie: i blocchi #7–#12 sono implementati,
+non sono più il prossimo lavoro da iniziare. Gate integrato passato (1229 core + 40 design system,
+APK debug e lint 0 errori / 18 avvisi); verifica visiva/audio del candidato integrato ancora aperta.
+[Recupero e limiti](verification/ui-poweramp-integration-2026-10-27.md).
+
 ## Sequenza Poweramp completata — 27 ottobre 2026
 
 Le sei funzioni rimaste della sequenza richiesta il 22 ottobre sono implementate, ognuna con logica in `core`,
@@ -368,8 +376,9 @@ fluidità o fedeltà visiva. Le checklist native e hardware degli otto blocchi r
 | V3 — libreria quotidiana | Affinare Home/libreria e accessi a categorie/filtri già disponibili | Scegliere problemi riproducibili dalla matrice e dalle prove native; evitare nuove card o sottopagine senza un compito preciso |
 
 Questi ultimi due gruppi sono **priorità proposte, non implementazioni dichiarate**.
-Ripresa per cartella, rating, salto fra categorie, scrobbling e DSP specializzati restano
-lacune distinte da valutare; non sono necessari per completare V1.
+Ripresa per cartella, rating, salto fra categorie e Last.fm sono ora implementati negli incrementi
+del 27 ottobre descritti sopra, con QA nativa ancora aperta. I DSP specializzati restano da valutare;
+non sono necessari per completare V1.
 
 ## Base storica dopo la seconda fase
 
