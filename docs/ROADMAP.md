@@ -1,6 +1,6 @@
 # Roadmap di Songlass
 
-Aggiornata il **26 ottobre 2026**, con le varianti icona app, l’audit UI/prestazioni e le impostazioni Miuix ispirate a HyperOS, dopo gli otto blocchi
+Aggiornata il **27 ottobre 2026**, con le varianti icona app, l’audit UI/prestazioni e le impostazioni Miuix ispirate a HyperOS, dopo gli otto blocchi
 e gli audit successivi allo [studio di Poweramp 1032](research/poweramp-2026-10-20.md).
 Questa è la roadmap operativa corrente. La [roadmap precedente](ROADMAP-2026-10-20-before-poweramp.md)
 conserva integralmente lo storico dei blocchi e i relativi report.
@@ -9,6 +9,45 @@ L’obiettivo è rendere le funzioni avanzate precise e comprensibili, mantenend
 Poweramp è un riferimento funzionale: Songlass mantiene i propri tre linguaggi visivi e il proprio codice.
 
 ## Candidato UI delle tre piattaforme — revisione 26 ottobre 2026
+
+- [x] Comandi Playlist con etichette brevi e ordinamento Cartelle compatto senza scorrimento laterale;
+  corretta la prima variante troppo alta. Release installata e osservata in Material sul POCO, con tre azioni
+  playlist in una sola riga. Successiva variante con pulsanti di uguale larghezza su tutta la riga
+  compilata e installata, hash e disposizione nell'albero UI controllati; controllo visivo finale aperto.
+  [Verifica](verification/library-actions-wrap-2026-10-27.md).
+- [x] Anche Cartelle usa tutta la riga con opzioni di uguale larghezza nei tre stili;
+  release installata e riga osservata in Liquid sul POCO. Material/Miuix e testo grande da ricontrollare.
+- [ ] Verificare la variante finale in Liquid/Miuix, con testo ingrandito, TalkBack/RTL e runtime iOS.
+
+- [x] Ritirata la finitura lucida di card e pulsanti dopo il riscontro negativo sul telefono;
+  mantenuto il comando Indietro animato e resa più compatta la testata raccolte Material, con prova italiana
+  a testo normale e ingrandito su AVD. Release corretta installata e osservata sul POCO, con confronto breve dello scorrimento.
+  [Dettagli](verification/content-glass-regression-2026-10-27.md).
+- [ ] Verificare la resa e la fluidità su telefono reale e altre palette, accessibilità completa e runtime iOS.
+
+- [x] Material Glass: vetro più percepibile nella barra; ritirata la finitura in rilievo sulle card;
+  verifiche mirate su AVD e release di prova installata sul POCO. [Dettagli](verification/material-glass-depth-2026-10-27.md).
+- [ ] Verificare la resa sul telefono, fluidità e contrasto su palette e copertine differenti; runtime iOS da provare.
+
+- [x] Android: una miniatura delle copertine grandi rimane nella cache separata per attenuare i segnaposto al
+  ritorno fra schede; confronto mirato Home–Cerca sul POCO. [Dettagli](verification/artwork-tab-cache-2026-10-26.md).
+- [ ] Verificare altre raccolte e navigazioni, pressione memoria, primo caricamento e prestazioni; iOS non modificato.
+
+- [x] Navbar Material: eliminata la doppia evidenziazione alla pressione e corretto l'annullamento del trascinamento;
+  gesti mirati su AVD, release di prova installata sul POCO. [Dettagli](verification/material-nav-press-2026-10-26.md).
+- [ ] Verificare i gesti sul telefono, con tastiera/TalkBack, RTL e runtime iOS.
+
+- [x] Material Glass: navbar più traslucida e bolla con rilievo tonale, conservando colori dinamici e fallback di accessibilità.
+  Confronto chiaro/scuro e gesti su AVD, release di prova installata sul POCO. [Dettagli](verification/material-liquid-accent-2026-10-26.md).
+- [ ] Verificare fluidità, contrasto su altre palette e sfondi estremi e runtime iOS.
+
+- [x] Navbar Liquid Android: alone esterno rimosso e bordo leggermente più visibile su chiaro/scuro; release di prova installata sul POCO.
+  [Confronto e limiti](verification/liquid-contour-2026-10-26.md).
+- [ ] Verificare fluidità della nuova rifinitura con un confronto controllato e contrasto su sfondi estremi; runtime iOS da verificare separatamente.
+
+- [x] Scorrimento Home sul POCO: l'utente riferisce fluidità con la build release ottimizzata; la build debug precedente scattava.
+  Il confronto è soggettivo e non isola una singola causa. [Prove e limiti](verification/liquid-home-scroll-2026-10-26.md).
+- [ ] Misurare la release su più schermate, temi e con mini-player; verificare il comportamento su altri dispositivi.
 
 - [x] Materiale Liquid Android: dettaglio del backdrop leggermente maggiore e vetro scuro più distinguibile;
   confronto mirato sul POCO e gesto in chiaro sull'AVD. [Prove e limiti](verification/liquid-material-kit-2026-10-26.md).

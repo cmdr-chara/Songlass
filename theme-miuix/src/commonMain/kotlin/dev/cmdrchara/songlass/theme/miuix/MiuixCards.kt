@@ -106,6 +106,7 @@ private fun MiuixCollectionLabels(title: String, subtitle: String, modifier: Mod
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun MiuixShelf(items: List<ShelfItem>, style: ShelfStyle, itemSize: Dp, modifier: Modifier) {
     val collections = items.filterNot { it.isAction }
@@ -150,9 +151,11 @@ internal fun MiuixShelf(items: List<ShelfItem>, style: ShelfStyle, itemSize: Dp,
             }
         }
         if (actions.isNotEmpty()) {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(horizontal = 16.dp)) {
-                items(actions, key = { it.key }) { item ->
-                    MiuixAction(item.title, item.icon, item.onClick, Modifier.heightIn(min = 48.dp))
+            FlowRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                actions.forEach { item ->
+                    MiuixAction(item.compactTitle ?: item.title, item.icon, item.onClick, Modifier.weight(1f).heightIn(min = 48.dp),
+                        maxLines = Int.MAX_VALUE, accessibilityLabel = item.title)
                 }
             }
         }

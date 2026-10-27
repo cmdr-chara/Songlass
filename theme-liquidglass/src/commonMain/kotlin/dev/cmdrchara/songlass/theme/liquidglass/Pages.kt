@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -146,6 +148,32 @@ internal fun LiquidGlassFilterChips(options: List<String>, selectedIndex: Int, o
                     color = if (selected) colors.accent else colors.secondaryLabel,
                     maxLines = 1,
                 )
+            }
+        }
+    }
+}
+
+/** Small ordering choices wrap with larger text rather than introducing a horizontal strip. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun LiquidGlassSortOptions(options: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, modifier: Modifier) {
+    val colors = AppTheme.colors
+    val look = LocalGlassLook.current
+    val shape = RoundedCornerShape(look.corner(16.dp))
+    FlowRow(modifier.fillMaxWidth().selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        options.forEachIndexed { index, option ->
+            val selected = selectedIndex == index
+            val interaction = remember { MutableInteractionSource() }
+            Box(Modifier.weight(1f).heightIn(min = 48.dp)
+                .selectable(selected, interaction, indication = look.pressIndication(), role = Role.RadioButton) { onSelect(index) }
+                .padding(vertical = 6.dp), contentAlignment = Alignment.Center) {
+                Box(look.controlSurface(Modifier.fillMaxWidth(), shape,
+                    if (selected) colors.accent.copy(alpha = 0.15f) else colors.fill, prominent = false)
+                    .padding(horizontal = 12.dp, vertical = 7.dp), contentAlignment = Alignment.Center) {
+                    AppText(option, AppTheme.typography.subheadline.copy(fontWeight = FontWeight.SemiBold),
+                        color = if (selected) colors.accent else colors.label)
+                }
             }
         }
     }

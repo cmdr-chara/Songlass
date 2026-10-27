@@ -145,11 +145,11 @@ internal class MaterialLook(private val base: SeaPalette) : GlassLook {
 
     @Composable
     override fun navigationSurface(modifier: Modifier, shape: RoundedCornerShape, interactionSource: InteractionSource?, edges: Boolean): Modifier =
-        glassSurface(modifier, shape, interactionSource, edges)
+        glassSurface(modifier, shape, interactionSource, edges, navigationBar = false)
 
     @Composable
     override fun navigationBarSurface(modifier: Modifier, shape: RoundedCornerShape, interactionSource: InteractionSource?, edges: Boolean): Modifier =
-        glassSurface(modifier, shape, interactionSource, edges)
+        glassSurface(modifier, shape, interactionSource, edges, navigationBar = true)
 
     @Composable
     override fun navigationSelectionSurface(modifier: Modifier, shape: RoundedCornerShape): Modifier {
@@ -159,18 +159,24 @@ internal class MaterialLook(private val base: SeaPalette) : GlassLook {
 
     @OptIn(ExperimentalHazeApi::class)
     @Composable
-    private fun glassSurface(modifier: Modifier, shape: RoundedCornerShape, interactionSource: InteractionSource?, edges: Boolean): Modifier {
+    private fun glassSurface(
+        modifier: Modifier,
+        shape: RoundedCornerShape,
+        interactionSource: InteractionSource?,
+        edges: Boolean,
+        navigationBar: Boolean,
+    ): Modifier {
         val colors = AppTheme.colors
         val palette = palette()
         val accessibility = AppTheme.accessibility
         val source = LocalGlassSource.current
-        // Mini player and navigation share one tonal material. Depth comes from the backdrop;
-        // content and controls must not acquire the old decorative glow, grain or colored lens.
+        // Mini player retains its protective tonal material for title and artist legibility.
+        // The navigation bar lets more of the same backdrop through, without a second blur.
         val outline = if (edges) Modifier.border(0.75.dp, palette.secondaryLabel.copy(alpha = 0.12f), shape) else Modifier
         if (accessibility.reduceTransparency || source == null) {
             return modifier.clip(shape).background(palette.containerHigh).then(outline)
         }
-        val style = remember(shape, palette, edges, colors.background) {
+        val style = remember(shape, palette, edges, colors.background, navigationBar) {
             GlassStyle.regular.then {
                 shape(shape)
                 backgroundColor(colors.background)
@@ -178,15 +184,20 @@ internal class MaterialLook(private val base: SeaPalette) : GlassLook {
                     GlassDefaults.optics.copy(
                         depth = OpticalSizeValue.Fixed(1f),
                         blurRadius = OpticalSizeValue.Fixed(20.dp),
-                        refractionDisplacement = if (edges) 6.dp else 0.dp,
-                        refractionStrength = if (edges) 0.18f else 0f,
+                        refractionDisplacement = if (edges) { if (navigationBar) 10.dp else 6.dp } else 0.dp,
+                        refractionStrength = if (edges) { if (navigationBar) 0.32f else 0.18f } else 0f,
                     ),
                 )
-                tint(palette.containerHigh.copy(alpha = if (palette.dark) 0.80f else 0.86f))
+                val tintAlpha = if (navigationBar) {
+                    if (palette.dark) 0.62f else 0.68f
+                } else {
+                    if (palette.dark) 0.80f else 0.86f
+                }
+                tint(palette.containerHigh.copy(alpha = tintAlpha))
                 whitePoint(if (palette.dark) -0.04f else 0.10f)
                 chromaMultiplier(1.05f)
                 contentNormalBlend(0f)
-                specularIntensity(0.08f)
+                specularIntensity(if (navigationBar && edges) 0.25f else 0.08f)
                 ambientResponse(0.12f)
                 edgeShadow(Color.Transparent)
                 chromaticAberrationStrength(if (edges) 0.025f else 0f)
@@ -302,6 +313,10 @@ internal class MaterialLook(private val base: SeaPalette) : GlassLook {
     @Composable
     override fun ActionButton(text: String, icon: ImageVector?, onClick: () -> Unit, modifier: Modifier) =
         MaterialActionButton(text, icon, onClick, modifier)
+
+    @Composable
+    override fun SortOptions(options: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, modifier: Modifier) =
+        MaterialSortOptions(options, selectedIndex, onSelect, modifier)
 
     @Composable
     override fun SettingsPreviewChoice(title: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier, preview: @Composable () -> Unit) =

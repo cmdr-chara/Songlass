@@ -905,7 +905,13 @@ internal fun LiquidGlassIconButton(
                 .fillMaxSize()
                 .then(if (filled) Modifier.padding(6.dp) else Modifier)
                 .graphicsLayer { scaleX = scale; scaleY = scale }
-                .let { if (background.alpha > 0f) LocalGlassLook.current.controlSurface(it, CircleShape, background, prominent = solid) else it },
+                .let {
+                    when {
+                        filled -> LocalGlassLook.current.controlSurface(it, CircleShape, background, prominent = solid)
+                        background.alpha > 0f -> it.clip(CircleShape).background(background)
+                        else -> it
+                    }
+                },
             contentAlignment = Alignment.Center,
         ) {
             AppIcon(

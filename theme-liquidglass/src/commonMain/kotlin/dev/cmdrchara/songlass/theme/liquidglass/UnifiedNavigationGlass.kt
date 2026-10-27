@@ -200,7 +200,7 @@ internal val NavigationGlassProgram = """
                       mix(b.yz, a.yz, weightA));
     }
     // Same filtered page input for the body, lifted lens and nearby-colour response.
-    float3 material(float2 p, float3 geometry, float lifted) {
+    float3 material(float2 p, float3 geometry, float lifted, float bodyEdge) {
         float2 normal = geometry.yz / max(length(geometry.yz), 0.001);
         float depth = max(-geometry.x, 0.0) / px;
         float band = 1.0 - smoothstep(0.0, mix(10.0, 13.0, lifted), depth);
@@ -238,8 +238,13 @@ internal val NavigationGlassProgram = """
         float bottomLight = max(normal.y, 0.0) * 0.45;
         float rim = exp(-depth / 0.65);
         float soft = exp(-depth / 4.0);
-        rgb += (topLight + bottomLight) * (rim * mix(0.055,0.23,lifted) + soft * 0.012);
+        // A slightly clearer directional rim keeps dark glass visible on black pages.
+        // Keep the light appearance and the raised lens highlight unchanged.
+        float restingRim = mix(0.055,0.085,dark);
+        rgb += (topLight + bottomLight) * (rim * mix(restingRim,0.23,lifted) + soft * 0.012);
         rgb -= (1.0-abs(normal.y)) * rim * 0.035;
+        // Define light glass on a white page without restoring an exterior shadow.
+        rgb -= rim * (1.0-dark) * 0.07 * bodyEdge;
         return clamp(rgb, 0.0, 1.0);
     }
     half4 lensLayer(float2 p, float4 body, float opacity, float pressure, half4 behind) {
@@ -257,7 +262,7 @@ internal val NavigationGlassProgram = """
         if (coverage <= 0.0) return under;
         // A shallow neutral lens keeps the indicator inside the capsule visually.
         // Retain the shared refracted input without the raised-button white rim.
-        float3 rgb = material(p,geometry,pressure);
+        float3 rgb = material(p,geometry,pressure,0.0);
         float3 selectionTint = mix(float3(0.0),float3(1.0),dark);
         rgb = mix(rgb,selectionTint,mix(0.10,0.12,dark)*(1.0-pressure));
         // Protect the accent ink in the core, including over black/white artwork.
@@ -281,15 +286,11 @@ internal val NavigationGlassProgram = """
         float d = geometry.x;
         float aa = max(px * 0.35, 0.65);
         float coverage = 1.0-smoothstep(-aa,aa,d);
-        float shadow = 0.0;
-        if (d > -aa && d < 10.0*px) {
-            float depth = max(surface(p-float2(0.0,1.5*px)).x / px,0.0);
-            shadow = 0.10*exp(-depth/2.5);
-        }
-        half4 color = half4(0.0,0.0,0.0,half(shadow));
+        // The capsule reads from its illuminated contour rather than a dark halo.
+        half4 color = half4(0.0);
         if (coverage > 0.0) {
-            float3 rgb = material(p,geometry,0.0);
-            color = half4(half3(rgb*coverage),half(coverage+shadow*(1.0-coverage)));
+            float3 rgb = material(p,geometry,0.0,1.0);
+            color = half4(half3(rgb*coverage),half(coverage));
         }
         color = lensLayer(p,pillLens,lensOpacity.x,lensPressure.x,color);
         return lensLayer(p,searchLens,lensOpacity.y,lensPressure.y,color);
