@@ -314,7 +314,7 @@
     <string name="about_title">Informazioni su Songlass</string>
     <string name="about_tagline">Il tuo lettore di musica locale.</string>
     <string name="about_privacy_title">La tua musica, sul tuo dispositivo</string>
-    <string name="about_privacy_body">Libreria, playlist, preferiti e cronologia restano sul dispositivo e, su Android, fuori dai backup automatici. Nessun file audio viene mai inviato. I backup manuali non sono cifrati e vanno dove scegli tu, anche su un servizio cloud.</string>
+    <string name="about_privacy_body">Libreria, playlist, preferiti e cronologia sono salvati sul dispositivo e, su Android, esclusi dai backup automatici. Se scegli Chromecast, i file audio in coda e i metadati vengono inviati al ricevitore tramite una connessione locale non cifrata, con accesso temporaneo per quella sessione. I backup manuali non sono cifrati e vanno dove scegli tu, anche su un servizio cloud.</string>
     <string name="about_lyrics_title">Testi online</string>
     <string name="about_lyrics_body">Aprendo Testo senza testi locali, Songlass invia titolo, artista e album ad AMLL (se attivo) e a LRCLIB, che riceve anche la durata. I servizi vedono il tuo indirizzo IP, mai l’audio. Puoi disattivare AMLL in Impostazioni → Testi.</string>
     <string name="about_lyrics_source">AMLL TTML Database</string>

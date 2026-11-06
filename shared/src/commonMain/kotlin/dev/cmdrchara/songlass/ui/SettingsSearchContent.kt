@@ -24,6 +24,9 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun settingsTargetTitle(target: SettingsTarget): String = stringResource(when (target) {
+    SettingsTarget.AudioOutput -> Res.string.output_mode_title
+    SettingsTarget.Visualizations -> Res.string.visualizer_title
+    SettingsTarget.Chromecast -> Res.string.cast_title
     SettingsTarget.ShowPlayerRating -> Res.string.settings_show_player_rating
     SettingsTarget.InterfaceStyle -> Res.string.settings_ui_style
     SettingsTarget.LiquidMaterial -> Res.string.settings_liquid_finish
@@ -118,7 +121,7 @@ internal fun settingsSearchDocuments(): List<SettingsSearchDocument> {
             SettingsTarget.ReplayGainProcessing, SettingsTarget.ReplayGainPreamp, SettingsTarget.ReplayGainMissingPreamp, SettingsTarget.ReplayGainLimiter,
             SettingsTarget.FocusDucking, SettingsTarget.ResumeOnFocusGain, SettingsTarget.ResumeAfterCall,
             SettingsTarget.ReplayGain, SettingsTarget.Crossfade, SettingsTarget.SleepTimer, SettingsTarget.AudioFocus,
-            SettingsTarget.Equalizer -> sound
+            SettingsTarget.Equalizer, SettingsTarget.AudioOutput, SettingsTarget.Visualizations, SettingsTarget.Chromecast -> sound
             SettingsTarget.ResumeOnReconnect, SettingsTarget.ResumeBluetooth, SettingsTarget.BluetoothCommandDelay, SettingsTarget.PauseOnDisconnect, SettingsTarget.HeadsetMultiPress,
             SettingsTarget.ResumePerTrack, SettingsTarget.LongTrackThreshold,
             SettingsTarget.AmllLyrics, SettingsTarget.LrclibLyrics, SettingsTarget.ShowPlayerRating,
@@ -240,7 +243,8 @@ private fun settingsCurrentValue(target: SettingsTarget, preferences: AppPrefere
         SettingsTarget.OnlineArtworkEnabled -> enabled(preferences.onlineArtworkEnabled)
         SettingsTarget.OnlineArtworkWifiOnly -> enabled(preferences.onlineArtworkWifiOnly)
         SettingsTarget.LastFm -> enabled(preferences.lastFmEnabled)
-        SettingsTarget.HomeCustomization, SettingsTarget.Backup, SettingsTarget.About, SettingsTarget.SleepTimer -> null
+        SettingsTarget.HomeCustomization, SettingsTarget.Backup, SettingsTarget.About, SettingsTarget.SleepTimer,
+        SettingsTarget.AudioOutput, SettingsTarget.Visualizations, SettingsTarget.Chromecast -> null
     }
 }
 

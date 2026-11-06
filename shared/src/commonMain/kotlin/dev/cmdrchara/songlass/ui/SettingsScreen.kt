@@ -88,9 +88,12 @@ fun SettingsScreen(
     onBack: () -> Unit,
     contentPadding: PaddingValues,
     returnToPlayer: Boolean = false,
+    onOpenAudioOutput: (() -> Unit)? = null,
+    onOpenVisualizer: (() -> Unit)? = null,
 ) {
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
+    val castPicker = rememberCastPicker()
     fun closeDurationEditor() {
         focus.clearFocus(); keyboard?.hide()
         search.durationDraft = null
@@ -132,8 +135,10 @@ fun SettingsScreen(
     PlatformBackHandler(isActive && (pane != SettingsPane.Overview || search.query.isNotEmpty())) { backFrom(pane) }
     val documents = settingsSearchDocuments()
     val index = remember(documents) { SettingsSearchIndex(documents) }
-    val results = remember(index, search.query, preferences.interfaceStyle, supportsAmllLyrics, supportsCrossfade, supportsOnlineLyrics, supportsTransportFades, supportsReplayGainProcessing, supportsAudioEffects, supportsAudioFocusSettings, supportsHeadphoneSettings, supportsOnlineArtwork, supportsScrobbling) {
-        index.search(search.query, supportsAmllLyrics, supportsCrossfade, supportsOnlineLyrics, supportsTransportFades, supportsReplayGainProcessing, supportsAudioEffects, supportsAudioFocusSettings, supportsHeadphoneSettings, supportsOnlineArtwork, supportsScrobbling)
+    val results = remember(index, search.query, preferences.interfaceStyle, supportsAmllLyrics, supportsCrossfade, supportsOnlineLyrics, supportsTransportFades, supportsReplayGainProcessing, supportsAudioEffects, supportsAudioFocusSettings, supportsHeadphoneSettings, supportsOnlineArtwork, supportsScrobbling,
+        onOpenAudioOutput != null, onOpenVisualizer != null, castPicker != null) {
+        index.search(search.query, supportsAmllLyrics, supportsCrossfade, supportsOnlineLyrics, supportsTransportFades, supportsReplayGainProcessing, supportsAudioEffects, supportsAudioFocusSettings, supportsHeadphoneSettings, supportsOnlineArtwork, supportsScrobbling,
+            supportsAdvancedOutput = onOpenAudioOutput != null, supportsVisualization = onOpenVisualizer != null, supportsCast = castPicker != null)
             .filterNot { it == SettingsTarget.LiquidMaterial && preferences.interfaceStyle != InterfaceStyle.LiquidGlass }
     }
     val eqState by equalizer.state.collectAsState()
@@ -197,7 +202,8 @@ fun SettingsScreen(
                         }
                         SettingsPane.Sound -> items.soundSettings(settings, preferences, equalizer, sleepTimer, onOpenSleepTimer,
                             { closeDurationEditor(); onOpenEqualizer() }, request, supportsCrossfade, supportsTransportFades, supportsReplayGainProcessing, supportsAudioEffects, supportsAudioFocusSettings,
-                            search.durationDraft, ::openDurationEditor, ::closeDurationEditor)
+                            search.durationDraft, ::openDurationEditor, ::closeDurationEditor,
+                            onOpenAudioOutput, onOpenVisualizer, castPicker)
                         SettingsPane.Player -> items.playerSettings(settings, preferences, request, supportsAmllLyrics, supportsOnlineLyrics, supportsHeadphoneSettings)
                         SettingsPane.Queue -> items.queueSettings(settings, preferences, request)
                     }
@@ -616,12 +622,25 @@ private fun SettingsItems.soundSettings(
     draft: SettingsDurationDraft?,
     openDuration: (SettingsTarget) -> Unit,
     closeDuration: () -> Unit,
+    openAudioOutput: (() -> Unit)?,
+    openVisualizer: (() -> Unit)?,
+    openCast: (() -> Unit)?,
 ) {
     item { SettingsSection(stringResource(Res.string.settings_sound_tools)) }
     mark(SettingsTarget.SleepTimer)
     item {
         val eq by equalizer.state.collectAsState()
         SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
+            openAudioOutput?.let { open ->
+                SettingsLink(stringResource(Res.string.output_mode_title), stringResource(Res.string.output_mode_choices),
+                    AppIcons.AudioOutput, onClick = open)
+            }
+            openCast?.let { open ->
+                SettingsLink(stringResource(Res.string.cast_title), stringResource(Res.string.cast_hint), AppIcons.AudioOutput, onClick = open)
+            }
+            openVisualizer?.let { open ->
+                SettingsLink(stringResource(Res.string.visualizer_title), stringResource(Res.string.visualizer_spectrum), AppIcons.ChartBars, onClick = open)
+            }
             SettingsLink(stringResource(Res.string.eq_title),
                 if (!eq.enabled) stringResource(Res.string.eq_off) else listOfNotNull(stringResource(Res.string.eq_on), eq.profile?.name).joinToString(" · "),
                 AppIcons.Equalizer, summaryIsValue = true, onClick = openEq)

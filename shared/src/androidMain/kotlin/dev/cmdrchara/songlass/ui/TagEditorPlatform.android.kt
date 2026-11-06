@@ -7,11 +7,14 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalContext
 import dev.cmdrchara.songlass.core.model.FileTagEditor
 import dev.cmdrchara.songlass.core.model.TagEditRequest
 import dev.cmdrchara.songlass.core.model.TagEditSourceChangedException
 import dev.cmdrchara.songlass.core.tags.TagRecoveryRequiredException
+import dev.cmdrchara.songlass.core.tags.BulkTagEditor
+import dev.cmdrchara.songlass.core.tags.BulkTagPermissionResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -54,6 +57,35 @@ actual fun rememberTagSaver(editor: FileTagEditor, onResult: (TagSaveResult) -> 
                     consent.launch(IntentSenderRequest.Builder(sender).build())
                 } catch (_: Exception) { pending = null; result(TagSaveResult.Failed) }
             } catch (_: Exception) { result(TagSaveResult.Failed) }
+        }
+    }
+}
+
+@Composable
+actual fun BulkTagPermissionHost(editor: BulkTagEditor) {
+    val context = LocalContext.current
+    val state by editor.state.collectAsState()
+    // ActivityResultRegistry restores a pending prompt across rotation. Remember its exact
+    // batch token as well so recreation neither relaunches it nor authorizes a different batch.
+    var launchedId by rememberSaveable { mutableStateOf<String?>(null) }
+    val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { response ->
+        val id = launchedId
+        launchedId = null
+        if (id != null) editor.permissionResult(id,
+            if (response.resultCode == Activity.RESULT_OK) BulkTagPermissionResult.Granted else BulkTagPermissionResult.Denied)
+    }
+    val request = state.permission
+    LaunchedEffect(request?.id, launchedId) {
+        if (request == null || launchedId != null) return@LaunchedEffect
+        try {
+            val uris = request.uris.map(Uri::parse)
+            val sender = MediaStore.createWriteRequest(context.contentResolver, uris).intentSender
+            launchedId = request.id
+            consent.launch(IntentSenderRequest.Builder(sender).build())
+        } catch (cancelled: CancellationException) { throw cancelled }
+        catch (_: Exception) {
+            launchedId = null
+            editor.permissionResult(request.id, BulkTagPermissionResult.Unavailable)
         }
     }
 }

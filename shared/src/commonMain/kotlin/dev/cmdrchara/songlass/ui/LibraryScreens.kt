@@ -1,5 +1,8 @@
 package dev.cmdrchara.songlass.ui
 
+import dev.cmdrchara.songlass.shared.resources.bulk_tags_title
+import dev.cmdrchara.songlass.shared.resources.bulk_tags_open_hint
+
 import dev.cmdrchara.songlass.shared.resources.cue_import_title
 import dev.cmdrchara.songlass.shared.resources.duplicates_title
 import dev.cmdrchara.songlass.shared.resources.duplicates_open_hint
@@ -237,6 +240,11 @@ fun LibraryScreen(
                 subtitle = stringResource(Res.string.duplicates_open_hint), fullText = true,
                 leading = { AppIcon(AppIcons.Search, null, size = 24.dp, tint = AppTheme.colors.accent) },
                 onClick = { state.open(Route.PossibleDuplicates) })
+        }
+        if (state.tagEditor != null) item(key = "library.bulk-tags") {
+            ListRow(stringResource(Res.string.bulk_tags_title), subtitle = stringResource(Res.string.bulk_tags_open_hint),
+                fullText = true, leading = { AppIcon(AppIcons.Lyrics, null, size = 24.dp, tint = AppTheme.colors.accent) },
+                onClick = { state.open(Route.BulkTagEditor(library.tracks)) })
         }
         item { SectionTitle(stringResource(Res.string.library_metadata)) }
         item { LibraryFacetCategories(state) }
@@ -913,6 +921,10 @@ internal fun ArtworkCollectionPage(
                     onShuffle = { state.controller.shuffleTracks(tracks, context) },
                     action = headerAction,
                 )
+            }
+            if (state.tagEditor != null && tracks.any { !it.isCueTrack }) item {
+                ActionButton(stringResource(Res.string.bulk_tags_title), { state.open(Route.BulkTagEditor(tracks)) },
+                    Modifier.fillMaxWidth().padding(horizontal = pageInset, vertical = 8.dp), icon = AppIcons.Lyrics)
             }
             extra?.invoke(this)
             itemsIndexed(rows, key = { _, t -> t.id }) { index, track -> row(index, track) }

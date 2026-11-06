@@ -96,6 +96,8 @@ internal val SettingsTarget.settingsPane: SettingsPane?
 
 internal val SettingsTarget.settingsRoute: Route
     get() = when (this) {
+        SettingsTarget.AudioOutput, SettingsTarget.Chromecast -> Route.AudioOutput
+        SettingsTarget.Visualizations -> Route.Visualizer
         SettingsTarget.EqualizerBass, SettingsTarget.EqualizerTreble, SettingsTarget.EqualizerBands,
         SettingsTarget.EqualizerLock,
         SettingsTarget.Equalizer, SettingsTarget.EqualizerPresets, SettingsTarget.OutputProfiles,

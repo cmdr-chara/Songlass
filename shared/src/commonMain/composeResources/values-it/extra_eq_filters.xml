@@ -1,0 +1,9 @@
+<resources>
+    <string name="eq_filter_low_pass">Passa-basso</string>
+    <string name="eq_filter_high_pass">Passa-alto</string>
+    <string name="eq_filter_band_pass">Passa-banda</string>
+    <string name="eq_filter_notch">Notch</string>
+    <string name="eq_filter_all_pass">Passa-tutto</string>
+    <string name="eq_filter_no_gain_hint">Frequenza e Q definiscono questo filtro. Non prevede un controllo del guadagno.</string>
+    <string name="eq_filter_phase_hint">Modifica la fase mantenendo piatta la risposta in frequenza. Q regola la transizione di fase.</string>
+</resources>

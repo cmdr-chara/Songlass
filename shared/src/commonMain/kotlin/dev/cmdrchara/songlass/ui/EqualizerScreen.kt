@@ -11,6 +11,7 @@ import androidx.compose.ui.semantics.contentDescription
 import dev.cmdrchara.songlass.core.settings.AppSettings
 import dev.cmdrchara.songlass.core.equalizer.EqualizerTuning
 import dev.cmdrchara.songlass.core.equalizer.GraphicEqLayout
+import dev.cmdrchara.songlass.core.equalizer.FilterType
 import dev.cmdrchara.songlass.core.equalizer.gainsFor
 import dev.cmdrchara.songlass.designsystem.FilterChips
 import dev.cmdrchara.songlass.theme.liquidglass.LocalGlassLook
@@ -309,13 +310,17 @@ fun EqualizerScreen(equalizer: Equalizer, settings: AppSettings, backLabel: Stri
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             AppText(stringResource(Res.string.eq_parametric_filter, index + 1), AppTheme.typography.headline)
                             if (!preferences.equalizerLocked) {
-                                FilterChips(listOf(stringResource(Res.string.eq_filter_peak), stringResource(Res.string.eq_filter_low), stringResource(Res.string.eq_filter_high)),
-                                    dev.cmdrchara.songlass.core.equalizer.FilterType.entries.indexOf(filter.type), { type ->
+                                FilterChips(FilterType.entries.map { stringResource(it.label) },
+                                    FilterType.entries.indexOf(filter.type), { type ->
                                         saveChange { equalizer.editProfileFilter(profile, index) {
-                                            it.copy(type = dev.cmdrchara.songlass.core.equalizer.FilterType.entries[type])
+                                            val selected = FilterType.entries[type]
+                                            it.copy(type = selected, gainDb = if (selected.supportsGain) it.gainDb else 0.0)
                                         } }
                                     })
-                            }
+                            } else AppText(stringResource(filter.type.label), AppTheme.typography.body)
+                            if (!filter.type.supportsGain) AppText(
+                                stringResource(if (filter.type == FilterType.AllPass) Res.string.eq_filter_phase_hint else Res.string.eq_filter_no_gain_hint),
+                                AppTheme.typography.footnote, color = AppTheme.colors.secondaryLabel)
                             ParametricFilterControls(filter, preferences.equalizerLocked) { change ->
                                 saveChange { equalizer.editProfileFilter(profile, index, change) }
                             }
@@ -431,6 +436,18 @@ private fun ProfileImportReview(preview: EqualizerProfileImport, onDismiss: () -
 
 private const val CURVE_POINTS = 96
 
+private val FilterType.label: StringResource
+    get() = when (this) {
+        FilterType.Peaking -> Res.string.eq_filter_peak
+        FilterType.LowShelf -> Res.string.eq_filter_low
+        FilterType.HighShelf -> Res.string.eq_filter_high
+        FilterType.LowPass -> Res.string.eq_filter_low_pass
+        FilterType.HighPass -> Res.string.eq_filter_high_pass
+        FilterType.BandPass -> Res.string.eq_filter_band_pass
+        FilterType.Notch -> Res.string.eq_filter_notch
+        FilterType.AllPass -> Res.string.eq_filter_all_pass
+    }
+
 internal val EqPreset.label: StringResource
     get() = when (this) {
         EqPreset.Flat -> Res.string.eq_preset_flat
@@ -525,14 +542,16 @@ private fun ParametricFilterControls(filter: dev.cmdrchara.songlass.core.equaliz
     val gain = stringResource(Res.string.eq_parametric_gain, (filter.gainDb * 10).roundToInt() / 10.0)
     val quality = stringResource(Res.string.eq_parametric_q, (filter.q * 100).roundToInt() / 100.0)
     if (locked) {
-        AppText("$frequency · $gain · $quality", AppTheme.typography.body)
+        AppText(if (filter.type.supportsGain) "$frequency · $gain · $quality" else "$frequency · $quality", AppTheme.typography.body)
     } else {
         AppText(frequency, AppTheme.typography.body)
         LocalGlassLook.current.ValueSlider((kotlin.math.ln(filter.frequencyHz / 10.0) / kotlin.math.ln(2200.0)).toFloat(),
             { value -> change { it.copy(frequencyHz = (10.0 * kotlin.math.exp(value * kotlin.math.ln(2200.0))).coerceIn(10.0, 22000.0)) } }, frequency, Modifier.fillMaxWidth())
-        AppText(gain, AppTheme.typography.body)
-        LocalGlassLook.current.ValueSlider(((filter.gainDb + 24) / 48).toFloat(),
-            { value -> change { it.copy(gainDb = ((value * 48 - 24) * 10).roundToInt() / 10.0) } }, gain, Modifier.fillMaxWidth())
+        if (filter.type.supportsGain) {
+            AppText(gain, AppTheme.typography.body)
+            LocalGlassLook.current.ValueSlider(((filter.gainDb + 24) / 48).toFloat(),
+                { value -> change { if (it.type.supportsGain) it.copy(gainDb = ((value * 48 - 24) * 10).roundToInt() / 10.0) else it } }, gain, Modifier.fillMaxWidth())
+        }
         AppText(quality, AppTheme.typography.body)
         LocalGlassLook.current.ValueSlider(((filter.q - .1) / 9.9).toFloat(),
             { value -> change { it.copy(q = ((.1 + value * 9.9) * 100).roundToInt().div(100.0).coerceIn(.1, 10.0)) } }, quality, Modifier.fillMaxWidth())

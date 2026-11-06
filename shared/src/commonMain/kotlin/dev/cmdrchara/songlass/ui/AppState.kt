@@ -85,7 +85,10 @@ sealed interface Route {
     data object Backup : Route
     data class Bookmarks(val track: Track? = null) : Route
     data class TagEditor(val track: Track) : Route
+    data class BulkTagEditor(val tracks: List<Track>) : Route
     data object Equalizer : Route
+    data object Visualizer : Route
+    data object AudioOutput : Route
     data object AutoEqCatalog : Route
     data class AutoEqDetail(val entry: dev.cmdrchara.songlass.core.equalizer.AutoEqEntry) : Route
     data class SmartPlaylistDetail(val id: String) : Route
@@ -120,6 +123,7 @@ data class ScreenDestination(val tab: Tab, val route: Route?, val depth: Int, va
  */
 @Stable
 class AppState(graph: AppGraph) {
+    val audioPlayer = graph.player
     val controller: PlaybackController = graph.controller
     val trackMarkers = graph.trackMarkers
     val favorites: Favorites = graph.favorites
@@ -243,6 +247,15 @@ class AppState(graph: AppGraph) {
         open(target.settingsRoute)
         target.settingsPane?.let { settingsPane = it }
         settingsSearch.select(target)
+        playerSettingsReturn = origin
+    }
+
+    fun openPlayerTool(route: Route) {
+        if (!restoreMutations.canMutate || !isNowPlayingOpen) return
+        val origin = PlayerSettingsReturn(tab, backStacks.getValue(tab).size, playerPage, settingsPane, settingsSearch)
+        closeSongInfo()
+        closeNowPlaying()
+        open(route)
         playerSettingsReturn = origin
     }
 
