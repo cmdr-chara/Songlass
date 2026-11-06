@@ -9,6 +9,8 @@ import dev.cmdrchara.songlass.core.cast.HttpByteRange
 import dev.cmdrchara.songlass.core.model.Track
 import java.io.Closeable
 import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
 import java.net.Inet4Address
 import java.net.ServerSocket
 import java.net.Socket
@@ -17,6 +19,7 @@ import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicLong
 
 /** Session-only LAN serving of explicitly queued MediaStore files, through unguessable URLs. */
 class LocalCastServer(
@@ -147,23 +150,8 @@ class LocalCastServer(
                 val output = client.getOutputStream()
                 // Opening the bounded stream before sending success also catches lost permissions.
                 descriptor.createInputStream().use { audio ->
-                    var skip = first
-                    while (skip > 0) {
-                        val amount = audio.skip(skip)
-                        if (amount <= 0) { if (audio.read() == -1) throw IOException("Short audio file"); skip-- } else skip -= amount
-                    }
-                    output.write(headers.toByteArray(Charsets.US_ASCII))
-                    if (method == "GET") {
-                        var remaining = count
-                        val buffer = ByteArray(32 * 1024)
-                        while (remaining > 0 && !client.isClosed) {
-                            val n = audio.read(buffer, 0, minOf(buffer.size.toLong(), remaining).toInt())
-                            if (n < 0) break
-                            output.write(buffer, 0, n)
-                            remaining -= n
-                        }
-                    }
-                    output.flush()
+                    streamResponse(client, audio, output, headers.toByteArray(Charsets.US_ASCII), first,
+                        if (method == "GET") count else 0L)
                 }
                 } finally { readers.remove(descriptor) }
             } ?: respond(client, 404, "Not Found")
@@ -174,6 +162,57 @@ class LocalCastServer(
 
     private fun respond(client: Socket, status: Int, message: String, extra: String = "") {
         client.getOutputStream().write("HTTP/1.1 $status $message\r\n${extra}${CORS_HEADERS}Content-Length: 0\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n".toByteArray(Charsets.US_ASCII))
+    }
+
+    /**
+     * Streams one response with a progress watchdog.
+     *
+     * A socket read timeout does not bound writes. If a receiver stops reading while the app keeps
+     * writing, the socket buffer fills, the worker blocks in `write` forever, and a few such peers
+     * exhaust the small worker pool (cast streaming only: no data exposure). The watchdog closes the
+     * socket when no byte has moved for [WRITE_STALL_TIMEOUT_MS], which unblocks the writer and frees
+     * the worker; a slow but progressing receiver is never cut off.
+     */
+    private fun streamResponse(
+        client: Socket,
+        audio: InputStream,
+        output: OutputStream,
+        headers: ByteArray,
+        skipBytes: Long,
+        bodyBytes: Long,
+    ) {
+        val lastProgress = AtomicLong(System.nanoTime())
+        val watchdog = Thread({
+            while (!Thread.currentThread().isInterrupted) {
+                try { Thread.sleep(WRITE_WATCHDOG_TICK_MS) } catch (_: InterruptedException) { return@Thread }
+                if (System.nanoTime() - lastProgress.get() > WRITE_STALL_TIMEOUT_MS * 1_000_000L) {
+                    runCatching { client.close() }
+                    return@Thread
+                }
+            }
+        }, "Songlass-Cast-watchdog").apply { isDaemon = true; start() }
+        try {
+            var skip = skipBytes
+            while (skip > 0) {
+                val amount = audio.skip(skip)
+                if (amount <= 0) { if (audio.read() == -1) throw IOException("Short audio file"); skip-- } else skip -= amount
+                lastProgress.set(System.nanoTime())
+            }
+            output.write(headers)
+            lastProgress.set(System.nanoTime())
+            var remaining = bodyBytes
+            val buffer = ByteArray(32 * 1024)
+            while (remaining > 0 && !client.isClosed) {
+                val count = audio.read(buffer, 0, minOf(buffer.size.toLong(), remaining).toInt())
+                if (count < 0) break
+                output.write(buffer, 0, count)
+                remaining -= count
+                lastProgress.set(System.nanoTime())
+            }
+            output.flush()
+        } finally {
+            watchdog.interrupt()
+        }
     }
 
     @Synchronized override fun close() {
@@ -197,5 +236,9 @@ class LocalCastServer(
         private const val CORS_HEADERS = "Access-Control-Allow-Origin: *\r\nAccess-Control-Expose-Headers: Content-Length, Content-Range, Accept-Ranges\r\n"
         private val SUPPORTED_MIME_TYPES = setOf("audio/mpeg", "audio/mp3", "audio/mp4", "audio/aac", "audio/x-aac",
             "audio/flac", "audio/x-flac", "audio/ogg", "audio/opus", "audio/vorbis", "audio/wav", "audio/x-wav", "audio/webm")
+
+        /** No response bytes moved for this long: the receiver stopped reading, close its socket. */
+        private const val WRITE_STALL_TIMEOUT_MS = 15_000L
+        private const val WRITE_WATCHDOG_TICK_MS = 2_000L
     }
 }
