@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -58,9 +59,28 @@ internal fun MaterialSettingsDestination(title: String, summary: String, icon: I
         .heightIn(min = 72.dp).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         MaterialSettingsCategoryIcon(icon, Modifier)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            AppText(title, AppTheme.typography.body.copy(fontSize = 17.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium), color = palette.label)
-            AppText(summary, AppTheme.typography.subheadline, color = palette.secondaryLabel)
+        if (summaryIsValue) {
+            // A current value trails its label on the same baseline; the summary is supporting
+            // copy only when the caller marks it as a description. The cap keeps long values from
+            // squeezing the title out of the row.
+            BoxWithConstraints(Modifier.weight(1f)) {
+                val valueMaxWidth = maxWidth * 0.55f
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    AppText(title, AppTheme.typography.body.copy(fontSize = 17.sp, lineHeight = 24.sp,
+                        fontWeight = FontWeight.Medium), color = palette.label, maxLines = 1,
+                        modifier = Modifier.weight(1f).alignByBaseline())
+                    if (summary.isNotEmpty()) AppText(summary, AppTheme.typography.subheadline,
+                        color = palette.secondaryLabel, maxLines = 1, textAlign = TextAlign.End,
+                        modifier = Modifier.widthIn(max = valueMaxWidth).alignByBaseline())
+                }
+            }
+        } else {
+            // A description stays under the title as supporting copy.
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                AppText(title, AppTheme.typography.body.copy(fontSize = 17.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium), color = palette.label)
+                AppText(summary, AppTheme.typography.subheadline, color = palette.secondaryLabel)
+            }
         }
         MaterialSettingsChevron()
     }

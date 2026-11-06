@@ -88,15 +88,18 @@ internal fun MaterialSettingsChoiceOptions(
         if (singleLineValue && inlineTitle) {
             // A preference row keeps its current value on the same line, trailing the label, as in
             // the platform settings apps; the stacked label/value pair stays for the expressive
-            // visual-choice tiles that opt out of this flag.
-            Row(Modifier.weight(1f).clearAndSetSemantics { },
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                AppText(title, AppTheme.typography.body.copy(fontSize = 16.sp, lineHeight = 22.sp,
-                    fontWeight = FontWeight.Medium), color = palette.label, maxLines = 1,
-                    modifier = Modifier.weight(1f))
-                AppText(value, AppTheme.typography.body, color = palette.primary, maxLines = 1,
-                    textAlign = TextAlign.End)
+            // visual-choice tiles that opt out of this flag. Capping the value leaves room for the
+            // label, so long translations ellipsize on both sides instead of hiding the title.
+            BoxWithConstraints(Modifier.weight(1f).clearAndSetSemantics { }) {
+                val valueMaxWidth = maxWidth * 0.55f
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    AppText(title, AppTheme.typography.body.copy(fontSize = 16.sp, lineHeight = 22.sp,
+                        fontWeight = FontWeight.Medium), color = palette.label, maxLines = 1,
+                        modifier = Modifier.weight(1f))
+                    AppText(value, AppTheme.typography.body, color = palette.primary, maxLines = 1,
+                        textAlign = TextAlign.End, modifier = Modifier.widthIn(max = valueMaxWidth))
+                }
             }
         } else {
             Column(Modifier.weight(1f).clearAndSetSemantics { }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
