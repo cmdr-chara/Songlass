@@ -9,6 +9,7 @@ import dev.cmdrchara.songlass.core.lyrics.LyricsSource
 import dev.cmdrchara.songlass.core.lyrics.WordLyricsCandidate
 import dev.cmdrchara.songlass.core.lyrics.WordLyricsMatch
 import dev.cmdrchara.songlass.core.model.Track
+import dev.cmdrchara.songlass.core.net.JsonDepth
 import java.io.File
 import java.io.IOException
 import java.net.URL
@@ -174,6 +175,9 @@ class AmllLyricsSource internal constructor(
 
     private fun envelope(body: String): JSONObject {
         if (body.length > MAX_RESPONSE_BYTES || body.toByteArray(Charsets.UTF_8).size > MAX_RESPONSE_BYTES) invalid("response too large")
+        // org.json's tokenizer is recursive; a deep but valid document would throw StackOverflowError,
+        // which is an Error and escapes the JSONException handling around this provider.
+        if (JsonDepth.exceedsLimit(body)) invalid("response JSON is nested too deeply")
         val value = try { JSONObject(body) } catch (error: JSONException) { throw IOException("AMLL returned invalid JSON", error) }
         if (value.integer("status") != 200L) invalid("unsuccessful response envelope")
         return value.optJSONObject("data") ?: invalid("missing response data")
