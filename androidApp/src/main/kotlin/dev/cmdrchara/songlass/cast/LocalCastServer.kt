@@ -15,8 +15,9 @@ import java.net.Inet4Address
 import java.net.ServerSocket
 import java.net.Socket
 import java.security.SecureRandom
-import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.RejectedExecutionException
+import java.util.concurrent.SynchronousQueue
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
@@ -50,21 +51,71 @@ class LocalCastServer(
         val address = connectivity.getLinkProperties(network)?.linkAddresses?.map { it.address }
             ?.filterIsInstance<Inet4Address>()?.firstOrNull { !it.isLoopbackAddress && !it.isLinkLocalAddress }
             ?: throw IOException("No local IPv4 address")
-        val listener = ServerSocket(0, 8, address)
-        val workers = ThreadPoolExecutor(2, 4, 20, TimeUnit.SECONDS, ArrayBlockingQueue(4),
-            { task -> Thread(task, "Songlass-Cast-file").apply { isDaemon = true } }, ThreadPoolExecutor.AbortPolicy())
+        val listener = ServerSocket(0, LISTENER_BACKLOG, address)
+        // Direct handoff: an admitted socket starts on a worker immediately or is rejected,
+        // so no accepted socket waits in a queue. Admission caps registered sockets at
+        // MAX_LIVE_CONNECTIONS (= MAX_WORKERS), which cannot exceed the worker ceiling.
+        val workers = ThreadPoolExecutor(CORE_WORKERS, MAX_WORKERS, WORKER_KEEP_ALIVE_SECONDS, TimeUnit.SECONDS,
+            SynchronousQueue<Runnable>(), { task -> Thread(task, "Songlass-Cast-file").apply { isDaemon = true } },
+            ThreadPoolExecutor.AbortPolicy())
         socket = listener
         executor = workers
         host = "http://${address.hostAddress}:${listener.localPort}"
         boundAddress = address
-        Thread({
-            while (!listener.isClosed) {
-                val client = try { listener.accept() } catch (_: IOException) { break }
-                clients.add(client)
-                try { workers.execute { try { client.use { serve(it) } } finally { clients.remove(client) } } }
-                catch (_: java.util.concurrent.RejectedExecutionException) { clients.remove(client); client.close() }
+        Thread({ acceptLoop(listener, workers) }, "Songlass-Cast-listener").apply { isDaemon = true; start() }
+    }
+
+    /**
+     * Accepts sockets until the listener closes.
+     *
+     * Every accepted socket is closed on every path: here if admission refuses it, by
+     * [release] if submission is rejected, by the worker after `serve`, or by [close]'s
+     * sweep if teardown wins the race. A refused socket is closed without a response
+     * because writing to an unvetted peer would block the accept loop.
+     */
+    private fun acceptLoop(listener: ServerSocket, workers: ThreadPoolExecutor) {
+        while (!listener.isClosed) {
+            val client = try { listener.accept() } catch (_: IOException) { break }
+            if (!admit(listener, workers, client)) {
+                runCatching { client.close() }
+                continue
             }
-        }, "Songlass-Cast-listener").apply { isDaemon = true; start() }
+            var handedOff = false
+            try {
+                workers.execute {
+                    try { client.use { serve(it) } } finally { release(client) }
+                }
+                handedOff = true
+            } catch (_: RejectedExecutionException) {
+                // Teardown or the transient exit of a worker: the finally closes this socket,
+                // but the accept loop itself must keep running until the listener closes.
+            } finally {
+                if (!handedOff) release(client)
+            }
+        }
+    }
+
+    /**
+     * Reserves one live-connection slot for an accepted [client], or refuses it.
+     *
+     * Runs under the server monitor, so it is serialized with [close]: the socket is either
+     * registered in [clients] before close's sweep (and close closes it) or never registered
+     * at all (and the accept loop closes it). The listener/executor identity check refuses a
+     * socket accepted by a listener that a later session already replaced. The read timeout is
+     * applied before handoff so the first read is bounded even if the worker starts late;
+     * `serve` then applies the absolute header deadline.
+     */
+    @Synchronized private fun admit(listener: ServerSocket, workers: ThreadPoolExecutor, client: Socket): Boolean {
+        if (socket !== listener || executor !== workers) return false
+        if (clients.size >= MAX_LIVE_CONNECTIONS) return false
+        runCatching { client.soTimeout = HEADER_DEADLINE_MS.toInt() }
+        return clients.add(client)
+    }
+
+    /** Closes and unregisters one accepted socket; safe if `close()` already swept it. */
+    private fun release(client: Socket) {
+        runCatching { client.close() }
+        clients.remove(client)
     }
 
     /** CUE clips are rejected rather than silently casting the entire underlying album. */
@@ -98,14 +149,14 @@ class LocalCastServer(
 
     private fun serve(client: Socket) {
         try {
-            client.soTimeout = 5_000
+            client.soTimeout = HEADER_DEADLINE_MS.toInt()
             val input = client.getInputStream()
             val header = StringBuilder()
-            val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
+            val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(HEADER_DEADLINE_MS)
             while (!header.endsWith("\r\n\r\n")) {
                 val remainingMs = TimeUnit.NANOSECONDS.toMillis(deadline - System.nanoTime())
                 if (remainingMs <= 0) { respond(client, 408, "Request Timeout"); return }
-                client.soTimeout = remainingMs.coerceAtMost(5_000).toInt().coerceAtLeast(1)
+                client.soTimeout = remainingMs.coerceAtMost(HEADER_DEADLINE_MS).toInt().coerceAtLeast(1)
                 val next = input.read()
                 if (next < 0 || next > 127 || header.length >= 8_192) { respond(client, 400, "Bad Request"); return }
                 header.append(next.toChar())
@@ -215,15 +266,24 @@ class LocalCastServer(
         }
     }
 
+    /**
+     * Stops the server for this session. Clearing the generation under the monitor first makes
+     * every later [admit] refuse, so no socket can be registered after the sweep starts. Then
+     * the listener, every accepted socket (serving or not yet started), every reader and the
+     * executor are closed before returning. A worker that races with this finds its socket
+     * closed and [release] tolerates an entry already cleared by this sweep.
+     */
     @Synchronized override fun close() {
-        runCatching { socket?.close() }
+        val listener = socket
+        val workers = executor
         socket = null
+        executor = null
+        runCatching { listener?.close() }
+        runCatching { workers?.shutdownNow() }
         clients.forEach { runCatching { it.close() } }
         clients.clear()
         readers.forEach { runCatching { it.close() } }
         readers.clear()
-        executor?.shutdownNow()
-        executor = null
         grants.clear()
         urls.clear()
         host = null
@@ -236,6 +296,32 @@ class LocalCastServer(
         private const val CORS_HEADERS = "Access-Control-Allow-Origin: *\r\nAccess-Control-Expose-Headers: Content-Length, Content-Range, Accept-Ranges\r\n"
         private val SUPPORTED_MIME_TYPES = setOf("audio/mpeg", "audio/mp3", "audio/mp4", "audio/aac", "audio/x-aac",
             "audio/flac", "audio/x-flac", "audio/ogg", "audio/opus", "audio/vorbis", "audio/wav", "audio/x-wav", "audio/webm")
+
+        /**
+         * Maximum registered sockets the server owns at once: being served, or accepted and
+         * about to be handed to a worker. The listener thread may briefly hold one more in the
+         * synchronous accept-to-admit handoff and closes it as soon as the cap is seen. Kept
+         * equal to [MAX_WORKERS], so every live socket has a worker slot; a socket beyond this
+         * cap is closed immediately, authenticated or not. Cast playback needs one stream plus
+         * a few range/prefetch requests, well within 4.
+         */
+        private const val MAX_LIVE_CONNECTIONS = 4
+
+        /** Warm workers: enough for the current stream and a concurrent range request. */
+        private const val CORE_WORKERS = 2
+
+        /** Hard worker ceiling; equals the admission ceiling [MAX_LIVE_CONNECTIONS]. */
+        private const val MAX_WORKERS = 4
+        private const val WORKER_KEEP_ALIVE_SECONDS = 20L
+
+        /** Kernel accept backlog; bounds connections the app has not accepted during a burst. */
+        private const val LISTENER_BACKLOG = 8
+
+        /**
+         * Absolute budget for one complete request header, including deliberate delays, so a
+         * byte-per-4.9 s slowloris still expires. Also the initial timeout set at admission.
+         */
+        private const val HEADER_DEADLINE_MS = 5_000L
 
         /** No response bytes moved for this long: the receiver stopped reading, close its socket. */
         private const val WRITE_STALL_TIMEOUT_MS = 15_000L
