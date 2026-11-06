@@ -8,16 +8,25 @@ import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-enum class FilterType { Peaking, LowShelf, HighShelf }
+/** Keep names stable: profiles persist them instead of ordinal positions. */
+enum class FilterType(val supportsGain: Boolean) {
+    Peaking(true), LowShelf(true), HighShelf(true),
+    LowPass(false), HighPass(false), BandPass(false), Notch(false), AllPass(false),
+}
 
 /** One second-order filter of an equalizer, as AutoEQ and most parametric equalizers describe it. */
 data class EqFilter(val type: FilterType, val frequencyHz: Double, val gainDb: Double, val q: Double) {
     /** The same supported domain as imported AutoEQ profiles; persisted data is not trusted. */
     val isSupported: Boolean get() = frequencyHz.isFinite() && frequencyHz in 10.0..22_000.0 &&
-        gainDb.isFinite() && gainDb in -24.0..24.0 && q.isFinite() && q in 0.1..10.0
+        gainDb.isFinite() && gainDb in -24.0..24.0 && (type.supportsGain || gainDb == 0.0) &&
+        q.isFinite() && q in 0.1..10.0
+
+    /** Pass/notch filters still process at zero gain; all-pass changes phase, not magnitude. */
+    val isIdentity: Boolean get() = type.supportsGain && gainDb == 0.0
 
     /** Biquad coefficients for [sampleRate] (Robert Bristow-Johnson's Audio EQ Cookbook), normalised by a0. */
     fun coefficients(sampleRate: Int): Biquad {
+        require(sampleRate > 2)
         // A filter above Nyquist is meaningless: keep it just below.
         val f = frequencyHz.coerceIn(1.0, sampleRate * 0.45)
         val a = 10.0.pow(gainDb / 40.0)
@@ -51,6 +60,27 @@ data class EqFilter(val type: FilterType, val frequencyHz: Double, val gainDb: D
                     a2 = (a + 1) - (a - 1) * cosW - s,
                 )
             }
+            FilterType.LowPass -> Biquad.normalised(
+                b0 = (1 - cosW) / 2, b1 = 1 - cosW, b2 = (1 - cosW) / 2,
+                a0 = 1 + alpha, a1 = -2 * cosW, a2 = 1 - alpha,
+            )
+            FilterType.HighPass -> Biquad.normalised(
+                b0 = (1 + cosW) / 2, b1 = -(1 + cosW), b2 = (1 + cosW) / 2,
+                a0 = 1 + alpha, a1 = -2 * cosW, a2 = 1 - alpha,
+            )
+            // Constant 0 dB peak gain. Q controls bandwidth without adding a gain stage.
+            FilterType.BandPass -> Biquad.normalised(
+                b0 = alpha, b1 = 0.0, b2 = -alpha,
+                a0 = 1 + alpha, a1 = -2 * cosW, a2 = 1 - alpha,
+            )
+            FilterType.Notch -> Biquad.normalised(
+                b0 = 1.0, b1 = -2 * cosW, b2 = 1.0,
+                a0 = 1 + alpha, a1 = -2 * cosW, a2 = 1 - alpha,
+            )
+            FilterType.AllPass -> Biquad.normalised(
+                b0 = 1 - alpha, b1 = -2 * cosW, b2 = 1 + alpha,
+                a0 = 1 + alpha, a1 = -2 * cosW, a2 = 1 - alpha,
+            )
         }
     }
 }
@@ -81,7 +111,7 @@ data class Biquad(val b0: Double, val b1: Double, val b2: Double, val a1: Double
  * later processing in the platform and the output device.
  */
 data class EqChain(val filters: List<EqFilter>, val preampDb: Double) {
-    val isFlat: Boolean get() = filters.all { it.gainDb == 0.0 } && preampDb == 0.0
+    val isFlat: Boolean get() = filters.all { it.isIdentity } && preampDb == 0.0
 
     /** Gain of the whole chain at [frequencyHz], preamp included. */
     fun responseDb(frequencyHz: Double, sampleRate: Int = REFERENCE_RATE): Double =
@@ -101,11 +131,14 @@ data class EqChain(val filters: List<EqFilter>, val preampDb: Double) {
 
         /** A chain of [filters] with the preamp that keeps its loudest boost at 0 dB. */
         fun withHeadroom(filters: List<EqFilter>): EqChain {
-            val active = filters.filter { it.gainDb != 0.0 }
+            val active = filters.filterNot { it.isIdentity }
             if (active.isEmpty()) return Flat
             val biquads = active.map { it.coefficients(REFERENCE_RATE) }
-            val peak = logFrequencies(HEADROOM_POINTS).maxOf { filtersResponseDb(biquads, it, REFERENCE_RATE) }
-            return EqChain(active, if (peak > 0.0) -peak else 0.0)
+            // Include filter centres so a narrow resonant pass filter is not sampled only
+            // between its peak and the surrounding grid points.
+            val probes = logFrequencies(HEADROOM_POINTS) + active.map { it.frequencyHz.coerceAtMost(REFERENCE_RATE * .45) }
+            val peak = probes.maxOf { filtersResponseDb(biquads, it, REFERENCE_RATE) }
+            return EqChain(active, if (peak > 1e-9) -peak else 0.0)
         }
 
         fun logFrequencies(points: Int): List<Double> = List(points) { i ->

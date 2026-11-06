@@ -77,6 +77,53 @@ class SettingsSearchTest {
     private val index = SettingsSearchIndex(documents)
 
     @Test
+    fun outputVisualizationAndCastToolsAreSearchableInBothLanguages() {
+        val queries = mapOf(
+            SettingsTarget.AudioOutput to listOf("audio output", "uscita audio", "modalità di uscita",
+                "HI‑RES", "alta risoluzione", "USB esclusiva", "bit-perfect", "bitperfect", "frequenza campionamento"),
+            SettingsTarget.Visualizations to listOf("visualizations", "visualisations", "visualizzazioni",
+                "visualizzatore musicale", "spettro", "spectrum", "waveform", "forma d’onda"),
+            SettingsTarget.Chromecast to listOf("Chromecast", "Google Cast", "cast", "trasmetti musica",
+                "trasmissione", "ricevitore", "rete locale"),
+        )
+        for ((target, terms) in queries) {
+            for (query in terms) assertEquals(target, index.search(query, true).first(), query)
+        }
+        // New audio destinations must not displace exact existing processing controls.
+        assertEquals(SettingsTarget.ReplayGain, index.search("ReplayGain", true).first())
+        assertEquals(SettingsTarget.Equalizer, index.search("equalizer", true).first())
+    }
+
+    @Test
+    fun advancedAudioAvailabilityFiltersTitlesAliasesAndPathsIndependently() {
+        val tools = listOf(
+            SettingsSearchDocument(SettingsTarget.AudioOutput, "Output controls", "Settings > Shared destinations"),
+            SettingsSearchDocument(SettingsTarget.Visualizations, "Visual displays", "Settings > Shared destinations"),
+            SettingsSearchDocument(SettingsTarget.Chromecast, "Cast receivers", "Settings > Shared destinations"),
+        )
+        val scoped = SettingsSearchIndex(tools)
+        val aliases = mapOf(
+            SettingsTarget.AudioOutput to "bit perfect",
+            SettingsTarget.Visualizations to "forma d’onda",
+            SettingsTarget.Chromecast to "rete locale",
+        )
+        for (hidden in tools) {
+            fun search(query: String) = scoped.search(query, supportsAmllLyrics = true,
+                supportsAdvancedOutput = hidden.target != SettingsTarget.AudioOutput,
+                supportsVisualization = hidden.target != SettingsTarget.Visualizations,
+                supportsCast = hidden.target != SettingsTarget.Chromecast)
+            for (query in listOf(hidden.title, aliases.getValue(hidden.target), "shared destinations")) {
+                assertFalse(hidden.target in search(query), "${hidden.target}: $query")
+            }
+            assertEquals(tools.map { it.target }.filterNot { it == hidden.target }, search("shared destinations"))
+        }
+        assertTrue(scoped.search("shared destinations", true,
+            supportsAdvancedOutput = false, supportsVisualization = false, supportsCast = false).isEmpty())
+        // Availability changes are applied per search, without rebuilding or mutating the index.
+        assertEquals(tools.map { it.target }, scoped.search("shared destinations", true))
+    }
+
+    @Test
     fun textSizeAndBlurIntensityAreSearchableInBothLanguagesWithoutHidingAccessibility() {
         for (query in listOf("text size", "app text size", "dimensione del testo", "testo grande", "carattere")) {
             assertEquals(listOf(SettingsTarget.TextScale), index.search(query, true), query)
