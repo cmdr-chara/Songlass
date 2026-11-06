@@ -35,6 +35,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsIgnoringVisibility
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
@@ -104,6 +106,8 @@ import dev.cmdrchara.songlass.designsystem.WindowLayout
 import dev.cmdrchara.songlass.designsystem.WindowPoint
 import dev.cmdrchara.songlass.designsystem.WindowRect
 import dev.cmdrchara.songlass.designsystem.foundation.AppText
+import dev.cmdrchara.songlass.designsystem.foundation.SourceQualityText
+import dev.cmdrchara.songlass.designsystem.foundation.rememberSourceQualityLabel
 import dev.cmdrchara.songlass.designsystem.foundation.ArtworkPresentation
 import dev.cmdrchara.songlass.designsystem.foundation.LocalArtworkPresentation
 import dev.cmdrchara.songlass.designsystem.foundation.rememberArtworkTint
@@ -146,7 +150,7 @@ internal fun LiquidGlassSeekBar(
     val secondary = content.copy(alpha = 0.72f)
     val textMeasurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    val quality = qualityLabel?.takeIf { it.isNotBlank() }
+    val quality = rememberSourceQualityLabel(qualityLabel).value
     val elapsedText = formatDuration(shownPosition)
     val remainingText = "-" + formatDuration(duration - shownPosition)
     val textWidths = remember(elapsedText, remainingText, quality, timeStyle, textMeasurer, density) {
@@ -202,13 +206,13 @@ internal fun LiquidGlassSeekBar(
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     AppText(elapsedText, timeStyle, Modifier.width(timeWidth), color = secondary, maxLines = 1)
                     if (quality == null || stacked) Spacer(Modifier.weight(1f))
-                    else AppText(quality, timeStyle, Modifier.weight(1f).padding(horizontal = 8.dp),
-                        color = secondary, textAlign = TextAlign.Center, maxLines = 1)
+                    else SourceQualityText(quality, timeStyle, Modifier.weight(1f).padding(horizontal = 8.dp),
+                        color = secondary, textAlign = TextAlign.Center, maxLines = 1, pending = qualityLabel.isNullOrBlank())
                     AppText(remainingText, timeStyle, Modifier.width(timeWidth),
                         color = secondary, textAlign = TextAlign.End, maxLines = 1)
                 }
-                if (stacked) AppText(quality.orEmpty(), timeStyle, Modifier.fillMaxWidth().padding(top = 4.dp),
-                    color = secondary, textAlign = TextAlign.Center)
+                if (stacked) SourceQualityText(quality.orEmpty(), timeStyle, Modifier.fillMaxWidth().padding(top = 4.dp),
+                    color = secondary, textAlign = TextAlign.Center, pending = qualityLabel.isNullOrBlank())
             }
         }
     }
@@ -379,6 +383,7 @@ private fun LiquidTransportButton(icon: ImageVector, description: String, onClic
  * Full-screen Now Playing sheet tinted by the artwork. The current appearance determines
  * light or dark tonal values and the matching foreground, without changing the cover image.
  */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 internal fun LiquidGlassNowPlayingSheet(
     visible: Boolean,
@@ -708,7 +713,7 @@ internal fun LiquidGlassNowPlayingSheet(
                         .graphicsLayer {
                             if (!reduceMotion) {
                                 val t = fraction()
-                                alpha = smoothstep(0.6f, 0.95f, t)
+                                alpha = smoothstep(0.45f, 0.92f, t)
                                 if (adaptiveWindow) {
                                     // Hardware regions are fixed in window space. Fade controls
                                     // at their final geometry instead of scaling their fold gap.
@@ -737,7 +742,9 @@ internal fun LiquidGlassNowPlayingSheet(
                             }
                         }
                         .onGloballyPositioned(squareTransition::placeContainer)
-                        .windowInsetsPadding(WindowInsets.safeDrawing)
+                        // Immersive bars change visibility during opening. Keep the artwork destination
+                        // stable instead of reflowing it partway through the shared transition.
+                        .windowInsetsPadding(WindowInsets.safeDrawing.union(WindowInsets.systemBarsIgnoringVisibility))
                         .then(if (artworkExpanded) Modifier.clearAndSetSemantics {} else Modifier),
                 ) {
                     // Only the header drags the sheet, leaving queue scrolling, reordering

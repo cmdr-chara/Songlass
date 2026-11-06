@@ -1,5 +1,9 @@
 package dev.cmdrchara.songlass
 
+import dev.cmdrchara.songlass.ui.rememberPersonalFont
+import dev.cmdrchara.songlass.ui.LocalPersonalFont
+import dev.cmdrchara.songlass.ui.PlayerImmersiveMode
+import dev.cmdrchara.songlass.designsystem.theme.LocalPersonalFontFamily
 import dev.cmdrchara.songlass.shared.resources.player_return
 
 import dev.cmdrchara.songlass.designsystem.Artwork
@@ -124,6 +128,8 @@ fun App(
     val state = remember(graph, navigationState) { navigationState ?: AppState(graph) }
     graph.bulkTagEditor?.let { dev.cmdrchara.songlass.ui.BulkTagPermissionHost(it) }
     val preferences by graph.settings.state.collectAsState()
+    val personalFont = rememberPersonalFont(preferences.customFont, graph.settings::setCustomFont)
+    PlayerImmersiveMode(preferences.fullscreenPlayer && state.isNowPlayingOpen && !state.hasOverlay)
     val presentation = when (preferences.artworkStyle) {
         ArtworkStyle.FullBleed -> ArtworkPresentation.FullBleed
         ArtworkStyle.Square -> ArtworkPresentation.Square
@@ -138,6 +144,8 @@ fun App(
     val onlineArtwork = rememberOnlineArtworkController()
     val resolvedArtworkLoader = rememberOnlineArtworkImageLoader(onlineArtwork, artworkLoader)
     CompositionLocalProvider(
+        LocalPersonalFont provides personalFont,
+        LocalPersonalFontFamily provides personalFont?.family,
         LocalDensity provides Density(density.density, fontScale),
         LocalWindowLayout provides windowLayout,
         LocalArtworkImageLoader provides resolvedArtworkLoader,

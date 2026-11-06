@@ -104,9 +104,11 @@ internal class MaterialLook(private val base: SeaPalette) : GlassLook {
     override fun FormField(value: String, onValueChange: (String) -> Unit, label: String, enabled: Boolean, modifier: Modifier) =
         dev.cmdrchara.songlass.theme.liquidglass.GlassFormField(value, onValueChange, label, enabled, material = true, modifier = modifier)
 
-    override val playerOpenMotion = spring<Float>(dampingRatio = 1f, stiffness = 340f, visibilityThreshold = 0.002f)
-    override val playerCloseMotion = spring<Float>(dampingRatio = 1f, stiffness = 480f, visibilityThreshold = 0.002f)
-    override fun playerThumbnailShape() = RoundedCornerShape(MaterialShapes.Medium)
+    override val playerOpenMotion = spring<Float>(dampingRatio = 1f, stiffness = 220f, visibilityThreshold = 0.002f)
+    override val playerCloseMotion = spring<Float>(dampingRatio = 1f, stiffness = 360f, visibilityThreshold = 0.002f)
+    override fun playerThumbnailShape() = RoundedCornerShape(
+        topStartPercent = 50, bottomStartPercent = 50, topEndPercent = 20, bottomEndPercent = 20,
+    )
 
     @Composable
     override fun FolderChoiceRow(choice: dev.cmdrchara.songlass.designsystem.FolderChoice, onExpand: () -> Unit, onExcludedChange: (Boolean) -> Unit, modifier: Modifier) =

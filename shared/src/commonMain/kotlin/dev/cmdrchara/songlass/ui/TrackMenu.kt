@@ -9,6 +9,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import dev.cmdrchara.songlass.core.library.Ratings
 import dev.cmdrchara.songlass.core.model.Track
+import dev.cmdrchara.songlass.core.playback.PlaybackController
+import dev.cmdrchara.songlass.core.player.PlayerStatus
+import dev.cmdrchara.songlass.designsystem.foundation.formatDuration
 import dev.cmdrchara.songlass.core.sound.DefaultSoundTarget
 import dev.cmdrchara.songlass.designsystem.ActionSheet
 import dev.cmdrchara.songlass.designsystem.SheetAction
@@ -35,6 +38,18 @@ fun TrackMenu(state: AppState, favoriteIds: List<String>) {
     val isFavorite = track.id in favoriteIds
     val storedRatings by state.ratings.values.collectAsState()
     val rating = storedRatings[track.id] ?: 0
+    val queue by state.controller.queue.collectAsState()
+    val player by state.controller.playerState.collectAsState()
+    val loop by state.controller.abLoop.collectAsState()
+    val currentLoop = loop?.takeIf { it.trackId == track.id }
+    val duration = player.durationMs.takeIf { it > 0 } ?: track.durationMs
+    val isCurrentTrack = queue.current?.track?.id == track.id
+    val loopReady = isCurrentTrack && player.status == PlayerStatus.Ready && duration >= PlaybackController.MIN_LOOP_MS
+    val loopTitle = when {
+        currentLoop?.endMs != null -> stringResource(Res.string.ab_loop_active, formatDuration(currentLoop.startMs), formatDuration(currentLoop.endMs!!))
+        currentLoop != null -> stringResource(Res.string.ab_loop_waiting, formatDuration(currentLoop.startMs))
+        else -> stringResource(Res.string.ab_loop_title)
+    }
     val categories = state.categoryTargets
     val back = stringResource(Res.string.back)
     fun navigate(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, destination: TrackMenuPage) =
@@ -46,9 +61,6 @@ fun TrackMenu(state: AppState, favoriteIds: List<String>) {
             add(SheetAction(stringResource(Res.string.playlist_add_to), AppIcons.Library) { state.openAddToPlaylist(listOf(track)) })
             add(SheetAction(stringResource(if (isFavorite) Res.string.action_unfavorite else Res.string.action_favorite),
                 if (isFavorite) AppIcons.StarFilled else AppIcons.Star) { state.favorites.toggle(track.id) })
-            add(navigate(stringResource(Res.string.rating_title), if (rating > 0) AppIcons.StarFilled else AppIcons.Star, TrackMenuPage.Rating))
-            if (LocalOnlineArtwork.current != null) add(SheetAction(
-                stringResource(Res.string.feedback_find_cover), AppIcons.Search) { state.openArtworkSearch(track) })
             // Category commands only appear when the adjacent collection exists: no dead rows.
             categories.next?.let { target ->
                 val label = target.title?.let { stringResource(Res.string.category_next_named, it) }
@@ -60,7 +72,21 @@ fun TrackMenu(state: AppState, favoriteIds: List<String>) {
                     ?: stringResource(Res.string.category_previous)
                 add(SheetAction(label, AppIcons.Previous) { state.switchCategory(forward = false) })
             }
+            if (loopReady) add(navigate(loopTitle, AppIcons.Repeat, TrackMenuPage.AbLoop))
             add(navigate(stringResource(Res.string.action_more), AppIcons.More, TrackMenuPage.More))
+        }
+        TrackMenuPage.AbLoop -> buildList {
+            add(SheetAction(back, AppIcons.ChevronLeft, onClick = state::backTrackMenu, dismissOnClick = false, isBackAction = true))
+            if (loopReady && player.positionMs in 0..(duration - PlaybackController.MIN_LOOP_MS)) {
+                add(SheetAction(stringResource(Res.string.ab_loop_set_a), AppIcons.Repeat) { state.controller.markLoopStart(track.id) })
+            }
+            if (loopReady && currentLoop != null && player.positionMs <= duration &&
+                player.positionMs - currentLoop.startMs >= PlaybackController.MIN_LOOP_MS) {
+                add(SheetAction(stringResource(Res.string.ab_loop_set_b), AppIcons.Repeat) { state.controller.markLoopEnd(track.id) })
+            }
+            if (currentLoop != null) {
+                add(SheetAction(stringResource(Res.string.ab_loop_clear), AppIcons.Close) { state.controller.clearAbLoop() })
+            }
         }
         TrackMenuPage.Rating -> buildList {
             add(SheetAction(back, AppIcons.ChevronLeft, onClick = state::backTrackMenu, dismissOnClick = false, isBackAction = true))
@@ -80,6 +106,8 @@ fun TrackMenu(state: AppState, favoriteIds: List<String>) {
         }
         TrackMenuPage.More -> listOfNotNull(
             SheetAction(back, AppIcons.ChevronLeft, onClick = state::backTrackMenu, dismissOnClick = false, isBackAction = true),
+            navigate(stringResource(Res.string.rating_title), if (rating > 0) AppIcons.StarFilled else AppIcons.Star, TrackMenuPage.Rating),
+            if (LocalOnlineArtwork.current != null) SheetAction(stringResource(Res.string.feedback_find_cover), AppIcons.Search) { state.openArtworkSearch(track) } else null,
             SheetAction(stringResource(Res.string.bookmark_from_start), AppIcons.Previous) { state.controller.playFromBeginning(track) },
             SheetAction(stringResource(Res.string.bookmark_open), AppIcons.Bookmark) { state.openBookmarks(track) },
             if (state.library.albumOf(track) != null) SheetAction(stringResource(Res.string.action_go_to_album), AppIcons.Library) { state.showAlbumOf(track) } else null,
@@ -107,10 +135,12 @@ fun TrackMenu(state: AppState, favoriteIds: List<String>) {
             TrackMenuPage.More -> stringResource(Res.string.action_more)
             TrackMenuPage.Artists -> stringResource(Res.string.track_menu_artists)
             TrackMenuPage.UseAs -> stringResource(Res.string.track_menu_use_as)
+            TrackMenuPage.AbLoop -> loopTitle
             TrackMenuPage.Rating -> stringResource(Res.string.rating_title)
         },
         subtitle = when (page) {
             TrackMenuPage.Main -> artistName(track.artist)
+            TrackMenuPage.AbLoop -> stringResource(Res.string.ab_loop_hint)
             TrackMenuPage.Rating -> if (rating > 0) stringResource(Res.string.rating_current, rating.toString())
                 else stringResource(Res.string.rating_none)
             else -> track.title

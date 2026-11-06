@@ -53,7 +53,7 @@ internal fun MaterialActionSheet(
                                 action.onClick()
                             }
                         })
-                    .heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 12.dp),
+                    .heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     action.icon?.let { AppIcon(it, null, size = 24.dp, tint = palette.primary) }

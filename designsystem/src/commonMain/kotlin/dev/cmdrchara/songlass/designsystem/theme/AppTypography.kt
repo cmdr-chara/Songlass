@@ -24,3 +24,15 @@ data class AppTypography(
 )
 
 val LocalAppTypography = staticCompositionLocalOf<AppTypography> { error("No AppTypography provided: wrap the UI in a theme") }
+
+/** Optional user font; null preserves each theme's native typography. */
+val LocalPersonalFontFamily = staticCompositionLocalOf<androidx.compose.ui.text.font.FontFamily?> { null }
+
+internal fun AppTypography.withFamily(family: androidx.compose.ui.text.font.FontFamily): AppTypography = copy(
+    largeTitle = largeTitle.copy(fontFamily = family), title1 = title1.copy(fontFamily = family),
+    title2 = title2.copy(fontFamily = family), title3 = title3.copy(fontFamily = family),
+    headline = headline.copy(fontFamily = family), body = body.copy(fontFamily = family),
+    callout = callout.copy(fontFamily = family), subheadline = subheadline.copy(fontFamily = family),
+    footnote = footnote.copy(fontFamily = family), caption1 = caption1.copy(fontFamily = family),
+    caption2 = caption2.copy(fontFamily = family),
+)

@@ -89,17 +89,22 @@ internal fun MaterialMiniPlayer(
     val reduceMotion = AppTheme.accessibility.reduceMotion
     val interaction = remember { MutableInteractionSource() }
     val swipe = rememberTrackSwipe()
+    val capsule = remember { RoundedCornerShape(percent = 50) }
+    val capsuleFeedback = remember(capsule) { MaterialShapeRipple(capsule) }
     val progress by animateFloatAsState(state.progress.coerceIn(0f, 1f), if (reduceMotion) snap() else tween(250), label = "miniProgress")
     Row(
-        look.navigationSurface(modifier.fillMaxWidth().heightIn(min = 64.dp).miniPlayerFrame(), RoundedCornerShape(percent = 50), interaction, edges = true)
+        look.navigationSurface(modifier.fillMaxWidth().heightIn(min = 64.dp).miniPlayerFrame(), capsule, interaction, edges = true)
             .trackSwipe(swipe, onNext, onPrevious)
-            .clickable(interaction, indication = MaterialRipple, onClick = onClick)
+            .clickable(interaction, indication = capsuleFeedback, onClick = onClick)
             .trackSwipeActions(labels, onNext, onPrevious)
-            .padding(8.dp),
+            .padding(start = 4.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(Modifier.weight(1f).followTrackSwipe(swipe), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).miniPlayerCover()) {
+            // Match the leading capsule curve while preserving the artwork transition anchor.
+            Box(Modifier.size(56.dp).clip(RoundedCornerShape(
+                topStartPercent = 50, bottomStartPercent = 50, topEndPercent = 20, bottomEndPercent = 20,
+            )).miniPlayerCover()) {
                 AlbumArt(state.artwork, cornerRadius = 0.dp, modifier = Modifier.fillMaxSize())
             }
             Spacer(Modifier.width(10.dp))

@@ -398,6 +398,23 @@ private fun SettingsItems.appearanceSettings(settings: AppSettings, preferences:
             }
         }
     }
+    mark(SettingsTarget.CustomFont)
+    item {
+        val font = LocalPersonalFont.current
+        if (font != null) SettingsSearchAnchor(SettingsTarget.CustomFont, request) {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
+                ListRow(title = stringResource(Res.string.settings_custom_font),
+                    subtitle = if (font.busy) stringResource(Res.string.settings_font_loading)
+                        else font.name ?: stringResource(Res.string.settings_import_font),
+                    onClick = if (font.busy) null else font.import)
+                if (preferences.customFont != null) ListRow(title = stringResource(Res.string.settings_font_default),
+                    onClick = { settings.setCustomFont(null) })
+            }
+            SettingsHint(stringResource(if (font.failed) Res.string.settings_font_failed else Res.string.settings_font_hint))
+            }
+        }
+    }
     item { SettingsSection(stringResource(Res.string.settings_navigation)) }
     mark(SettingsTarget.SearchInNavigationBar)
     item {
@@ -842,6 +859,17 @@ private fun SettingsItems.playerSettings(
     supportsOnline: Boolean,
     supportsHeadphones: Boolean,
 ) {
+    if (supportsPlayerImmersiveMode) {
+        mark(SettingsTarget.FullscreenPlayer)
+        item(key = "fullscreen-player") {
+            SettingsSearchAnchor(SettingsTarget.FullscreenPlayer, request) {
+                SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
+                    SettingsToggleRow(stringResource(Res.string.settings_fullscreen_player), preferences.fullscreenPlayer,
+                        settings::setFullscreenPlayer, subtitle = stringResource(Res.string.settings_fullscreen_player_hint))
+                }
+            }
+        }
+    }
     mark(SettingsTarget.ShowPlayerRating)
     item(key = "show-player-rating") {
         SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {

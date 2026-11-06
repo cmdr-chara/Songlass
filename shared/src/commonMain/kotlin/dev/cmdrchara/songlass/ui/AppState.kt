@@ -37,7 +37,7 @@ enum class Tab { Home, Library, Search }
 
 enum class PlayerPage { Artwork, Queue, Lyrics }
 
-enum class TrackMenuPage { Main, More, Artists, UseAs, Rating }
+enum class TrackMenuPage { Main, More, Artists, UseAs, Rating, AbLoop }
 
 /** Collections the open track menu could switch to; each is null when there is no neighbour. */
 data class CategoryTargets(val previous: CategoryTarget? = null, val next: CategoryTarget? = null)
@@ -298,14 +298,19 @@ class AppState(graph: AppGraph) {
     private var defaultSoundTicket: MutationTicket? = null
     fun isDefaultSoundSourceCurrent(track: Track): Boolean = defaultSoundSourceCurrent(track) &&
         (defaultSoundRequest?.track !== track || (!defaultSoundInvalidated && restoreMutations.accepts(defaultSoundTicket)))
-    fun showTrackMenuPage(page: TrackMenuPage) { if (menuTrack != null) trackMenuPage = page }
+    private var ratingMenuOrigin = TrackMenuPage.Main
+    fun showTrackMenuPage(page: TrackMenuPage) {
+        if (menuTrack == null) return
+        if (page == TrackMenuPage.Rating) ratingMenuOrigin = trackMenuPage
+        trackMenuPage = page
+    }
     fun backTrackMenu() {
         when (trackMenuPage) {
             TrackMenuPage.Main -> closeMenu()
             TrackMenuPage.More -> trackMenuPage = TrackMenuPage.Main
             TrackMenuPage.Artists, TrackMenuPage.UseAs -> trackMenuPage = TrackMenuPage.More
-            // Rating opens from the main page (or straight from the player indicator).
-            TrackMenuPage.Rating -> trackMenuPage = TrackMenuPage.Main
+            TrackMenuPage.Rating -> trackMenuPage = ratingMenuOrigin
+            TrackMenuPage.AbLoop -> trackMenuPage = TrackMenuPage.Main
         }
     }
     fun askDefaultSound(track: Track, target: DefaultSoundTarget) {
@@ -466,6 +471,7 @@ class AppState(graph: AppGraph) {
         private set
 
     fun openMenu(track: Track, fromPlaylist: String? = null, page: TrackMenuPage = TrackMenuPage.Main) {
+        ratingMenuOrigin = TrackMenuPage.Main
         trackMenuPage = page
         menuTrack = track
         menuPlaylistId = fromPlaylist

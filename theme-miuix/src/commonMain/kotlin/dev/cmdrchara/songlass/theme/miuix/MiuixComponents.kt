@@ -33,6 +33,8 @@ import androidx.compose.ui.unit.sp
 import dev.cmdrchara.songlass.designsystem.*
 import dev.cmdrchara.songlass.designsystem.foundation.AppIcon
 import dev.cmdrchara.songlass.designsystem.foundation.AppText
+import dev.cmdrchara.songlass.designsystem.foundation.SourceQualityText
+import dev.cmdrchara.songlass.designsystem.foundation.rememberSourceQualityLabel
 import dev.cmdrchara.songlass.designsystem.icons.AppIcons
 import dev.cmdrchara.songlass.designsystem.theme.AppTheme
 import dev.cmdrchara.songlass.theme.liquidglass.miniPlayerTitleMotion
@@ -90,12 +92,12 @@ internal fun MiuixSortOptions(options: List<String>, selectedIndex: Int, onSelec
 }
 
 @Composable
-internal fun MiuixRow(title: String, subtitle: String?, leading: (@Composable () -> Unit)?, trailing: (@Composable () -> Unit)?, highlighted: Boolean, onClick: (() -> Unit)?, modifier: Modifier, titleMaxLines: Int = 2, fullText: Boolean = false) {
+internal fun MiuixRow(title: String, subtitle: String?, leading: (@Composable () -> Unit)?, trailing: (@Composable () -> Unit)?, highlighted: Boolean, onClick: (() -> Unit)?, modifier: Modifier, titleMaxLines: Int = 2, fullText: Boolean = false, compact: Boolean = false) {
     BasicComponent(
         modifier = modifier.fillMaxWidth().then(if (highlighted) Modifier.background(AppTheme.colors.accent.copy(alpha = 0.10f)) else Modifier),
         startAction = leading?.let { { Box(Modifier.padding(end = 14.dp)) { it() } } },
         endActions = trailing?.let { { Box(Modifier.padding(start = 12.dp)) { it() } } },
-        insideMargin = PaddingValues(horizontal = 18.dp, vertical = 14.dp), onClick = onClick,
+        insideMargin = PaddingValues(horizontal = 18.dp, vertical = if (compact) 6.dp else 14.dp), onClick = onClick,
     ) {
         AppText(title, AppTheme.typography.body, color = if (highlighted) AppTheme.colors.accent else AppTheme.colors.label,
             maxLines = if (fullText) Int.MAX_VALUE else titleMaxLines)
@@ -195,7 +197,7 @@ internal fun MiuixSeek(positionMs: Long, durationMs: Long, quality: String?, onS
     val secondary = AppTheme.colors.secondaryLabel
     val density = LocalDensity.current
     val textMeasurer = rememberTextMeasurer()
-    val qualityText = quality?.takeIf { it.isNotBlank() }
+    val qualityText = rememberSourceQualityLabel(quality).value
     val elapsedText = time(shownPosition)
     val remainingText = "−" + time(duration - shownPosition)
     val textWidths = remember(elapsedText, remainingText, qualityText, timeStyle, textMeasurer, density) {
@@ -222,13 +224,13 @@ internal fun MiuixSeek(positionMs: Long, durationMs: Long, quality: String?, onS
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     AppText(elapsedText, timeStyle, Modifier.width(timeWidth), color = secondary, maxLines = 1)
                     if (qualityText == null || stacked) Spacer(Modifier.weight(1f))
-                    else AppText(qualityText, timeStyle, Modifier.weight(1f).padding(horizontal = 8.dp),
-                        color = secondary, textAlign = TextAlign.Center, maxLines = 1)
+                    else SourceQualityText(qualityText, timeStyle, Modifier.weight(1f).padding(horizontal = 8.dp),
+                        color = secondary, textAlign = TextAlign.Center, maxLines = 1, pending = quality.isNullOrBlank())
                     AppText(remainingText, timeStyle, Modifier.width(timeWidth),
                         color = secondary, textAlign = TextAlign.End, maxLines = 1)
                 }
-                if (stacked) AppText(qualityText.orEmpty(), timeStyle, Modifier.fillMaxWidth().padding(top = 4.dp),
-                    color = secondary, textAlign = TextAlign.Center)
+                if (stacked) SourceQualityText(qualityText.orEmpty(), timeStyle, Modifier.fillMaxWidth().padding(top = 4.dp),
+                    color = secondary, textAlign = TextAlign.Center, pending = quality.isNullOrBlank())
             }
         }
     }
