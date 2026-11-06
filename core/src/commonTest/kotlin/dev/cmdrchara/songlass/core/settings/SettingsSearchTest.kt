@@ -125,11 +125,11 @@ class SettingsSearchTest {
 
     @Test
     fun textSizeAndBlurIntensityAreSearchableInBothLanguagesWithoutHidingAccessibility() {
-        for (query in listOf("text size", "app text size", "dimensione del testo", "testo grande", "carattere")) {
+        for (query in listOf("text size", "app text size", "dimensione del testo", "testo grande")) {
             assertEquals(listOf(SettingsTarget.TextScale), index.search(query, true), query)
         }
-        // "font" also prefixes the Italian "fonti" of other settings: TextScale still ranks first.
-        assertEquals(SettingsTarget.TextScale, index.search("font", true).first())
+        assertEquals(listOf(SettingsTarget.TextScale, SettingsTarget.CustomFont), index.search("carattere", true))
+        assertEquals(SettingsTarget.CustomFont, index.search("font", true).first())
         assertEquals(SettingsTarget.TextScale, index.search("dimensione", true).first())
         assertEquals(SettingsTarget.TextScale, index.search("ingrandisci", true).first())
         for (query in listOf("background blur", "blur intensity", "blur", "sfocatura", "sfocatura dello sfondo", "intensità della sfocatura")) {

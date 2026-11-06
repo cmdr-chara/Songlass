@@ -2,7 +2,7 @@ package dev.cmdrchara.songlass.core.settings
 
 /** Stable destinations, independent of translated labels and the UI's navigation stack. */
 enum class SettingsTarget {
-    InterfaceStyle, LiquidMaterial, Appearance, ArtworkStyle, TextScale, BlurIntensity, SearchInNavigationBar, ResumeOnReconnect, ReplayGain, Crossfade,
+    CustomFont, FullscreenPlayer, InterfaceStyle, LiquidMaterial, Appearance, ArtworkStyle, TextScale, BlurIntensity, SearchInNavigationBar, ResumeOnReconnect, ReplayGain, Crossfade,
     CrossfadeDuration, ManualCrossfadeDuration, AmllLyrics, ReduceMotion, ReduceTransparency, Equalizer,
     EqualizerPresets, OutputProfiles, HeadphoneCorrection, MinimumDuration, MinimumRating, ExcludedFolders,
     HomeCustomization, Backup, About, ResumePerTrack, LongTrackThreshold, PlayCountRule, AlbumLayout, SleepTimer,
@@ -257,6 +257,8 @@ private fun SettingsTarget.searchTerms(): SearchTerms = when (this) {
         aliases = "animation|animations|animazioni|accessibilità|accessibility")
     SettingsTarget.ReduceTransparency -> terms("Reduce transparency", "Riduci trasparenza",
         aliases = "transparency|trasparenza|blur|sfocatura|glass|vetro|leggibilità|accessibilità|accessibility")
+    SettingsTarget.CustomFont -> terms("Custom font", "Font personale", aliases = "font|typeface|ttf|otf|import font|carattere personalizzato")
+    SettingsTarget.FullscreenPlayer -> terms("Fullscreen player", "Player a schermo intero", aliases = "immersive|full screen|system bars|barre di sistema")
     SettingsTarget.TextScale -> terms("Text size", "App text size", "Dimensione del testo", "Testo dell’app",
         aliases = "font|font size|testo|scala|dimensione|carattere|large text|testo grande|ingrandisci|enlarge|dynamic type|accessibilità|accessibility|leggibilità|readability|display")
     SettingsTarget.SearchInNavigationBar -> terms("Search in the navigation bar", "Search tab in the bar", "Cerca nella barra di navigazione",

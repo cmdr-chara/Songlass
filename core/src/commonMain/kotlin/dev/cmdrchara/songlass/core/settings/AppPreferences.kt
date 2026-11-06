@@ -107,6 +107,9 @@ data class AppPreferences(
     val liquidMaterial: LiquidMaterial = LiquidMaterial.Glass,
     /** App text size multiplier, one of [AppSettings.TEXT_SCALE_CHOICES]; 1.0 preserves the current size. */
     val textScale: Float = 1f,
+    /** Private platform font identifier; absent/unavailable files use the theme font. */
+    val customFont: String? = null,
+    val fullscreenPlayer: Boolean = false,
     /** Strength of the blurred backdrop; the default reproduces the current rendering exactly. */
     val blurIntensity: BlurIntensity = BlurIntensity.Default,
     /** Off by default: changing loudness on its own would surprise. */
