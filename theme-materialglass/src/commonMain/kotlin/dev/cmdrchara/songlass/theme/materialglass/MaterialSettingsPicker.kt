@@ -30,11 +30,11 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import dev.cmdrchara.songlass.designsystem.IconButton
-import dev.cmdrchara.songlass.designsystem.LocalSettingsGroupsFlat
 import dev.cmdrchara.songlass.designsystem.foundation.AppIcon
 import dev.cmdrchara.songlass.designsystem.foundation.AppText
 import dev.cmdrchara.songlass.designsystem.icons.AppIcons
@@ -57,21 +57,24 @@ internal fun MaterialSettingsChoiceOptions(
     description: String? = null,
     leadingIcon: ImageVector? = null,
     emphasized: Boolean = false,
+    contentInset: Dp? = null,
     optionPreview: (@Composable (Int) -> Unit)? = null,
 ) {
     var expanded by remember(title) { mutableStateOf(false) }
     val palette = currentPalette()
     val value = labels.getOrNull(selectedIndex).orEmpty()
-    // The shared screen already applies the 16 dp page inset, so a flat picker row adds none. The
-    // emphasized style picker keeps its tonal selection surface to preserve the Material hierarchy.
-    Row(modifier.fillMaxWidth()
-        .then(if (emphasized) Modifier.clip(RoundedCornerShape(MaterialShapes.ExtraLarge))
-            .background(palette.primaryContainer) else Modifier)
+    val rowShape = RoundedCornerShape(if (emphasized) MaterialShapes.ExtraLarge else MaterialShapes.Large)
+    Row(modifier.fillMaxWidth().clip(rowShape)
+        .then(when {
+            emphasized -> Modifier.background(palette.primaryContainer)
+            inlineTitle -> Modifier
+            else -> Modifier.background(palette.container)
+        })
         .semantics(mergeDescendants = true) { contentDescription = title; stateDescription = value }
         .clickable(remember { MutableInteractionSource() }, MaterialRipple,
             enabled = labels.isNotEmpty(), role = Role.Button, onClick = { expanded = true })
         .heightIn(min = if (emphasized) 80.dp else 64.dp)
-        .padding(horizontal = if (LocalSettingsGroupsFlat.current) 0.dp else 16.dp, vertical = 12.dp),
+        .padding(horizontal = contentInset ?: 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         leadingIcon?.let { icon ->
             Box(Modifier.size(if (emphasized) 48.dp else 40.dp)
@@ -124,8 +127,6 @@ internal fun MaterialSettingsChoiceOptions(
             LocalAppColors provides palette.appColors(),
             LocalContentColor provides palette.label,
             LocalSheetTint provides null,
-            // Picker rows keep their own inner inset inside the dialog surface.
-            LocalInsideGroup provides false,
         ) {
             BoxWithConstraints(Modifier.fillMaxSize()
                 .windowInsetsPadding(WindowInsets.safeDrawing.union(WindowInsets.ime)).padding(16.dp),
