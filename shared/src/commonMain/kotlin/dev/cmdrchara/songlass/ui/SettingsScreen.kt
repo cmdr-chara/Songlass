@@ -397,39 +397,40 @@ private fun SettingsItems.appearanceSettings(
         }
     }
     item { SettingsSection(stringResource(Res.string.settings_text_and_background)) }
-    mark(SettingsTarget.TextScale, SettingsTarget.BlurIntensity)
-    item {
-        SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
-            SettingsSearchAnchor(SettingsTarget.TextScale, request) {
-                val choices = AppSettings.TEXT_SCALE_CHOICES
-                LocalGlassLook.current.SettingsValueChoice(stringResource(Res.string.settings_text_scale),
-                    choices.map { textScaleLabel(it) }, choices.indexOf(preferences.textScale),
-                    { index -> choices.getOrNull(index)?.let(settings::setTextScale) },
-                    stringResource(Res.string.action_cancel), Modifier)
-            }
-            SettingsSearchAnchor(SettingsTarget.BlurIntensity, request) {
-                val choices = BlurIntensity.entries
-                LocalGlassLook.current.SettingsValueChoice(stringResource(Res.string.settings_blur_intensity),
-                    choices.map { blurIntensityLabel(it) }, choices.indexOf(preferences.blurIntensity),
-                    { index -> choices.getOrNull(index)?.let(settings::setBlurIntensity) },
-                    stringResource(Res.string.action_cancel), Modifier)
-            }
-        }
-    }
-    mark(SettingsTarget.CustomFont)
+    mark(SettingsTarget.TextScale, SettingsTarget.BlurIntensity, SettingsTarget.CustomFont)
     item {
         val font = LocalPersonalFont.current
-        if (font != null) SettingsSearchAnchor(SettingsTarget.CustomFont, request) {
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // One card per section: the font control belongs to the same "Text and background" group
+        // as size and blur, instead of a detached single-row card right below it.
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
-                ListRow(title = stringResource(Res.string.settings_custom_font),
-                    subtitle = if (font.busy) stringResource(Res.string.settings_font_loading)
-                        else font.name ?: stringResource(Res.string.settings_import_font),
-                    onClick = if (font.busy) null else font.import)
-                if (preferences.customFont != null) ListRow(title = stringResource(Res.string.settings_font_default),
-                    onClick = { settings.setCustomFont(null) })
+                SettingsSearchAnchor(SettingsTarget.TextScale, request) {
+                    val choices = AppSettings.TEXT_SCALE_CHOICES
+                    LocalGlassLook.current.SettingsValueChoice(stringResource(Res.string.settings_text_scale),
+                        choices.map { textScaleLabel(it) }, choices.indexOf(preferences.textScale),
+                        { index -> choices.getOrNull(index)?.let(settings::setTextScale) },
+                        stringResource(Res.string.action_cancel), Modifier)
+                }
+                SettingsSearchAnchor(SettingsTarget.BlurIntensity, request) {
+                    val choices = BlurIntensity.entries
+                    LocalGlassLook.current.SettingsValueChoice(stringResource(Res.string.settings_blur_intensity),
+                        choices.map { blurIntensityLabel(it) }, choices.indexOf(preferences.blurIntensity),
+                        { index -> choices.getOrNull(index)?.let(settings::setBlurIntensity) },
+                        stringResource(Res.string.action_cancel), Modifier)
+                }
+                if (font != null) SettingsSearchAnchor(SettingsTarget.CustomFont, request) {
+                    ListRow(title = stringResource(Res.string.settings_custom_font),
+                        subtitle = if (font.busy) stringResource(Res.string.settings_font_loading)
+                            else font.name ?: stringResource(Res.string.settings_import_font),
+                        onClick = if (font.busy) null else font.import)
+                }
+                if (font != null && preferences.customFont != null) {
+                    ListRow(title = stringResource(Res.string.settings_font_default),
+                        onClick = { settings.setCustomFont(null) })
+                }
             }
-            SettingsHint(stringResource(if (font.failed) Res.string.settings_font_failed else Res.string.settings_font_hint))
+            if (font != null) {
+                SettingsHint(stringResource(if (font.failed) Res.string.settings_font_failed else Res.string.settings_font_hint))
             }
         }
     }

@@ -277,7 +277,7 @@ internal class MaterialLook(private val base: SeaPalette) : GlassLook {
     @Composable
     override fun SettingsValueChoice(title: String, labels: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, closeLabel: String, modifier: Modifier) =
         MaterialSettingsChoiceOptions(title, labels, selectedIndex, onSelect, closeLabel, modifier,
-            inlineTitle = true, leadingIcon = null, emphasized = false, contentInset = 16.dp)
+            inlineTitle = true, singleLineValue = true, leadingIcon = null, emphasized = false, contentInset = 16.dp)
 
     @Composable
     override fun SettingsDurationField(value: String, onValueChange: (String) -> Unit, label: String, onSubmit: () -> Unit, modifier: Modifier) =
