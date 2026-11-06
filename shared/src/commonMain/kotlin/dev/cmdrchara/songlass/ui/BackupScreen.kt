@@ -220,29 +220,30 @@ fun BackupScreen(
                 FeatureHint(stringResource(Res.string.backup_cue_skipped, checked.cueSheetsSkipped))
             }
             // A hostile backup must not silently reverse a privacy opt-out: name every changed
-            // network feature before the restore button and its confirmation.
+            // network feature before the restore button and its confirmation. One list item keeps
+            // the warning compact so it cannot push the restore action below the fold by itself.
             if (checked.privacyRelevantChanges.isNotEmpty()) item {
-                FeatureHint(stringResource(Res.string.backup_privacy_hint))
-            }
-            checked.privacyRelevantChanges.forEach { change ->
-                item {
-                    val feature = stringResource(when (change.setting) {
-                        PrivacySetting.AmllLyrics -> Res.string.backup_privacy_amll
-                        PrivacySetting.LrclibLyrics -> Res.string.backup_privacy_lrclib
-                        PrivacySetting.OnlineArtwork -> Res.string.backup_privacy_artwork
-                        PrivacySetting.OnlineArtworkWifiOnly -> Res.string.backup_privacy_artwork_wifi_only
-                    })
-                    FeatureHint(stringResource(
-                        if (change.restoredEnabled) Res.string.backup_privacy_enabled
-                        else Res.string.backup_privacy_disabled,
-                        feature,
-                    ))
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    FeatureHint(stringResource(Res.string.backup_privacy_hint))
+                    checked.privacyRelevantChanges.forEach { change ->
+                        val feature = stringResource(when (change.setting) {
+                            PrivacySetting.AmllLyrics -> Res.string.backup_privacy_amll
+                            PrivacySetting.LrclibLyrics -> Res.string.backup_privacy_lrclib
+                            PrivacySetting.OnlineArtwork -> Res.string.backup_privacy_artwork
+                            PrivacySetting.OnlineArtworkWifiOnly -> Res.string.backup_privacy_artwork_wifi_only
+                        })
+                        BackupPrivacyBullet(stringResource(
+                            if (change.restoredEnabled) Res.string.backup_privacy_enabled
+                            else Res.string.backup_privacy_disabled,
+                            feature,
+                        ))
+                    }
                 }
             }
             if (!working && libraryReady) {
                 if (!confirming) item {
                     ActionButton(stringResource(Res.string.backup_restore), { confirming = true },
-                        Modifier.fillMaxWidth().padding(16.dp))
+                        Modifier.fillMaxWidth().padding(horizontal = pageInset, vertical = 6.dp))
                 } else {
                     item { SettingsPageSection(stringResource(Res.string.backup_confirm_title)) }
                     item { FeatureHint(stringResource(Res.string.backup_confirm_hint)) }
@@ -281,4 +282,22 @@ fun BackupScreen(
 @Composable
 private fun BackupCountRow(title: String, count: Int) {
     ListRow(title, trailing = { AppText(count.toString(), AppTheme.typography.body) })
+}
+
+/**
+ * One compact line under the privacy lead-in. The bullet is decorative, not copy, so it is
+ * excluded from semantics and keeps wrapped lines aligned with the sentence above.
+ */
+@Composable
+private fun BackupPrivacyBullet(text: String) {
+    Row(
+        Modifier.fillMaxWidth().padding(
+            start = pageInset + 4.dp, end = pageInset + 4.dp, top = 2.dp, bottom = 2.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        AppText("•", AppTheme.typography.footnote, color = AppTheme.colors.secondaryLabel,
+            modifier = Modifier.clearAndSetSemantics { })
+        AppText(text, AppTheme.typography.footnote, color = AppTheme.colors.secondaryLabel,
+            modifier = Modifier.weight(1f))
+    }
 }

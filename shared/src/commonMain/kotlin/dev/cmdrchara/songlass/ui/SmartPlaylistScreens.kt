@@ -467,7 +467,7 @@ private fun statusLabel(status: SmartPlayStatus): String = stringResource(when (
 
 @Composable
 internal fun FeatureHint(text: String) = AppText(text, AppTheme.typography.footnote,
-    color = AppTheme.colors.secondaryLabel, modifier = Modifier.padding(horizontal = 24.dp, vertical = 10.dp))
+    color = AppTheme.colors.secondaryLabel, modifier = Modifier.padding(horizontal = pageInset + 4.dp, vertical = 10.dp))
 
 /** Hosted above the scaffold so transport/navigation cannot obscure the confirm action. */
 @Composable

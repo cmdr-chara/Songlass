@@ -130,7 +130,7 @@ internal fun MaterialPlayerUtilities(actions: List<PlayerUtilityAction>, modifie
             topStart = if (index == 0) 22.dp else 6.dp, bottomStart = if (index == 0) 22.dp else 6.dp,
             topEnd = if (index == rowSize - 1) 22.dp else 6.dp, bottomEnd = if (index == rowSize - 1) 22.dp else 6.dp,
         )
-        val foreground = if (action.selected) palette.onPrimaryContainer else palette.secondaryLabel
+        val foreground = if (action.selected) palette.onPrimaryContainer else palette.onSecondaryContainer
         Box(Modifier.weight(action.layoutWeight).heightIn(min = 48.dp).clip(shape)
             .background(if (action.selected) palette.primaryContainer else palette.containerHigh)
             .clickable(remember { MutableInteractionSource() }, look.pressIndication(), role = Role.Button, onClick = action.onClick)

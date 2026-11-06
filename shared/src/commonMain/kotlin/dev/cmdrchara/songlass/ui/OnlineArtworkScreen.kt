@@ -354,7 +354,7 @@ fun OnlineArtworkScreen(
                 AppText(
                     stringResource(Res.string.artwork_online_provider),
                     AppTheme.typography.footnote,
-                    color = AppTheme.colors.tertiaryLabel,
+                    color = AppTheme.colors.secondaryLabel,
                     modifier = Modifier.padding(horizontal = pageInset + 4.dp),
                 )
             }
