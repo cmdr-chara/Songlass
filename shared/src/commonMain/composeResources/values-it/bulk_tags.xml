@@ -13,7 +13,7 @@
     <string name="bulk_tags_read">Leggi i tag selezionati</string>
     <string name="bulk_tags_selection_changed">La selezione è cambiata. Scegli nuovamente i file.</string>
     <string name="bulk_tags_empty">Nessun file modificabile corrispondente.</string>
-    <string name="bulk_tags_reading">Lettura dei tag...</string>
+    <string name="bulk_tags_reading">Lettura dei tag…</string>
     <string name="bulk_tags_fields">Scegli i campi da modificare</string>
     <string name="bulk_tags_fields_hint">Attiva solo i campi da modificare. Gli altri valori restano invariati. Un campo selezionato lasciato vuoto rimuove quel tag.</string>
     <string name="bulk_tags_apply_value">Applica questo valore a ogni file selezionato</string>
@@ -28,15 +28,15 @@
         <item quantity="other">Salva %1$d file</item>
     </plurals>
     <string name="bulk_tags_edit_fields">Modifica i campi selezionati</string>
-    <string name="bulk_tags_saving">Salvataggio dei file...</string>
-    <string name="bulk_tags_permission">In attesa dell'autorizzazione a modificare i file selezionati</string>
+    <string name="bulk_tags_saving">Salvataggio dei file…</string>
+    <string name="bulk_tags_permission">In attesa dell’autorizzazione a modificare i file selezionati</string>
     <string name="bulk_tags_progress">Completati %1$d file su %2$d</string>
-    <string name="bulk_tags_background_hint">Puoi uscire da questa pagina. L'operazione continuerà mentre Songlass è in esecuzione.</string>
+    <string name="bulk_tags_background_hint">Puoi uscire da questa pagina. L’operazione continuerà mentre Songlass è in esecuzione.</string>
     <string name="bulk_tags_stop">Interrompi dopo questo file</string>
-    <string name="bulk_tags_stopping">Completamento del file corrente...</string>
-    <string name="bulk_tags_results">Risultati dell'operazione</string>
+    <string name="bulk_tags_stopping">Completamento del file corrente…</string>
+    <string name="bulk_tags_results">Risultati dell’operazione</string>
     <string name="bulk_tags_result_summary">Salvati: %1$d · Già corrispondenti: %2$d · Non salvati: %3$d</string>
-    <string name="bulk_tags_new">Scegli un'altra selezione</string>
+    <string name="bulk_tags_new">Scegli un’altra selezione</string>
     <string name="bulk_tags_status_waiting">In attesa</string>
     <string name="bulk_tags_status_loaded">Tag letti</string>
     <string name="bulk_tags_status_ready">Pronto per il salvataggio</string>

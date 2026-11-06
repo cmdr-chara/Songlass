@@ -9,7 +9,7 @@
     <string name="library_artists">Artisti</string>
     <string name="library_empty">La tua libreria è vuota</string>
     <string name="library_albums_empty">Nessun album da mostrare</string>
-    <string name="library_albums_empty_hint">Per visualizzare un album servono almeno %1$d brani visibili con gli stessi dati dell'album. I singoli restano disponibili in Brani.</string>
+    <string name="library_albums_empty_hint">Per visualizzare un album servono almeno %1$d brani visibili con gli stessi dati dell’album. I singoli restano disponibili in Brani.</string>
 
     <string name="unknown_artist">Artista sconosciuto</string>
     <string name="unknown_album">Album sconosciuto</string>
@@ -37,7 +37,7 @@
     <string name="playback_queue">In coda</string>
     <string name="playback_close">Chiudi In riproduzione</string>
     <string name="up_next">In coda</string>
-    <string name="up_next_empty">Nient'altro in coda</string>
+    <string name="up_next_empty">Nient’altro in coda</string>
 
     <string name="library_favorites">Preferiti</string>
     <string name="favorites_empty">Tocca ☆ su un brano per aggiungerlo qui</string>
@@ -46,8 +46,8 @@
     <string name="action_add_to_queue">Aggiungi in coda</string>
     <string name="action_favorite">Aggiungi ai preferiti</string>
     <string name="action_unfavorite">Rimuovi dai preferiti</string>
-    <string name="action_go_to_album">Vai all'album</string>
-    <string name="action_go_to_artist">Vai all'artista</string>
+    <string name="action_go_to_album">Vai all’album</string>
+    <string name="action_go_to_artist">Vai all’artista</string>
     <string name="action_cancel">Annulla</string>
     <string name="action_reorder">Riordina</string>
     <string name="library_empty_hint">Aggiungi file musicali al telefono, ad esempio nella cartella Music.</string>

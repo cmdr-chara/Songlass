@@ -13,11 +13,11 @@
     <string name="bulk_tags_read">Read selected tags</string>
     <string name="bulk_tags_selection_changed">The selection changed. Choose the files again.</string>
     <string name="bulk_tags_empty">No matching editable files.</string>
-    <string name="bulk_tags_reading">Reading file tags...</string>
+    <string name="bulk_tags_reading">Reading file tags…</string>
     <string name="bulk_tags_fields">Choose fields to change</string>
     <string name="bulk_tags_fields_hint">Enable only the fields to change. Unselected values stay as they are. An empty selected field removes that tag.</string>
     <string name="bulk_tags_apply_value">Apply this value to every selected file</string>
-    <string name="bulk_tags_keep_value">Keep each file's value</string>
+    <string name="bulk_tags_keep_value">Keep each file’s value</string>
     <string name="bulk_tags_mixed">The selected files currently have different values.</string>
     <string name="bulk_tags_review">Review changes</string>
     <string name="bulk_tags_review_hint">Review the exact changes below. Each file is saved separately. Files that cannot be read remain unchanged.</string>
@@ -28,12 +28,12 @@
         <item quantity="other">Save %1$d files</item>
     </plurals>
     <string name="bulk_tags_edit_fields">Edit selected fields</string>
-    <string name="bulk_tags_saving">Saving files...</string>
+    <string name="bulk_tags_saving">Saving files…</string>
     <string name="bulk_tags_permission">Waiting for permission to edit the selected files</string>
     <string name="bulk_tags_progress">Completed %1$d of %2$d files</string>
     <string name="bulk_tags_background_hint">You can leave this page. The batch will continue while Songlass is running.</string>
     <string name="bulk_tags_stop">Stop after this file</string>
-    <string name="bulk_tags_stopping">Finishing the current file...</string>
+    <string name="bulk_tags_stopping">Finishing the current file…</string>
     <string name="bulk_tags_results">Batch results</string>
     <string name="bulk_tags_result_summary">Saved: %1$d · Already matched: %2$d · Not saved: %3$d</string>
     <string name="bulk_tags_new">Choose another selection</string>

@@ -1,11 +1,11 @@
 <resources>
     <string name="visualizer_title">Visualizzazioni</string>
     <string name="visualizer_spectrum">Spettro</string>
-    <string name="visualizer_waveform">Forma d\'onda</string>
+    <string name="visualizer_waveform">Forma d’onda</string>
     <string name="visualizer_live">Segnale audio in tempo reale</string>
     <string name="visualizer_paused">Riproduci un brano per visualizzarne il segnale audio.</string>
-    <string name="visualizer_waiting">In attesa dell\'audio decodificato. L\'uscita diretta e Cast potrebbero non fornire il segnale.</string>
+    <string name="visualizer_waiting">In attesa dell’audio decodificato. L’uscita diretta e Cast potrebbero non fornire il segnale.</string>
     <string name="visualizer_unavailable">Le visualizzazioni non sono disponibili su questa uscita.</string>
     <string name="visualizer_silence">Silenzio</string>
-    <string name="visualizer_note">Analizza l\'audio di Songlass dopo gli effetti, senza accedere al microfono. Il campionamento si interrompe quando esci da questa pagina.</string>
+    <string name="visualizer_note">Analizza l’audio di Songlass dopo gli effetti, senza accedere al microfono. Il campionamento si interrompe quando esci da questa pagina.</string>
 </resources>
