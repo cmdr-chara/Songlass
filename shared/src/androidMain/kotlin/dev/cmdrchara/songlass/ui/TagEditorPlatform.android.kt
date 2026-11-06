@@ -12,9 +12,10 @@ import androidx.compose.ui.platform.LocalContext
 import dev.cmdrchara.songlass.core.model.FileTagEditor
 import dev.cmdrchara.songlass.core.model.TagEditRequest
 import dev.cmdrchara.songlass.core.model.TagEditSourceChangedException
-import dev.cmdrchara.songlass.core.tags.TagRecoveryRequiredException
 import dev.cmdrchara.songlass.core.tags.BulkTagEditor
 import dev.cmdrchara.songlass.core.tags.BulkTagPermissionResult
+import dev.cmdrchara.songlass.core.tags.TagRecoveryRequiredException
+import dev.cmdrchara.songlass.core.tags.TagWriteConsentRequiredException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -49,7 +50,10 @@ actual fun rememberTagSaver(editor: FileTagEditor, onResult: (TagSaveResult) -> 
             catch (cancelled: CancellationException) { throw cancelled }
             catch (_: TagEditSourceChangedException) { result(TagSaveResult.SourceChanged) }
             catch (_: TagRecoveryRequiredException) { result(TagSaveResult.RecoveryRequired) }
-            catch (_: SecurityException) {
+            // Only the dedicated write-open signal can be fixed by MediaStore write consent.
+            // A read denial or a provider failure is reported as is; asking for write access
+            // there cannot help and would widen the app's access for no reason.
+            catch (_: TagWriteConsentRequiredException) {
                 val uri = Uri.parse(request.track.uri)
                 try {
                     val sender = MediaStore.createWriteRequest(context.contentResolver, listOf(uri)).intentSender
@@ -67,6 +71,8 @@ actual fun BulkTagPermissionHost(editor: BulkTagEditor) {
     val state by editor.state.collectAsState()
     // ActivityResultRegistry restores a pending prompt across rotation. Remember its exact
     // batch token as well so recreation neither relaunches it nor authorizes a different batch.
+    // The editor state is the authority: after process death it is Idle, so a restored token
+    // must be dropped instead of blocking the next batch's prompt forever.
     var launchedId by rememberSaveable { mutableStateOf<String?>(null) }
     val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { response ->
         val id = launchedId
@@ -76,7 +82,11 @@ actual fun BulkTagPermissionHost(editor: BulkTagEditor) {
     }
     val request = state.permission
     LaunchedEffect(request?.id, launchedId) {
-        if (request == null || launchedId != null) return@LaunchedEffect
+        if (request == null) {
+            if (launchedId != null) launchedId = null
+            return@LaunchedEffect
+        }
+        if (launchedId == request.id) return@LaunchedEffect
         try {
             val uris = request.uris.map(Uri::parse)
             val sender = MediaStore.createWriteRequest(context.contentResolver, uris).intentSender

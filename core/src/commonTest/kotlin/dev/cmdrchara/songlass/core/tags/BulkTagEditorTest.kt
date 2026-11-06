@@ -146,31 +146,56 @@ class BulkTagEditorTest {
         assertEquals(BulkTagItemStatus.ReadFailed, batch.state.value.items[1].status)
     }
 
-    @Test fun oneConsentCoversOnlyTheRemainingReviewedUrisAndDenialKeepsPriorSuccesses() = runTest {
+    @Test fun consentCoversOnlyTheFailedTrackAndDenialKeepsPriorSuccesses() = runTest {
         val native = FakeEditor()
-        native.onSave = { if (it.track.id != track(1).id) throw NeedsConsent() }
+        native.onSave = { if (it.track.id == track(2).id) throw TagWriteConsentRequiredException(it.track.uri) }
         val batch = BulkTagEditor(native, this) { true }
         batch.prepare(tracks)
         advanceUntilIdle()
         batch.review(patch)
         batch.confirm()
         advanceUntilIdle()
-        assertEquals(1, batch.state.value.savedCount)
+        // The files that did not need consent are already written, so the prompt lists exactly
+        // the rejected one instead of every remaining Ready track.
+        assertEquals(2, batch.state.value.savedCount)
         val permission = assertNotNull(batch.state.value.permission)
-        assertEquals(listOf(track(2).uri, track(3).uri), permission.uris)
+        assertEquals(listOf(track(2).uri), permission.uris)
         batch.permissionResult("stale token", BulkTagPermissionResult.Granted)
         assertEquals(BulkTagPhase.AwaitingPermission, batch.state.value.phase)
         batch.permissionResult(permission.id, BulkTagPermissionResult.Denied)
         advanceUntilIdle()
-        assertEquals(listOf(BulkTagItemStatus.Saved, BulkTagItemStatus.PermissionDenied, BulkTagItemStatus.PermissionDenied),
+        assertEquals(listOf(BulkTagItemStatus.Saved, BulkTagItemStatus.PermissionDenied, BulkTagItemStatus.Saved),
             batch.state.value.items.map { it.status })
-        assertEquals(2, native.attempts.size)
+        assertEquals(3, native.attempts.size)
+    }
+
+    @Test fun grantedConsentRetriesOnlyTheCollectedFile() = runTest {
+        val native = FakeEditor()
+        var allowed = false
+        native.onSave = { if (!allowed && it.track.id == track(2).id) throw TagWriteConsentRequiredException(it.track.uri) }
+        val batch = BulkTagEditor(native, this) { true }
+        batch.prepare(tracks)
+        advanceUntilIdle()
+        batch.review(patch)
+        batch.confirm()
+        advanceUntilIdle()
+        val permission = assertNotNull(batch.state.value.permission)
+        assertEquals(listOf(track(2).uri), permission.uris)
+        assertEquals(2, batch.state.value.savedCount)
+        allowed = true
+        batch.permissionResult(permission.id, BulkTagPermissionResult.Granted)
+        advanceUntilIdle()
+        assertEquals(3, batch.state.value.savedCount)
+        // The two files that never needed consent are not written a second time.
+        assertEquals(2, native.attempts.count { it.track.id == track(2).id })
+        assertEquals(1, native.attempts.count { it.track.id == track(1).id })
+        assertEquals(1, native.attempts.count { it.track.id == track(3).id })
     }
 
     @Test fun grantedConsentResumesWithoutRewritingCompletedFilesOrLoopingPrompts() = runTest {
         val native = FakeEditor()
         var allowed = false
-        native.onSave = { if (it.track.id != track(1).id && !allowed) throw NeedsConsent() }
+        native.onSave = { if (!allowed) throw TagWriteConsentRequiredException(it.track.uri) }
         val batch = BulkTagEditor(native, this) { true }
         batch.prepare(tracks)
         advanceUntilIdle()
@@ -178,11 +203,12 @@ class BulkTagEditorTest {
         batch.confirm()
         advanceUntilIdle()
         val permission = assertNotNull(batch.state.value.permission)
+        assertEquals(tracks.map { it.uri }, permission.uris)
         allowed = true
         batch.permissionResult(permission.id, BulkTagPermissionResult.Granted)
         advanceUntilIdle()
         assertEquals(3, batch.state.value.savedCount)
-        assertEquals(1, native.attempts.count { it.track.id == track(1).id })
+        assertEquals(2, native.attempts.count { it.track.id == track(1).id })
         assertTrue(batch.reset())
         allowed = false
         batch.prepare(listOf(track(2), track(3)))
@@ -191,13 +217,72 @@ class BulkTagEditorTest {
         batch.confirm()
         advanceUntilIdle()
         val next = assertNotNull(batch.state.value.permission)
+        assertEquals(listOf(track(2).uri, track(3).uri), next.uris)
         batch.permissionResult(permission.id, BulkTagPermissionResult.Granted)
         assertEquals(next, batch.state.value.permission)
         batch.permissionResult(next.id, BulkTagPermissionResult.Granted)
         advanceUntilIdle()
+        // The retry still failed, so these files may not prompt again.
+        assertNull(batch.state.value.permission)
+        assertEquals(BulkTagPhase.Finished, batch.state.value.phase)
+        assertEquals(listOf(BulkTagItemStatus.PermissionDenied, BulkTagItemStatus.PermissionDenied),
+            batch.state.value.items.map { it.status })
+    }
+
+    @Test fun anUnavailablePromptBlamesOnlyTheFailedTrack() = runTest {
+        val native = FakeEditor()
+        native.onSave = { if (it.track.id == track(2).id) throw TagWriteConsentRequiredException(it.track.uri) }
+        val batch = BulkTagEditor(native, this) { true }
+        batch.prepare(tracks)
+        advanceUntilIdle()
+        batch.review(patch)
+        batch.confirm()
+        advanceUntilIdle()
+        val permission = assertNotNull(batch.state.value.permission)
+        assertEquals(listOf(track(2).uri), permission.uris)
+        batch.permissionResult(permission.id, BulkTagPermissionResult.Unavailable)
+        advanceUntilIdle()
+        assertEquals(listOf(BulkTagItemStatus.Saved, BulkTagItemStatus.Failed, BulkTagItemStatus.Saved),
+            batch.state.value.items.map { it.status })
+        assertEquals(BulkTagPhase.Finished, batch.state.value.phase)
+        assertEquals(3, native.attempts.size)
+    }
+
+    @Test fun onePromptCoversExactlyTheFilesThatFailedAndNeverLoops() = runTest {
+        val native = FakeEditor()
+        native.onSave = { throw TagWriteConsentRequiredException(it.track.uri) }
+        val batch = BulkTagEditor(native, this) { true }
+        batch.prepare(tracks)
+        advanceUntilIdle()
+        batch.review(patch)
+        batch.confirm()
+        advanceUntilIdle()
+        val permission = assertNotNull(batch.state.value.permission)
+        assertEquals(tracks.map { it.uri }, permission.uris)
+        batch.permissionResult(permission.id, BulkTagPermissionResult.Granted)
+        advanceUntilIdle()
+        // One initial attempt plus one granted retry per track; no track is prompted twice.
         assertNull(batch.state.value.permission)
         assertEquals(BulkTagPhase.Finished, batch.state.value.phase)
         assertTrue(batch.state.value.items.all { it.status == BulkTagItemStatus.PermissionDenied })
+        assertEquals(2 * tracks.size, native.attempts.size)
+    }
+
+    @Test fun aNonConsentFailureIsReportedWithoutAWritePrompt() = runTest {
+        val native = FakeEditor()
+        // In common code a revoked Android read permission is an ordinary Exception. Only the
+        // dedicated type is a MediaStore write-consent signal; everything else is a plain failure.
+        native.onSave = { if (it.track.id == track(2).id) throw IllegalStateException("Read access was revoked") }
+        val batch = BulkTagEditor(native, this) { true }
+        batch.prepare(tracks)
+        advanceUntilIdle()
+        batch.review(patch)
+        batch.confirm()
+        advanceUntilIdle()
+        assertNull(batch.state.value.permission)
+        assertEquals(listOf(BulkTagItemStatus.Saved, BulkTagItemStatus.Failed, BulkTagItemStatus.Saved),
+            batch.state.value.items.map { it.status })
+        assertEquals(BulkTagPhase.Finished, batch.state.value.phase)
     }
 
     @Test fun stopLetsTheCurrentFileFinishAndDoesNotStartTheNextOne() = runTest {
@@ -221,7 +306,7 @@ class BulkTagEditorTest {
 
     @Test fun stopWhileAwaitingConsentInvalidatesTheLaterNativeResult() = runTest {
         val native = FakeEditor()
-        native.onSave = { throw NeedsConsent() }
+        native.onSave = { throw TagWriteConsentRequiredException(it.track.uri) }
         val batch = BulkTagEditor(native, this) { true }
         batch.prepare(tracks)
         advanceUntilIdle()
@@ -234,7 +319,8 @@ class BulkTagEditorTest {
         advanceUntilIdle()
         assertEquals(BulkTagPhase.Finished, batch.state.value.phase)
         assertTrue(batch.state.value.items.all { it.status == BulkTagItemStatus.NotAttempted })
-        assertEquals(1, native.attempts.size)
+        // Every file was attempted once to discover which ones need consent; none was retried.
+        assertEquals(3, native.attempts.size)
     }
 
     @Test fun unresolvedRollbackStopsTheBatchBeforeAnotherFileCanBeTouched() = runTest {
@@ -282,7 +368,6 @@ class BulkTagEditorTest {
         assertEquals(2, batch.state.value.savedCount)
     }
 
-    private class NeedsConsent : Exception()
     private class FakeEditor : FileTagEditor {
         val tags = mutableMapOf<String, EditableTags>()
         val reads = mutableListOf<Track>()
@@ -305,7 +390,6 @@ class BulkTagEditorTest {
             tags[request.track.id] = request.edited
             written += request
         }
-        override fun isWritePermissionFailure(failure: Throwable): Boolean = failure is NeedsConsent
         override suspend fun recoveryInfo(): TagRecoveryInfo? = if (recovery) TagRecoveryInfo("recovery", 2, 100, false) else null
     }
 }

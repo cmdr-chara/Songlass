@@ -29,7 +29,10 @@ data class BulkTagItem(
     val edited: EditableTags? = null,
 )
 
-/** Correlates a system prompt with one immutable, already reviewed set of remaining files. */
+/**
+ * Correlates a system prompt with the exact failed track(s) it may retry. The URIs are the ones
+ * the platform reported a write-consent requirement for, never the whole remaining batch.
+ */
 data class BulkTagPermission(val id: String, val uris: List<String>)
 enum class BulkTagPermissionResult { Granted, Denied, Unavailable }
 
@@ -55,6 +58,8 @@ data class BulkTagState(
  * A process-scoped, single-owner session: call public methods on the application's owner thread.
  * Each file uses the existing native read witness, staging, verification and rollback transaction.
  * A batch is deliberately not atomic: successful files remain saved if a later file fails.
+ * Write consent is requested at most once per batch and only for the files the platform actually
+ * rejected with [TagWriteConsentRequiredException], never for every reviewed URI.
  * Rotation does not lose progress. A process restart never silently resumes a batch.
  */
 class BulkTagEditor(
@@ -68,14 +73,20 @@ class BulkTagEditor(
     private val requests = mutableMapOf<Int, TagEditRequest>()
     private val ownerId = Random.nextLong().toString(16)
     private var permissionSerial = 0L
-    private var permissionAttempted = false
+    // Tracks whose save the platform refused with a write-consent signal during this pass. They
+    // stay Ready but are skipped until one prompt can cover exactly the files that failed.
+    private val consentPending = mutableSetOf<String>()
+    // Tracks already included in a consent prompt. A retry that fails again is a denied result,
+    // so one batch can never loop on the same system dialog. Process death discards both sets.
+    private val consentRequested = mutableSetOf<String>()
 
-    /** Bounds both expensive full-file witnesses and the native multi-file consent request. */
+    /** Bounds both expensive full-file witnesses and the consent prompt of one batch. */
     fun prepare(tracks: List<Track>): Boolean {
         if (_state.value.phase != BulkTagPhase.Idle || !validSelection(tracks)) return false
         snapshots.clear()
         requests.clear()
-        permissionAttempted = false
+        consentPending.clear()
+        consentRequested.clear()
         _state.value = BulkTagState(sessionId = _state.value.sessionId + 1,
             phase = BulkTagPhase.Reading, items = tracks.map { BulkTagItem(it) })
         scope.launch {
@@ -179,21 +190,35 @@ class BulkTagEditor(
     /** Stale native callbacks cannot authorize another batch, even after process recreation. */
     fun permissionResult(id: String, result: BulkTagPermissionResult) {
         val current = _state.value
-        if (current.phase != BulkTagPhase.AwaitingPermission || current.permission?.id != id) return
-        if (result == BulkTagPermissionResult.Granted && !current.stopRequested) {
+        val permission = current.permission ?: return
+        if (current.phase != BulkTagPhase.AwaitingPermission || permission.id != id) return
+        if (result == BulkTagPermissionResult.Granted) {
+            if (current.stopRequested) { finishStopped(); return }
             _state.value = current.copy(phase = BulkTagPhase.Saving, permission = null)
             launchSaving()
-        } else {
-            val status = if (result == BulkTagPermissionResult.Denied) BulkTagItemStatus.PermissionDenied else BulkTagItemStatus.Failed
-            _state.value = current.copy(phase = BulkTagPhase.Finished, permission = null,
-                items = current.items.map { if (it.status == BulkTagItemStatus.Ready) it.copy(status = status) else it })
+            return
         }
+        // Denial/unavailability only blames the files the platform actually rejected. Anything
+        // that was never attempted stays explicitly NotAttempted instead of inheriting a failure
+        // it may not even have.
+        val failed = if (result == BulkTagPermissionResult.Denied) BulkTagItemStatus.PermissionDenied else BulkTagItemStatus.Failed
+        consentPending.clear()
+        _state.value = current.copy(phase = BulkTagPhase.Finished, permission = null,
+            items = current.items.map { item ->
+                when {
+                    item.status == BulkTagItemStatus.Ready && item.track.uri in permission.uris -> item.copy(status = failed)
+                    item.status == BulkTagItemStatus.Ready -> item.copy(status = BulkTagItemStatus.NotAttempted)
+                    else -> item
+                }
+            })
     }
 
     fun reset(): Boolean {
         if (_state.value.isWorking) return false
         snapshots.clear()
         requests.clear()
+        consentPending.clear()
+        consentRequested.clear()
         _state.value = BulkTagState(sessionId = _state.value.sessionId + 1)
         return true
     }
@@ -204,9 +229,13 @@ class BulkTagEditor(
                 while (true) {
                     currentCoroutineContext().ensureActive()
                     if (_state.value.stopRequested) { finishStopped(); return@launch }
-                    val index = _state.value.items.indexOfFirst { it.status == BulkTagItemStatus.Ready }
+                    // Files that already reported a consent requirement wait for one prompt, so
+                    // the batch keeps writing everything that does not need one.
+                    val index = _state.value.items.indexOfFirst {
+                        it.status == BulkTagItemStatus.Ready && it.track.id !in consentPending
+                    }
                     if (index < 0) {
-                        _state.value = _state.value.copy(phase = BulkTagPhase.Finished, permission = null)
+                        if (_state.value.stopRequested) finishStopped() else promptForPendingConsent()
                         return@launch
                     }
                     val request = requests[index]
@@ -230,17 +259,17 @@ class BulkTagEditor(
                         // A native failure may carry an unresolved rollback as a suppressed
                         // exception. Inspect the durable journal before attempting another file.
                         if (hasRecovery()) { finishForRecovery(index); return@launch }
-                        if (editor.isWritePermissionFailure(failure)) {
+                        // Only a dedicated platform signal is a MediaStore write-consent failure.
+                        // Any other failure (including a plain SecurityException from a revoked
+                        // read or a provider query) stays an ordinary per-file failure.
+                        if (failure is TagWriteConsentRequiredException) {
                             if (_state.value.stopRequested) { finishStopped(); return@launch }
-                            if (permissionAttempted) {
+                            if (!consentRequested.add(request.track.id)) {
+                                // This file already consumed its one prompt; never loop a dialog.
                                 updateItem(index) { it.copy(status = BulkTagItemStatus.PermissionDenied) }
                             } else {
-                                permissionAttempted = true
                                 updateItem(index) { it.copy(status = BulkTagItemStatus.Ready) }
-                                val uris = _state.value.items.filter { it.status == BulkTagItemStatus.Ready }.map { it.track.uri }
-                                _state.value = _state.value.copy(phase = BulkTagPhase.AwaitingPermission,
-                                    permission = BulkTagPermission("$ownerId:${++permissionSerial}", uris))
-                                return@launch
+                                consentPending += request.track.id
                             }
                         } else updateItem(index) { it.copy(status = BulkTagItemStatus.Failed) }
                     }
@@ -251,6 +280,24 @@ class BulkTagEditor(
                 throw cancelled
             }
         }
+    }
+
+    /**
+     * One prompt for exactly the files the platform rejected, in batch order. Asking for every
+     * reviewed URI instead would widen the system grant to files that may not need it.
+     */
+    private fun promptForPendingConsent() {
+        val current = _state.value
+        if (current.stopRequested) { finishStopped(); return }
+        val uris = current.items.filter { it.status == BulkTagItemStatus.Ready && it.track.id in consentPending }
+            .map { it.track.uri }
+        consentPending.clear()
+        if (uris.isEmpty()) {
+            _state.value = current.copy(phase = BulkTagPhase.Finished, permission = null)
+            return
+        }
+        _state.value = current.copy(phase = BulkTagPhase.AwaitingPermission,
+            permission = BulkTagPermission("$ownerId:${++permissionSerial}", uris))
     }
 
     private suspend fun hasRecovery(): Boolean = try { editor.recoveryInfo() != null }
@@ -264,6 +311,7 @@ class BulkTagEditor(
     }
 
     private fun finishStopped(interrupted: Boolean = false) {
+        consentPending.clear()
         _state.value = _state.value.copy(phase = BulkTagPhase.Finished, permission = null,
             items = _state.value.items.map {
                 when {
