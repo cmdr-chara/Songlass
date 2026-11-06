@@ -54,6 +54,18 @@ class PlaybackService : MediaLibraryService() {
     private lateinit var buttons: HeadsetButtons
     private lateinit var forwardingPlayer: QueueForwardingPlayer
 
+    /**
+     * External packages allowed to enumerate the library. Android Auto and the Google Assistant are
+     * the supported third-party browsers; every other app is denied by the library callbacks even
+     * though the service must stay exported for those two. Media3-trusted controllers (System UI,
+     * Bluetooth, notification listeners) are not filtered. See docs/PRIVACY.md.
+     */
+    private val libraryBrowserPackages = setOf(
+        "com.google.android.projection.gearhead",
+        "com.google.android.googlequicksearchbox",
+    )
+    private val artworkGrantedPackages = mutableSetOf<String>()
+
     override fun onCreate() {
         super.onCreate()
         graph = (application as SonglassApplication).graph
@@ -113,7 +125,22 @@ class PlaybackService : MediaLibraryService() {
         scope.cancel()
         session?.release()
         session = null
+        // Do not leave an artwork URI grant alive after the service that issued it goes away.
+        artworkGrantedPackages.toList().forEach(::revokeArtworkGrant)
         super.onDestroy()
+    }
+
+    private fun canBrowseLibrary(browser: MediaSession.ControllerInfo): Boolean =
+        browser.isTrusted || browser.packageName in libraryBrowserPackages
+
+    /** A browser may read covers only while its library connection is current. */
+    private fun revokeArtworkGrant(packageName: String) {
+        if (!artworkGrantedPackages.remove(packageName)) return
+        runCatching {
+            // revokeUriPermission only accepts the read/write mode flags; the grant was issued with
+            // the prefix flag so the revocation targets the same base URI it covered.
+            revokeUriPermission(packageName, ArtworkProvider.baseUri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
     }
 
     private inner class LibraryCallback : MediaLibrarySession.Callback {
@@ -122,9 +149,15 @@ class PlaybackService : MediaLibraryService() {
             browser: MediaSession.ControllerInfo,
             params: LibraryParams?,
         ): ListenableFuture<LibraryResult<MediaItem>> {
-            // Covers are served by our provider; the browser may read them, nothing else.
+            if (!canBrowseLibrary(browser)) {
+                return Futures.immediateFuture(LibraryResult.ofError(SessionError.ERROR_PERMISSION_DENIED))
+            }
+            // Covers are served by our provider; the browser may read them, nothing else. The grant
+            // is revoked when the browser disconnects, so it does not outlive the library session.
             if (browser.packageName != packageName) {
-                grantUriPermission(browser.packageName, ArtworkProvider.baseUri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PREFIX_URI_PERMISSION)
+                grantUriPermission(browser.packageName, ArtworkProvider.baseUri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PREFIX_URI_PERMISSION)
+                artworkGrantedPackages += browser.packageName
             }
             val root = MediaItem.Builder()
                 .setMediaId(BrowseTree.ROOT)
@@ -147,9 +180,14 @@ class PlaybackService : MediaLibraryService() {
             page: Int,
             pageSize: Int,
             params: LibraryParams?,
-        ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = withTree { tree ->
-            val nodes = tree.children(parentId) ?: return@withTree LibraryResult.ofError(SessionError.ERROR_BAD_VALUE)
-            LibraryResult.ofItemList(nodes.page(page, pageSize).map(::toMediaItem), params)
+        ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
+            if (!canBrowseLibrary(browser)) {
+                return Futures.immediateFuture(LibraryResult.ofError(SessionError.ERROR_PERMISSION_DENIED))
+            }
+            return withTree { tree ->
+                val nodes = tree.children(parentId) ?: return@withTree LibraryResult.ofError(SessionError.ERROR_BAD_VALUE)
+                LibraryResult.ofItemList(nodes.page(page, pageSize).map(::toMediaItem), params)
+            }
         }
 
         override fun onSearch(
@@ -157,9 +195,14 @@ class PlaybackService : MediaLibraryService() {
             browser: MediaSession.ControllerInfo,
             query: String,
             params: LibraryParams?,
-        ): ListenableFuture<LibraryResult<Void>> = withTree { tree ->
-            session.notifySearchResultChanged(browser, query, tree.search(query).size, params)
-            LibraryResult.ofVoid()
+        ): ListenableFuture<LibraryResult<Void>> {
+            if (!canBrowseLibrary(browser)) {
+                return Futures.immediateFuture(LibraryResult.ofError(SessionError.ERROR_PERMISSION_DENIED))
+            }
+            return withTree { tree ->
+                session.notifySearchResultChanged(browser, query, tree.search(query).size, params)
+                LibraryResult.ofVoid()
+            }
         }
 
         override fun onGetSearchResult(
@@ -169,8 +212,17 @@ class PlaybackService : MediaLibraryService() {
             page: Int,
             pageSize: Int,
             params: LibraryParams?,
-        ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = withTree { tree ->
-            LibraryResult.ofItemList(tree.search(query).page(page, pageSize).map(::toMediaItem), params)
+        ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
+            if (!canBrowseLibrary(browser)) {
+                return Futures.immediateFuture(LibraryResult.ofError(SessionError.ERROR_PERMISSION_DENIED))
+            }
+            return withTree { tree ->
+                LibraryResult.ofItemList(tree.search(query).page(page, pageSize).map(::toMediaItem), params)
+            }
+        }
+
+        override fun onDisconnected(session: MediaSession, controller: MediaSession.ControllerInfo) {
+            revokeArtworkGrant(controller.packageName)
         }
 
         /**
