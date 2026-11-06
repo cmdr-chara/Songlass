@@ -3,6 +3,8 @@
 - [Overview, screenshots and build commands](../README.md)
 - [Architecture and development instructions](../CLAUDE.md)
 - [Roadmap](ROADMAP.md)
+- [Audio output, Chromecast, visualizations and bulk tag editing](AUDIO_CAST_AND_TOOLS.md)
+- [Audio and UI patch verification](VERIFICATION_2026-11-03.md)
 - [Android builds and draft releases](android-builds.md)
 - [iOS packaging](build-ios-ipa.md)
 - [Contributing](../CONTRIBUTING.md)

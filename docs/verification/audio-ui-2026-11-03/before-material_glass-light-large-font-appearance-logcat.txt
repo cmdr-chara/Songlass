@@ -1,0 +1,166 @@
+--------- beginning of main
+11-04 09:47:41.023  5524  5524 I Choreographer: Skipped 58 frames!  The application may be doing too much work on its main thread.
+11-04 09:47:41.708  5524  5535 I OpenGLRenderer: Davey! duration=1942ms; Flags=0, FrameTimelineVsyncId=105245, IntendedVsync=2209452679120, Vsync=2209752679108, InputEventId=0, HandleInputStart=2209767763721, AnimationStart=2209767785523, PerformTraversalsStart=2210124616154, DrawStart=2210125053171, FrameDeadline=2210536012410, FrameInterval=2209767713006, FrameStartTime=16666666, SyncQueued=2210598748469, SyncStart=2210603798764, IssueDrawCommandsStart=2210605486805, SwapBuffers=2211342773642, FrameCompleted=2211399988539, DequeueBufferDuration=45407, QueueBufferDuration=14079504, GpuCompleted=2211399575807, SwapBuffersCompleted=2211399988539, DisplayPresentTime=0, CommandSubmissionCompleted=2211342773642,
+--------- beginning of system
+11-04 09:47:41.862   571  1400 D CompatibilityChangeReporter: Compat change id reported: 161252188; UID 10126; state: ENABLED
+11-04 09:47:41.915   571  1400 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=dev.cmdrchara.songlass/.debug.VisualAuditActivity (has extras)} from uid 2000
+11-04 09:47:41.967  2723  2771 D EGL_emulation: app_time_stats: avg=6991.60ms min=120.08ms max=20702.63ms count=3
+11-04 09:47:42.015   571  1400 D CompatibilityChangeReporter: Compat change id reported: 194480991; UID 10126; state: ENABLED
+11-04 09:47:42.162  5524  5524 I Choreographer: Skipped 66 frames!  The application may be doing too much work on its main thread.
+11-04 09:47:42.411  5524  5571 D EGL_emulation: app_time_stats: avg=828.91ms min=762.89ms max=894.93ms count=2
+11-04 09:47:42.442  5524  5535 I OpenGLRenderer: Davey! duration=2368ms; Flags=0, FrameTimelineVsyncId=105253, IntendedVsync=2209802679106, Vsync=2210769345734, InputEventId=0, HandleInputStart=2210784694745, AnimationStart=2210784719592, PerformTraversalsStart=2211408940796, DrawStart=2211510263116, FrameDeadline=2211419345708, FrameInterval=2210777894518, FrameStartTime=16666666, SyncQueued=2211782816185, SyncStart=2211791529888, IssueDrawCommandsStart=2211799392069, SwapBuffers=2212120781734, FrameCompleted=2212179497700, DequeueBufferDuration=70705, QueueBufferDuration=1463979, GpuCompleted=2212175252149, SwapBuffersCompleted=2212179497700, DisplayPresentTime=0, CommandSubmissionCompleted=2212120781734,
+11-04 09:47:42.455  5524  5524 I VisualAudit: REQUEST onNewIntent case=appearance generation=1
+11-04 09:47:42.633  5524  5535 I OpenGLRenderer: Davey! duration=1332ms; Flags=0, FrameTimelineVsyncId=105261, IntendedVsync=2210802679066, Vsync=2211902679022, InputEventId=0, HandleInputStart=2211916977324, AnimationStart=2211916994600, PerformTraversalsStart=2211933176510, DrawStart=2211933631384, FrameDeadline=2212202679010, FrameInterval=2211916392237, FrameStartTime=16666666, SyncQueued=2211955814437, SyncStart=2212180067685, IssueDrawCommandsStart=2212215351002, SwapBuffers=2212314723799, FrameCompleted=2212359357571, DequeueBufferDuration=42994, QueueBufferDuration=3370665, GpuCompleted=2212359357571, SwapBuffersCompleted=2212343639388, DisplayPresentTime=0, CommandSubmissionCompleted=2212314723799,
+--------- beginning of kernel
+11-04 09:47:43.022     0     0 I logd    : logdr: UID=2000 GID=2000 PID=5671 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+11-04 09:47:44.719     0     0 I logd    : logdr: UID=2000 GID=2000 PID=5674 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+11-04 09:47:46.391     0     0 I logd    : logdr: UID=2000 GID=2000 PID=5677 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+11-04 09:47:46.577  2723  2771 D EGL_emulation: app_time_stats: avg=1521.41ms min=74.05ms max=4354.11ms count=3
+11-04 09:47:47.629  5524  5571 D EGL_emulation: app_time_stats: avg=2602.11ms min=164.02ms max=5040.20ms count=2
+11-04 09:47:47.661  5524  5535 I OpenGLRenderer: Davey! duration=5448ms; Flags=0, FrameTimelineVsyncId=105315, IntendedVsync=2211936012354, Vsync=2212236012342, InputEventId=0, HandleInputStart=2212254059619, AnimationStart=2212254103354, PerformTraversalsStart=2213162540801, DrawStart=2216918780194, FrameDeadline=2212386012336, FrameInterval=2212250814701, FrameStartTime=16666666, SyncQueued=2217349158155, SyncStart=2217350329210, IssueDrawCommandsStart=2217361173411, SwapBuffers=2217373257598, FrameCompleted=2217385598747, DequeueBufferDuration=50144, QueueBufferDuration=6410650, GpuCompleted=2217383581057, SwapBuffersCompleted=2217385598747, DisplayPresentTime=0, CommandSubmissionCompleted=2217373257598,
+11-04 09:47:47.891  5524  5524 I VisualAudit: STAGE appearance generation=1 frame-await
+11-04 09:47:47.980     0     0 I logd    : logdr: UID=2000 GID=2000 PID=5680 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+11-04 09:47:48.269  5524  5524 I Choreographer: Skipped 345 frames!  The application may be doing too much work on its main thread.
+11-04 09:47:48.630  5524  5524 I VisualAudit: STAGE appearance generation=1 frame-ready
+11-04 09:47:48.637  5524  5524 I VisualAudit: STAGE appearance generation=1 library-await
+11-04 09:47:48.641  5524  5571 D EGL_emulation: app_time_stats: avg=1004.93ms min=1004.93ms max=1004.93ms count=1
+11-04 09:47:48.690  5524  5535 I OpenGLRenderer: Davey! duration=6127ms; Flags=0, FrameTimelineVsyncId=105340, IntendedVsync=2212269345674, Vsync=2218019345444, InputEventId=0, HandleInputStart=2218025634146, AnimationStart=2218025650620, PerformTraversalsStart=2218292995641, DrawStart=2218293484605, FrameDeadline=2217402678802, FrameInterval=2218024158650, FrameStartTime=16666666, SyncQueued=2218367731172, SyncStart=2218368100028, IssueDrawCommandsStart=2218369303712, SwapBuffers=2218381635387, FrameCompleted=2218397287972, DequeueBufferDuration=55803, QueueBufferDuration=3568479, GpuCompleted=2218389757403, SwapBuffersCompleted=2218397287972, DisplayPresentTime=0, CommandSubmissionCompleted=2218381635387,
+11-04 09:47:48.982  5524  5524 I VisualAudit: STAGE appearance generation=1 library-joined access=true complete=true loading=false failure=null
+11-04 09:47:49.227   369   369 E android.hardware.power.stats@1.0-service-mock: Failed to getEnergyData
+11-04 09:47:49.396     0     0 I logd    : logdr: UID=2000 GID=2000 PID=5683 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+11-04 09:47:50.987     0     0 I logd    : logdr: UID=2000 GID=2000 PID=5686 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+11-04 09:47:51.391  5524  5524 W OnBackInvokedCallback: OnBackInvokedCallback is not enabled for the application.
+11-04 09:47:51.391  5524  5524 W OnBackInvokedCallback: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+11-04 09:47:52.504     0     0 I logd    : logdr: UID=2000 GID=2000 PID=5689 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+11-04 09:47:53.201  5524  5531 I rchara.songlass: Background young concurrent copying GC freed 189959(5279KB) AllocSpace objects, 3(540KB) LOS objects, 33% free, 12MB/18MB, paused 1.374ms,1.078ms total 643.273ms
+11-04 09:47:53.758  5524  5571 D EGL_emulation: app_time_stats: avg=2543.19ms min=758.48ms max=4327.89ms count=2
+11-04 09:47:53.802  5524  5535 I OpenGLRenderer: Davey! duration=5078ms; Flags=0, FrameTimelineVsyncId=105412, IntendedVsync=2218436012094, Vsync=2218752678748, InputEventId=0, HandleInputStart=2218768262083, AnimationStart=2218768273009, PerformTraversalsStart=2221168784017, DrawStart=2221169371227, FrameDeadline=2218452678760, FrameInterval=2218768185429, FrameStartTime=16666666, SyncQueued=2223367896020, SyncStart=2223368248192, IssueDrawCommandsStart=2223384682045, SwapBuffers=2223434829269, FrameCompleted=2223514591259, DequeueBufferDuration=53820, QueueBufferDuration=25118182, GpuCompleted=2223512714327, SwapBuffersCompleted=2223514591259, DisplayPresentTime=0, CommandSubmissionCompleted=2223434829269,
+11-04 09:47:53.833  5524  5524 I Choreographer: Skipped 287 frames!  The application may be doing too much work on its main thread.
+11-04 09:47:54.005     0     0 I logd    : logdr: UID=2000 GID=2000 PID=5692 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+11-04 09:47:54.166  5524  5524 I VisualAudit: READY appearance tracks=6 albums=3
+11-04 09:47:54.171  5524  5535 I OpenGLRenderer: Davey! duration=5087ms; Flags=0, FrameTimelineVsyncId=105419, IntendedVsync=2218786012080, Vsync=2223569345222, InputEventId=0, HandleInputStart=2223589143929, AnimationStart=2223589167764, PerformTraversalsStart=2223772391801, DrawStart=2223772880955, FrameDeadline=2223536011890, FrameInterval=2223585084133, FrameStartTime=16666666, SyncQueued=2223815940936, SyncStart=2223816430652, IssueDrawCommandsStart=2223817501229, SwapBuffers=2223846391722, FrameCompleted=2223874025648, DequeueBufferDuration=53810, QueueBufferDuration=5726737, GpuCompleted=2223873502893, SwapBuffersCompleted=2223874025648, DisplayPresentTime=0, CommandSubmissionCompleted=2223846391722,
+11-04 09:47:54.712  5524  5538 I OpenGLRenderer: Davey! duration=817ms; Flags=0, FrameTimelineVsyncId=105428, IntendedVsync=2223602678554, Vsync=2223936011874, InputEventId=0, HandleInputStart=2223937040841, AnimationStart=2223937065137, PerformTraversalsStart=2224136494974, DrawStart=2224136997789, FrameDeadline=2223902678542, FrameInterval=2223936986961, FrameStartTime=16666666, SyncQueued=2224184275024, SyncStart=2224187912735, IssueDrawCommandsStart=2224188921970, SwapBuffers=2224384924959, FrameCompleted=2224423470950, DequeueBufferDuration=47270, QueueBufferDuration=3832269, GpuCompleted=2224423470950, SwapBuffersCompleted=2224405876798, DisplayPresentTime=0, CommandSubmissionCompleted=2224384924959,
+11-04 09:47:54.794  5524  5571 D EGL_emulation: app_time_stats: avg=257.51ms min=66.76ms max=531.30ms count=4
+11-04 09:47:55.679     0     0 I logd    : logdr: UID=2000 GID=2000 PID=5695 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+11-04 09:47:55.818  5524  5571 D EGL_emulation: app_time_stats: avg=97.21ms min=74.88ms max=127.64ms count=10
+11-04 09:47:56.817  2723  2723 W DemoModeController: Error running demo command, intent=Intent { act=com.android.systemui.demo flg=0x400010 (has extras) } java.lang.NullPointerException
+11-04 09:47:56.918  5524  5571 D EGL_emulation: app_time_stats: avg=108.76ms min=86.63ms max=156.94ms count=10
+11-04 09:47:57.116  2723  2771 D EGL_emulation: app_time_stats: avg=2634.36ms min=42.43ms max=10373.42ms count=4
+11-04 09:47:57.955  5524  5571 D EGL_emulation: app_time_stats: avg=142.84ms min=87.74ms max=264.17ms count=7
+11-04 09:47:58.139  2723  2771 D EGL_emulation: app_time_stats: avg=1020.83ms min=1020.83ms max=1020.83ms count=1
+11-04 09:47:58.402   571   692 W BestClock: java.time.DateTimeException: Missing NTP fix
+11-04 09:47:58.892   571   692 W BestClock: java.time.DateTimeException: Missing NTP fix
+11-04 09:47:59.177   571   693 W BestClock: java.time.DateTimeException: Missing NTP fix
+11-04 09:47:59.236   571   693 W BestClock: java.time.DateTimeException: Missing NTP fix
+11-04 09:47:59.314   571   693 W BestClock: java.time.DateTimeException: Missing NTP fix
+11-04 09:47:59.497  5524  5538 I OpenGLRenderer: Davey! duration=743ms; Flags=0, FrameTimelineVsyncId=105721, IntendedVsync=2227919345048, Vsync=2227986011712, InputEventId=0, HandleInputStart=2227999875315, AnimationStart=2227999912510, PerformTraversalsStart=2228006399814, DrawStart=2228006779236, FrameDeadline=2228136011706, FrameInterval=2227998847612, FrameStartTime=16666666, SyncQueued=2228060195484, SyncStart=2228153861338, IssueDrawCommandsStart=2228154527145, SwapBuffers=2228596291274, FrameCompleted=2228756687627, DequeueBufferDuration=37863951, QueueBufferDuration=85751857, GpuCompleted=2228695879255, SwapBuffersCompleted=2228756687627, DisplayPresentTime=0, CommandSubmissionCompleted=2228596291274,
+11-04 09:47:59.514  5524  5571 D EGL_emulation: app_time_stats: avg=290.49ms min=119.82ms max=543.47ms count=5
+11-04 09:47:59.516   571   693 W BestClock: java.time.DateTimeException: Missing NTP fix
+11-04 09:47:59.736  5524  5538 I OpenGLRenderer: Davey! duration=1141ms; Flags=0, FrameTimelineVsyncId=105729, IntendedVsync=2228019345044, Vsync=2228152678372, InputEventId=0, HandleInputStart=2228166655829, AnimationStart=2228166677120, PerformTraversalsStart=2228297128142, DrawStart=2228297543658, FrameDeadline=2228719345016, FrameInterval=2228166607447, FrameStartTime=16666666, SyncQueued=2228654150657, SyncStart=2228767399511, IssueDrawCommandsStart=2228830334946, SwapBuffers=2229243660421, FrameCompleted=2229273667348, DequeueBufferDuration=103293, QueueBufferDuration=12995298, GpuCompleted=2229268019719, SwapBuffersCompleted=2229273667348, DisplayPresentTime=0, CommandSubmissionCompleted=2229243660421,
+11-04 09:47:59.754   571   693 W BestClock: java.time.DateTimeException: Missing NTP fix
+11-04 09:47:59.761   571   693 W BestClock: java.time.DateTimeException: Missing NTP fix
+11-04 09:48:00.359   571   571 W system_server: Long monitor contention with owner AlarmManager (659) at void com.android.server.alarm.AlarmManagerService$3.doAlarm(android.app.IAlarmCompleteListener)(AlarmManagerService.java:1963) waiters=0 in void com.android.server.alarm.AlarmManagerService$DeliveryTracker.alarmComplete(android.os.IBinder) for 334ms
+11-04 09:48:00.369   571   571 W Looper  : Slow dispatch took 347ms main h=com.android.server.alarm.AlarmManagerService$AlarmHandler c=com.android.server.alarm.AlarmManagerService$3$$ExternalSyntheticLambda0@5fd0ef1 m=0
+11-04 09:48:00.463   571  1400 D TelephonyManager: requestModemActivityInfo: Sending result to app: ModemActivityInfo{ mTimestamp=2188195 mSleepTimeMs=0 mIdleTimeMs=1738853 mActivityStatsTechSpecificInfo=[{mRat=UNKNOWN,mFrequencyRange=UNKNOWN,mTxTimeMs[]=[0, 0, 0, 0, 0],mRxTimeMs=0}]}
+11-04 09:48:00.473  2723  2771 D EGL_emulation: app_time_stats: avg=2332.43ms min=2332.43ms max=2332.43ms count=1
+11-04 09:48:00.489   571   571 W Looper  : Slow delivery took 234ms main h=com.android.server.power.Notifier$NotifierHandler c=null m=7
+11-04 09:48:00.514  2723  3355 I OpenGLRenderer: Davey! duration=726ms; Flags=0, FrameTimelineVsyncId=105768, IntendedVsync=2229502678318, Vsync=2229652678312, InputEventId=0, HandleInputStart=2229662821660, AnimationStart=2229667442357, PerformTraversalsStart=2229667780939, DrawStart=2229674350705, FrameDeadline=2229519344984, FrameInterval=2229662609896, FrameStartTime=16666666, SyncQueued=2229914618600, SyncStart=2229914853608, IssueDrawCommandsStart=2229936604721, SwapBuffers=2230080866654, FrameCompleted=2230229469270, DequeueBufferDuration=53149, QueueBufferDuration=54129726, GpuCompleted=2230227820286, SwapBuffersCompleted=2230229469270, DisplayPresentTime=1188491187299, CommandSubmissionCompleted=2230080866654,
+11-04 09:48:00.578  5524  5571 D EGL_emulation: app_time_stats: avg=176.49ms min=126.47ms max=274.61ms count=6
+11-04 09:48:01.452  5524  5530 I rchara.songlass: Compiler allocated 4533KB to compile void android.view.ViewRootImpl.performTraversals()
+11-04 09:48:01.560   571   571 W Looper  : Drained
+11-04 09:48:01.612  5524  5571 D EGL_emulation: app_time_stats: avg=128.99ms min=43.21ms max=254.84ms count=8
+11-04 09:48:02.690   571  1400 D WifiNl80211Manager: Scan result ready event
+11-04 09:48:02.690   571  1400 D WifiNative: Scan result ready event
+11-04 09:48:02.751  5524  5571 D EGL_emulation: app_time_stats: avg=80.70ms min=57.16ms max=143.12ms count=14
+11-04 09:48:03.758  5524  5571 D EGL_emulation: app_time_stats: avg=110.68ms min=82.46ms max=156.06ms count=9
+11-04 09:48:04.995  5721  5721 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+11-04 09:48:05.147   207   207 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+11-04 09:48:05.150  5721  5723 I Gralloc4: mapper 4.x is not supported
+11-04 09:48:05.365  5721  5723 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_native_sync_v3 ANDROID_EMU_native_sync_v4 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_YUV_Cache ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_sync_buffer_data ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1
+11-04 09:48:06.966  5524  5571 D EGL_emulation: app_time_stats: avg=767.27ms min=103.06ms max=2693.38ms count=4
+11-04 09:48:08.004  5524  5571 D EGL_emulation: app_time_stats: avg=100.75ms min=75.30ms max=131.90ms count=10
+11-04 09:48:09.035  5524  5571 D EGL_emulation: app_time_stats: avg=70.83ms min=41.88ms max=144.99ms count=14
+11-04 09:48:10.154  5524  5571 D EGL_emulation: app_time_stats: avg=101.63ms min=55.65ms max=152.91ms count=11
+11-04 09:48:11.176  5524  5571 D EGL_emulation: app_time_stats: avg=112.67ms min=90.69ms max=147.39ms count=9
+11-04 09:48:12.242  5524  5571 D EGL_emulation: app_time_stats: avg=100.36ms min=79.70ms max=136.36ms count=10
+11-04 09:48:12.303  5728  5728 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+11-04 09:48:12.461   207   207 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+11-04 09:48:12.468  5728  5729 I Gralloc4: mapper 4.x is not supported
+11-04 09:48:12.937  5728  5729 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_native_sync_v3 ANDROID_EMU_native_sync_v4 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_YUV_Cache ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_sync_buffer_data ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1
+11-04 09:48:13.243  5524  5571 D EGL_emulation: app_time_stats: avg=110.92ms min=84.30ms max=149.78ms count=9
+11-04 09:48:14.319  5524  5571 D EGL_emulation: app_time_stats: avg=106.82ms min=87.17ms max=127.49ms count=10
+11-04 09:48:15.337  5524  5571 D EGL_emulation: app_time_stats: avg=111.44ms min=77.11ms max=135.69ms count=9
+11-04 09:48:16.383  5524  5571 D EGL_emulation: app_time_stats: avg=103.98ms min=62.15ms max=140.81ms count=10
+11-04 09:48:17.442  5524  5571 D EGL_emulation: app_time_stats: avg=105.34ms min=69.00ms max=135.08ms count=10
+11-04 09:48:18.497  5524  5571 D EGL_emulation: app_time_stats: avg=80.25ms min=49.09ms max=163.05ms count=13
+11-04 09:48:19.521  5524  5571 D EGL_emulation: app_time_stats: avg=113.34ms min=92.97ms max=143.28ms count=9
+11-04 09:48:20.277   571   695 E WifiScoringParams: Invalid frequency(-1), using 5G as default rssi array
+11-04 09:48:20.556  5524  5571 D EGL_emulation: app_time_stats: avg=129.17ms min=95.70ms max=175.93ms count=8
+11-04 09:48:21.143  5733  5733 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+11-04 09:48:21.240   207   207 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+11-04 09:48:21.243  5733  5734 I Gralloc4: mapper 4.x is not supported
+11-04 09:48:21.455  5733  5734 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_native_sync_v3 ANDROID_EMU_native_sync_v4 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_YUV_Cache ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_sync_buffer_data ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1
+11-04 09:48:23.570  5524  5571 D EGL_emulation: app_time_stats: avg=1002.71ms min=95.07ms max=2755.06ms count=3
+11-04 09:48:24.179   571  1291 D WifiNl80211Manager: Scan result ready event
+11-04 09:48:24.180   571  1291 D WifiNative: Scan result ready event
+11-04 09:48:24.597  5524  5571 D EGL_emulation: app_time_stats: avg=101.93ms min=41.88ms max=160.11ms count=10
+11-04 09:48:25.662  5524  5571 D EGL_emulation: app_time_stats: avg=96.53ms min=53.77ms max=167.20ms count=11
+11-04 09:48:26.759  5524  5571 D EGL_emulation: app_time_stats: avg=108.37ms min=82.40ms max=143.29ms count=10
+11-04 09:48:27.793  5524  5571 D EGL_emulation: app_time_stats: avg=99.97ms min=59.02ms max=140.70ms count=10
+11-04 09:48:28.073  5740  5740 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+11-04 09:48:28.201   207   207 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+11-04 09:48:28.208  5740  5741 I Gralloc4: mapper 4.x is not supported
+11-04 09:48:28.656  5740  5741 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_native_sync_v3 ANDROID_EMU_native_sync_v4 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_YUV_Cache ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_sync_buffer_data ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1
+11-04 09:48:28.838  5524  5571 D EGL_emulation: app_time_stats: avg=115.14ms min=83.07ms max=147.55ms count=9
+11-04 09:48:29.976  5524  5571 D EGL_emulation: app_time_stats: avg=104.27ms min=71.38ms max=146.08ms count=10
+11-04 09:48:31.002  5524  5571 D EGL_emulation: app_time_stats: avg=98.85ms min=76.44ms max=140.31ms count=10
+11-04 09:48:31.651     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+11-04 09:48:32.013  5524  5571 D EGL_emulation: app_time_stats: avg=110.17ms min=89.57ms max=160.41ms count=9
+11-04 09:48:33.058  5524  5571 D EGL_emulation: app_time_stats: avg=94.05ms min=41.81ms max=157.33ms count=11
+11-04 09:48:34.162  5524  5571 D EGL_emulation: app_time_stats: avg=82.80ms min=51.18ms max=117.41ms count=13
+11-04 09:48:35.179  5524  5571 D EGL_emulation: app_time_stats: avg=101.46ms min=68.81ms max=149.91ms count=10
+11-04 09:48:36.294  5524  5571 D EGL_emulation: app_time_stats: avg=110.15ms min=88.28ms max=132.19ms count=10
+11-04 09:48:37.214  5745  5745 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+11-04 09:48:37.322  5524  5571 D EGL_emulation: app_time_stats: avg=101.80ms min=79.80ms max=130.62ms count=10
+11-04 09:48:37.335   207   207 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+11-04 09:48:37.338  5745  5746 I Gralloc4: mapper 4.x is not supported
+11-04 09:48:37.621  5745  5746 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_native_sync_v3 ANDROID_EMU_native_sync_v4 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_YUV_Cache ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_sync_buffer_data ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1
+11-04 09:48:41.117  5750  5750 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+11-04 09:48:41.167   207   207 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+11-04 09:48:41.170  5750  5751 I Gralloc4: mapper 4.x is not supported
+11-04 09:48:41.310  5750  5751 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_native_sync_v3 ANDROID_EMU_native_sync_v4 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_YUV_Cache ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_sync_buffer_data ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1
+11-04 09:48:44.799  5756  5756 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+11-04 09:48:44.837   207   207 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+11-04 09:48:44.840  5756  5757 I Gralloc4: mapper 4.x is not supported
+11-04 09:48:44.978  5756  5757 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_native_sync_v3 ANDROID_EMU_native_sync_v4 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_YUV_Cache ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_sync_buffer_data ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1
+11-04 09:48:48.518  5761  5761 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+11-04 09:48:48.561   207   207 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+11-04 09:48:48.564  5761  5762 I Gralloc4: mapper 4.x is not supported
+11-04 09:48:48.686  5761  5762 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_native_sync_v3 ANDROID_EMU_native_sync_v4 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_YUV_Cache ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_sync_buffer_data ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1
+11-04 09:48:50.997  1462  1561 I MediaProvider: Deleted 0 0 0 0 0 0 1 items on external_primary due to com.android.shell
+11-04 09:48:52.369  5766  5766 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-04 09:48:52.427  5766  5766 I AndroidRuntime: Using default boot image
+11-04 09:48:52.429  5766  5766 I AndroidRuntime: Leaving lock profiling enabled
+11-04 09:48:52.502  5766  5766 I app_process: Core platform API reporting enabled, enforcing=false
+11-04 09:48:53.535  5766  5766 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+11-04 09:48:53.537  5766  5766 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt70l.dat
+11-04 09:48:53.654  5766  5766 W app_process: Unexpected CPU variant for x86: x86_64.
+11-04 09:48:53.654  5766  5766 W app_process: Known variants: atom, sandybridge, silvermont, kabylake, default
+11-04 09:48:53.717  5766  5766 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[] | PCL[/system/framework/android.test.runner.jar*2256426886])
+11-04 09:48:54.079  5766  5766 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+11-04 09:48:54.331   571   571 W system_server: Long monitor contention with owner binder:571_11 (1291) at void com.android.server.accessibility.UiAutomationManager.registerUiTestAutomationServiceLocked(android.os.IBinder, android.accessibilityservice.IAccessibilityServiceClient, android.content.Context, android.accessibilityservice.AccessibilityServiceInfo, int, android.os.Handler, com.android.server.accessibility.AccessibilitySecurityPolicy, com.android.server.accessibility.AbstractAccessibilityServiceConnection$SystemSupport, android.accessibilityservice.AccessibilityTrace, com.android.server.wm.WindowManagerInternal, com.android.server.accessibility.SystemActionPerformer, com.android.server.accessibility.AccessibilityWindowManager, int)(UiAutomationManager.java:143) waiters=0 in void com.android.server.accessibility.UiAutomationManager$UiAutomationService.lambda$connectServiceUnknownThread$0() for 109ms
+11-04 09:48:54.342   571   571 W Looper  : Slow dispatch took 124ms main h=com.android.server.accessibility.AccessibilityManagerService$MainHandler c=com.android.server.accessibility.UiAutomationManager$UiAutomationService$$ExternalSyntheticLambda0@7cdab29 m=0
+11-04 09:48:54.385  5766  5780 V UiAutomation: Init UiAutomation@43b2d2b[id=10, flags=0]
+11-04 09:48:54.481   571   571 D BatterySaverPolicy: accessibility changed to true, updating policy.
+11-04 09:48:55.661  1462  1548 W MediaProvider: isAppCloneUserPair for user 0: false
+11-04 09:48:55.684  1462  1548 V MediaProvider: Inserted id:1000000025 less than next row id backup:1000001000.
+11-04 09:48:56.047  5524  5571 D EGL_emulation: app_time_stats: avg=9361.99ms min=83.92ms max=18640.05ms count=2
+11-04 09:48:57.545  5766  5766 W AccessibilityNodeInfoDumper: Fetch time: 1941ms
+11-04 09:48:57.612   393   498 W TransactionTracing: Could not find layer handle 0x7a9bb0ebf950
+11-04 09:48:57.651   571   571 D BatterySaverPolicy: accessibility changed to false, updating policy.
+11-04 09:48:57.789  5766  5766 D AndroidRuntime: Shutting down VM
+11-04 09:48:59.387   571  1400 D CompatibilityChangeReporter: Compat change id reported: 174042980; UID 10126; state: DISABLED
+11-04 09:48:59.389   571  1400 D CompatibilityChangeReporter: Compat change id reported: 184838306; UID 10126; state: DISABLED
+11-04 09:48:59.390   571  1400 D CompatibilityChangeReporter: Compat change id reported: 185004937; UID 10126; state: DISABLED
+11-04 09:48:59.724     0     0 I logd    : logdr: UID=2000 GID=2000 PID=5787 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+11-04 09:49:00.341     0     0 I logd    : logdr: UID=2000 GID=2000 PID=5793 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns

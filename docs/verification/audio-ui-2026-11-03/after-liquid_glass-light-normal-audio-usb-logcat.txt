@@ -1,0 +1,344 @@
+--------- beginning of system
+11-04 10:34:38.281   572   635 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=dev.cmdrchara.songlass/.debug.VisualAuditActivity (has extras)} from uid 2000
+--------- beginning of main
+11-04 10:34:38.325  3007  3007 I VisualAudit: REQUEST onNewIntent case=audio-usb generation=2
+11-04 10:34:38.428   572   597 W system_server: Long monitor contention with owner binder:572_3 (635) at int com.android.server.wm.ActivityStarter.execute()(ActivityStarter.java:750) waiters=0 in void com.android.server.wm.InputMonitor$UpdateInputWindows.run() for 103ms
+--------- beginning of kernel
+11-04 10:34:38.886     0     0 I logd    : logdr: UID=2000 GID=2000 PID=3234 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+11-04 10:34:39.148  3007  3007 W GooglePlayServicesUtil: dev.cmdrchara.songlass requires the Google Play Store, but it is missing.
+11-04 10:34:39.367  2043  2043 I ProvidersCache: Updating roots due to change on user 0at content://com.android.providers.media.documents/root
+11-04 10:34:40.328     0     0 I logd    : logdr: UID=2000 GID=2000 PID=3242 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+11-04 10:34:41.787     0     0 I logd    : logdr: UID=2000 GID=2000 PID=3248 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+11-04 10:34:42.114  3007  3015 I rchara.songlass: Background concurrent copying GC freed 235663(5794KB) AllocSpace objects, 14(796KB) LOS objects, 49% free, 10140KB/19MB, paused 1.861ms,1.179ms total 1.534s
+11-04 10:34:42.603  3007  3029 D EGL_emulation: app_time_stats: avg=9034.67ms min=9034.67ms max=9034.67ms count=1
+11-04 10:34:42.653  3007  3049 I OpenGLRenderer: Davey! duration=4286ms; Flags=0, FrameTimelineVsyncId=21443, IntendedVsync=727068408308, Vsync=727085074974, InputEventId=0, HandleInputStart=727096933420, AnimationStart=727096944987, PerformTraversalsStart=727668147142, DrawStart=730768354222, FrameDeadline=727085074974, FrameInterval=727096897727, FrameStartTime=16666666, SyncQueued=731289067408, SyncStart=731289500580, IssueDrawCommandsStart=731320321158, SwapBuffers=731331804530, FrameCompleted=731355758489, DequeueBufferDuration=207728, QueueBufferDuration=2554988, GpuCompleted=731355758489, SwapBuffersCompleted=731345628132, DisplayPresentTime=0, CommandSubmissionCompleted=731331804530,
+11-04 10:34:42.695  3007  3007 I VisualAudit: STAGE audio-usb generation=2 frame-await
+11-04 10:34:43.059  3007  3007 I Choreographer: Skipped 263 frames!  The application may be doing too much work on its main thread.
+11-04 10:34:43.294     0     0 I logd    : logdr: UID=2000 GID=2000 PID=3252 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+11-04 10:34:43.458  3007  3007 I VisualAudit: STAGE audio-usb generation=2 frame-ready
+11-04 10:34:43.461  3007  3007 I VisualAudit: STAGE audio-usb generation=2 library-await
+11-04 10:34:43.494  3007  3049 I OpenGLRenderer: Davey! duration=4801ms; Flags=0, FrameTimelineVsyncId=21459, IntendedVsync=727401741628, Vsync=731785074786, InputEventId=0, HandleInputStart=731800239906, AnimationStart=731800261908, PerformTraversalsStart=732129592729, DrawStart=732130155053, FrameDeadline=731385074802, FrameInterval=731798824808, FrameStartTime=16666666, SyncQueued=732173755765, SyncStart=732175237262, IssueDrawCommandsStart=732175932162, SwapBuffers=732183500891, FrameCompleted=732204622972, DequeueBufferDuration=40500, QueueBufferDuration=1969780, GpuCompleted=732204622972, SwapBuffersCompleted=732190025854, DisplayPresentTime=0, CommandSubmissionCompleted=732183500891,
+11-04 10:34:44.539  3007  3029 D EGL_emulation: app_time_stats: avg=964.18ms min=844.28ms max=1084.08ms count=2
+11-04 10:34:44.722  3007  3007 I VisualAudit: STAGE audio-usb generation=2 library-joined access=true complete=true loading=false failure=null
+11-04 10:34:44.780   572   938 I MediaFocusControl: abandonAudioFocus() from uid/pid 10126/3007 clientId=android.media.AudioManager@3a68e6bdev.cmdrchara.songlass.playback.AndroidAudioFocus$$ExternalSyntheticLambda0@32400a
+11-04 10:34:44.938  3007  3138 D CCodecBuffers: [c2.android.flac.decoder#511:1D-Output.Impl[N]] Client returned a buffer it does not own according to our record: 0
+11-04 10:34:44.948  3007  3138 D CCodecBuffers: [c2.android.flac.decoder#511:1D-Output.Impl[N]] Client returned a buffer it does not own according to our record: 1
+11-04 10:34:44.949  3007  3138 D CCodecBuffers: [c2.android.flac.decoder#511:1D-Output.Impl[N]] Client returned a buffer it does not own according to our record: 2
+11-04 10:34:44.959  3007  3025 D MediaCodec: keep callback message for reclaim
+11-04 10:34:44.972  3007  3138 I CCodecConfig: query failed after returning 8 values (BAD_INDEX)
+11-04 10:34:44.994  3007  3138 W Codec2Client: query -- param skipped: index = 1342179345.
+11-04 10:34:44.996  3007  3138 W Codec2Client: query -- param skipped: index = 2415921170.
+11-04 10:34:45.028  3007  3138 D BufferPoolAccessor2.0: bufferpool2 0x7a688700ece8 : 1(32768 size) total buffers - 1(32768 size) used buffers - 8/14 (recycle/alloc) - 5/24 (fetch/transfer)
+11-04 10:34:45.138     0     0 I logd    : logdr: UID=2000 GID=2000 PID=3255 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+11-04 10:34:45.175  3007  3138 D CCodecBufferChannel: [c2.android.flac.decoder#511] MediaCodec discarded an unknown buffer
+11-04 10:34:45.175  3007  3138 D CCodecBufferChannel: [c2.android.flac.decoder#511] MediaCodec discarded an unknown buffer
+11-04 10:34:45.176  3007  3138 D CCodecBufferChannel: [c2.android.flac.decoder#511] MediaCodec discarded an unknown buffer
+11-04 10:34:45.176  3007  3138 D CCodecBufferChannel: [c2.android.flac.decoder#511] MediaCodec discarded an unknown buffer
+11-04 10:34:45.280  3007  3259 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+11-04 10:34:45.289   467   467 D BufferPoolAccessor2.0: bufferpool2 0x7e3ca621fbc8 : 0(0 size) total buffers - 0(0 size) used buffers - 8/11 (recycle/alloc) - 3/11 (fetch/transfer)
+11-04 10:34:45.301   572   938 I MediaFocusControl: requestAudioFocus() from uid/pid 10126/3007 AA=USAGE_MEDIA/CONTENT_TYPE_MUSIC clientId=android.media.AudioManager@3a68e6bdev.cmdrchara.songlass.playback.AndroidAudioFocus$$ExternalSyntheticLambda0@342158 callingPack=dev.cmdrchara.songlass req=1 flags=0x2 sdk=36
+11-04 10:34:45.306   467   786 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+11-04 10:34:45.311   467   786 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+11-04 10:34:45.316   467   786 V C2Store : in ~ComponentModule
+11-04 10:34:45.316   467   786 V C2Store : unloading dll
+11-04 10:34:45.335  3007  3049 I OpenGLRenderer: Davey! duration=1474ms; Flags=0, FrameTimelineVsyncId=21467, IntendedVsync=731818408118, Vsync=732235074768, InputEventId=0, HandleInputStart=732251768840, AnimationStart=732251781178, PerformTraversalsStart=732349436269, DrawStart=732349893507, FrameDeadline=732235074768, FrameInterval=732251723082, FrameStartTime=16666666, SyncQueued=732424518739, SyncStart=732424945342, IssueDrawCommandsStart=732425698749, SwapBuffers=733198225732, FrameCompleted=733293316982, DequeueBufferDuration=467794, QueueBufferDuration=45511845, GpuCompleted=733273672121, SwapBuffersCompleted=733293316982, DisplayPresentTime=0, CommandSubmissionCompleted=733198225732,
+11-04 10:34:45.345   572   938 I AudioService.FadeOutManager: unfadeOutUid() uid:10126
+11-04 10:34:45.460  3007  3049 I OpenGLRenderer: Davey! duration=1520ms; Flags=0, FrameTimelineVsyncId=21475, IntendedVsync=732268408100, Vsync=732735074748, InputEventId=0, HandleInputStart=732743236929, AnimationStart=732743249427, PerformTraversalsStart=732838610278, DrawStart=732839462180, FrameDeadline=733301741392, FrameInterval=732743176319, FrameStartTime=16666666, SyncQueued=732954386171, SyncStart=733314647372, IssueDrawCommandsStart=733368273846, SwapBuffers=734076638446, FrameCompleted=734148943840, DequeueBufferDuration=91876, QueueBufferDuration=5024157, GpuCompleted=734148433052, SwapBuffersCompleted=734148943840, DisplayPresentTime=0, CommandSubmissionCompleted=734076638446,
+11-04 10:34:45.539  3007  3007 I Choreographer: Skipped 89 frames!  The application may be doing too much work on its main thread.
+11-04 10:34:45.552   572   938 D MediaMetricsManagerService: failed to get player_metrics_app_blocklist from DeviceConfig
+11-04 10:34:45.553   572   938 V MediaMetricsManagerService: Logging level blocked: Failed to get PLAYER_METRICS_APP_BLOCKLIST.
+11-04 10:34:45.561   572   938 D MediaMetricsManagerService: failed to get player_metrics_app_blocklist from DeviceConfig
+11-04 10:34:45.563   572   938 V MediaMetricsManagerService: Logging level blocked: Failed to get PLAYER_METRICS_APP_BLOCKLIST.
+11-04 10:34:45.646  1567  2476 I MediaProvider: Open with lower FS for /storage/emulated/0/Music/SonglassPlatformAudit/songlass-01.flac. Uid: 10126
+11-04 10:34:45.785  3007  3025 I DMCodecAdapterFactory: Creating an asynchronous MediaCodec adapter for track type audio
+11-04 10:34:45.840  3007  3262 D CCodec  : allocate(c2.android.flac.decoder)
+11-04 10:34:45.890  3007  3262 I CCodec  : setting up 'default' as default (vendor) store
+11-04 10:34:45.905   467   786 V C2Store : in init
+11-04 10:34:45.909   467   786 V C2Store : loading dll
+11-04 10:34:46.006  3007  3029 D EGL_emulation: app_time_stats: avg=725.88ms min=596.14ms max=855.63ms count=2
+11-04 10:34:46.053  3007  3020 I OpenGLRenderer: Davey! duration=1960ms; Flags=0, FrameTimelineVsyncId=21482, IntendedVsync=732785074746, Vsync=734268408020, InputEventId=0, HandleInputStart=734279775220, AnimationStart=734279789241, PerformTraversalsStart=734681239630, DrawStart=734681780542, FrameDeadline=734168408024, FrameInterval=734279255009, FrameStartTime=16666666, SyncQueued=734688367356, SyncStart=734688782762, IssueDrawCommandsStart=734689495899, SwapBuffers=734719670098, FrameCompleted=734746009523, DequeueBufferDuration=64186, QueueBufferDuration=1338634, GpuCompleted=734744788513, SwapBuffersCompleted=734746009523, DisplayPresentTime=0, CommandSubmissionCompleted=734719670098,
+11-04 10:34:46.058  3007  3262 I CCodec  : Created component [c2.android.flac.decoder]
+11-04 10:34:46.071  3007  3262 D CCodecConfig: read media type: audio/flac
+11-04 10:34:46.100  3007  3262 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.max-count.values
+11-04 10:34:46.103  3007  3262 D ReflectedParamUpdater: extent() != 1 for single value type: output.subscribed-indices.values
+11-04 10:34:46.111  3007  3262 D ReflectedParamUpdater: extent() != 1 for single value type: input.buffers.allocator-ids.values
+11-04 10:34:46.113  3007  3262 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.allocator-ids.values
+11-04 10:34:46.114  3007  3262 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.allocator-ids.values
+11-04 10:34:46.116  3007  3262 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.pool-ids.values
+11-04 10:34:46.117  3007  3262 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.pool-ids.values
+11-04 10:34:46.120  3007  3007 I Choreographer: Skipped 33 frames!  The application may be doing too much work on its main thread.
+11-04 10:34:46.157  3007  3262 I CCodecConfig: query failed after returning 8 values (BAD_INDEX)
+11-04 10:34:46.162  3007  3262 D CCodecConfig: c2 config diff is Dict {
+11-04 10:34:46.162  3007  3262 D CCodecConfig:   c2::u32 coded.bitrate.value = 768000
+11-04 10:34:46.162  3007  3262 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 32768
+11-04 10:34:46.162  3007  3262 D CCodecConfig:   c2::u32 input.delay.value = 0
+11-04 10:34:46.162  3007  3262 D CCodecConfig:   string input.media-type.value = "audio/flac"
+11-04 10:34:46.162  3007  3262 D CCodecConfig:   string output.media-type.value = "audio/raw"
+11-04 10:34:46.162  3007  3262 D CCodecConfig:   c2::u32 raw.channel-count.value = 1
+11-04 10:34:46.162  3007  3262 D CCodecConfig:   c2::u32 raw.pcm-encoding.value = 0
+11-04 10:34:46.162  3007  3262 D CCodecConfig:   c2::u32 raw.sample-rate.value = 44100
+11-04 10:34:46.162  3007  3262 D CCodecConfig: }
+11-04 10:34:46.202  3007  3262 I MediaCodec: MediaCodec will operate in async mode
+11-04 10:34:46.218  3007  3262 D CCodec  : [c2.android.flac.decoder] buffers are bound to CCodec for this session
+11-04 10:34:46.224  3007  3262 D CCodecConfig: no c2 equivalents for log-session-id
+11-04 10:34:46.225  3007  3262 D CCodecConfig: no c2 equivalents for flags
+11-04 10:34:46.229  3007  3262 D CCodecConfig: config failed => CORRUPTED
+11-04 10:34:46.235  3007  3262 W Codec2Client: query -- param skipped: index = 1107298332.
+11-04 10:34:46.247  3007  3262 D CCodec  : client requested max input size 1310, which is smaller than what component recommended (32768); overriding with component recommendation.
+11-04 10:34:46.247  3007  3262 W CCodec  : This behavior is subject to change. It is recommended that app developers double check whether the requested max input size is in reasonable range.
+11-04 10:34:46.248  3007  3262 D CCodec  : encoding statistics level = 0
+11-04 10:34:46.248  3007  3262 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+11-04 10:34:46.248  3007  3262 D CCodec  :   int32_t android._codec-pcm-encoding = 2
+11-04 10:34:46.248  3007  3262 D CCodec  :   int32_t bitrate = 768000
+11-04 10:34:46.248  3007  3262 D CCodec  :   int32_t channel-count = 1
+11-04 10:34:46.248  3007  3262 D CCodec  :   int32_t max-input-size = 32768
+11-04 10:34:46.248  3007  3262 D CCodec  :   string mime = "audio/flac"
+11-04 10:34:46.248  3007  3262 D CCodec  :   int32_t pcm-encoding = 2
+11-04 10:34:46.248  3007  3262 D CCodec  :   int32_t sample-rate = 44100
+11-04 10:34:46.248  3007  3262 D CCodec  : }
+11-04 10:34:46.248  3007  3262 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+11-04 10:34:46.248  3007  3262 D CCodec  :   int32_t android._codec-pcm-encoding = 2
+11-04 10:34:46.248  3007  3262 D CCodec  :   int32_t channel-count = 1
+11-04 10:34:46.248  3007  3262 D CCodec  :   string mime = "audio/raw"
+11-04 10:34:46.248  3007  3262 D CCodec  :   int32_t pcm-encoding = 2
+11-04 10:34:46.248  3007  3262 D CCodec  :   int32_t sample-rate = 44100
+11-04 10:34:46.248  3007  3262 D CCodec  :   int32_t android._config-pcm-encoding = 2
+11-04 10:34:46.248  3007  3262 D CCodec  : }
+11-04 10:34:46.255  3007  3262 I CCodecConfig: query failed after returning 8 values (BAD_INDEX)
+11-04 10:34:46.302  3007  3025 D MediaCodec: keep callback message for reclaim
+11-04 10:34:46.323  3007  3262 W Codec2Client: query -- param skipped: index = 1342179345.
+11-04 10:34:46.323  3007  3262 W Codec2Client: query -- param skipped: index = 2415921170.
+11-04 10:34:46.328   572   938 D MediaMetricsManagerService: failed to get player_metrics_app_blocklist from DeviceConfig
+11-04 10:34:46.328   572   938 V MediaMetricsManagerService: Logging level blocked: Failed to get PLAYER_METRICS_APP_BLOCKLIST.
+11-04 10:34:46.344   467   786 D BufferPoolAccessor2.0: bufferpool2 0x7e3ca6221e78 : 0(0 size) total buffers - 0(0 size) used buffers - 18/24 (recycle/alloc) - 6/24 (fetch/transfer)
+11-04 10:34:46.344   467   786 D BufferPoolAccessor2.0: Destruction - bufferpool2 0x7e3ca6221e78 cached: 0/0M, 0/0% in use; allocs: 24, 75% recycled; transfers: 24, 75% unfetched
+11-04 10:34:46.348  3007  3262 D CCodecBufferChannel: [c2.android.flac.decoder#155] Created input block pool with allocatorID 16 => poolID 19 - OK (0)
+11-04 10:34:46.417  3007  3076 D BufferPoolAccessor2.0: bufferpool2 0x7a6887003f78 : 0(0 size) total buffers - 0(0 size) used buffers - 22/32 (recycle/alloc) - 10/50 (fetch/transfer)
+11-04 10:34:46.423  3007  3076 D BufferPoolAccessor2.0: Destruction - bufferpool2 0x7a6887003f78 cached: 0/0M, 0/0% in use; allocs: 32, 69% recycled; transfers: 50, 80% unfetched
+11-04 10:34:46.426  3007  3262 I CCodecBufferChannel: [c2.android.flac.decoder#155] Created output block pool with allocatorID 16 => poolID 36 - OK
+11-04 10:34:46.430  3007  3262 D CCodecBufferChannel: [c2.android.flac.decoder#155] Configured output block pool ids 36 => OK
+11-04 10:34:46.448   572   938 I MediaFocusControl: abandonAudioFocus() from uid/pid 10126/3007 clientId=android.media.AudioManager@3a68e6bdev.cmdrchara.songlass.playback.AndroidAudioFocus$$ExternalSyntheticLambda0@342158
+11-04 10:34:46.475   467  3263 D SimpleC2Component: Using output block pool with poolID 36 => got 36 - 0
+11-04 10:34:46.553  3007  3262 D CCodecBufferChannel: [c2.android.flac.decoder#155] MediaCodec discarded an unknown buffer
+11-04 10:34:46.553  3007  3262 D CCodecBufferChannel: [c2.android.flac.decoder#155] MediaCodec discarded an unknown buffer
+11-04 10:34:46.554  3007  3262 D CCodecBufferChannel: [c2.android.flac.decoder#155] MediaCodec discarded an unknown buffer
+11-04 10:34:46.584   467  3263 D C2SoftFlacDec: process: decoder configuration : 44100 Hz, 1 channels, 1764000 samples, 4608 block size
+11-04 10:34:46.589  3007  3262 W MessageQueue: Handler (android.media.MediaCodec$EventHandler) {9b4b1f5} sending message to a Handler on a dead thread
+11-04 10:34:46.589  3007  3262 W MessageQueue: java.lang.IllegalStateException: Handler (android.media.MediaCodec$EventHandler) {9b4b1f5} sending message to a Handler on a dead thread
+11-04 10:34:46.589  3007  3262 W MessageQueue: 	at android.os.MessageQueue.enqueueMessage(MessageQueue.java:560)
+11-04 10:34:46.589  3007  3262 W MessageQueue: 	at android.os.Handler.enqueueMessage(Handler.java:778)
+11-04 10:34:46.589  3007  3262 W MessageQueue: 	at android.os.Handler.sendMessageAtTime(Handler.java:727)
+11-04 10:34:46.589  3007  3262 W MessageQueue: 	at android.os.Handler.sendMessageDelayed(Handler.java:697)
+11-04 10:34:46.589  3007  3262 W MessageQueue: 	at android.os.Handler.sendMessage(Handler.java:635)
+11-04 10:34:46.589  3007  3262 W MessageQueue: 	at android.media.MediaCodec.postEventFromNative(MediaCodec.java:5030)
+11-04 10:34:46.592  3007  3262 W MessageQueue: Handler (android.media.MediaCodec$EventHandler) {9b4b1f5} sending message to a Handler on a dead thread
+11-04 10:34:46.592  3007  3262 W MessageQueue: java.lang.IllegalStateException: Handler (android.media.MediaCodec$EventHandler) {9b4b1f5} sending message to a Handler on a dead thread
+11-04 10:34:46.592  3007  3262 W MessageQueue: 	at android.os.MessageQueue.enqueueMessage(MessageQueue.java:560)
+11-04 10:34:46.592  3007  3262 W MessageQueue: 	at android.os.Handler.enqueueMessage(Handler.java:778)
+11-04 10:34:46.592  3007  3262 W MessageQueue: 	at android.os.Handler.sendMessageAtTime(Handler.java:727)
+11-04 10:34:46.592  3007  3262 W MessageQueue: 	at android.os.Handler.sendMessageDelayed(Handler.java:697)
+11-04 10:34:46.592  3007  3262 W MessageQueue: 	at android.os.Handler.sendMessage(Handler.java:635)
+11-04 10:34:46.592  3007  3262 W MessageQueue: 	at android.media.MediaCodec.postEventFromNative(MediaCodec.java:5030)
+11-04 10:34:46.596  3007  3262 W MessageQueue: Handler (android.media.MediaCodec$EventHandler) {9b4b1f5} sending message to a Handler on a dead thread
+11-04 10:34:46.596  3007  3262 W MessageQueue: java.lang.IllegalStateException: Handler (android.media.MediaCodec$EventHandler) {9b4b1f5} sending message to a Handler on a dead thread
+11-04 10:34:46.596  3007  3262 W MessageQueue: 	at android.os.MessageQueue.enqueueMessage(MessageQueue.java:560)
+11-04 10:34:46.596  3007  3262 W MessageQueue: 	at android.os.Handler.enqueueMessage(Handler.java:778)
+11-04 10:34:46.596  3007  3262 W MessageQueue: 	at android.os.Handler.sendMessageAtTime(Handler.java:727)
+11-04 10:34:46.596  3007  3262 W MessageQueue: 	at android.os.Handler.sendMessageDelayed(Handler.java:697)
+11-04 10:34:46.596  3007  3262 W MessageQueue: 	at android.os.Handler.sendMessage(Handler.java:635)
+11-04 10:34:46.596  3007  3262 W MessageQueue: 	at android.media.MediaCodec.postEventFromNative(MediaCodec.java:5030)
+11-04 10:34:46.656   572  1340 I MediaFocusControl: requestAudioFocus() from uid/pid 10126/3007 AA=USAGE_MEDIA/CONTENT_TYPE_MUSIC clientId=android.media.AudioManager@3a68e6bdev.cmdrchara.songlass.playback.AndroidAudioFocus$$ExternalSyntheticLambda0@16b7871 callingPack=dev.cmdrchara.songlass req=1 flags=0x2 sdk=36
+11-04 10:34:46.672  3007  3262 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+11-04 10:34:46.675   467   786 D BufferPoolAccessor2.0: Destruction - bufferpool2 0x7e3ca6226188 cached: 0/0M, 0/0% in use; allocs: 0, 0% recycled; transfers: 0, 0% unfetched
+11-04 10:34:46.666   467   467 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+11-04 10:34:46.684   572  1340 I AudioService.FadeOutManager: unfadeOutUid() uid:10126
+11-04 10:34:46.724  3007  3007 I VisualAudit: AUDIO_OUTPUT mode=UsbBitPerfect stage=Unavailable pcm=null issue=Android14Required
+11-04 10:34:46.788   467   467 V C2Store : in ~ComponentModule
+11-04 10:34:46.789   467   467 V C2Store : unloading dll
+11-04 10:34:46.829   572   635 D MediaMetricsManagerService: failed to get player_metrics_app_blocklist from DeviceConfig
+11-04 10:34:46.829   572   635 V MediaMetricsManagerService: Logging level blocked: Failed to get PLAYER_METRICS_APP_BLOCKLIST.
+11-04 10:34:46.864  1567  2476 I MediaProvider: Open with lower FS for /storage/emulated/0/Music/SonglassPlatformAudit/songlass-01.flac. Uid: 10126
+11-04 10:34:46.911     0     0 I logd    : logdr: UID=2000 GID=2000 PID=3266 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+11-04 10:34:47.047  3007  3007 W GooglePlayServicesUtil: dev.cmdrchara.songlass requires the Google Play Store, but it is missing.
+11-04 10:34:47.159  3007  3025 I DMCodecAdapterFactory: Creating an asynchronous MediaCodec adapter for track type audio
+11-04 10:34:47.200  3007  3007 W OnBackInvokedCallback: OnBackInvokedCallback is not enabled for the application.
+11-04 10:34:47.200  3007  3007 W OnBackInvokedCallback: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+11-04 10:34:47.207  3007  3271 D CCodec  : allocate(c2.android.flac.decoder)
+11-04 10:34:47.235  3007  3271 I CCodec  : setting up 'default' as default (vendor) store
+11-04 10:34:47.236   467   467 V C2Store : in init
+11-04 10:34:47.236   467   467 V C2Store : loading dll
+11-04 10:34:47.266  3007  3271 I CCodec  : Created component [c2.android.flac.decoder]
+11-04 10:34:47.268  3007  3271 D CCodecConfig: read media type: audio/flac
+11-04 10:34:47.293  3007  3271 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.max-count.values
+11-04 10:34:47.295  3007  3271 D ReflectedParamUpdater: extent() != 1 for single value type: output.subscribed-indices.values
+11-04 10:34:47.296  3007  3271 D ReflectedParamUpdater: extent() != 1 for single value type: input.buffers.allocator-ids.values
+11-04 10:34:47.297  3007  3271 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.allocator-ids.values
+11-04 10:34:47.297  3007  3271 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.allocator-ids.values
+11-04 10:34:47.298  3007  3271 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.pool-ids.values
+11-04 10:34:47.303  3007  3271 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.pool-ids.values
+11-04 10:34:47.325  3007  3271 I CCodecConfig: query failed after returning 8 values (BAD_INDEX)
+11-04 10:34:47.332  3007  3271 D CCodecConfig: c2 config diff is Dict {
+11-04 10:34:47.332  3007  3271 D CCodecConfig:   c2::u32 coded.bitrate.value = 768000
+11-04 10:34:47.332  3007  3271 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 32768
+11-04 10:34:47.332  3007  3271 D CCodecConfig:   c2::u32 input.delay.value = 0
+11-04 10:34:47.332  3007  3271 D CCodecConfig:   string input.media-type.value = "audio/flac"
+11-04 10:34:47.332  3007  3271 D CCodecConfig:   string output.media-type.value = "audio/raw"
+11-04 10:34:47.332  3007  3271 D CCodecConfig:   c2::u32 raw.channel-count.value = 1
+11-04 10:34:47.332  3007  3271 D CCodecConfig:   c2::u32 raw.pcm-encoding.value = 0
+11-04 10:34:47.332  3007  3271 D CCodecConfig:   c2::u32 raw.sample-rate.value = 44100
+11-04 10:34:47.332  3007  3271 D CCodecConfig: }
+11-04 10:34:47.363  3007  3271 I MediaCodec: MediaCodec will operate in async mode
+11-04 10:34:47.387  3007  3271 D CCodec  : [c2.android.flac.decoder] buffers are bound to CCodec for this session
+11-04 10:34:47.387  3007  3271 D CCodecConfig: no c2 equivalents for log-session-id
+11-04 10:34:47.389  3007  3271 D CCodecConfig: no c2 equivalents for flags
+11-04 10:34:47.392  3007  3271 D CCodecConfig: config failed => CORRUPTED
+11-04 10:34:47.400  3007  3271 W Codec2Client: query -- param skipped: index = 1107298332.
+11-04 10:34:47.401  3007  3271 D CCodec  : client requested max input size 1310, which is smaller than what component recommended (32768); overriding with component recommendation.
+11-04 10:34:47.401  3007  3271 W CCodec  : This behavior is subject to change. It is recommended that app developers double check whether the requested max input size is in reasonable range.
+11-04 10:34:47.401  3007  3271 D CCodec  : encoding statistics level = 0
+11-04 10:34:47.401  3007  3271 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+11-04 10:34:47.401  3007  3271 D CCodec  :   int32_t android._codec-pcm-encoding = 2
+11-04 10:34:47.401  3007  3271 D CCodec  :   int32_t bitrate = 768000
+11-04 10:34:47.401  3007  3271 D CCodec  :   int32_t channel-count = 1
+11-04 10:34:47.401  3007  3271 D CCodec  :   int32_t max-input-size = 32768
+11-04 10:34:47.401  3007  3271 D CCodec  :   string mime = "audio/flac"
+11-04 10:34:47.401  3007  3271 D CCodec  :   int32_t pcm-encoding = 2
+11-04 10:34:47.401  3007  3271 D CCodec  :   int32_t sample-rate = 44100
+11-04 10:34:47.401  3007  3271 D CCodec  : }
+11-04 10:34:47.401  3007  3271 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+11-04 10:34:47.401  3007  3271 D CCodec  :   int32_t android._codec-pcm-encoding = 2
+11-04 10:34:47.401  3007  3271 D CCodec  :   int32_t channel-count = 1
+11-04 10:34:47.401  3007  3271 D CCodec  :   string mime = "audio/raw"
+11-04 10:34:47.401  3007  3271 D CCodec  :   int32_t pcm-encoding = 2
+11-04 10:34:47.401  3007  3271 D CCodec  :   int32_t sample-rate = 44100
+11-04 10:34:47.401  3007  3271 D CCodec  :   int32_t android._config-pcm-encoding = 2
+11-04 10:34:47.401  3007  3271 D CCodec  : }
+11-04 10:34:47.402  3007  3271 I CCodecConfig: query failed after returning 8 values (BAD_INDEX)
+11-04 10:34:47.421  3007  3025 D MediaCodec: keep callback message for reclaim
+11-04 10:34:47.440  3007  3271 W Codec2Client: query -- param skipped: index = 1342179345.
+11-04 10:34:47.441  3007  3271 W Codec2Client: query -- param skipped: index = 2415921170.
+11-04 10:34:47.449  3007  3271 D CCodecBufferChannel: [c2.android.flac.decoder#807] Created input block pool with allocatorID 16 => poolID 20 - OK (0)
+11-04 10:34:47.459  3007  3271 I CCodecBufferChannel: [c2.android.flac.decoder#807] Created output block pool with allocatorID 16 => poolID 37 - OK
+11-04 10:34:47.460  3007  3271 D CCodecBufferChannel: [c2.android.flac.decoder#807] Configured output block pool ids 37 => OK
+11-04 10:34:47.478   467  3272 D SimpleC2Component: Using output block pool with poolID 37 => got 37 - 0
+11-04 10:34:47.483   467  3272 D C2SoftFlacDec: process: decoder configuration : 44100 Hz, 1 channels, 1764000 samples, 4608 block size
+11-04 10:34:47.602   847   847 W DnsResolver: resNetworkResult:android.system.ErrnoException: resNetworkResult failed: ETIMEDOUT (Connection timed out)
+11-04 10:34:47.646   847   847 W DnsResolver: resNetworkResult:android.system.ErrnoException: resNetworkResult failed: ETIMEDOUT (Connection timed out)
+11-04 10:34:47.649   847   847 W DnsResolver: resNetworkResult:android.system.ErrnoException: resNetworkResult failed: ETIMEDOUT (Connection timed out)
+11-04 10:34:47.654   847  3221 D NetworkMonitor/100: PROBE_DNS connectivitycheck.gstatic.com 10283ms FAIL in type ADDRCONFIG android.net.DnsResolver$DnsException: android.system.ErrnoException: resNetworkResult failed: ETIMEDOUT (Connection timed out)
+11-04 10:34:47.663   847   847 W DnsResolver: resNetworkResult:android.system.ErrnoException: resNetworkResult failed: ETIMEDOUT (Connection timed out)
+11-04 10:34:47.673   847  3220 D NetworkMonitor/100: PROBE_DNS www.google.com 10298ms FAIL in type ADDRCONFIG android.net.DnsResolver$DnsException: android.system.ErrnoException: resNetworkResult failed: ETIMEDOUT (Connection timed out)
+11-04 10:34:47.753  3007  3025 E ExoPlayerImplInternal: Playback error
+11-04 10:34:47.753  3007  3025 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: MediaCodecAudioRenderer error, index=1, format=Format(null, null, audio/flac, audio/flac, null, -1, null, [-1, -1, -1.0, null], [1, -1, 44100]), format_supported=YES
+11-04 10:34:47.753  3007  3025 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.BaseRenderer.createRendererException(BaseRenderer.java:586)
+11-04 10:34:47.753  3007  3025 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.audio.MediaCodecAudioRenderer.processOutputBuffer(MediaCodecAudioRenderer.java:945)
+11-04 10:34:47.753  3007  3025 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.mediacodec.MediaCodecRenderer.drainOutputBuffer(MediaCodecRenderer.java:2325)
+11-04 10:34:47.753  3007  3025 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.mediacodec.MediaCodecRenderer.render(MediaCodecRenderer.java:981)
+11-04 10:34:47.753  3007  3025 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.RendererHolder.render(RendererHolder.java:425)
+11-04 10:34:47.753  3007  3025 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.doSomeWork(ExoPlayerImplInternal.java:1484)
+11-04 10:34:47.753  3007  3025 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:765)
+11-04 10:34:47.753  3007  3025 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+11-04 10:34:47.753  3007  3025 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:201)
+11-04 10:34:47.753  3007  3025 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:288)
+11-04 10:34:47.753  3007  3025 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+11-04 10:34:47.753  3007  3025 E ExoPlayerImplInternal:   Caused by: androidx.media3.exoplayer.audio.AudioSink$InitializationException: Direct PCM output: Android14Required
+11-04 10:34:47.753  3007  3025 E ExoPlayerImplInternal:       at dev.cmdrchara.songlass.playback.DirectPcmAudioSink.fail(DirectPcmAudioSink.kt:244)
+11-04 10:34:47.753  3007  3025 E ExoPlayerImplInternal:       at dev.cmdrchara.songlass.playback.DirectPcmAudioSink.handleBuffer(DirectPcmAudioSink.kt:134)
+11-04 10:34:47.753  3007  3025 E ExoPlayerImplInternal:       at dev.cmdrchara.songlass.playback.OutputAudioSink.handleBuffer(OutputAudioSink.kt:156)
+11-04 10:34:47.753  3007  3025 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.audio.MediaCodecAudioRenderer.lambda$processOutputBuffer$0$androidx-media3-exoplayer-audio-MediaCodecAudioRenderer(MediaCodecAudioRenderer.java:938)
+11-04 10:34:47.753  3007  3025 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.audio.MediaCodecAudioRenderer$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+11-04 10:34:47.753  3007  3025 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.mediacodec.AsynchronousMediaCodecAdapter.lambda$useBuffer$0$androidx-media3-exoplayer-mediacodec-AsynchronousMediaCodecAdapter(AsynchronousMediaCodecAdapter.java:274)
+11-04 10:34:47.753  3007  3025 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.mediacodec.AsynchronousMediaCodecAdapter$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+11-04 10:34:47.753  3007  3025 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.mediacodec.AsynchronousMediaCodecCallback.useBuffer(AsynchronousMediaCodecCallback.java:147)
+11-04 10:34:47.753  3007  3025 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.mediacodec.AsynchronousMediaCodecAdapter.useBuffer(AsynchronousMediaCodecAdapter.java:271)
+11-04 10:34:47.753  3007  3025 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.audio.MediaCodecAudioRenderer.processOutputBuffer(MediaCodecAudioRenderer.java:940)
+11-04 10:34:47.753  3007  3025 E ExoPlayerImplInternal:       ... 9 more
+11-04 10:34:47.753  3007  3025 E ExoPlayerImplInternal:   Caused by: dev.cmdrchara.songlass.playback.UsbOutputException: USB audio output: Android14Required
+11-04 10:34:47.753  3007  3025 E ExoPlayerImplInternal:       at dev.cmdrchara.songlass.playback.UsbOutputController.acquire$androidApp(UsbOutputController.kt:103)
+11-04 10:34:47.753  3007  3025 E ExoPlayerImplInternal:       at dev.cmdrchara.songlass.playback.DirectPcmAudioSink.initializeOutput(DirectPcmAudioSink.kt:178)
+11-04 10:34:47.753  3007  3025 E ExoPlayerImplInternal:       at dev.cmdrchara.songlass.playback.DirectPcmAudioSink.handleBuffer(DirectPcmAudioSink.kt:133)
+11-04 10:34:47.753  3007  3025 E ExoPlayerImplInternal:       ... 17 more
+11-04 10:34:47.808  3007  3025 D MediaCodec: keep callback message for reclaim
+11-04 10:34:47.810  3007  3271 I CCodecConfig: query failed after returning 8 values (BAD_INDEX)
+11-04 10:34:47.816  3007  3271 W Codec2Client: query -- param skipped: index = 1342179345.
+11-04 10:34:47.816  3007  3271 W Codec2Client: query -- param skipped: index = 2415921170.
+11-04 10:34:47.843  3007  3271 D CCodecBufferChannel: [c2.android.flac.decoder#807] MediaCodec discarded an unknown buffer
+11-04 10:34:47.845  3007  3271 D CCodecBufferChannel: [c2.android.flac.decoder#807] MediaCodec discarded an unknown buffer
+11-04 10:34:47.845  3007  3271 D CCodecBufferChannel: [c2.android.flac.decoder#807] MediaCodec discarded an unknown buffer
+11-04 10:34:47.845  3007  3271 D CCodecBufferChannel: [c2.android.flac.decoder#807] MediaCodec discarded an unknown buffer
+11-04 10:34:47.927   467   786 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+11-04 10:34:47.927   467   786 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+11-04 10:34:47.931  3007  3281 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+11-04 10:34:47.937   467   786 V C2Store : in ~ComponentModule
+11-04 10:34:47.937   467   786 V C2Store : unloading dll
+11-04 10:34:48.654     0     0 I logd    : logdr: UID=2000 GID=2000 PID=3282 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+11-04 10:34:48.781  3007  3014 I rchara.songlass: Compiler allocated 4859KB to compile void dev.cmdrchara.songlass.theme.liquidglass.PlaybackKt.LiquidGlassNowPlayingSheet(boolean, dev.cmdrchara.songlass.designsystem.Artwork, boolean, boolean, java.lang.String, java.lang.String, java.lang.String, kotlin.jvm.functions.Function1, java.lang.String, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function3, androidx.compose.runtime.Composer, int, int)
+11-04 10:34:49.098  3007  3029 D EGL_emulation: app_time_stats: avg=3091.90ms min=3091.90ms max=3091.90ms count=1
+11-04 10:34:49.152  3007  3020 I OpenGLRenderer: Davey! duration=2685ms; Flags=0, FrameTimelineVsyncId=21507, IntendedVsync=735151746852, Vsync=735551746812, InputEventId=0, HandleInputStart=735557973115, AnimationStart=735557982880, PerformTraversalsStart=735985362155, DrawStart=735985840274, FrameDeadline=735168413518, FrameInterval=735557940006, FrameStartTime=16666665, SyncQueued=737725128816, SyncStart=737747140476, IssueDrawCommandsStart=737755850017, SwapBuffers=737799639219, FrameCompleted=737859047394, DequeueBufferDuration=43425, QueueBufferDuration=1331434, GpuCompleted=737859047394, SwapBuffersCompleted=737838352126, DisplayPresentTime=0, CommandSubmissionCompleted=737799639219,
+11-04 10:34:49.167  3007  3007 I Choreographer: Skipped 138 frames!  The application may be doing too much work on its main thread.
+11-04 10:34:49.360   572  1343 D MediaMetricsManagerService: failed to get player_metrics_app_blocklist from DeviceConfig
+11-04 10:34:49.360   572  1343 V MediaMetricsManagerService: Logging level blocked: Failed to get PLAYER_METRICS_APP_BLOCKLIST.
+11-04 10:34:49.385  3007  3021 I OpenGLRenderer: Davey! duration=2500ms; Flags=0, FrameTimelineVsyncId=21514, IntendedVsync=735601746807, Vsync=737901746577, InputEventId=0, HandleInputStart=737908394494, AnimationStart=737908413843, PerformTraversalsStart=738033659894, DrawStart=738034076953, FrameDeadline=737885079913, FrameInterval=737907085634, FrameStartTime=16666665, SyncQueued=738047341285, SyncStart=738048023807, IssueDrawCommandsStart=738048820869, SwapBuffers=738072138093, FrameCompleted=738102926804, DequeueBufferDuration=40260, QueueBufferDuration=1585961, GpuCompleted=738102926804, SwapBuffersCompleted=738097086656, DisplayPresentTime=0, CommandSubmissionCompleted=738072138093,
+11-04 10:34:49.420   572  1343 I MediaFocusControl: abandonAudioFocus() from uid/pid 10126/3007 clientId=android.media.AudioManager@3a68e6bdev.cmdrchara.songlass.playback.AndroidAudioFocus$$ExternalSyntheticLambda0@16b7871
+11-04 10:34:49.438   572   635 D MediaMetricsManagerService: failed to get player_metrics_app_blocklist from DeviceConfig
+11-04 10:34:49.438   572   635 V MediaMetricsManagerService: Logging level blocked: Failed to get PLAYER_METRICS_APP_BLOCKLIST.
+11-04 10:34:49.452  3007  3007 I VisualAudit: READY audio-usb tracks=6 albums=3
+11-04 10:34:49.457   572   635 D MediaMetricsManagerService: failed to get player_metrics_app_blocklist from DeviceConfig
+11-04 10:34:49.457   572   635 V MediaMetricsManagerService: Logging level blocked: Failed to get PLAYER_METRICS_APP_BLOCKLIST.
+11-04 10:34:50.108   572   596 D OomAdjuster: Not killing cached processes
+11-04 10:34:50.151  3007  3074 D BufferPoolAccessor2.0: bufferpool2 0x7a688700ece8 : 0(0 size) total buffers - 0(0 size) used buffers - 8/18 (recycle/alloc) - 5/24 (fetch/transfer)
+11-04 10:34:50.153  3007  3074 D BufferPoolAccessor2.0: evictor expired: 1, evicted: 1
+11-04 10:34:50.264     0     0 I logd    : logdr: UID=2000 GID=2000 PID=3285 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+11-04 10:34:50.336   467   785 D BufferPoolAccessor2.0: bufferpool2 0x7e3ca621fbc8 : 0(0 size) total buffers - 0(0 size) used buffers - 8/11 (recycle/alloc) - 3/11 (fetch/transfer)
+11-04 10:34:50.338   467   785 D BufferPoolAccessor2.0: evictor expired: 1, evicted: 1
+11-04 10:34:50.875  2676  2676 W DemoModeController: Error running demo command, intent=Intent { act=com.android.systemui.demo flg=0x400010 (has extras) } java.lang.NullPointerException
+11-04 10:34:51.355   467   785 D BufferPoolAccessor2.0: evictor expired: 1, evicted: 0
+11-04 10:34:51.408  2676  2741 D EGL_emulation: app_time_stats: avg=16982.83ms min=497.06ms max=33468.60ms count=2
+11-04 10:34:52.155  3007  3074 D BufferPoolAccessor2.0: bufferpool2 0x7a688700b7b8 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 1/2 (fetch/transfer)
+11-04 10:34:52.155  3007  3074 D BufferPoolAccessor2.0: evictor expired: 2, evicted: 1
+11-04 10:34:52.356   467   785 D BufferPoolAccessor2.0: evictor expired: 1, evicted: 0
+11-04 10:34:53.155  3007  3074 D BufferPoolAccessor2.0: bufferpool2 0x7a68870230a8 : 0(0 size) total buffers - 0(0 size) used buffers - 9/14 (recycle/alloc) - 5/10 (fetch/transfer)
+11-04 10:34:53.156  3007  3074 D BufferPoolAccessor2.0: evictor expired: 1, evicted: 1
+11-04 10:34:53.359   467   785 D BufferPoolAccessor2.0: bufferpool2 0x7e3ca6222568 : 0(0 size) total buffers - 0(0 size) used buffers - 1/4 (recycle/alloc) - 3/4 (fetch/transfer)
+11-04 10:34:53.360   467   785 D BufferPoolAccessor2.0: evictor expired: 1, evicted: 1
+11-04 10:34:54.280  3310  3310 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+11-04 10:34:54.358   208   208 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+11-04 10:34:54.364  3310  3311 I Gralloc4: mapper 4.x is not supported
+11-04 10:34:54.564  3310  3311 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_native_sync_v3 ANDROID_EMU_native_sync_v4 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_YUV_Cache ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_sync_buffer_data ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1
+11-04 10:34:57.641   847  3219 D NetworkMonitor/100: PROBE_FALLBACK http://www.google.com/gen_204 Probe failed with exception java.net.UnknownHostException: Unable to resolve host "www.google.com": No address associated with hostname
+11-04 10:34:57.825   847  3220 D NetworkMonitor/100: PROBE_HTTPS https://www.google.com/generate_204 Probe failed with exception java.net.UnknownHostException: Unable to resolve host "www.google.com": No address associated with hostname
+11-04 10:34:57.828   847  3221 D NetworkMonitor/100: PROBE_HTTP http://connectivitycheck.gstatic.com/generate_204 Probe failed with exception java.net.UnknownHostException: Unable to resolve host "connectivitycheck.gstatic.com": No address associated with hostname
+11-04 10:34:57.836   847  3219 D NetworkMonitor/100: isCaptivePortal: isSuccessful()=false isPortal()=false RedirectUrl=null isPartialConnectivity()=false Time=20477ms
+11-04 10:34:57.846   572   703 D ConnectivityService: [100 CELLULAR] validation failed
+11-04 10:34:57.924  3315  3315 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+11-04 10:34:57.956   208   208 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+11-04 10:34:57.960  3315  3316 I Gralloc4: mapper 4.x is not supported
+11-04 10:34:58.079  3315  3316 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_native_sync_v3 ANDROID_EMU_native_sync_v4 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_YUV_Cache ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_sync_buffer_data ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1
+11-04 10:35:01.428  3320  3320 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+11-04 10:35:01.464   208   208 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+11-04 10:35:01.466  3320  3321 I Gralloc4: mapper 4.x is not supported
+11-04 10:35:01.588  3320  3321 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_native_sync_v3 ANDROID_EMU_native_sync_v4 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_YUV_Cache ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_sync_buffer_data ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1
+11-04 10:35:03.012   572  1343 D TelephonyManager: requestModemActivityInfo: Sending result to app: ModemActivityInfo{ mTimestamp=668819 mSleepTimeMs=0 mIdleTimeMs=604059 mActivityStatsTechSpecificInfo=[{mRat=UNKNOWN,mFrequencyRange=UNKNOWN,mTxTimeMs[]=[0, 0, 0, 0, 0],mRxTimeMs=0}]}
+11-04 10:35:03.489  1567  1639 I MediaProvider: Deleted 0 0 0 0 0 0 1 items on external_primary due to com.android.shell
+11-04 10:35:04.720  3325  3325 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-04 10:35:04.781  3325  3325 I AndroidRuntime: Using default boot image
+11-04 10:35:04.782  3325  3325 I AndroidRuntime: Leaving lock profiling enabled
+11-04 10:35:04.853  3325  3325 I app_process: Core platform API reporting enabled, enforcing=false
+11-04 10:35:05.700  3325  3325 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+11-04 10:35:05.701  3325  3325 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt70l.dat
+11-04 10:35:05.802  3325  3325 W app_process: Unexpected CPU variant for x86: x86_64.
+11-04 10:35:05.802  3325  3325 W app_process: Known variants: atom, sandybridge, silvermont, kabylake, default
+11-04 10:35:05.854  3325  3325 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[] | PCL[/system/framework/android.test.runner.jar*2256426886])
+11-04 10:35:06.120  3325  3325 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+11-04 10:35:06.262  3325  3339 V UiAutomation: Init UiAutomation@ceb261f[id=4, flags=0]
+11-04 10:35:06.349   572   572 D BatterySaverPolicy: accessibility changed to true, updating policy.
+11-04 10:35:07.481  1567  1639 W MediaProvider: isAppCloneUserPair for user 0: false
+11-04 10:35:07.507  1567  1639 V MediaProvider: Inserted id:1000000025 less than next row id backup:1000001000.
+11-04 10:35:07.728  3325  3325 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@db91; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(576, 292 - 672, 388); packageName: dev.cmdrchara.songlass; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null]; isTextSelectable: false
+11-04 10:35:07.784  3325  3325 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@dc2c; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(576, 396 - 672, 492); packageName: dev.cmdrchara.songlass; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null]; isTextSelectable: false
+11-04 10:35:08.468  3325  3325 W AccessibilityNodeInfoDumper: Fetch time: 1025ms
+11-04 10:35:08.532   400   506 W TransactionTracing: Could not find layer handle 0x76c301dfdbf0
+11-04 10:35:08.537   572   572 D BatterySaverPolicy: accessibility changed to false, updating policy.
+11-04 10:35:08.594  3325  3325 D AndroidRuntime: Shutting down VM
+11-04 10:35:10.437     0     0 I logd    : logdr: UID=2000 GID=2000 PID=3346 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+11-04 10:35:11.338     0     0 I logd    : logdr: UID=2000 GID=2000 PID=3352 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns

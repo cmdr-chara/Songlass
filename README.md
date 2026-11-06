@@ -64,6 +64,8 @@ Captured on AOSP at 1080×2400, density 420 and default text size.
 - Gapless playback, crossfade and configurable fades for transport actions.
 - ReplayGain, graphic EQ and editable parametric profiles with frequency, gain and Q, AutoEQ headphone profiles and settings for different audio outputs.
 - Balance, stereo expansion, tempo, bass, treble and reverb controls.
+- Android session output modes for Hi-Res PCM and supported USB bit-perfect mixer profiles, plus Chromecast local-file playback. [Requirements and limits](docs/AUDIO_CAST_AND_TOOLS.md).
+- Live PCM spectrum/waveform and low-pass, high-pass, band-pass, notch and all-pass parametric filters.
 - Per-track resume, bookmarks and a sleep timer.
 
 ### Lyrics and artwork
@@ -72,6 +74,7 @@ Captured on AOSP at 1080×2400, density 420 and default text size.
 - Import lyrics, adjust their timing and reading size, and keep the screen awake while reading.
 - Embedded and folder cover art, plus automatic online lookup for missing artwork.
 - Edit track tags and choose or replace downloaded covers.
+- Review and edit selected tag fields across up to 100 local files, with per-file outcomes and recovery protection.
 
 ### Appearance and everyday controls
 

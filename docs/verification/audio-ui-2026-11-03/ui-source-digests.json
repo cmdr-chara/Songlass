@@ -1,0 +1,102 @@
+{
+  "utc": "2026-11-04T01:15:48.710160+00:00",
+  "files": [
+    {
+      "path": "designsystem/src/commonMain/kotlin/dev/cmdrchara/songlass/designsystem/SettingsLayout.kt",
+      "sha256": "5ee68e5807523578c45c283308faacb72b72c17b2ac91396eac950f9b5a9a43e"
+    },
+    {
+      "path": "theme-liquidglass/src/commonMain/kotlin/dev/cmdrchara/songlass/theme/liquidglass/ArtworkPage.kt",
+      "sha256": "994bdbea3383070f0443af9fd69e2e5261294d11ae739157923da10555341374"
+    },
+    {
+      "path": "theme-liquidglass/src/commonMain/kotlin/dev/cmdrchara/songlass/theme/liquidglass/Content.kt",
+      "sha256": "531d87d4c4673144aa25707330fcfb6c765302f7a4631cc9dbc0b8e3d2407b13"
+    },
+    {
+      "path": "theme-liquidglass/src/commonMain/kotlin/dev/cmdrchara/songlass/theme/liquidglass/LiquidAppearanceSettings.kt",
+      "sha256": "5c29b0b022178ffaede07d1c6c6e200be6894a5238c9947a17bb56eb77d75069"
+    },
+    {
+      "path": "theme-liquidglass/src/commonMain/kotlin/dev/cmdrchara/songlass/theme/liquidglass/Lyrics.kt",
+      "sha256": "ccf5fa43b5a78ec9c3f93a2acca451ef382b1e84dbc079a17b14df2c61d916ed"
+    },
+    {
+      "path": "theme-liquidglass/src/commonMain/kotlin/dev/cmdrchara/songlass/theme/liquidglass/Navigation.kt",
+      "sha256": "09e81ab571c1180adfc4bc17f7411e7aa5de877ed880afd1ab96176b7463d548"
+    },
+    {
+      "path": "theme-liquidglass/src/commonMain/kotlin/dev/cmdrchara/songlass/theme/liquidglass/Pages.kt",
+      "sha256": "8b36271066ab619803d0f3c0d5254c5a39ddca99b70c4e89f01ab1fbc645a943"
+    },
+    {
+      "path": "theme-liquidglass/src/commonMain/kotlin/dev/cmdrchara/songlass/theme/liquidglass/Playback.kt",
+      "sha256": "1dce224a71947311d0c669b12a56c2eaa9c69e43aa1d205c81b041f57c160976"
+    },
+    {
+      "path": "theme-liquidglass/src/commonMain/kotlin/dev/cmdrchara/songlass/theme/liquidglass/PlaylistForm.kt",
+      "sha256": "90dce7e657bcb88f6c3129d129f69e6a832e66cbf828b3b585182149b7785906"
+    },
+    {
+      "path": "theme-liquidglass/src/commonMain/kotlin/dev/cmdrchara/songlass/theme/liquidglass/Settings.kt",
+      "sha256": "f5aadf51901b3d89c582f12899658ad0470a2c25ef7ce3b138ccff87e2116bc2"
+    },
+    {
+      "path": "theme-liquidglass/src/commonMain/kotlin/dev/cmdrchara/songlass/theme/liquidglass/SettingsAdjustment.kt",
+      "sha256": "e035d446c52da82407f3f664780a10044767ce4824c22e27d8007640318d6882"
+    },
+    {
+      "path": "theme-liquidglass/src/commonMain/kotlin/dev/cmdrchara/songlass/theme/liquidglass/SettingsFields.kt",
+      "sha256": "d57054f1760593133aff34fbd2f13e90301b543bd844f36af67949f42206a38c"
+    },
+    {
+      "path": "theme-liquidglass/src/commonMain/kotlin/dev/cmdrchara/songlass/theme/liquidglass/SettingsPresentation.kt",
+      "sha256": "4bf27b6cf3bc9c06f1810cf85982a3e1885fc1fbf80fd2b63020d2972ebd41b6"
+    },
+    {
+      "path": "theme-materialglass/src/commonMain/kotlin/dev/cmdrchara/songlass/theme/materialglass/MaterialControls.kt",
+      "sha256": "185534624d1e016eba4a914dd444f988b9b857b04f3c0fa913633cec95aecd6f"
+    },
+    {
+      "path": "theme-materialglass/src/commonMain/kotlin/dev/cmdrchara/songlass/theme/materialglass/MaterialGlassStyle.kt",
+      "sha256": "bca9a3347fbe632dadf2c581547d351840082bac4112ff83f89e4d80fbbe819b"
+    },
+    {
+      "path": "theme-materialglass/src/commonMain/kotlin/dev/cmdrchara/songlass/theme/materialglass/MaterialSettingsPage.kt",
+      "sha256": "05bfed37a26739b0264b65529d93ec7bbf5468f6534619db83c0dbbddaed67c8"
+    },
+    {
+      "path": "theme-materialglass/src/commonMain/kotlin/dev/cmdrchara/songlass/theme/materialglass/MaterialSettingsPicker.kt",
+      "sha256": "fb314e54985ba5744c9e7743473cd4c3c91829e6361eb5475aebb2d46bc39e87"
+    },
+    {
+      "path": "theme-materialglass/src/commonMain/kotlin/dev/cmdrchara/songlass/theme/materialglass/SettingsPresentation.kt",
+      "sha256": "f847c4b08af686a8d4da6068935eeff9928c2088958b526ce421fc1f7ba7fd5f"
+    },
+    {
+      "path": "theme-materialglass/src/commonMain/kotlin/dev/cmdrchara/songlass/theme/materialglass/WavySeekBar.kt",
+      "sha256": "e1d072edf6b68732b7459f536726b9cf1ac6ebedf8494a0eb075b706b3d4cf29"
+    },
+    {
+      "path": "theme-miuix/src/commonMain/kotlin/dev/cmdrchara/songlass/theme/miuix/MiuixAppearanceSettings.kt",
+      "sha256": "f69f1fc7b44cf3a17a213c8676733b613318f500f03294dae39ff6fa6ddd45cf"
+    },
+    {
+      "path": "theme-miuix/src/commonMain/kotlin/dev/cmdrchara/songlass/theme/miuix/MiuixComponents.kt",
+      "sha256": "2b0dcf2dd0adbfd0d8e7b40dbf71c8144e54cec3c7f51a9a7c545e0dcce19f74"
+    },
+    {
+      "path": "theme-miuix/src/commonMain/kotlin/dev/cmdrchara/songlass/theme/miuix/MiuixLook.kt",
+      "sha256": "760fd635e169728a494b0aa51331a47c6bfe93ce66a0178609df719ecad00a26"
+    },
+    {
+      "path": "theme-miuix/src/commonMain/kotlin/dev/cmdrchara/songlass/theme/miuix/MiuixSettingsFields.kt",
+      "sha256": "3039a2f8b0aa9e6b144f08460e8db66653f94c42d0e7cb8fba805025c9545bd0"
+    },
+    {
+      "path": "theme-miuix/src/commonMain/kotlin/dev/cmdrchara/songlass/theme/miuix/SettingsPresentation.kt",
+      "sha256": "397d8719249799ab2b96b8f254ef4dee42729b94d92bb8adc21194d859a316f0"
+    }
+  ],
+  "unchanged_in_final_build": true
+}

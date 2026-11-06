@@ -1,0 +1,51 @@
+{
+  "base_commit": "2a4500e70157ec05e517e80745be027d9fc64316",
+  "verified_at_utc": "2026-11-04T01:20:25.049918+00:00",
+  "checks": {
+    "core": {
+      "command": ":core:testAndroidHostTest",
+      "suites": 174,
+      "tests": 1391,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "designsystem": {
+      "command": ":designsystem:testAndroidHostTest",
+      "suites": 8,
+      "tests": 69,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "android_apk": {
+      "command": ":androidApp:assembleDebug --no-build-cache",
+      "exit_code": 0,
+      "bytes": 77713482,
+      "sha256": "1aef33185669eae24439585ec5d77f1d6d9128317ef51d4b4b23baa9e3a2bee4"
+    },
+    "android_lint": {
+      "command": ":androidApp:lintDebug --no-build-cache",
+      "exit_code": 0,
+      "errors": 0,
+      "warnings": 21
+    },
+    "python_tools": {
+      "command": "python3 -B -m unittest discover -s tools/tests -v",
+      "tests": 34,
+      "exit_code": 0
+    },
+    "repository_hygiene": {
+      "command": "python3 -B tools/check_repository_hygiene.py",
+      "exit_code": 0
+    }
+  },
+  "not_established": [
+    "Physical USB bit identity or universal exclusive USB",
+    "Physical Cast discovery/receiver behavior",
+    "Native MediaStore bulk consent/write/recovery",
+    "iOS compilation/runtime",
+    "Real-time performance, battery, audible fidelity"
+  ],
+  "final_build_log": "android-final-verification.txt"
+}

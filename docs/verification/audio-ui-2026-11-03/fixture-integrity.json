@@ -1,0 +1,51 @@
+{
+  "utc": "2026-11-04T01:14:22.714317+00:00",
+  "read_only": true,
+  "files": [
+    {
+      "filename": "songlass-01.flac",
+      "device_path": "/storage/emulated/0/Music/SonglassPlatformAudit/songlass-01.flac",
+      "expected_sha256": "502b62f1df973d7565de40d56d83e1abb316e3b3dcdf149afa562dfe1017f66f",
+      "observed_sha256": "502b62f1df973d7565de40d56d83e1abb316e3b3dcdf149afa562dfe1017f66f",
+      "unchanged": true
+    },
+    {
+      "filename": "songlass-02.flac",
+      "device_path": "/storage/emulated/0/Music/SonglassPlatformAudit/songlass-02.flac",
+      "expected_sha256": "4338aa58738d1d427a942840990c2d57813cf62e17a2d6cadb8c78efc896b763",
+      "observed_sha256": "4338aa58738d1d427a942840990c2d57813cf62e17a2d6cadb8c78efc896b763",
+      "unchanged": true
+    },
+    {
+      "filename": "songlass-03.flac",
+      "device_path": "/storage/emulated/0/Music/SonglassPlatformAudit/songlass-03.flac",
+      "expected_sha256": "ef61d0518f6328f040a1e9d0a00d97f4e7aad3085a7c4cc18248d2863066b5b1",
+      "observed_sha256": "ef61d0518f6328f040a1e9d0a00d97f4e7aad3085a7c4cc18248d2863066b5b1",
+      "unchanged": true
+    },
+    {
+      "filename": "songlass-04.flac",
+      "device_path": "/storage/emulated/0/Music/SonglassPlatformAudit/songlass-04.flac",
+      "expected_sha256": "12a32ae4f055146170116f4bcacfd698be295abb1056bbfd37e008264e5b7927",
+      "observed_sha256": "12a32ae4f055146170116f4bcacfd698be295abb1056bbfd37e008264e5b7927",
+      "unchanged": true
+    },
+    {
+      "filename": "songlass-05.flac",
+      "device_path": "/storage/emulated/0/Music/SonglassPlatformAudit/songlass-05.flac",
+      "expected_sha256": "561d1269cc0b0c6748e318d0adab542aae397218752c88c78f5495f767dc70e0",
+      "observed_sha256": "561d1269cc0b0c6748e318d0adab542aae397218752c88c78f5495f767dc70e0",
+      "unchanged": true
+    },
+    {
+      "filename": "songlass-06.flac",
+      "device_path": "/storage/emulated/0/Music/SonglassPlatformAudit/songlass-06.flac",
+      "expected_sha256": "923f614275f38a888033f0870c281708d75748da3c3a5029bdcc6cf5c36cabde",
+      "observed_sha256": "923f614275f38a888033f0870c281708d75748da3c3a5029bdcc6cf5c36cabde",
+      "unchanged": true
+    }
+  ],
+  "all_unchanged": true,
+  "apk_sha256": "49663aec0ddf46b84f79252ccd973ada4c761f82ec29fb2ca289de79b52a5815",
+  "context": "Read-only check after the prepare/review-only bulk tag smoke, before the unrelated output-status fix."
+}

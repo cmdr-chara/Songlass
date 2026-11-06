@@ -1,0 +1,127 @@
+--------- beginning of system
+11-04 09:54:39.229   571  2719 D CompatibilityChangeReporter: Compat change id reported: 161252188; UID 10126; state: ENABLED
+11-04 09:54:39.232   571  2719 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=dev.cmdrchara.songlass/.debug.VisualAuditActivity (has extras)} from uid 2000
+11-04 09:54:39.243   571  2719 D CompatibilityChangeReporter: Compat change id reported: 194480991; UID 10126; state: ENABLED
+11-04 09:54:39.259   571  2719 D CompatibilityChangeReporter: Compat change id reported: 197654537; UID 10126; state: ENABLED
+--------- beginning of main
+11-04 09:54:39.292  6582  6582 I VisualAudit: REQUEST onNewIntent case=appearance generation=1
+--------- beginning of kernel
+11-04 09:54:39.816     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6703 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+11-04 09:54:40.182  6582  6582 W GooglePlayServicesUtil: dev.cmdrchara.songlass requires the Google Play Store, but it is missing.
+11-04 09:54:41.274     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6706 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+11-04 09:54:42.488  2723  2771 D EGL_emulation: app_time_stats: avg=1483.67ms min=102.52ms max=4206.47ms count=3
+11-04 09:54:42.963     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6709 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+11-04 09:54:43.493  6582  6605 D EGL_emulation: app_time_stats: avg=2546.39ms min=98.46ms max=4994.31ms count=2
+11-04 09:54:43.534  6582  6597 I OpenGLRenderer: Davey! duration=4212ms; Flags=0, FrameTimelineVsyncId=139776, IntendedVsync=2629035995670, Vsync=2629102662334, InputEventId=0, HandleInputStart=2629114833440, AnimationStart=2629114843655, PerformTraversalsStart=2629790827065, DrawStart=2632909611018, FrameDeadline=2629052662336, FrameInterval=2629114791437, FrameStartTime=16666666, SyncQueued=2633206848107, SyncStart=2633207662864, IssueDrawCommandsStart=2633210083421, SwapBuffers=2633225085863, FrameCompleted=2633249602975, DequeueBufferDuration=52267, QueueBufferDuration=18496730, GpuCompleted=2633247441823, SwapBuffersCompleted=2633249602975, DisplayPresentTime=0, CommandSubmissionCompleted=2633225085863,
+11-04 09:54:43.577  6582  6582 I VisualAudit: STAGE appearance generation=1 frame-await
+11-04 09:54:43.915  6582  6582 I Choreographer: Skipped 260 frames!  The application may be doing too much work on its main thread.
+11-04 09:54:44.367  6582  6582 I VisualAudit: STAGE appearance generation=1 frame-ready
+11-04 09:54:44.375  6582  6582 I VisualAudit: STAGE appearance generation=1 library-await
+11-04 09:54:44.462  6582  6597 I OpenGLRenderer: Davey! duration=4798ms; Flags=0, FrameTimelineVsyncId=139799, IntendedVsync=2629335995658, Vsync=2633669328818, InputEventId=0, HandleInputStart=2633679586492, AnimationStart=2633679603647, PerformTraversalsStart=2634033082911, DrawStart=2634033654648, FrameDeadline=2633269328834, FrameInterval=2633670414600, FrameStartTime=16666666, SyncQueued=2634092234699, SyncStart=2634095290547, IssueDrawCommandsStart=2634095840222, SwapBuffers=2634108011739, FrameCompleted=2634137167605, DequeueBufferDuration=36544, QueueBufferDuration=8310375, GpuCompleted=2634136673493, SwapBuffersCompleted=2634137167605, DisplayPresentTime=0, CommandSubmissionCompleted=2634108011739,
+11-04 09:54:44.597     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6712 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+11-04 09:54:44.758  6582  6605 D EGL_emulation: app_time_stats: avg=631.83ms min=376.29ms max=887.37ms count=2
+11-04 09:54:44.861  6582  6597 I OpenGLRenderer: Davey! duration=837ms; Flags=0, FrameTimelineVsyncId=139854, IntendedVsync=2633702662150, Vsync=2634169328798, InputEventId=0, HandleInputStart=2634176932984, AnimationStart=2634176943820, PerformTraversalsStart=2634306153196, DrawStart=2634306625626, FrameDeadline=2634169328798, FrameInterval=2634176881938, FrameStartTime=16666666, SyncQueued=2634403644890, SyncStart=2634404000297, IssueDrawCommandsStart=2634404828925, SwapBuffers=2634475733429, FrameCompleted=2634540310441, DequeueBufferDuration=40350, QueueBufferDuration=1544790, GpuCompleted=2634540310441, SwapBuffersCompleted=2634513830841, DisplayPresentTime=0, CommandSubmissionCompleted=2634475733429,
+11-04 09:54:44.938  6582  6582 I VisualAudit: STAGE appearance generation=1 library-joined access=true complete=true loading=false failure=null
+11-04 09:54:45.437  6582  6588 I rchara.songlass: Compiler allocated 6651KB to compile kotlin.Unit dev.cmdrchara.songlass.theme.liquidglass.NavigationKt.TabPill$lambda$28(androidx.compose.ui.Modifier, float, dev.cmdrchara.songlass.theme.liquidglass.LiquidLink, java.util.List, boolean, boolean, int[], androidx.compose.runtime.MutableState, androidx.compose.animation.core.Animatable, kotlinx.coroutines.CoroutineScope, androidx.compose.animation.core.Animatable, androidx.compose.runtime.State, androidx.compose.runtime.State, float, androidx.compose.runtime.MutableFloatState, androidx.compose.runtime.MutableState, boolean, androidx.compose.ui.unit.Density, androidx.compose.animation.core.Animatable, androidx.compose.runtime.State, boolean, kotlin.jvm.functions.Function0, dev.cmdrchara.songlass.theme.liquidglass.LiquidLens, androidx.compose.runtime.State, java.util.List, int, androidx.compose.runtime.State, kotlin.jvm.functions.Function1, androidx.compose.runtime.Composer, int)
+11-04 09:54:45.531  6582  6582 W GooglePlayServicesUtil: dev.cmdrchara.songlass requires the Google Play Store, but it is missing.
+11-04 09:54:46.100     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6715 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+11-04 09:54:47.330   571   619 V DisplayPowerController[0]: Brightness [0.05] reason changing to: 'manual [ dim ]', previous reason: 'manual'.
+11-04 09:54:47.334   571   619 I DisplayPowerController[0]: BrightnessEvent: disp=0, physDisp=local:4619827259835644672, brt=0.05, initBrt=0.39763778, rcmdBrt=NaN, preBrt=NaN, lux=0.0, fastAmbientLux=-1.0, slowAmbientLux=-1.0, preLux=0.0, hbmMax=1.0, hbmMode=off, rbcStrength=0, powerFactor=1.0, thrmMax=1.0, flags=, reason=manual [ dim ], autoBrightness=false
+11-04 09:54:47.391   571   745 E DisplayDeviceConfig: requesting nits when no mapping exists.
+11-04 09:54:47.452   571   603 I DropBoxManagerService: add tag=system_server_wtf isTagEnabled=true flags=0x2
+11-04 09:54:47.496   571   745 E DisplayDeviceConfig: requesting nits when no mapping exists.
+11-04 09:54:47.499   571   745 E DisplayDeviceConfig: requesting nits when no mapping exists.
+11-04 09:54:47.529   571   745 E DisplayDeviceConfig: requesting nits when no mapping exists.
+11-04 09:54:47.549   571   745 E DisplayDeviceConfig: requesting nits when no mapping exists.
+11-04 09:54:47.550   571   745 E DisplayDeviceConfig: requesting nits when no mapping exists.
+11-04 09:54:47.579   571   745 E DisplayDeviceConfig: requesting nits when no mapping exists.
+11-04 09:54:47.591   571   745 E DisplayDeviceConfig: requesting nits when no mapping exists.
+11-04 09:54:47.615   571   745 E DisplayDeviceConfig: requesting nits when no mapping exists.
+11-04 09:54:47.633   571   745 E DisplayDeviceConfig: requesting nits when no mapping exists.
+11-04 09:54:47.640   571   745 E DisplayDeviceConfig: requesting nits when no mapping exists.
+11-04 09:54:47.641   571   745 E DisplayDeviceConfig: requesting nits when no mapping exists.
+11-04 09:54:47.650   571   603 I DropBoxManagerService: add tag=system_server_wtf isTagEnabled=true flags=0x2
+11-04 09:54:47.662   571   745 E DisplayDeviceConfig: requesting nits when no mapping exists.
+11-04 09:54:47.663   571   745 E DisplayDeviceConfig: requesting nits when no mapping exists.
+11-04 09:54:47.685   571   745 E DisplayDeviceConfig: requesting nits when no mapping exists.
+11-04 09:54:47.686   571   745 E DisplayDeviceConfig: requesting nits when no mapping exists.
+11-04 09:54:47.701   571   745 E DisplayDeviceConfig: requesting nits when no mapping exists.
+11-04 09:54:47.703   571   745 E DisplayDeviceConfig: requesting nits when no mapping exists.
+11-04 09:54:47.709   571   745 E DisplayDeviceConfig: requesting nits when no mapping exists.
+11-04 09:54:47.710   571   745 E DisplayDeviceConfig: requesting nits when no mapping exists.
+11-04 09:54:47.726   571   603 I DropBoxManagerService: add tag=system_server_wtf isTagEnabled=true flags=0x2
+11-04 09:54:47.729   571   745 E DisplayDeviceConfig: requesting nits when no mapping exists.
+11-04 09:54:47.749   571   745 E DisplayDeviceConfig: requesting nits when no mapping exists.
+11-04 09:54:47.750   571   745 E DisplayDeviceConfig: requesting nits when no mapping exists.
+11-04 09:54:47.751   571   745 E DisplayDeviceConfig: requesting nits when no mapping exists.
+11-04 09:54:47.780   571   603 I DropBoxManagerService: add tag=system_server_wtf isTagEnabled=true flags=0x2
+11-04 09:54:47.793   571   745 E DisplayDeviceConfig: requesting nits when no mapping exists.
+11-04 09:54:47.794   571   745 E DisplayDeviceConfig: requesting nits when no mapping exists.
+11-04 09:54:47.795   571   745 E DisplayDeviceConfig: requesting nits when no mapping exists.
+11-04 09:54:47.821   571   745 E DisplayDeviceConfig: requesting nits when no mapping exists.
+11-04 09:54:47.823   571   745 E DisplayDeviceConfig: requesting nits when no mapping exists.
+11-04 09:54:47.824   571   745 E DisplayDeviceConfig: requesting nits when no mapping exists.
+11-04 09:54:47.874   571   745 E DisplayDeviceConfig: requesting nits when no mapping exists.
+11-04 09:54:47.875   571   745 E DisplayDeviceConfig: requesting nits when no mapping exists.
+11-04 09:54:47.886   571   603 I DropBoxManagerService: add tag=system_server_wtf isTagEnabled=true flags=0x2
+11-04 09:54:47.905   571   745 E DisplayDeviceConfig: requesting nits when no mapping exists.
+11-04 09:54:47.906   571   745 E DisplayDeviceConfig: requesting nits when no mapping exists.
+11-04 09:54:47.926   571   745 E DisplayDeviceConfig: requesting nits when no mapping exists.
+11-04 09:54:47.927   571   745 E DisplayDeviceConfig: requesting nits when no mapping exists.
+11-04 09:54:47.938   571   619 I DisplayPowerController[0]: BrightnessEvent: disp=0, physDisp=local:4619827259835644672, brt=0.05, initBrt=0.05, rcmdBrt=NaN, preBrt=NaN, lux=0.0, fastAmbientLux=-1.0, slowAmbientLux=-1.0, preLux=0.0, hbmMax=1.0, hbmMode=off, rbcStrength=0, powerFactor=1.0, thrmMax=1.0, flags=, reason=manual [ dim ], autoBrightness=false
+11-04 09:54:47.941   571   745 E DisplayDeviceConfig: requesting nits when no mapping exists.
+11-04 09:54:47.942   571   745 E DisplayDeviceConfig: requesting nits when no mapping exists.
+11-04 09:54:47.950   571   603 I DropBoxManagerService: add tag=system_server_wtf isTagEnabled=true flags=0x2
+11-04 09:54:47.979  6582  6582 W OnBackInvokedCallback: OnBackInvokedCallback is not enabled for the application.
+11-04 09:54:47.979  6582  6582 W OnBackInvokedCallback: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+11-04 09:54:48.148     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6718 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+11-04 09:54:48.554  6582  6589 I rchara.songlass: Background young concurrent copying GC freed 112960(4422KB) AllocSpace objects, 9(748KB) LOS objects, 28% free, 11MB/16MB, paused 1.692ms,886us total 1.615s
+11-04 09:54:49.706     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6721 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+11-04 09:54:51.081  6582  6605 D EGL_emulation: app_time_stats: avg=3161.16ms min=119.48ms max=6202.85ms count=2
+11-04 09:54:51.145  6582  6593 I OpenGLRenderer: Davey! duration=6234ms; Flags=0, FrameTimelineVsyncId=139870, IntendedVsync=2634602662114, Vsync=2634769328774, InputEventId=0, HandleInputStart=2634769501462, AnimationStart=2634769511426, PerformTraversalsStart=2637873830644, DrawStart=2637874432676, FrameDeadline=2634685995444, FrameInterval=2634769452088, FrameStartTime=16666666, SyncQueued=2640718477375, SyncStart=2640718845941, IssueDrawCommandsStart=2640731272827, SwapBuffers=2640784722114, FrameCompleted=2640837983082, DequeueBufferDuration=49995, QueueBufferDuration=2146321, GpuCompleted=2640836029086, SwapBuffersCompleted=2640837983082, DisplayPresentTime=0, CommandSubmissionCompleted=2640784722114,
+11-04 09:54:51.238  6582  6582 I Choreographer: Skipped 372 frames!  The application may be doing too much work on its main thread.
+11-04 09:54:51.257     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6724 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+11-04 09:54:51.480  6582  6582 I VisualAudit: READY appearance tracks=6 albums=3
+11-04 09:54:51.566  6582  6593 I OpenGLRenderer: Davey! duration=6500ms; Flags=0, FrameTimelineVsyncId=139878, IntendedVsync=2634785995440, Vsync=2640985995192, InputEventId=0, HandleInputStart=2640994792148, AnimationStart=2640994813179, PerformTraversalsStart=2641168439778, DrawStart=2641169496574, FrameDeadline=2640869328530, FrameInterval=2640992938832, FrameStartTime=16666666, SyncQueued=2641191438260, SyncStart=2641191914966, IssueDrawCommandsStart=2641193037029, SwapBuffers=2641240757547, FrameCompleted=2641287261451, DequeueBufferDuration=54450, QueueBufferDuration=17369170, GpuCompleted=2641287261451, SwapBuffersCompleted=2641278701776, DisplayPresentTime=0, CommandSubmissionCompleted=2641240757547,
+11-04 09:54:52.127  6582  6605 D EGL_emulation: app_time_stats: avg=348.00ms min=264.72ms max=440.53ms count=3
+11-04 09:54:52.545     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6727 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+11-04 09:54:52.945  2723  2723 W DemoModeController: Error running demo command, intent=Intent { act=com.android.systemui.demo flg=0x400010 (has extras) } java.lang.NullPointerException
+11-04 09:54:53.161  2723  2771 D EGL_emulation: app_time_stats: avg=3541.05ms min=30.80ms max=10527.76ms count=3
+11-04 09:54:54.495  2723  2771 D EGL_emulation: app_time_stats: avg=443.56ms min=404.11ms max=484.55ms count=3
+11-04 09:54:56.671  6753  6753 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+11-04 09:54:56.790   207   207 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+11-04 09:54:56.796  6753  6754 I Gralloc4: mapper 4.x is not supported
+11-04 09:54:56.944  6753  6754 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_native_sync_v3 ANDROID_EMU_native_sync_v4 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_YUV_Cache ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_sync_buffer_data ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1
+11-04 09:55:00.342  6758  6758 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+11-04 09:55:00.403   207   207 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+11-04 09:55:00.407  6758  6759 I Gralloc4: mapper 4.x is not supported
+11-04 09:55:00.554  6758  6759 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_native_sync_v3 ANDROID_EMU_native_sync_v4 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_YUV_Cache ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_sync_buffer_data ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1
+11-04 09:55:03.969  6763  6763 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+11-04 09:55:04.019   207   207 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+11-04 09:55:04.022  6763  6764 I Gralloc4: mapper 4.x is not supported
+11-04 09:55:04.161  6763  6764 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_native_sync_v3 ANDROID_EMU_native_sync_v4 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_YUV_Cache ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_sync_buffer_data ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1
+11-04 09:55:06.053  1462  1921 I MediaProvider: Deleted 0 0 0 0 0 0 1 items on external_primary due to com.android.shell
+11-04 09:55:07.695  6768  6768 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-04 09:55:07.778  6768  6768 I AndroidRuntime: Using default boot image
+11-04 09:55:07.778  6768  6768 I AndroidRuntime: Leaving lock profiling enabled
+11-04 09:55:07.851  6768  6768 I app_process: Core platform API reporting enabled, enforcing=false
+11-04 09:55:08.833  6768  6768 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+11-04 09:55:08.834  6768  6768 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt70l.dat
+11-04 09:55:08.954  6768  6768 W app_process: Unexpected CPU variant for x86: x86_64.
+11-04 09:55:08.954  6768  6768 W app_process: Known variants: atom, sandybridge, silvermont, kabylake, default
+11-04 09:55:09.010  6768  6768 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[] | PCL[/system/framework/android.test.runner.jar*2256426886])
+11-04 09:55:09.346  6768  6768 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+11-04 09:55:09.598   571   571 W Looper  : Slow dispatch took 146ms main h=com.android.server.accessibility.AccessibilityManagerService$MainHandler c=com.android.server.accessibility.UiAutomationManager$UiAutomationService$$ExternalSyntheticLambda0@3eea8c5 m=0
+11-04 09:55:09.634  6768  6782 V UiAutomation: Init UiAutomation@766f2ab[id=12, flags=0]
+11-04 09:55:09.681   571   571 D BatterySaverPolicy: accessibility changed to true, updating policy.
+11-04 09:55:10.903  1462  1921 W MediaProvider: isAppCloneUserPair for user 0: false
+11-04 09:55:10.947  1462  1921 V MediaProvider: Inserted id:1000000025 less than next row id backup:1000001000.
+11-04 09:55:11.582  6582  6605 D EGL_emulation: app_time_stats: avg=19452.31ms min=19452.31ms max=19452.31ms count=1
+11-04 09:55:12.864  6768  6768 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@cc58; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(72, 1606 - 384, 1630); packageName: dev.cmdrchara.songlass; className: android.widget.TextView; text: Solid surfaces, clearer text.; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]; isTextSelectable: false
+11-04 09:55:13.295  6768  6768 W AccessibilityNodeInfoDumper: Fetch time: 2515ms
+11-04 09:55:13.343   571   571 D BatterySaverPolicy: accessibility changed to false, updating policy.
+11-04 09:55:13.487  6768  6768 D AndroidRuntime: Shutting down VM
+11-04 09:55:15.193   571  2719 D CompatibilityChangeReporter: Compat change id reported: 174042980; UID 10126; state: DISABLED
+11-04 09:55:15.195   571  2719 D CompatibilityChangeReporter: Compat change id reported: 184838306; UID 10126; state: DISABLED
+11-04 09:55:15.198   571  2719 D CompatibilityChangeReporter: Compat change id reported: 185004937; UID 10126; state: DISABLED
+11-04 09:55:15.528     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6789 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns

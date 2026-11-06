@@ -1,0 +1,295 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build
+Calculating task graph as no cached configuration is available for tasks: :androidApp:assembleDebug :androidApp:lintDebug
+Type-safe project accessors is an incubating feature.
+> Task :androidApp:preBuild UP-TO-DATE
+> Task :androidApp:preDebugBuild UP-TO-DATE
+> Task :androidApp:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :androidApp:generateDebugResources UP-TO-DATE
+> Task :androidApp:packageDebugResources UP-TO-DATE
+> Task :core:androidPreBuild UP-TO-DATE
+> Task :core:preAndroidMainBuild UP-TO-DATE
+> Task :core:generateAndroidMainEmptyResourceFiles UP-TO-DATE
+> Task :designsystem:androidPreBuild UP-TO-DATE
+> Task :designsystem:preAndroidMainBuild UP-TO-DATE
+> Task :designsystem:generateAndroidMainEmptyResourceFiles UP-TO-DATE
+> Task :shared:androidPreBuild UP-TO-DATE
+> Task :shared:preAndroidMainBuild UP-TO-DATE
+> Task :shared:generateAndroidMainEmptyResourceFiles UP-TO-DATE
+> Task :theme-liquidglass:androidPreBuild UP-TO-DATE
+> Task :theme-liquidglass:preAndroidMainBuild UP-TO-DATE
+> Task :theme-liquidglass:generateAndroidMainEmptyResourceFiles UP-TO-DATE
+> Task :theme-materialglass:androidPreBuild UP-TO-DATE
+> Task :theme-materialglass:preAndroidMainBuild UP-TO-DATE
+> Task :theme-materialglass:generateAndroidMainEmptyResourceFiles UP-TO-DATE
+> Task :theme-miuix:androidPreBuild UP-TO-DATE
+> Task :theme-miuix:preAndroidMainBuild UP-TO-DATE
+> Task :theme-miuix:generateAndroidMainEmptyResourceFiles UP-TO-DATE
+> Task :androidApp:processDebugNavigationResources UP-TO-DATE
+> Task :androidApp:parseDebugLocalResources UP-TO-DATE
+> Task :androidApp:generateDebugRFile UP-TO-DATE
+> Task :core:kmpPartiallyResolvedDependenciesChecker
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:compileAndroidMain UP-TO-DATE
+> Task :core:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :designsystem:kmpPartiallyResolvedDependenciesChecker
+> Task :designsystem:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :designsystem:convertXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :designsystem:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :designsystem:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
+> Task :designsystem:generateResourceAccessorsForAndroidMain SKIPPED
+> Task :designsystem:convertXmlValueResourcesForCommonMain NO-SOURCE
+> Task :designsystem:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :designsystem:prepareComposeResourcesTaskForCommonMain NO-SOURCE
+> Task :designsystem:generateResourceAccessorsForCommonMain SKIPPED
+> Task :designsystem:generateActualResourceCollectorsForAndroidMain SKIPPED
+> Task :designsystem:generateComposeResClass SKIPPED
+> Task :designsystem:generateExpectResourceCollectorsForCommonMain SKIPPED
+> Task :designsystem:compileAndroidMain UP-TO-DATE
+> Task :designsystem:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :shared:kmpPartiallyResolvedDependenciesChecker
+> Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :shared:convertXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :shared:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
+> Task :shared:generateResourceAccessorsForAndroidMain NO-SOURCE
+> Task :shared:convertXmlValueResourcesForCommonMain
+> Task :shared:copyNonXmlValueResourcesForCommonMain UP-TO-DATE
+> Task :shared:prepareComposeResourcesTaskForCommonMain
+> Task :shared:generateResourceAccessorsForCommonMain
+> Task :shared:generateActualResourceCollectorsForAndroidMain
+> Task :shared:copyAndroidMainComposeResourcesToAndroidAssets
+> Task :shared:packageAndroidMainResources UP-TO-DATE
+> Task :shared:parseAndroidMainLocalResources UP-TO-DATE
+> Task :shared:generateAndroidMainRFile UP-TO-DATE
+> Task :shared:generateComposeResClass UP-TO-DATE
+> Task :shared:generateExpectResourceCollectorsForCommonMain UP-TO-DATE
+> Task :theme-liquidglass:kmpPartiallyResolvedDependenciesChecker
+> Task :theme-liquidglass:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :theme-liquidglass:convertXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :theme-liquidglass:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :theme-liquidglass:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
+> Task :theme-liquidglass:generateResourceAccessorsForAndroidMain SKIPPED
+> Task :theme-liquidglass:convertXmlValueResourcesForCommonMain NO-SOURCE
+> Task :theme-liquidglass:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :theme-liquidglass:prepareComposeResourcesTaskForCommonMain NO-SOURCE
+> Task :theme-liquidglass:generateResourceAccessorsForCommonMain SKIPPED
+> Task :theme-liquidglass:generateActualResourceCollectorsForAndroidMain SKIPPED
+> Task :theme-liquidglass:generateComposeResClass SKIPPED
+> Task :theme-liquidglass:generateExpectResourceCollectorsForCommonMain SKIPPED
+> Task :theme-liquidglass:compileAndroidMain UP-TO-DATE
+> Task :theme-liquidglass:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :theme-materialglass:kmpPartiallyResolvedDependenciesChecker
+> Task :theme-materialglass:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :theme-materialglass:convertXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :theme-materialglass:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :theme-materialglass:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
+> Task :theme-materialglass:generateResourceAccessorsForAndroidMain NO-SOURCE
+> Task :theme-materialglass:convertXmlValueResourcesForCommonMain NO-SOURCE
+> Task :theme-materialglass:copyNonXmlValueResourcesForCommonMain UP-TO-DATE
+> Task :theme-materialglass:prepareComposeResourcesTaskForCommonMain UP-TO-DATE
+> Task :theme-materialglass:generateResourceAccessorsForCommonMain UP-TO-DATE
+> Task :theme-materialglass:generateActualResourceCollectorsForAndroidMain UP-TO-DATE
+> Task :theme-materialglass:copyAndroidMainComposeResourcesToAndroidAssets UP-TO-DATE
+> Task :theme-materialglass:packageAndroidMainResources UP-TO-DATE
+> Task :theme-materialglass:parseAndroidMainLocalResources UP-TO-DATE
+> Task :theme-materialglass:generateAndroidMainRFile UP-TO-DATE
+> Task :theme-materialglass:generateComposeResClass UP-TO-DATE
+> Task :theme-materialglass:generateExpectResourceCollectorsForCommonMain UP-TO-DATE
+> Task :theme-materialglass:compileAndroidMain UP-TO-DATE
+> Task :theme-materialglass:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :theme-miuix:kmpPartiallyResolvedDependenciesChecker
+> Task :theme-miuix:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :theme-miuix:convertXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :theme-miuix:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :theme-miuix:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
+> Task :theme-miuix:generateResourceAccessorsForAndroidMain NO-SOURCE
+> Task :theme-miuix:convertXmlValueResourcesForCommonMain NO-SOURCE
+> Task :theme-miuix:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :theme-miuix:prepareComposeResourcesTaskForCommonMain NO-SOURCE
+> Task :theme-miuix:generateResourceAccessorsForCommonMain NO-SOURCE
+> Task :theme-miuix:generateActualResourceCollectorsForAndroidMain UP-TO-DATE
+> Task :theme-miuix:copyAndroidMainComposeResourcesToAndroidAssets UP-TO-DATE
+> Task :theme-miuix:packageAndroidMainResources UP-TO-DATE
+> Task :theme-miuix:parseAndroidMainLocalResources UP-TO-DATE
+> Task :theme-miuix:generateAndroidMainRFile UP-TO-DATE
+> Task :theme-miuix:generateComposeResClass UP-TO-DATE
+> Task :theme-miuix:generateExpectResourceCollectorsForCommonMain UP-TO-DATE
+> Task :theme-miuix:compileAndroidMain UP-TO-DATE
+> Task :theme-miuix:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+> Task :shared:compileAndroidMain
+w: file://$SONGLASS_CHECKOUT/shared/src/androidMain/kotlin/dev/cmdrchara/songlass/ui/AudioOutputPicker.android.kt:42:13 Expression is unused.
+w: file://$SONGLASS_CHECKOUT/shared/src/androidMain/kotlin/dev/cmdrchara/songlass/ui/BackupFiles.android.kt:112:27 'fun CoroutineScope.launch(context: NonCancellable, start: CoroutineStart = ..., block: suspend CoroutineScope.() -> Unit): Job' is deprecated. Passing a NonCancellable to `launch` breaks structured concurrency, leading to hard-to-diagnose errors. This pattern should be avoided. This overload will be deprecated with an error in the future.
+w: file://$SONGLASS_CHECKOUT/shared/src/commonMain/kotlin/dev/cmdrchara/songlass/ui/BackupScreen.kt:120:78 Unnecessary safe call on a non-null receiver of type 'ComposableFunction0<Unit>'.
+
+> Task :shared:bundleAndroidMainClassesToCompileJar
+> Task :androidApp:compileDebugKotlin
+> Task :androidApp:javaPreCompileDebug UP-TO-DATE
+> Task :androidApp:compileDebugJavaWithJavac NO-SOURCE
+> Task :androidApp:generateDebugAssets UP-TO-DATE
+> Task :shared:generateAndroidMainAssets UP-TO-DATE
+> Task :shared:mergeAndroidMainAssets
+> Task :theme-materialglass:generateAndroidMainAssets UP-TO-DATE
+> Task :theme-materialglass:mergeAndroidMainAssets UP-TO-DATE
+> Task :theme-miuix:generateAndroidMainAssets UP-TO-DATE
+> Task :theme-miuix:mergeAndroidMainAssets UP-TO-DATE
+> Task :androidApp:mergeDebugAssets
+> Task :androidApp:compressDebugAssets
+> Task :androidApp:generateDebugGlobalSynthetics UP-TO-DATE
+> Task :androidApp:processDebugJavaRes UP-TO-DATE
+> Task :core:processAndroidMainJavaRes UP-TO-DATE
+> Task :designsystem:processAndroidMainJavaRes UP-TO-DATE
+> Task :shared:processAndroidMainJavaRes UP-TO-DATE
+> Task :theme-liquidglass:processAndroidMainJavaRes UP-TO-DATE
+> Task :theme-materialglass:processAndroidMainJavaRes UP-TO-DATE
+> Task :theme-miuix:processAndroidMainJavaRes UP-TO-DATE
+> Task :androidApp:mergeDebugJavaResource UP-TO-DATE
+> Task :androidApp:checkDebugDuplicateClasses UP-TO-DATE
+> Task :androidApp:desugarDebugFileDependencies UP-TO-DATE
+> Task :androidApp:mergeExtDexDebug UP-TO-DATE
+> Task :shared:bundleLibRuntimeToDirAndroidMain
+> Task :core:bundleLibRuntimeToDirAndroidMain UP-TO-DATE
+> Task :theme-materialglass:bundleLibRuntimeToDirAndroidMain UP-TO-DATE
+> Task :theme-miuix:bundleLibRuntimeToDirAndroidMain UP-TO-DATE
+> Task :theme-liquidglass:bundleLibRuntimeToDirAndroidMain UP-TO-DATE
+> Task :designsystem:bundleLibRuntimeToDirAndroidMain UP-TO-DATE
+> Task :androidApp:mergeLibDexDebug
+> Task :core:writeAndroidMainAarMetadata UP-TO-DATE
+> Task :designsystem:writeAndroidMainAarMetadata UP-TO-DATE
+> Task :shared:writeAndroidMainAarMetadata UP-TO-DATE
+> Task :theme-liquidglass:writeAndroidMainAarMetadata UP-TO-DATE
+> Task :theme-materialglass:writeAndroidMainAarMetadata UP-TO-DATE
+> Task :theme-miuix:writeAndroidMainAarMetadata UP-TO-DATE
+> Task :androidApp:checkDebugAarMetadata UP-TO-DATE
+> Task :androidApp:mapDebugSourceSetPaths UP-TO-DATE
+> Task :androidApp:compileDebugNavigationResources UP-TO-DATE
+> Task :androidApp:mergeDebugResources UP-TO-DATE
+> Task :androidApp:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :androidApp:extractDeepLinksDebug UP-TO-DATE
+> Task :core:processAndroidMainManifest UP-TO-DATE
+> Task :designsystem:processAndroidMainManifest UP-TO-DATE
+> Task :shared:processAndroidMainManifest UP-TO-DATE
+> Task :theme-liquidglass:processAndroidMainManifest UP-TO-DATE
+> Task :theme-materialglass:processAndroidMainManifest UP-TO-DATE
+> Task :theme-miuix:processAndroidMainManifest UP-TO-DATE
+> Task :androidApp:processDebugMainManifest UP-TO-DATE
+> Task :androidApp:processDebugManifest UP-TO-DATE
+> Task :androidApp:processDebugManifestForPackage UP-TO-DATE
+> Task :shared:mapAndroidMainSourceSetPaths UP-TO-DATE
+> Task :shared:compileAndroidMainLibraryResources UP-TO-DATE
+> Task :theme-materialglass:mapAndroidMainSourceSetPaths UP-TO-DATE
+> Task :theme-materialglass:compileAndroidMainLibraryResources UP-TO-DATE
+> Task :theme-miuix:mapAndroidMainSourceSetPaths UP-TO-DATE
+> Task :theme-miuix:compileAndroidMainLibraryResources UP-TO-DATE
+> Task :androidApp:processDebugResources UP-TO-DATE
+> Task :androidApp:dexBuilderDebug UP-TO-DATE
+> Task :androidApp:mergeProjectDexDebug UP-TO-DATE
+> Task :androidApp:mergeDebugJniLibFolders UP-TO-DATE
+> Task :core:mergeAndroidMainJniLibFolders UP-TO-DATE
+> Task :core:mergeAndroidMainNativeLibs NO-SOURCE
+> Task :core:copyAndroidMainJniLibsProjectOnly UP-TO-DATE
+> Task :designsystem:mergeAndroidMainJniLibFolders UP-TO-DATE
+> Task :designsystem:mergeAndroidMainNativeLibs NO-SOURCE
+> Task :designsystem:copyAndroidMainJniLibsProjectOnly UP-TO-DATE
+> Task :shared:mergeAndroidMainJniLibFolders UP-TO-DATE
+> Task :shared:mergeAndroidMainNativeLibs NO-SOURCE
+> Task :shared:copyAndroidMainJniLibsProjectOnly UP-TO-DATE
+> Task :theme-liquidglass:mergeAndroidMainJniLibFolders UP-TO-DATE
+> Task :theme-liquidglass:mergeAndroidMainNativeLibs NO-SOURCE
+> Task :theme-liquidglass:copyAndroidMainJniLibsProjectOnly UP-TO-DATE
+> Task :theme-materialglass:mergeAndroidMainJniLibFolders UP-TO-DATE
+> Task :theme-materialglass:mergeAndroidMainNativeLibs NO-SOURCE
+> Task :theme-materialglass:copyAndroidMainJniLibsProjectOnly UP-TO-DATE
+> Task :theme-miuix:mergeAndroidMainJniLibFolders UP-TO-DATE
+> Task :theme-miuix:mergeAndroidMainNativeLibs NO-SOURCE
+> Task :theme-miuix:copyAndroidMainJniLibsProjectOnly UP-TO-DATE
+> Task :androidApp:mergeDebugNativeLibs UP-TO-DATE
+> Task :androidApp:stripDebugDebugSymbols UP-TO-DATE
+> Task :androidApp:validateSigningDebug UP-TO-DATE
+> Task :androidApp:writeDebugAppMetadata UP-TO-DATE
+> Task :androidApp:writeDebugSigningConfigVersions UP-TO-DATE
+> Task :androidApp:packageDebug
+> Task :androidApp:createDebugApkListingFileRedirect UP-TO-DATE
+> Task :androidApp:assembleDebug
+> Task :shared:checkAndroidMainAarMetadata UP-TO-DATE
+> Task :shared:extractAndroidMainAnnotations UP-TO-DATE
+> Task :shared:mergeAndroidMainJavaResource UP-TO-DATE
+> Task :shared:syncAndroidMainLibJars
+> Task :shared:bundleAndroidMainLocalLintAar
+> Task :core:checkAndroidMainAarMetadata UP-TO-DATE
+> Task :core:extractAndroidMainAnnotations UP-TO-DATE
+> Task :core:mergeAndroidMainJavaResource UP-TO-DATE
+> Task :core:syncAndroidMainLibJars UP-TO-DATE
+> Task :core:bundleAndroidMainLocalLintAar UP-TO-DATE
+> Task :designsystem:checkAndroidMainAarMetadata UP-TO-DATE
+> Task :designsystem:extractAndroidMainAnnotations UP-TO-DATE
+> Task :designsystem:mergeAndroidMainJavaResource UP-TO-DATE
+> Task :designsystem:syncAndroidMainLibJars UP-TO-DATE
+> Task :designsystem:bundleAndroidMainLocalLintAar UP-TO-DATE
+> Task :androidApp:bundleDebugClassesToCompileJar UP-TO-DATE
+> Task :androidApp:preDebugAndroidTestBuild SKIPPED
+> Task :core:bundleAndroidMainClassesToRuntimeJar UP-TO-DATE
+> Task :core:createFullJarAndroidMain UP-TO-DATE
+> Task :core:prepareLintJarForPublish UP-TO-DATE
+> Task :designsystem:bundleAndroidMainClassesToRuntimeJar UP-TO-DATE
+> Task :designsystem:createFullJarAndroidMain UP-TO-DATE
+> Task :designsystem:prepareLintJarForPublish UP-TO-DATE
+> Task :shared:bundleAndroidMainClassesToRuntimeJar
+> Task :shared:createFullJarAndroidMain
+> Task :shared:prepareLintJarForPublish UP-TO-DATE
+> Task :androidApp:generateDebugAndroidTestLintModel
+> Task :androidApp:extractProguardFiles UP-TO-DATE
+> Task :theme-liquidglass:bundleAndroidMainClassesToRuntimeJar UP-TO-DATE
+> Task :theme-liquidglass:createFullJarAndroidMain UP-TO-DATE
+> Task :theme-liquidglass:prepareLintJarForPublish UP-TO-DATE
+> Task :theme-materialglass:bundleAndroidMainClassesToRuntimeJar UP-TO-DATE
+> Task :theme-materialglass:createFullJarAndroidMain UP-TO-DATE
+> Task :theme-materialglass:prepareLintJarForPublish UP-TO-DATE
+> Task :theme-miuix:bundleAndroidMainClassesToRuntimeJar UP-TO-DATE
+> Task :theme-miuix:createFullJarAndroidMain UP-TO-DATE
+> Task :theme-miuix:prepareLintJarForPublish UP-TO-DATE
+> Task :androidApp:generateDebugLintReportModel
+> Task :theme-materialglass:checkAndroidMainAarMetadata UP-TO-DATE
+> Task :theme-materialglass:extractAndroidMainAnnotations UP-TO-DATE
+> Task :theme-materialglass:mergeAndroidMainJavaResource UP-TO-DATE
+> Task :theme-materialglass:syncAndroidMainLibJars UP-TO-DATE
+> Task :theme-materialglass:bundleAndroidMainLocalLintAar UP-TO-DATE
+> Task :theme-miuix:checkAndroidMainAarMetadata UP-TO-DATE
+> Task :theme-miuix:extractAndroidMainAnnotations UP-TO-DATE
+> Task :theme-miuix:mergeAndroidMainJavaResource UP-TO-DATE
+> Task :theme-miuix:syncAndroidMainLibJars UP-TO-DATE
+> Task :theme-miuix:bundleAndroidMainLocalLintAar UP-TO-DATE
+> Task :theme-liquidglass:checkAndroidMainAarMetadata UP-TO-DATE
+> Task :theme-liquidglass:extractAndroidMainAnnotations UP-TO-DATE
+> Task :theme-liquidglass:mergeAndroidMainJavaResource UP-TO-DATE
+> Task :theme-liquidglass:syncAndroidMainLibJars UP-TO-DATE
+> Task :theme-liquidglass:bundleAndroidMainLocalLintAar UP-TO-DATE
+> Task :androidApp:preDebugUnitTestBuild UP-TO-DATE
+> Task :androidApp:generateDebugUnitTestLintModel
+> Task :androidApp:lintAnalyzeDebug
+> Task :androidApp:lintAnalyzeDebugAndroidTest
+> Task :androidApp:lintAnalyzeDebugUnitTest
+> Task :core:preAndroidHostTestBuild UP-TO-DATE
+> Task :core:generateAndroidHostTestLintModel UP-TO-DATE
+> Task :core:lintAnalyzeAndroidHostTest UP-TO-DATE
+> Task :designsystem:preAndroidHostTestBuild UP-TO-DATE
+> Task :designsystem:generateAndroidHostTestLintModel UP-TO-DATE
+> Task :designsystem:lintAnalyzeAndroidHostTest UP-TO-DATE
+
+> Task :androidApp:lintReportDebug
+Wrote HTML report to file://$SONGLASS_CHECKOUT/androidApp/build/reports/lint-results-debug.html
+Wrote SARIF report to file://$SONGLASS_CHECKOUT/androidApp/build/reports/lint-results-debug.sarif
+
+> Task :androidApp:lintDebug
+
+[Incubating] Problems report is available at: file://$SONGLASS_CHECKOUT/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m 4s
+195 actionable tasks: 32 executed, 163 up-to-date
+Configuration cache entry stored.
