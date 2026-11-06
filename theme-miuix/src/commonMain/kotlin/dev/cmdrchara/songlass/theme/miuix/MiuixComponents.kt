@@ -24,6 +24,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -174,10 +177,16 @@ internal fun MiuixField(
     value: String, onValueChange: (String) -> Unit, label: String, enabled: Boolean, modifier: Modifier,
     keyboardOptions: androidx.compose.foundation.text.KeyboardOptions = androidx.compose.foundation.text.KeyboardOptions.Default,
     keyboardActions: androidx.compose.foundation.text.KeyboardActions = androidx.compose.foundation.text.KeyboardActions.Default,
+    secret: Boolean = false,
 ) {
     val colors = readableMiuixFieldColors(enabled)
+    val visualTransformation = remember(secret) {
+        if (secret) PasswordVisualTransformation() else VisualTransformation.None
+    }
+    val fieldKeyboardOptions = if (secret) keyboardOptions.copy(keyboardType = KeyboardType.Password) else keyboardOptions
     NativeField(value, onValueChange, modifier.fillMaxWidth().padding(vertical = 6.dp).semantics { contentDescription = label }, label = label, cornerRadius = 18.dp, singleLine = true, enabled = enabled,
-        colors = colors, keyboardOptions = keyboardOptions, keyboardActions = keyboardActions)
+        colors = colors, keyboardOptions = fieldKeyboardOptions, keyboardActions = keyboardActions,
+        visualTransformation = visualTransformation)
 }
 
 @Composable

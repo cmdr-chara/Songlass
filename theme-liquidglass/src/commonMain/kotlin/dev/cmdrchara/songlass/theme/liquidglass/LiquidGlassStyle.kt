@@ -148,8 +148,8 @@ object LiquidGlassStyle : UiStyle {
         LiquidGlassLyricsViewport(modifier, content)
 
     @Composable
-    override fun FormField(value: String, onValueChange: (String) -> Unit, label: String, enabled: Boolean, modifier: Modifier) =
-        LocalGlassLook.current.FormField(value, onValueChange, label, enabled, modifier)
+    override fun FormField(value: String, onValueChange: (String) -> Unit, label: String, enabled: Boolean, modifier: Modifier, secret: Boolean) =
+        LocalGlassLook.current.FormField(value, onValueChange, label, enabled, modifier, secret)
 
     @Composable
     override fun SearchField(query: String, onQueryChange: (String) -> Unit, placeholder: String, clearLabel: String, modifier: Modifier) =

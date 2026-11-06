@@ -228,7 +228,7 @@ object MiuixLook : GlassLook {
     @Composable
     override fun BackButton(label: String, onClick: () -> Unit, modifier: Modifier) = MiuixBack(label, onClick, modifier)
     @Composable
-    override fun FormField(value: String, onValueChange: (String) -> Unit, label: String, enabled: Boolean, modifier: Modifier) = MiuixField(value, onValueChange, label, enabled, modifier)
+    override fun FormField(value: String, onValueChange: (String) -> Unit, label: String, enabled: Boolean, modifier: Modifier, secret: Boolean) = MiuixField(value, onValueChange, label, enabled, modifier, secret = secret)
     @Composable
     override fun SearchField(query: String, onQueryChange: (String) -> Unit, placeholder: String, clearLabel: String, modifier: Modifier) = MiuixSearch(query, onQueryChange, placeholder, clearLabel, modifier)
     @Composable

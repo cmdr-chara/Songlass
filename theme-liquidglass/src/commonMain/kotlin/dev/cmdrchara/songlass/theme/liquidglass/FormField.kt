@@ -18,18 +18,29 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import dev.cmdrchara.songlass.designsystem.foundation.AppText
 import dev.cmdrchara.songlass.designsystem.theme.AppTheme
 
-/** Label stays visible when populated; Liquid inset form and Material filled field. */
+/**
+ * Label stays visible when populated; Liquid inset form and Material filled field.
+ * [secret] masks the value on screen and requests a password keyboard.
+ */
 @Composable
 fun GlassFormField(value: String, onValueChange: (String) -> Unit, label: String, enabled: Boolean, material: Boolean, modifier: Modifier,
-    keyboardOptions: KeyboardOptions = KeyboardOptions.Default, keyboardActions: KeyboardActions = KeyboardActions.Default) {
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default, keyboardActions: KeyboardActions = KeyboardActions.Default,
+    secret: Boolean = false) {
     val colors = AppTheme.colors
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val shape = RoundedCornerShape(if (material) 16.dp else 12.dp)
+    val visualTransformation = remember(secret) {
+        if (secret) PasswordVisualTransformation() else VisualTransformation.None
+    }
+    val fieldKeyboardOptions = if (secret) keyboardOptions.copy(keyboardType = KeyboardType.Password) else keyboardOptions
     Column(modifier.fillMaxWidth().padding(vertical = 5.dp)
         .background(colors.label.copy(alpha = if (material) 0.07f else 0.04f), shape)
         .border(if (focused) 2.dp else 1.dp, if (focused) colors.accent else colors.label.copy(alpha = 0.12f), shape)
@@ -39,6 +50,7 @@ fun GlassFormField(value: String, onValueChange: (String) -> Unit, label: String
         BasicTextField(value, onValueChange, Modifier.fillMaxWidth().semantics { contentDescription = label },
             enabled = enabled, singleLine = true, textStyle = AppTheme.typography.body.copy(color = colors.label),
             cursorBrush = SolidColor(colors.accent), interactionSource = interaction,
-            keyboardOptions = keyboardOptions, keyboardActions = keyboardActions)
+            keyboardOptions = fieldKeyboardOptions, keyboardActions = keyboardActions,
+            visualTransformation = visualTransformation)
     }
 }

@@ -161,9 +161,10 @@ fun LyricLine(
 fun LyricsViewport(modifier: Modifier = Modifier, content: @Composable () -> Unit) =
     LocalUiStyle.current.LyricsViewport(modifier, content)
 
+/** [secret] masks the value on screen and requests a password keyboard; the value itself is unchanged. */
 @Composable
-fun FormField(value: String, onValueChange: (String) -> Unit, label: String, modifier: Modifier = Modifier, enabled: Boolean = true) =
-    LocalUiStyle.current.FormField(value, onValueChange, label, enabled, modifier)
+fun FormField(value: String, onValueChange: (String) -> Unit, label: String, modifier: Modifier = Modifier, enabled: Boolean = true, secret: Boolean = false) =
+    LocalUiStyle.current.FormField(value, onValueChange, label, enabled, modifier, secret)
 
 @Composable
 fun SearchField(

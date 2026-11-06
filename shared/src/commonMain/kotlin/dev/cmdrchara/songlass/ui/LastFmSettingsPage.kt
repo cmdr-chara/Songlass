@@ -238,7 +238,7 @@ fun LastFmSettingsPage(
                         ),
                     )
                     FormField(keyDraft, { keyDraft = it }, stringResource(Res.string.lastfm_api_key), Modifier)
-                    FormField(secretDraft, { secretDraft = it }, stringResource(Res.string.lastfm_api_secret), Modifier)
+                    FormField(secretDraft, { secretDraft = it }, stringResource(Res.string.lastfm_api_secret), Modifier, secret = true)
                     ListRow(
                         title = stringResource(Res.string.lastfm_api_save),
                         fullText = true,

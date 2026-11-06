@@ -286,8 +286,12 @@ interface UiStyle {
     @Composable
     fun LyricsViewport(modifier: Modifier, content: @Composable () -> Unit)
 
+    /**
+     * Single-line labelled text field. [secret] masks the value on screen and requests a password
+     * keyboard; callers still receive the plain value through [onValueChange].
+     */
     @Composable
-    fun FormField(value: String, onValueChange: (String) -> Unit, label: String, enabled: Boolean, modifier: Modifier)
+    fun FormField(value: String, onValueChange: (String) -> Unit, label: String, enabled: Boolean, modifier: Modifier, secret: Boolean = false)
 
     @Composable
     fun SearchField(query: String, onQueryChange: (String) -> Unit, placeholder: String, clearLabel: String, modifier: Modifier)

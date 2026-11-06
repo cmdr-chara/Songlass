@@ -428,8 +428,8 @@ interface GlassLook {
     fun ArtistAvatar(artwork: Artwork, modifier: Modifier) = LiquidGlassArtistAvatar(artwork, modifier)
 
     @Composable
-    fun FormField(value: String, onValueChange: (String) -> Unit, label: String, enabled: Boolean, modifier: Modifier) =
-        GlassFormField(value, onValueChange, label, enabled, material = false, modifier = modifier)
+    fun FormField(value: String, onValueChange: (String) -> Unit, label: String, enabled: Boolean, modifier: Modifier, secret: Boolean = false) =
+        GlassFormField(value, onValueChange, label, enabled, material = false, modifier = modifier, secret = secret)
 
     @Composable
     fun SearchField(query: String, onQueryChange: (String) -> Unit, placeholder: String, clearLabel: String, modifier: Modifier) =

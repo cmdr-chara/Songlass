@@ -101,8 +101,8 @@ internal class MaterialLook(private val base: SeaPalette) : GlassLook {
 
 
     @Composable
-    override fun FormField(value: String, onValueChange: (String) -> Unit, label: String, enabled: Boolean, modifier: Modifier) =
-        dev.cmdrchara.songlass.theme.liquidglass.GlassFormField(value, onValueChange, label, enabled, material = true, modifier = modifier)
+    override fun FormField(value: String, onValueChange: (String) -> Unit, label: String, enabled: Boolean, modifier: Modifier, secret: Boolean) =
+        dev.cmdrchara.songlass.theme.liquidglass.GlassFormField(value, onValueChange, label, enabled, material = true, modifier = modifier, secret = secret)
 
     override val playerOpenMotion = spring<Float>(dampingRatio = 1f, stiffness = 220f, visibilityThreshold = 0.002f)
     override val playerCloseMotion = spring<Float>(dampingRatio = 1f, stiffness = 360f, visibilityThreshold = 0.002f)
