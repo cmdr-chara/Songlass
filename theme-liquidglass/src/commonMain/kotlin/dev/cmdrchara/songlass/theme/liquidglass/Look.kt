@@ -54,6 +54,19 @@ interface GlassLook {
     val compactPlaylistForm: Boolean get() = true
     /** Long shortcut categories use the look’s native menu rather than compressed tabs. */
     val homeShortcutKindMenu: Boolean get() = false
+
+    /**
+     * The look exposes the Liquid finish chooser in Appearance. The preference stays stored for
+     * every style, but only a look with a finish control offers it, so no inert row is shown.
+     */
+    val offersLiquidFinish: Boolean get() = false
+
+    /** The look can move Search out of the navigation bar, so the preference changes navigation. */
+    val offersSearchInNavigationBar: Boolean get() = false
+
+    /** Activating the Search tab opens the keyboard and focuses the search field. */
+    val searchFieldFocusesOnOpen: Boolean get() = false
+
     val lyricsPresentation: dev.cmdrchara.songlass.designsystem.LyricsPresentation
         get() = dev.cmdrchara.songlass.designsystem.LyricsPresentation()
 
@@ -291,7 +304,7 @@ interface GlassLook {
     fun SettingsValueChoice(title: String, labels: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, closeLabel: String, modifier: Modifier) =
         LiquidSettingsValueChoice(title, labels, selectedIndex, onSelect, closeLabel, modifier)
 
-    /** The preference remains discoverable in every style, using that look's own choice control. */
+    /** Liquid finish picker, shown only when [offersLiquidFinish]; each look supplies its own choice control. */
     @Composable
     fun SettingsLiquidFinish(title: String, labels: List<String>, descriptions: List<String>, selectedIndex: Int,
         onSelect: (Int) -> Unit, closeLabel: String, modifier: Modifier) =
@@ -450,6 +463,10 @@ interface GlassLook {
 
 /** Apple's iOS 26 Liquid Glass. */
 object LiquidLook : GlassLook {
+    override val offersLiquidFinish: Boolean get() = true
+    override val offersSearchInNavigationBar: Boolean get() = true
+    override val searchFieldFocusesOnOpen: Boolean get() = true
+
     @Composable
     override fun SettingsLiquidFinish(title: String, labels: List<String>, descriptions: List<String>, selectedIndex: Int,
         onSelect: (Int) -> Unit, closeLabel: String, modifier: Modifier) =

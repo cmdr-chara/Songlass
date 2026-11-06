@@ -94,6 +94,9 @@ fun SettingsScreen(
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     val castPicker = rememberCastPicker()
+    val glassLook = LocalGlassLook.current
+    val offersLiquidFinish = glassLook.offersLiquidFinish
+    val offersSearchInNavigationBar = glassLook.offersSearchInNavigationBar
     fun closeDurationEditor() {
         focus.clearFocus(); keyboard?.hide()
         search.durationDraft = null
@@ -133,13 +136,19 @@ fun SettingsScreen(
         }
     }
     PlatformBackHandler(isActive && (pane != SettingsPane.Overview || search.query.isNotEmpty())) { backFrom(pane) }
-    val documents = settingsSearchDocuments()
+    // Preferences a look does not offer must not be discoverable through search either.
+    val allDocuments = settingsSearchDocuments()
+    val documents = remember(allDocuments, offersLiquidFinish, offersSearchInNavigationBar) {
+        allDocuments.filter {
+            (offersLiquidFinish || it.target != SettingsTarget.LiquidMaterial) &&
+                (offersSearchInNavigationBar || it.target != SettingsTarget.SearchInNavigationBar)
+        }
+    }
     val index = remember(documents) { SettingsSearchIndex(documents) }
-    val results = remember(index, search.query, preferences.interfaceStyle, supportsAmllLyrics, supportsCrossfade, supportsOnlineLyrics, supportsTransportFades, supportsReplayGainProcessing, supportsAudioEffects, supportsAudioFocusSettings, supportsHeadphoneSettings, supportsOnlineArtwork, supportsScrobbling,
+    val results = remember(index, search.query, supportsAmllLyrics, supportsCrossfade, supportsOnlineLyrics, supportsTransportFades, supportsReplayGainProcessing, supportsAudioEffects, supportsAudioFocusSettings, supportsHeadphoneSettings, supportsOnlineArtwork, supportsScrobbling,
         onOpenAudioOutput != null, onOpenVisualizer != null, castPicker != null) {
         index.search(search.query, supportsAmllLyrics, supportsCrossfade, supportsOnlineLyrics, supportsTransportFades, supportsReplayGainProcessing, supportsAudioEffects, supportsAudioFocusSettings, supportsHeadphoneSettings, supportsOnlineArtwork, supportsScrobbling,
             supportsAdvancedOutput = onOpenAudioOutput != null, supportsVisualization = onOpenVisualizer != null, supportsCast = castPicker != null)
-            .filterNot { it == SettingsTarget.LiquidMaterial && preferences.interfaceStyle != InterfaceStyle.LiquidGlass }
     }
     val eqState by equalizer.state.collectAsState()
     LocalGlassLook.current.SettingsPage {
@@ -197,7 +206,8 @@ fun SettingsScreen(
                             }
                         }
                         SettingsPane.Appearance -> {
-                            items.appearanceSettings(settings, preferences, request, supportsAppIconChoice, systemAccessibility)
+                            items.appearanceSettings(settings, preferences, request, supportsAppIconChoice, systemAccessibility,
+                                offersLiquidFinish, offersSearchInNavigationBar)
                             if (supportsOnlineArtwork) items.onlineArtworkSettings(settings, preferences, request)
                         }
                         SettingsPane.Sound -> items.soundSettings(settings, preferences, equalizer, sleepTimer, onOpenSleepTimer,
@@ -296,7 +306,15 @@ private fun SettingsDestinations(modifier: Modifier, content: @Composable () -> 
 @Composable
 private fun SettingsSection(title: String) = LocalGlassLook.current.SettingsSectionTitle(title)
 
-private fun SettingsItems.appearanceSettings(settings: AppSettings, preferences: AppPreferences, request: SettingsFocusRequest?, supportsAppIconChoice: Boolean, system: UiAccessibility) {
+private fun SettingsItems.appearanceSettings(
+    settings: AppSettings,
+    preferences: AppPreferences,
+    request: SettingsFocusRequest?,
+    supportsAppIconChoice: Boolean,
+    system: UiAccessibility,
+    offersLiquidFinish: Boolean,
+    offersSearchInNavigationBar: Boolean,
+) {
     item { LocalGlassLook.current.SettingsAppearanceSectionTitle(stringResource(Res.string.settings_ui_style)) }
     mark(SettingsTarget.InterfaceStyle)
     item {
@@ -323,7 +341,7 @@ private fun SettingsItems.appearanceSettings(settings: AppSettings, preferences:
             }
         }
     }
-    if (preferences.interfaceStyle == InterfaceStyle.LiquidGlass) {
+    if (offersLiquidFinish) {
         mark(SettingsTarget.LiquidMaterial)
         item {
             SettingsSearchAnchor(SettingsTarget.LiquidMaterial, request) {
@@ -415,14 +433,16 @@ private fun SettingsItems.appearanceSettings(settings: AppSettings, preferences:
             }
         }
     }
-    item { SettingsSection(stringResource(Res.string.settings_navigation)) }
-    mark(SettingsTarget.SearchInNavigationBar)
-    item {
-        SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
-            SettingsSearchAnchor(SettingsTarget.SearchInNavigationBar, request) {
-                SettingsToggleRow(stringResource(Res.string.settings_search_in_bar), preferences.searchInNavigationBar,
-                    settings::setSearchInNavigationBar,
-                    subtitle = stringResource(Res.string.settings_search_in_bar_hint))
+    if (offersSearchInNavigationBar) {
+        item { SettingsSection(stringResource(Res.string.settings_navigation)) }
+        mark(SettingsTarget.SearchInNavigationBar)
+        item {
+            SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
+                SettingsSearchAnchor(SettingsTarget.SearchInNavigationBar, request) {
+                    SettingsToggleRow(stringResource(Res.string.settings_search_in_bar), preferences.searchInNavigationBar,
+                        settings::setSearchInNavigationBar,
+                        subtitle = stringResource(Res.string.settings_search_in_bar_hint))
+                }
             }
         }
     }
