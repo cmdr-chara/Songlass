@@ -1,0 +1,11 @@
+<resources>
+    <string name="backup_cue_sheets">CUE sheets</string>
+    <string name="backup_cue_skipped">%1$d CUE sheets in this backup can’t be restored: they are invalid or over the import limit.</string>
+    <string name="backup_privacy_hint">This backup changes network or privacy settings:</string>
+    <string name="backup_privacy_enabled">This backup turns on %1$s.</string>
+    <string name="backup_privacy_disabled">This backup turns off %1$s.</string>
+    <string name="backup_privacy_amll">online lyrics (AMLL)</string>
+    <string name="backup_privacy_lrclib">online lyrics (LRCLIB)</string>
+    <string name="backup_privacy_artwork">online artwork</string>
+    <string name="backup_privacy_artwork_wifi_only">Wi-Fi-only artwork downloads</string>
+</resources>

@@ -1,0 +1,11 @@
+<resources>
+    <string name="backup_cue_sheets">Fogli CUE</string>
+    <string name="backup_cue_skipped">%1$d fogli CUE in questo backup non possono essere ripristinati: non sono validi o superano il limite di importazione.</string>
+    <string name="backup_privacy_hint">Questo backup modifica impostazioni di rete o privacy:</string>
+    <string name="backup_privacy_enabled">Questo backup attiva %1$s.</string>
+    <string name="backup_privacy_disabled">Questo backup disattiva %1$s.</string>
+    <string name="backup_privacy_amll">i testi online (AMLL)</string>
+    <string name="backup_privacy_lrclib">i testi online (LRCLIB)</string>
+    <string name="backup_privacy_artwork">le copertine online</string>
+    <string name="backup_privacy_artwork_wifi_only">il download delle copertine solo via Wi-Fi</string>
+</resources>

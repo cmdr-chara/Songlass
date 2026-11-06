@@ -11,6 +11,7 @@ import dev.cmdrchara.songlass.AppGraph
 import dev.cmdrchara.songlass.LibrarySnapshotUnavailableException
 import dev.cmdrchara.songlass.core.backup.BackupPreview
 import dev.cmdrchara.songlass.core.backup.BackupPreviewChangedException
+import dev.cmdrchara.songlass.core.backup.PrivacySetting
 import dev.cmdrchara.songlass.core.settings.SettingsTarget
 import dev.cmdrchara.songlass.designsystem.*
 import dev.cmdrchara.songlass.designsystem.icons.AppIcons
@@ -200,6 +201,8 @@ fun BackupScreen(
                     BackupCountRow(stringResource(Res.string.lyrics_identity_backup_count), checked.counts.importedLyrics)
                     if (checked.unavailableImportedLyrics > 0) BackupCountRow(
                         stringResource(Res.string.lyrics_identity_backup_unavailable), checked.unavailableImportedLyrics)
+                    if (checked.cueSheetsRestored > 0) BackupCountRow(
+                        stringResource(Res.string.backup_cue_sheets), checked.cueSheetsRestored)
                     BackupCountRow(stringResource(Res.string.backup_matched), checked.tracks.unchanged + checked.tracks.remapped)
                     BackupCountRow(stringResource(Res.string.backup_missing), checked.tracks.missing)
                     if (checked.tracks.conflicting > 0) BackupCountRow(stringResource(Res.string.backup_conflicting), checked.tracks.conflicting)
@@ -213,6 +216,29 @@ fun BackupScreen(
             }
             if (checked.tracks.missing > 0) item { FeatureHint(stringResource(Res.string.backup_missing_hint)) }
             if (checked.tracks.conflicting > 0) item { FeatureHint(stringResource(Res.string.backup_conflict_hint)) }
+            if (checked.cueSheetsSkipped > 0) item {
+                FeatureHint(stringResource(Res.string.backup_cue_skipped, checked.cueSheetsSkipped))
+            }
+            // A hostile backup must not silently reverse a privacy opt-out: name every changed
+            // network feature before the restore button and its confirmation.
+            if (checked.privacyRelevantChanges.isNotEmpty()) item {
+                FeatureHint(stringResource(Res.string.backup_privacy_hint))
+            }
+            checked.privacyRelevantChanges.forEach { change ->
+                item {
+                    val feature = stringResource(when (change.setting) {
+                        PrivacySetting.AmllLyrics -> Res.string.backup_privacy_amll
+                        PrivacySetting.LrclibLyrics -> Res.string.backup_privacy_lrclib
+                        PrivacySetting.OnlineArtwork -> Res.string.backup_privacy_artwork
+                        PrivacySetting.OnlineArtworkWifiOnly -> Res.string.backup_privacy_artwork_wifi_only
+                    })
+                    FeatureHint(stringResource(
+                        if (change.restoredEnabled) Res.string.backup_privacy_enabled
+                        else Res.string.backup_privacy_disabled,
+                        feature,
+                    ))
+                }
+            }
             if (!working && libraryReady) {
                 if (!confirming) item {
                     ActionButton(stringResource(Res.string.backup_restore), { confirming = true },
