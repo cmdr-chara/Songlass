@@ -134,7 +134,7 @@ private fun LiquidAppearanceOptionRow(
             }
             .semantics(mergeDescendants = true) { contentDescription = title; stateDescription = value }
             .clickable(interaction, indication = null, enabled = labels.isNotEmpty(), role = Role.Button) { expanded = true }
-            .heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 12.dp),
+            .heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(Modifier.size(28.dp).clip(RoundedCornerShape(7.dp)).background(iconColor), contentAlignment = Alignment.Center) {
                 AppIcon(icon, null, size = 18.dp, tint = Color.White)

@@ -79,6 +79,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
+import dev.cmdrchara.songlass.designsystem.LocalSettingsGroupsFlat
 import dev.cmdrchara.songlass.designsystem.foundation.AppIcon
 import dev.cmdrchara.songlass.designsystem.foundation.AppText
 import dev.cmdrchara.songlass.designsystem.icons.AppIcons
@@ -278,7 +279,7 @@ internal fun MaterialBackButton(label: String, onClick: () -> Unit, modifier: Mo
     }
 }
 
-/** Whole-row radio choices use a quiet tonal selection and a trailing state indicator. */
+/** Whole-row radio choices keep a trailing state indicator and no selection block in a flat list. */
 @Composable
 internal fun MaterialSettingsChoiceRow(title: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier,
     leading: (@Composable () -> Unit)? = null) {
@@ -288,12 +289,13 @@ internal fun MaterialSettingsChoiceRow(title: String, selected: Boolean, onClick
     val dot by animateDpAsState(if (selected) 10.dp else 0.dp, if (reduceMotion) snap() else MaterialMotion.spatial(), label = "radioDot")
     val ring by animateColorAsState(if (selected) palette.primary else palette.secondaryLabel,
         if (reduceMotion) snap() else MaterialMotion.effects(), label = "radioRing")
-    val fill by animateColorAsState(if (selected) palette.primary.copy(alpha = 0.05f) else Color.Transparent,
-        if (reduceMotion) snap() else MaterialMotion.effects(), label = "radioRowFill")
+    val grouped = LocalInsideGroup.current
+    val flat = LocalSettingsGroupsFlat.current
+    val horizontal = if (grouped && flat) 0.dp else 16.dp
     Row(
-        modifier.fillMaxWidth().heightIn(min = 64.dp).background(fill)
+        modifier.fillMaxWidth().heightIn(min = 64.dp)
             .selectable(selected, interaction, indication = MaterialRipple, role = Role.RadioButton, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = if (leading == null) 16.dp else 12.dp),
+            .padding(horizontal = horizontal, vertical = if (leading == null) 16.dp else 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         leading?.let { preview ->
@@ -336,13 +338,15 @@ internal fun MaterialSettingsToggleRow(
     val offset = animatedOffset.coerceIn(4.dp, 24.dp)
     val track by animateColorAsState(if (checked) palette.primary else palette.containerHigh, if (reduceMotion) snap() else MaterialMotion.effects(), label = "switchTrack")
     val outline = palette.secondaryLabel
+    val grouped = LocalInsideGroup.current
+    val flat = LocalSettingsGroupsFlat.current
     Row(
         modifier
             .fillMaxWidth()
             .heightIn(min = if (subtitle == null) 64.dp else 72.dp)
             .toggleable(checked, interaction, indication = MaterialRipple, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
             .graphicsLayer { alpha = if (enabled) 1f else 0.5f }
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = if (grouped && flat) 0.dp else 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {

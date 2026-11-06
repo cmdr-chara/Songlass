@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -74,9 +75,10 @@ internal fun MiuixAction(text: String, icon: ImageVector?, onClick: () -> Unit, 
     }
 }
 
+/** Native grouped card. Settings pass the flatter 16 dp corner; other surfaces keep the default. */
 @Composable
-internal fun MiuixGroup(content: @Composable () -> Unit, modifier: Modifier) {
-    NativeCard(modifier.fillMaxWidth(), cornerRadius = 24.dp, insideMargin = PaddingValues(0.dp),
+internal fun MiuixGroup(content: @Composable () -> Unit, modifier: Modifier, cornerRadius: Dp = 24.dp) {
+    NativeCard(modifier.fillMaxWidth(), cornerRadius = cornerRadius, insideMargin = PaddingValues(0.dp),
         colors = CardDefaults.defaultColors(color = AppTheme.colors.secondaryBackground)) { content() }
 }
 
@@ -120,7 +122,7 @@ internal fun MiuixChoice(title: String, selected: Boolean, onClick: () -> Unit, 
         role = Role.RadioButton,
         onClick = onClick,
     ) {
-        AppText(title, AppTheme.typography.body, color = AppTheme.colors.label)
+        AppText(title, AppTheme.typography.body.copy(fontWeight = FontWeight.Medium), color = AppTheme.colors.label)
     }
 }
 
@@ -133,7 +135,8 @@ internal fun MiuixToggle(title: String, subtitle: String?, checked: Boolean, onC
             modifier = Modifier.clearAndSetSemantics {}, enabled = enabled) },
         insideMargin = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
     ) {
-        AppText(title, AppTheme.typography.body, color = AppTheme.colors.label.copy(alpha = if (enabled) 1f else 0.45f))
+        AppText(title, AppTheme.typography.body.copy(fontWeight = FontWeight.Medium),
+            color = AppTheme.colors.label.copy(alpha = if (enabled) 1f else 0.45f))
         subtitle?.let { AppText(it, AppTheme.typography.subheadline, color = AppTheme.colors.secondaryLabel,
             modifier = Modifier.padding(top = 4.dp)) }
     }

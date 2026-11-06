@@ -212,8 +212,9 @@ object MiuixLook : GlassLook {
     override fun SettingsPreviewChoice(title: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier, preview: @Composable () -> Unit) =
         MiuixSettingsPreviewChoice(title, selected, onClick, modifier, preview)
 
+    /** Grouped settings cards keep the native card but use the flatter 16 dp settings corner. */
     @Composable
-    override fun SettingsGroup(content: @Composable () -> Unit, modifier: Modifier) = MiuixGroup(content, modifier)
+    override fun SettingsGroup(content: @Composable () -> Unit, modifier: Modifier) = MiuixGroup(content, modifier, cornerRadius = 16.dp)
     @Composable
     override fun ListRow(title: String, subtitle: String?, leading: (@Composable () -> Unit)?, trailing: (@Composable () -> Unit)?, highlighted: Boolean, onClick: (() -> Unit)?, modifier: Modifier, fullText: Boolean) =
         MiuixRow(title, subtitle, leading, trailing, highlighted, onClick, modifier, fullText = fullText)

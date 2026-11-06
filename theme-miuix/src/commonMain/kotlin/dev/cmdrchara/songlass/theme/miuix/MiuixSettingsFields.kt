@@ -18,10 +18,10 @@ internal fun MiuixSettingsGroupFragment(position: SettingsGroupPosition, modifie
     val top = position == SettingsGroupPosition.Single || position == SettingsGroupPosition.First
     val bottom = position == SettingsGroupPosition.Single || position == SettingsGroupPosition.Last
     val shape = RoundedCornerShape(
-        topStart = if (top) 24.dp else 0.dp,
-        topEnd = if (top) 24.dp else 0.dp,
-        bottomStart = if (bottom) 24.dp else 0.dp,
-        bottomEnd = if (bottom) 24.dp else 0.dp,
+        topStart = if (top) 16.dp else 0.dp,
+        topEnd = if (top) 16.dp else 0.dp,
+        bottomStart = if (bottom) 16.dp else 0.dp,
+        bottomEnd = if (bottom) 16.dp else 0.dp,
     )
     Card(modifier.fillMaxWidth().clip(shape), cornerRadius = 0.dp, insideMargin = PaddingValues(0.dp),
         colors = CardDefaults.defaultColors(color = AppTheme.colors.secondaryBackground)) { content() }

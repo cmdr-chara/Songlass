@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.cmdrchara.songlass.designsystem.SettingsContentFrame
 import dev.cmdrchara.songlass.designsystem.SettingsValueText
 import dev.cmdrchara.songlass.designsystem.foundation.AppIcon
@@ -68,16 +69,36 @@ internal fun LiquidSettingsPageTitle(title: String, backLabel: String, onBack: (
     }
 }
 
+/**
+ * iOS grouped header: an uppercase footnote in the secondary label, aligned with the leading edge
+ * of the inset group below it. Settings forms use this instead of the playlist-form heading.
+ */
+@Composable
+internal fun LiquidSettingsSectionTitle(title: String) {
+    AppText(
+        text = title.uppercase(),
+        style = AppTheme.typography.footnote.copy(letterSpacing = 0.6.sp),
+        modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 32.dp, bottom = 8.dp)
+            .semantics { heading() },
+        color = AppTheme.colors.secondaryLabel,
+    )
+}
+
+/** Light and dark variants of the iOS system colors used by the category badges. */
+private fun systemColor(isDark: Boolean, light: Long, dark: Long): Color = Color(if (isDark) dark else light)
+
+/** Badge keeps its Liquid rounded square; only the palette moves to the iOS system colors. */
 @Composable
 internal fun LiquidSettingsCategoryIcon(icon: ImageVector, modifier: Modifier) {
+    val dark = AppTheme.colors.isDark
     val tint = when (icon) {
-        AppIcons.Home -> Color(0xFFE98225)
-        AppIcons.Equalizer -> Color(0xFFD74677)
-        AppIcons.Library -> Color(0xFFE35759)
-        AppIcons.Lyrics -> Color(0xFF7464CE)
-        AppIcons.Person -> Color(0xFF357CCC)
-        AppIcons.ImportFile -> Color(0xFF26998E)
-        AppIcons.InfoCircle -> Color(0xFF777783)
+        AppIcons.Home -> systemColor(dark, 0xFFFF9500, 0xFFFF9F0A) // orange
+        AppIcons.Equalizer -> systemColor(dark, 0xFF34C759, 0xFF30D158) // green
+        AppIcons.Library -> systemColor(dark, 0xFFFF3B30, 0xFFFF453A) // red
+        AppIcons.Lyrics -> systemColor(dark, 0xFFAF52DE, 0xFFBF5AF2) // purple
+        AppIcons.Person -> systemColor(dark, 0xFF007AFF, 0xFF0A84FF) // blue
+        AppIcons.ImportFile -> systemColor(dark, 0xFF30B0C7, 0xFF40C8E0) // teal
+        AppIcons.InfoCircle -> Color(0xFF8E8E93) // grey
         else -> AppTheme.colors.accent
     }
     Box(modifier.size(28.dp).clip(RoundedCornerShape(6.dp)).background(tint), contentAlignment = Alignment.Center) {
@@ -103,21 +124,23 @@ internal fun LiquidSettingsDestination(title: String, summary: String, icon: Ima
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp)
+    // Title-only rows stay a 48 dp target; a subtitle or description keeps the taller two-line cell.
+    val rowHeight = if (summary.isBlank()) 48.dp else 56.dp
+    Row(Modifier.fillMaxWidth().heightIn(min = rowHeight)
         .background(if (pressed) colors.fill else Color.Transparent)
         .liquidFocusIndicator(interaction)
         .clickable(interaction, indication = null, role = Role.Button, onClick = onClick)
         .padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         LiquidSettingsCategoryIcon(icon, Modifier)
         Spacer(Modifier.width(12.dp))
-        Row(Modifier.weight(1f).heightIn(min = 56.dp).drawBehind {
+        Row(Modifier.weight(1f).heightIn(min = rowHeight).drawBehind {
             val stroke = .5.dp.toPx()
             drawLine(colors.separator.copy(alpha = .6f), Offset(0f, size.height - stroke / 2), Offset(size.width, size.height - stroke / 2), stroke)
-        }.padding(end = 16.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically,
+        }.padding(end = 16.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             if (summaryIsValue) {
                 SettingsValueText(title, summary, AppTheme.typography.body,
-                    AppTheme.typography.body, Modifier.weight(1f), titleColor = colors.label,
+                    AppTheme.typography.subheadline, Modifier.weight(1f), titleColor = colors.label,
                     valueColor = colors.secondaryLabel, stackedValueStyle = AppTheme.typography.subheadline)
             } else {
                 // A description is supporting copy, not a right-aligned value: it sits under the title

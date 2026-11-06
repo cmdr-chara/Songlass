@@ -91,14 +91,17 @@ internal fun AppearancePreference(
     if (labels.isEmpty()) return
     var expanded by remember(title) { mutableStateOf(false) }
     val colors = AppTheme.colors
-    val titleStyle = AppTheme.typography.body
-    val valueStyle = AppTheme.typography.subheadline.copy(fontWeight = if (firstInGroup) FontWeight.Medium else FontWeight.Normal)
+    // Preference rows match the rest of the settings list: 16 sp medium title, subheadline value in
+    // the secondary colour, and a neutral icon tile instead of an accent that depended on the row's
+    // position in the group.
+    val titleStyle = AppTheme.typography.body.copy(fontWeight = FontWeight.Medium)
+    val valueStyle = AppTheme.typography.subheadline
     val value = labels.getOrNull(selectedIndex).orEmpty()
     val shape = RoundedCornerShape(
-        topStart = if (firstInGroup) 24.dp else 0.dp,
-        topEnd = if (firstInGroup) 24.dp else 0.dp,
-        bottomStart = if (lastInGroup) 24.dp else 0.dp,
-        bottomEnd = if (lastInGroup) 24.dp else 0.dp,
+        topStart = if (firstInGroup) 16.dp else 0.dp,
+        topEnd = if (firstInGroup) 16.dp else 0.dp,
+        bottomStart = if (lastInGroup) 16.dp else 0.dp,
+        bottomEnd = if (lastInGroup) 16.dp else 0.dp,
     )
     Card(modifier.fillMaxWidth().clip(shape), cornerRadius = 0.dp, insideMargin = PaddingValues(0.dp),
             colors = CardDefaults.defaultColors(color = colors.secondaryBackground)) {
@@ -106,10 +109,10 @@ internal fun AppearancePreference(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).semantics(mergeDescendants = true) { role = Role.Button },
                 insideMargin = PaddingValues(horizontal = contentInset, vertical = 12.dp),
                 startAction = icon?.let { leading -> {
-                    Box(Modifier.padding(end = 8.dp).size(28.dp).clip(RoundedCornerShape(9.dp))
-                        .background(if (firstInGroup) colors.accent.copy(alpha = 0.13f) else colors.fill),
+                    Box(Modifier.padding(end = 8.dp).size(30.dp).clip(RoundedCornerShape(8.dp))
+                        .background(colors.fill),
                         contentAlignment = Alignment.Center) {
-                        AppIcon(leading, null, size = 19.dp, tint = if (firstInGroup) colors.accent else colors.secondaryLabel)
+                        AppIcon(leading, null, size = 20.dp, tint = colors.secondaryLabel)
                     }
                 } },
                 endActions = {
@@ -118,7 +121,7 @@ internal fun AppearancePreference(
                 onClick = { expanded = true },
             ) {
                 SettingsValueText(title, value, titleStyle, valueStyle,
-                    titleColor = colors.label, valueColor = if (firstInGroup) colors.accent else colors.secondaryLabel)
+                    titleColor = colors.label, valueColor = colors.secondaryLabel)
             }
     }
     OverlayBottomSheet(

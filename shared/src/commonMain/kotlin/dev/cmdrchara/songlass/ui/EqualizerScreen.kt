@@ -14,6 +14,8 @@ import dev.cmdrchara.songlass.core.equalizer.GraphicEqLayout
 import dev.cmdrchara.songlass.core.equalizer.FilterType
 import dev.cmdrchara.songlass.core.equalizer.gainsFor
 import dev.cmdrchara.songlass.designsystem.FilterChips
+import dev.cmdrchara.songlass.designsystem.LocalSettingsGroupContentInset
+import dev.cmdrchara.songlass.designsystem.LocalSettingsGroupsFlat
 import dev.cmdrchara.songlass.theme.liquidglass.LocalGlassLook
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
@@ -32,6 +34,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.collectAsState
@@ -66,6 +69,7 @@ import dev.cmdrchara.songlass.designsystem.InfoRow
 import dev.cmdrchara.songlass.designsystem.InfoSheet
 import dev.cmdrchara.songlass.designsystem.SettingsChoiceRow
 import dev.cmdrchara.songlass.designsystem.SettingsGroup
+import dev.cmdrchara.songlass.designsystem.SettingsNavChevron
 import dev.cmdrchara.songlass.designsystem.SettingsGroupPosition
 import dev.cmdrchara.songlass.designsystem.SettingsToggleRow
 import dev.cmdrchara.songlass.designsystem.foundation.AppIcon
@@ -286,12 +290,12 @@ fun EqualizerScreen(equalizer: Equalizer, settings: AppSettings, backLabel: Stri
                         SettingsGroupPosition.Last, Modifier.padding(horizontal = pageInset),
                     ) {
                         Column(Modifier.fillMaxWidth().padding(vertical = 16.dp)) {
-                            AppText(stringResource(Res.string.eq_band_count), AppTheme.typography.body, modifier = Modifier.padding(horizontal = 16.dp))
+                            AppText(stringResource(Res.string.eq_band_count), AppTheme.typography.body, modifier = Modifier.padding(horizontal = LocalSettingsGroupContentInset))
                             if (supportsTuning) FilterChips(GraphicEqLayout.entries.map { it.count.toString() },
                                 GraphicEqLayout.entries.indexOf(preferences.equalizerTuning.layout), {
                                     saveChange { settings.setEqualizerLayout(GraphicEqLayout.entries[it]) }
-                                }, Modifier.padding(horizontal = 16.dp))
-                            else AppText(preferences.equalizerTuning.layout.count.toString(), AppTheme.typography.body, modifier = Modifier.padding(16.dp))
+                                }, Modifier.padding(horizontal = LocalSettingsGroupContentInset))
+                            else AppText(preferences.equalizerTuning.layout.count.toString(), AppTheme.typography.body, modifier = Modifier.padding(horizontal = LocalSettingsGroupContentInset, vertical = 16.dp))
                         }
                     }
                 }
@@ -325,7 +329,7 @@ fun EqualizerScreen(equalizer: Equalizer, settings: AppSettings, backLabel: Stri
                 items(profile.filters.size, key = { "parametric-${profile.id}-${profile.structureVersion}-$it" }) { index ->
                     val filter = profile.filters[index]
                     SettingsGroup(Modifier.padding(horizontal = pageInset, vertical = 4.dp)) {
-                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(horizontal = LocalSettingsGroupContentInset, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             AppText(stringResource(Res.string.eq_parametric_filter, index + 1), AppTheme.typography.headline)
                             if (!preferences.equalizerLocked) {
                                 FilterChips(FilterType.entries.map { stringResource(it.label) },
@@ -377,7 +381,7 @@ fun EqualizerScreen(equalizer: Equalizer, settings: AppSettings, backLabel: Stri
                         fullText = true,
                         title = stringResource(Res.string.autoeq_browse),
                         leading = { AppIcon(AppIcons.Search, contentDescription = null, size = 22.dp, tint = AppTheme.colors.accent) },
-                        trailing = { AppIcon(AppIcons.ChevronRight, contentDescription = null, size = 16.dp, tint = AppTheme.colors.tertiaryLabel) },
+                        trailing = { SettingsNavChevron() },
                         onClick = onOpenAutoEq,
                     )
                     if (importer != null) {
@@ -435,19 +439,22 @@ private fun ProfileImportReview(preview: EqualizerProfileImport, onDismiss: () -
     val outputName = output?.let { if (it.id.startsWith("builtin:")) stringResource(Res.string.output_this_phone) else it.name }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(pageInset), contentAlignment = Alignment.Center) {
-            SettingsGroup(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-                Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    AppText(stringResource(Res.string.eq_import_review), AppTheme.typography.title3,
-                        modifier = Modifier.semantics { heading() })
-                    AppText(preview.name, AppTheme.typography.headline)
-                    AppText(stringResource(Res.string.eq_import_filter_summary, preview.filters.size, preview.skipped),
-                        AppTheme.typography.subheadline, color = AppTheme.colors.secondaryLabel)
-                    AppText(if (outputName == null) stringResource(Res.string.eq_import_manual_target)
-                        else stringResource(Res.string.eq_import_output_target, outputName), AppTheme.typography.body)
-                    AppText(stringResource(Res.string.eq_import_review_hint), AppTheme.typography.subheadline,
-                        color = AppTheme.colors.secondaryLabel)
-                    ActionButton(stringResource(Res.string.eq_import_confirm), onConfirm, Modifier.fillMaxWidth())
-                    ActionButton(stringResource(Res.string.action_cancel), onDismiss, Modifier.fillMaxWidth())
+            // The dialog needs its own card surface even when Material settings are a flat list.
+            CompositionLocalProvider(LocalSettingsGroupsFlat provides false) {
+                SettingsGroup(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+                    Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        AppText(stringResource(Res.string.eq_import_review), AppTheme.typography.title3,
+                            modifier = Modifier.semantics { heading() })
+                        AppText(preview.name, AppTheme.typography.headline)
+                        AppText(stringResource(Res.string.eq_import_filter_summary, preview.filters.size, preview.skipped),
+                            AppTheme.typography.subheadline, color = AppTheme.colors.secondaryLabel)
+                        AppText(if (outputName == null) stringResource(Res.string.eq_import_manual_target)
+                            else stringResource(Res.string.eq_import_output_target, outputName), AppTheme.typography.body)
+                        AppText(stringResource(Res.string.eq_import_review_hint), AppTheme.typography.subheadline,
+                            color = AppTheme.colors.secondaryLabel)
+                        ActionButton(stringResource(Res.string.eq_import_confirm), onConfirm, Modifier.fillMaxWidth())
+                        ActionButton(stringResource(Res.string.action_cancel), onDismiss, Modifier.fillMaxWidth())
+                    }
                 }
             }
         }
@@ -513,7 +520,7 @@ private fun ToneControl(title: String, db: Double, separator: String, enabled: B
     val lessWidth = measurer.measure(lessText, actionStyle, maxLines = 1).size.width + actionPadding
     val moreWidth = measurer.measure(moreText, actionStyle, maxLines = 1).size.width + actionPadding
     val resetWidth = measurer.measure(resetText, actionStyle, maxLines = 1).size.width + actionPadding
-    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = LocalSettingsGroupContentInset, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         AppText(title, AppTheme.typography.body)
         AppText(value, AppTheme.typography.body, color = AppTheme.colors.accent)
         if (enabled) {

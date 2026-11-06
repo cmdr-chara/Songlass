@@ -26,6 +26,7 @@ import dev.cmdrchara.songlass.core.settings.SettingsTarget
 import dev.cmdrchara.songlass.designsystem.ActionButton
 import dev.cmdrchara.songlass.designsystem.ListRow
 import dev.cmdrchara.songlass.designsystem.SettingsGroup
+import dev.cmdrchara.songlass.designsystem.SettingsNavChevron
 import dev.cmdrchara.songlass.designsystem.foundation.AppIcon
 import dev.cmdrchara.songlass.designsystem.foundation.AppText
 import dev.cmdrchara.songlass.designsystem.icons.AppIcons
@@ -164,7 +165,7 @@ private fun AboutLicenses(information: AppInformation, contentPadding: PaddingVa
                             title = licenseTitle(license),
                             subtitle = licenseSummary(license),
                             fullText = true,
-                            trailing = { AppIcon(AppIcons.ChevronRight, null, tint = AppTheme.colors.tertiaryLabel) },
+                            trailing = { SettingsNavChevron() },
                             onClick = { onOpen(license) },
                         )
                     }

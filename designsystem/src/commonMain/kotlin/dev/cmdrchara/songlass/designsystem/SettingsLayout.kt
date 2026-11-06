@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -17,8 +18,31 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.cmdrchara.songlass.designsystem.foundation.AppIcon
 import dev.cmdrchara.songlass.designsystem.foundation.AppText
+import dev.cmdrchara.songlass.designsystem.icons.AppIcons
+import dev.cmdrchara.songlass.designsystem.theme.AppTheme
+
+/**
+ * True while the active look draws grouped settings as flat sections instead of inset cards.
+ * Flat looks own the horizontal page inset through their rows, so content placed inside a group
+ * must not repeat it; card looks keep the content inset of the surface.
+ */
+val LocalSettingsGroupsFlat = compositionLocalOf { false }
+
+/** Trailing navigation chevron for settings rows; flat list styles omit it like the platform app. */
+@Composable
+fun SettingsNavChevron(size: Dp = 16.dp) {
+    if (!LocalSettingsGroupsFlat.current) {
+        AppIcon(AppIcons.ChevronRight, contentDescription = null, size = size, tint = AppTheme.colors.tertiaryLabel)
+    }
+}
+
+/** Horizontal inset for custom content placed inside a grouped settings surface. */
+val LocalSettingsGroupContentInset: Dp
+    @Composable get() = if (LocalSettingsGroupsFlat.current) 0.dp else 16.dp
 
 /** Keep preferences readable on a wide window without changing their scroll or navigation state. */
 @Composable

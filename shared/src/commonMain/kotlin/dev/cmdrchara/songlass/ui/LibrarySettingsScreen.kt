@@ -77,7 +77,7 @@ LocalGlassLook.current.SettingsPage {
                         title = stringResource(Res.string.library_minimum_duration),
                         subtitle = durationLabels[durations.indexOf(filter.minimumDurationMs)],
                         leading = { AppIcon(AppIcons.Clock, contentDescription = null, size = 24.dp, tint = AppTheme.colors.accent) },
-                        trailing = { AppIcon(AppIcons.ChevronRight, contentDescription = null, size = 16.dp, tint = AppTheme.colors.tertiaryLabel) },
+                        trailing = { SettingsNavChevron() },
                         onClick = onPickDuration,
                     )
                 }
@@ -86,7 +86,7 @@ LocalGlassLook.current.SettingsPage {
                         title = stringResource(Res.string.min_rating_title),
                         subtitle = ratingLabels[filter.minimumRating.coerceIn(0, Ratings.MAX_STARS)],
                         leading = { AppIcon(AppIcons.StarFilled, contentDescription = null, size = 24.dp, tint = AppTheme.colors.accent) },
-                        trailing = { AppIcon(AppIcons.ChevronRight, contentDescription = null, size = 16.dp, tint = AppTheme.colors.tertiaryLabel) },
+                        trailing = { SettingsNavChevron() },
                         onClick = { ratingPicker = true },
                     )
                 }

@@ -519,7 +519,7 @@ private fun SettingsOptionRows(labels: List<String>, selected: Int, stackedLabel
             Column(Modifier.selectableGroup()) {
                 stackedLabels.forEachIndexed { index, label -> SettingsChoiceRow(label, index == selected, { onSelect(index) }) }
             }
-        } else SegmentedControl(labels, selected, onSelect, Modifier.padding(horizontal = 16.dp, vertical = 8.dp).heightIn(min = 48.dp))
+        } else SegmentedControl(labels, selected, onSelect, Modifier.padding(horizontal = LocalSettingsGroupContentInset, vertical = 8.dp).heightIn(min = 48.dp))
     }
 }
 
@@ -942,11 +942,11 @@ private fun SettingsItems.playerSettings(
             }
             SettingsSearchAnchor(SettingsTarget.BluetoothCommandDelay, request) {
                 Column(Modifier.padding(vertical = 16.dp)) {
-                    AppText(stringResource(Res.string.settings_bluetooth_command_filter), AppTheme.typography.body, modifier = Modifier.padding(horizontal = 16.dp))
+                    AppText(stringResource(Res.string.settings_bluetooth_command_filter), AppTheme.typography.body, modifier = Modifier.padding(horizontal = LocalSettingsGroupContentInset))
                     val choices = HeadphoneSettings.delayChoicesMs
                     if (supportsHeadphones) FilterChips(choices.map { bluetoothCommandDelayLabel(it) },
                         choices.indexOf(preferences.headphones.bluetoothCommandDelayMs), { settings.setBluetoothCommandDelay(choices[it]) },
-                        Modifier.padding(horizontal = 16.dp))
+                        Modifier.padding(horizontal = LocalSettingsGroupContentInset))
                     else ListRow(bluetoothCommandDelayLabel(preferences.headphones.bluetoothCommandDelayMs))
                 }
             }
@@ -1094,7 +1094,7 @@ private fun CrossfadeDurationEditor(draft: SettingsDurationDraft, onSave: (Long)
         val value = if (transportFade) parseTransportFadeDurationMs(draft.text) else parseCrossfadeDurationMs(draft.text)
         if (value != null) onSave(value) else draft.invalid = true
     }
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = LocalSettingsGroupContentInset, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         LocalGlassLook.current.SettingsDurationField(draft.text, { draft.text = it; draft.invalid = false },
             stringResource(Res.string.settings_crossfade_ms_label), ::save,
             Modifier.fillMaxWidth().semantics { if (draft.invalid) error(validation) })

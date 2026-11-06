@@ -35,8 +35,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.cmdrchara.songlass.designsystem.PlaybackLabels
+import dev.cmdrchara.songlass.designsystem.LocalSettingsGroupsFlat
 import dev.cmdrchara.songlass.designsystem.SettingsGroupPosition
 import dev.cmdrchara.songlass.designsystem.foundation.AppIcon
 import dev.cmdrchara.songlass.designsystem.foundation.AppText
@@ -84,25 +86,39 @@ internal fun MaterialTransportControls(
     }
 }
 
+/** A settings section: flat inside Material settings, a tonal card in every other context. */
 @Composable
 internal fun MaterialSettingsGroup(content: @Composable () -> Unit, modifier: Modifier) {
+    val flat = LocalSettingsGroupsFlat.current
     CompositionLocalProvider(LocalInsideGroup provides true) {
-        Column(modifier.fillMaxWidth().clip(RoundedCornerShape(MaterialShapes.ExtraLarge))
-            .background(currentPalette().container).padding(vertical = 4.dp)) { content() }
+        if (flat) {
+            Column(modifier.fillMaxWidth()) { content() }
+        } else {
+            Column(modifier.fillMaxWidth().clip(RoundedCornerShape(MaterialShapes.ExtraLarge))
+                .background(currentPalette().container).padding(vertical = 4.dp)) { content() }
+        }
     }
 }
 
-/** Adjacent lazy items share one settings surface without repeating their outside corners. */
+/**
+ * Adjacent lazy items continue the same section. Flat settings need no connector; elsewhere the
+ * fragments share one card without repeating their outside corners.
+ */
 @Composable
 internal fun MaterialSettingsGroupFragment(position: SettingsGroupPosition, modifier: Modifier, content: @Composable () -> Unit) {
-    val first = position == SettingsGroupPosition.Single || position == SettingsGroupPosition.First
-    val last = position == SettingsGroupPosition.Single || position == SettingsGroupPosition.Last
+    val flat = LocalSettingsGroupsFlat.current
     CompositionLocalProvider(LocalInsideGroup provides true) {
-        Column(modifier.fillMaxWidth().clip(RoundedCornerShape(
-            topStart = if (first) MaterialShapes.ExtraLarge else 0.dp, topEnd = if (first) MaterialShapes.ExtraLarge else 0.dp,
-            bottomStart = if (last) MaterialShapes.ExtraLarge else 0.dp, bottomEnd = if (last) MaterialShapes.ExtraLarge else 0.dp,
-        )).background(currentPalette().container)
-            .padding(top = if (first) 4.dp else 0.dp, bottom = if (last) 4.dp else 0.dp)) { content() }
+        if (flat) {
+            Column(modifier.fillMaxWidth()) { content() }
+        } else {
+            val first = position == SettingsGroupPosition.Single || position == SettingsGroupPosition.First
+            val last = position == SettingsGroupPosition.Single || position == SettingsGroupPosition.Last
+            Column(modifier.fillMaxWidth().clip(RoundedCornerShape(
+                topStart = if (first) MaterialShapes.ExtraLarge else 0.dp, topEnd = if (first) MaterialShapes.ExtraLarge else 0.dp,
+                bottomStart = if (last) MaterialShapes.ExtraLarge else 0.dp, bottomEnd = if (last) MaterialShapes.ExtraLarge else 0.dp,
+            )).background(currentPalette().container)
+                .padding(top = if (first) 4.dp else 0.dp, bottom = if (last) 4.dp else 0.dp)) { content() }
+        }
     }
 }
 
@@ -118,8 +134,8 @@ internal fun MaterialListRow(
     fullText: Boolean = false,
 ) = MaterialContentRow(title, subtitle, leading, trailing, highlighted, onClick, modifier, LocalInsideGroup.current, fullText)
 
-/** True inside a grouped surface, where rows must not become cards. */
-private val LocalInsideGroup = staticCompositionLocalOf { false }
+/** True inside a flat settings section, where grouped rows must not add their own page inset. */
+internal val LocalInsideGroup = staticCompositionLocalOf { false }
 
 /** The current [SeaPalette], as the Material look sees it where this is drawn. */
 @Composable
@@ -189,14 +205,21 @@ private fun MaterialContentRow(
     val palette = currentPalette()
     val content = if (highlighted) palette.onPrimaryContainer else LocalContentColor.current
     val interaction = remember { MutableInteractionSource() }
+    val flat = LocalSettingsGroupsFlat.current
+    // Settings rows own no horizontal inset (the page supplies it); card rows keep the cell inset.
+    val innerHorizontal = when {
+        !grouped -> 8.dp
+        flat -> 0.dp
+        else -> 16.dp
+    }
     Row(
         modifier = modifier.fillMaxWidth()
             .padding(horizontal = if (grouped) 0.dp else 8.dp, vertical = if (grouped) 0.dp else 2.dp)
             .clip(RoundedCornerShape(if (grouped) 0.dp else MaterialShapes.Medium))
             .background(if (highlighted) palette.primaryContainer else Color.Transparent)
             .then(if (onClick != null) Modifier.clickable(interaction, indication = MaterialRipple, role = Role.Button, onClick = onClick) else Modifier)
-            .heightIn(min = if (subtitle != null) 64.dp else 56.dp)
-            .padding(horizontal = if (grouped) 16.dp else 8.dp, vertical = 8.dp),
+            .heightIn(min = if (subtitle != null) if (flat) 72.dp else 64.dp else 56.dp)
+            .padding(horizontal = innerHorizontal, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (leading != null) {
@@ -204,7 +227,8 @@ private fun MaterialContentRow(
             Spacer(Modifier.width(12.dp))
         }
         Column(Modifier.weight(1f)) {
-            AppText(title, AppTheme.typography.body, color = content, maxLines = if (fullText) Int.MAX_VALUE else 2)
+            AppText(title, AppTheme.typography.body.copy(fontWeight = if (grouped && flat) FontWeight.Medium else FontWeight.Normal),
+                color = content, maxLines = if (fullText) Int.MAX_VALUE else 2)
             if (subtitle != null) AppText(subtitle, AppTheme.typography.subheadline,
                 color = if (highlighted) palette.onPrimaryContainer else palette.secondaryLabel,
                 maxLines = if (fullText) Int.MAX_VALUE else 2)

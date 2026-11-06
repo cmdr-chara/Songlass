@@ -286,7 +286,7 @@ interface GlassLook {
     fun SettingsToolPageTitle(title: String, backLabel: String, onBack: () -> Unit, modifier: Modifier, legacy: @Composable () -> Unit) = legacy()
 
     @Composable
-    fun SettingsToolSectionTitle(title: String, legacy: @Composable () -> Unit) = legacy()
+    fun SettingsToolSectionTitle(title: String, legacy: @Composable () -> Unit) = LiquidSettingsSectionTitle(title)
 
     @Composable
     fun SettingsPageTitle(title: String, backLabel: String, onBack: () -> Unit, modifier: Modifier) =
@@ -319,7 +319,7 @@ interface GlassLook {
     fun SettingsDestinationGroup(modifier: Modifier, content: @Composable () -> Unit) = SettingsPageGroup(modifier, content)
 
     @Composable
-    fun SettingsSectionTitle(title: String) = GlassPlaylistFormSection(title)
+    fun SettingsSectionTitle(title: String) = LiquidSettingsSectionTitle(title)
 
     @Composable
     fun SettingsDestination(title: String, summary: String, icon: ImageVector, summaryIsValue: Boolean, onClick: () -> Unit) =

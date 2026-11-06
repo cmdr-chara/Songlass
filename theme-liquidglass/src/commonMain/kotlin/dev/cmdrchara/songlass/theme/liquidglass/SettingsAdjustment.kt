@@ -17,6 +17,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import dev.cmdrchara.songlass.designsystem.ActionButton
+import dev.cmdrchara.songlass.designsystem.LocalSettingsGroupContentInset
 import dev.cmdrchara.songlass.designsystem.SettingsValueText
 import dev.cmdrchara.songlass.designsystem.foundation.AppText
 import dev.cmdrchara.songlass.designsystem.theme.AppTheme
@@ -30,7 +31,7 @@ fun SettingsAdjustmentContent(title: String, value: String, hint: String?, enabl
 ) {
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer()
-    BoxWithConstraints(modifier.fillMaxWidth().padding(16.dp)) {
+    BoxWithConstraints(modifier.fillMaxWidth().padding(horizontal = LocalSettingsGroupContentInset, vertical = 16.dp)) {
         val widestLabel = maxOf(measurer.measure(lessLabel, AppTheme.typography.headline).size.width,
             measurer.measure(moreLabel, AppTheme.typography.headline).size.width)
         // ActionButton rounds each 20 dp inset separately. Reserve the rounded pixels and a

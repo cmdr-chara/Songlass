@@ -50,7 +50,7 @@ fun AudioVisualizerScreen(player: AudioPlayer, state: AppState, backLabel: Strin
             verticalArrangement = Arrangement.spacedBy(16.dp)) {
             item { SettingsPageHeader(stringResource(Res.string.visualizer_title), backLabel, state::goBack) }
             item {
-                Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Column(Modifier.fillMaxWidth().padding(horizontal = pageInset), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     queue.current?.track?.let { track ->
                         AppText(track.title, AppTheme.typography.title2)
                         AppText(artistName(track.artist), AppTheme.typography.subheadline, color = colors.secondaryLabel)

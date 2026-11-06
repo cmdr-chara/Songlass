@@ -19,7 +19,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
@@ -40,33 +39,30 @@ import top.yukonga.miuix.kmp.basic.RadioButton
 @Composable
 internal fun MiuixSettingsSectionTitle(title: String) {
     val root = LocalMiuixSettingsRoot.current
-    val typography = AppTheme.typography
-    val colors = AppTheme.colors
-    // Root cards sit 12 dp inside the page edge with the same 16 dp cell inset, so 28 dp keeps the
-    // visible heading on the category-icon rail; subpages already offset their groups by 16 dp.
-    AppText(title, typography.footnote, color = colors.secondaryLabel,
-        modifier = Modifier.padding(start = if (root) 28.dp else 32.dp, end = 32.dp, top = 24.dp, bottom = 8.dp)
+    // The heading sits on the rail of the first row's category icon: page inset plus the 16 dp cell
+    // inset (12 + 16 = 28 dp at the root, 16 + 16 = 32 dp on subpages). The end inset mirrors the
+    // start so a wrapped heading keeps the same content box as the rows below it.
+    val inset = if (root) 28.dp else 32.dp
+    AppText(title, AppTheme.typography.footnote, color = AppTheme.colors.secondaryLabel,
+        modifier = Modifier.padding(start = inset, end = inset, top = 24.dp, bottom = 8.dp)
             .semantics { heading() })
 }
 
 @Composable
 internal fun MiuixSettingsDestinationGroup(modifier: Modifier, content: @Composable () -> Unit) {
-    val root = LocalMiuixSettingsRoot.current
-    val colors = AppTheme.colors
-    val surface = if (root) {
-        if (colors.isDark) Color(0xFF242424) else Color(0xFFF2F2F2)
-    } else colors.secondaryBackground
-    Card(modifier.fillMaxWidth(), cornerRadius = 24.dp, insideMargin = PaddingValues(0.dp),
-        colors = CardDefaults.defaultColors(color = surface)) { content() }
+    // The root chrome already swaps secondaryBackground for the stronger index surface, so the
+    // native card can read the one grouped surface in both places.
+    Card(modifier.fillMaxWidth(), cornerRadius = 16.dp, insideMargin = PaddingValues(0.dp),
+        colors = CardDefaults.defaultColors(color = AppTheme.colors.secondaryBackground)) { content() }
 }
 
 @Composable
 internal fun MiuixSettingsDestination(title: String, summary: String, icon: ImageVector, summaryIsValue: Boolean, onClick: () -> Unit) {
     val colors = AppTheme.colors
     val typography = AppTheme.typography
-    val root = LocalMiuixSettingsRoot.current
-    val titleStyle = if (root) typography.body.copy(fontSize = 17.sp, lineHeight = 24.sp,
-        fontWeight = FontWeight.Medium) else typography.body
+    // Root and subpage destinations share one row role: 16 sp medium title, with the summary or
+    // current value kept at the subheadline role.
+    val titleStyle = typography.body.copy(fontWeight = FontWeight.Medium)
     BasicComponent(
         modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).semantics(mergeDescendants = true) { },
         insideMargin = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
@@ -94,7 +90,7 @@ internal fun MiuixSettingsDestination(title: String, summary: String, icon: Imag
 @Composable
 internal fun MiuixSettingsSearchResult(title: String, path: String, value: String?, onClick: () -> Unit, modifier: Modifier) {
     val colors = AppTheme.colors
-    Card(modifier.fillMaxWidth(), cornerRadius = 24.dp, insideMargin = PaddingValues(0.dp),
+    Card(modifier.fillMaxWidth(), cornerRadius = 16.dp, insideMargin = PaddingValues(0.dp),
         colors = CardDefaults.defaultColors(color = colors.secondaryBackground)) {
         BasicComponent(
             modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).semantics(mergeDescendants = true) { role = Role.Button },
@@ -103,7 +99,7 @@ internal fun MiuixSettingsSearchResult(title: String, path: String, value: Strin
             onClick = onClick,
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                AppText(title, AppTheme.typography.body, color = colors.label)
+                AppText(title, AppTheme.typography.body.copy(fontWeight = FontWeight.Medium), color = colors.label)
                 AppText(path, AppTheme.typography.subheadline, color = colors.secondaryLabel)
                 value?.let { AppText(it, AppTheme.typography.subheadline, color = colors.accent) }
             }
@@ -144,8 +140,8 @@ internal fun MiuixSettingsCategoryIcon(icon: ImageVector, modifier: Modifier) {
         AppIcons.ImportFile -> Color(0xFF4AA788)
         else -> Color(0xFF83838D)
     }
-    Box(modifier.size(28.dp).clip(RoundedCornerShape(9.dp)).background(color), contentAlignment = Alignment.Center) {
-        AppIcon(icon, null, size = 19.dp, tint = Color.White)
+    Box(modifier.size(30.dp).clip(RoundedCornerShape(8.dp)).background(color), contentAlignment = Alignment.Center) {
+        AppIcon(icon, null, size = 20.dp, tint = Color.White)
     }
 }
 

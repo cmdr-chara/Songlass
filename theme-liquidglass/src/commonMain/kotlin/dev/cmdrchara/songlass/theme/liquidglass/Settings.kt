@@ -30,7 +30,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -46,8 +48,16 @@ import dev.cmdrchara.songlass.designsystem.theme.AppTheme
 /** Settings belong to the content layer, so grouped surfaces remain opaque in every mode. */
 @Composable
 internal fun LiquidGlassSettingsGroup(content: @Composable () -> Unit, modifier: Modifier) {
+    val surface = AppTheme.colors.secondaryBackground
     Column(
-        LocalGlassLook.current.controlSurface(modifier.fillMaxWidth(), RoundedCornerShape(LocalGlassLook.current.corner(20.dp)), AppTheme.colors.secondaryBackground, prominent = false),
+        LocalGlassLook.current.controlSurface(modifier.fillMaxWidth(), RoundedCornerShape(LocalGlassLook.current.corner(20.dp)), surface, prominent = false)
+            // Like the other grouped surfaces, the last cell's hairline stops at the rounded edge
+            // instead of leaving a stray line along the card's bottom.
+            .drawWithContent {
+                drawContent()
+                val edge = 1.dp.toPx()
+                drawRect(surface, Offset(0f, size.height - edge), Size(size.width, edge))
+            },
     ) {
         content()
     }
@@ -72,7 +82,7 @@ internal fun LiquidGlassSettingsChoiceRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 52.dp)
+            .heightIn(min = 48.dp)
             .background(pressedColor)
             .settingsSeparator()
             .liquidFocusIndicator(interaction)
@@ -125,7 +135,9 @@ internal fun LiquidGlassSettingsToggleRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
+            // A switch is 32 dp tall, so 8 dp of breathing room keeps the single-line row at the
+            // 48 dp iOS cell while a subtitle row grows with its two lines.
+            .heightIn(min = if (subtitle != null) 56.dp else 48.dp)
             .background(pressedColor)
             .settingsSeparator()
             .liquidFocusIndicator(interaction, enabled = enabled)
@@ -137,7 +149,7 @@ internal fun LiquidGlassSettingsToggleRow(
                 role = Role.Switch,
                 onValueChange = onCheckedChange,
             )
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = if (subtitle != null) 10.dp else 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {

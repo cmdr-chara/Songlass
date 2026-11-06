@@ -48,6 +48,7 @@ import dev.cmdrchara.songlass.designsystem.ActionButton
 import dev.cmdrchara.songlass.designsystem.Artwork
 import dev.cmdrchara.songlass.designsystem.AlbumArt
 import dev.cmdrchara.songlass.designsystem.ListRow
+import dev.cmdrchara.songlass.designsystem.LocalSettingsGroupContentInset
 import dev.cmdrchara.songlass.designsystem.foundation.AppIcon
 import dev.cmdrchara.songlass.designsystem.foundation.AppText
 import dev.cmdrchara.songlass.designsystem.icons.AppIcons
@@ -377,7 +378,7 @@ private fun OnlineArtworkCoverCard(
             leading = { AlbumArt(artwork, Modifier.size(56.dp), cornerRadius = 8.dp) },
         )
         if (downloaded) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = LocalSettingsGroupContentInset, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 AppText(stringResource(Res.string.artwork_online_remove_hint), AppTheme.typography.footnote,
                     color = AppTheme.colors.secondaryLabel)
                 ActionButton(stringResource(Res.string.artwork_online_remove), onRemove, Modifier.fillMaxWidth())

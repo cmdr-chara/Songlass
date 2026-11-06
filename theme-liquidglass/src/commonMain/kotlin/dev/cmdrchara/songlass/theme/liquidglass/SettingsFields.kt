@@ -56,7 +56,7 @@ internal fun LiquidSettingsValueChoice(title: String, labels: List<String>, sele
         }.semantics(mergeDescendants = true) { contentDescription = title; stateDescription = value }
             .liquidFocusIndicator(interaction)
             .clickable(interaction, indication = null, enabled = labels.isNotEmpty(), role = Role.Button) { expanded = true }
-            .heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 12.dp),
+            .heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             SettingsValueText(title, value, AppTheme.typography.body, AppTheme.typography.body,
                 Modifier.weight(1f).clearAndSetSemantics { }, titleColor = colors.label,

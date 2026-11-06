@@ -36,7 +36,7 @@ fun AudioOutputScreen(player: AudioPlayer, state: AppState, backLabel: String, p
                 item { SettingsPageHeader(stringResource(Res.string.output_mode_title), backLabel, state::goBack) }
                 if (!player.isCasting) {
                     item {
-                        SettingsGroup(Modifier.padding(horizontal = 20.dp).selectableGroup()) {
+                        SettingsGroup(Modifier.padding(horizontal = pageInset).selectableGroup()) {
                             AudioOutputMode.entries.forEach { mode ->
                                 SettingsChoiceRow(outputModeName(mode), output.mode == mode, {
                                     state.controller.prepareForFileWrite()
@@ -50,11 +50,11 @@ fun AudioOutputScreen(player: AudioPlayer, state: AppState, backLabel: String, p
                             AudioOutputMode.Standard -> Res.string.output_mode_standard_note
                             AudioOutputMode.HighResolution -> Res.string.output_mode_hires_note
                             AudioOutputMode.UsbBitPerfect -> Res.string.output_mode_usb_note
-                        }), AppTheme.typography.subheadline, Modifier.padding(horizontal = 24.dp), color = colors.secondaryLabel)
+                        }), AppTheme.typography.subheadline, Modifier.padding(horizontal = pageInset + 4.dp), color = colors.secondaryLabel)
                     }
                 }
                 item {
-                    SettingsGroup(Modifier.padding(horizontal = 20.dp)) {
+                    SettingsGroup(Modifier.padding(horizontal = pageInset)) {
                         ListRow(stringResource(Res.string.output_mode_status), subtitle = if (player.isCasting)
                             stringResource(Res.string.cast_playing) else outputStatusDescription(output), fullText = true,
                             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
@@ -71,10 +71,10 @@ fun AudioOutputScreen(player: AudioPlayer, state: AppState, backLabel: String, p
                 }
                 if (!player.isCasting) item {
                     AppText(stringResource(Res.string.output_mode_session_note), AppTheme.typography.footnote,
-                        Modifier.padding(horizontal = 24.dp), color = colors.secondaryLabel)
+                        Modifier.padding(horizontal = pageInset + 4.dp), color = colors.secondaryLabel)
                 }
                 if (outputPicker != null || castPicker != null) item {
-                    SettingsGroup(Modifier.padding(horizontal = 20.dp)) {
+                    SettingsGroup(Modifier.padding(horizontal = pageInset)) {
                         outputPicker?.let { open ->
                             ListRow(stringResource(Res.string.audio_tools_output_volume), subtitle = stringResource(Res.string.audio_tools_output_change),
                                 fullText = true, onClick = open)
@@ -87,11 +87,11 @@ fun AudioOutputScreen(player: AudioPlayer, state: AppState, backLabel: String, p
                 }
                 if (player.isCasting) item {
                     AppText(stringResource(Res.string.cast_processing_note), AppTheme.typography.footnote,
-                        Modifier.padding(horizontal = 24.dp), color = colors.secondaryLabel)
+                        Modifier.padding(horizontal = pageInset + 4.dp), color = colors.secondaryLabel)
                 }
                 item {
                     ActionButton(stringResource(if (playback.isPlaying) Res.string.playback_pause else Res.string.playback_play),
-                        state.controller::togglePlayPause, Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+                        state.controller::togglePlayPause, Modifier.fillMaxWidth().padding(horizontal = pageInset),
                         icon = if (playback.isPlaying) AppIcons.Pause else AppIcons.Play, enabled = queue.current != null)
                 }
             }
