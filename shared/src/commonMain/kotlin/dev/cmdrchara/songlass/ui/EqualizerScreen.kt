@@ -290,7 +290,7 @@ fun EqualizerScreen(equalizer: Equalizer, settings: AppSettings, backLabel: Stri
                             if (supportsTuning) FilterChips(GraphicEqLayout.entries.map { it.count.toString() },
                                 GraphicEqLayout.entries.indexOf(preferences.equalizerTuning.layout), {
                                     saveChange { settings.setEqualizerLayout(GraphicEqLayout.entries[it]) }
-                                })
+                                }, Modifier.padding(horizontal = 16.dp))
                             else AppText(preferences.equalizerTuning.layout.count.toString(), AppTheme.typography.body, modifier = Modifier.padding(16.dp))
                         }
                     }

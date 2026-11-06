@@ -226,7 +226,7 @@ fun SmartPlaylistEditorScreen(id: String?, state: AppState, backLabel: String, c
                     item { FormField(name, { setName(it); invalid = false }, stringResource(Res.string.playlist_name), Modifier.padding(horizontal = pageInset)) }
                     item { SectionTitle(stringResource(Res.string.smart_builder_conditions)) }
                     item { FilterChips(listOf(stringResource(Res.string.smart_match_all), stringResource(Res.string.smart_match_any)), rules.match.ordinal,
-                        { setRules(form.edit.rules.copy(match = SmartMatch.entries[it])) }, Modifier.padding(vertical = 4.dp)) }
+                        { setRules(form.edit.rules.copy(match = SmartMatch.entries[it])) }, Modifier.padding(horizontal = pageInset, vertical = 4.dp)) }
                     val included = rules.inclusionKeys()
                     if (included.isEmpty()) item { FeatureHint(stringResource(Res.string.smart_builder_all_songs)) }
                     item { SettingsGroup(Modifier.padding(horizontal = pageInset)) {

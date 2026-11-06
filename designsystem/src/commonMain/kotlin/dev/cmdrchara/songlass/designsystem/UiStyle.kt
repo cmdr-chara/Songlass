@@ -449,7 +449,7 @@ interface UiStyle {
         modifier: Modifier,
     )
 
-    /** One-of-many filter shown as a row of chips that scrolls sideways. */
+    /** One-of-many filter shown as chips that wrap onto as many lines as their labels need. */
     @Composable
     fun FilterChips(options: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, modifier: Modifier)
 

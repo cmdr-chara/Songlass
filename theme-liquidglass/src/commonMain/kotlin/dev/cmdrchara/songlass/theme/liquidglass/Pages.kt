@@ -10,7 +10,6 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -26,8 +25,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.graphics.vector.ImageVector
 import dev.cmdrchara.songlass.designsystem.foundation.AppIcon
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -116,18 +113,20 @@ private fun LiquidCollectionAction(text: String, icon: ImageVector, prominent: B
 
 /**
  * Scope pills, as on Apple Music's search: the selected one carries an accent label on
- * a quiet neutral surface; a short press shrinks a pill slightly.
+ * a quiet neutral surface; a short press shrinks a pill slightly. Chips wrap instead of
+ * scrolling so every scope stays visible on narrow screens and at large text sizes.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun LiquidGlassFilterChips(options: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, modifier: Modifier) {
     val colors = AppTheme.colors
     val reduceMotion = AppTheme.accessibility.reduceMotion
-    LazyRow(
-        modifier.selectableGroup(),
-        contentPadding = PaddingValues(horizontal = LocalGlassLook.current.contentHorizontalInset),
+    FlowRow(
+        modifier.fillMaxWidth().selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        itemsIndexed(options) { index, option ->
+        options.forEachIndexed { index, option ->
             val selected = index == selectedIndex
             val interaction = remember { MutableInteractionSource() }
             val pressed by interaction.collectIsPressedAsState()
@@ -147,7 +146,7 @@ internal fun LiquidGlassFilterChips(options: List<String>, selectedIndex: Int, o
                     option,
                     AppTheme.typography.subheadline.copy(fontWeight = FontWeight.SemiBold),
                     color = if (selected) colors.accent else colors.secondaryLabel,
-                    maxLines = 1,
+                    textAlign = TextAlign.Center,
                 )
             }
         }

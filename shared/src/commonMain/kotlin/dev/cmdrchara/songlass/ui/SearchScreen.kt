@@ -210,7 +210,7 @@ fun SearchScreen(
                             options = available.map { stringResource(it.label) },
                             selectedIndex = available.indexOf(filter),
                             onSelect = { state.searchFilter = available[it] },
-                            modifier = Modifier.padding(vertical = 4.dp),
+                            modifier = Modifier.padding(horizontal = pageInset, vertical = 4.dp),
                         )
                     }
                 }

@@ -17,7 +17,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -30,9 +31,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -53,6 +52,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
@@ -236,13 +236,18 @@ internal fun MaterialSortOptions(options: List<String>, selectedIndex: Int, onSe
     }
 }
 
-/** Material filter chips: compact tonal surfaces inside full-height selectable targets. */
+/** Material filter chips: compact tonal surfaces inside full-height selectable targets that wrap. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun MaterialFilterChips(options: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, modifier: Modifier) {
     val palette = currentPalette()
     val reduceMotion = AppTheme.accessibility.reduceMotion
-    LazyRow(modifier.selectableGroup(), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        itemsIndexed(options) { index, option ->
+    FlowRow(
+        modifier.fillMaxWidth().selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        options.forEachIndexed { index, option ->
             val selected = index == selectedIndex
             val interaction = remember { MutableInteractionSource() }
             val fill by animateColorAsState(if (selected) palette.primaryContainer else palette.container,
@@ -268,7 +273,7 @@ internal fun MaterialFilterChips(options: List<String>, selectedIndex: Int, onSe
                         Spacer(Modifier.width(8.dp))
                     }
                     AppText(option, AppTheme.typography.subheadline.copy(fontWeight = FontWeight.SemiBold),
-                        color = if (selected) palette.onPrimaryContainer else palette.label, maxLines = 1)
+                        color = if (selected) palette.onPrimaryContainer else palette.label, textAlign = TextAlign.Center)
                 }
             }
         }

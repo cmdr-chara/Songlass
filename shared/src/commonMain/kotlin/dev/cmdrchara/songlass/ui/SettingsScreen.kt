@@ -945,7 +945,8 @@ private fun SettingsItems.playerSettings(
                     AppText(stringResource(Res.string.settings_bluetooth_command_filter), AppTheme.typography.body, modifier = Modifier.padding(horizontal = 16.dp))
                     val choices = HeadphoneSettings.delayChoicesMs
                     if (supportsHeadphones) FilterChips(choices.map { bluetoothCommandDelayLabel(it) },
-                        choices.indexOf(preferences.headphones.bluetoothCommandDelayMs), { settings.setBluetoothCommandDelay(choices[it]) })
+                        choices.indexOf(preferences.headphones.bluetoothCommandDelayMs), { settings.setBluetoothCommandDelay(choices[it]) },
+                        Modifier.padding(horizontal = 16.dp))
                     else ListRow(bluetoothCommandDelayLabel(preferences.headphones.bluetoothCommandDelayMs))
                 }
             }
@@ -970,7 +971,7 @@ private fun SettingsItems.playerSettings(
             val choices = AppSettings.LONG_TRACK_CHOICES_MS
             FilterChips(choices.map { stringResource(Res.string.settings_long_minutes, (it / 60_000L).toInt()) },
                 choices.indexOf(preferences.longTrackThresholdMs).coerceAtLeast(0),
-                { settings.setLongTrackThreshold(choices[it]) }, Modifier.padding(vertical = 4.dp))
+                { settings.setLongTrackThreshold(choices[it]) }, Modifier.padding(horizontal = pageInset, vertical = 4.dp))
         }
     }
     item(key = "long-tracks-hint") { SettingsHint(stringResource(Res.string.settings_long_hint)) }
