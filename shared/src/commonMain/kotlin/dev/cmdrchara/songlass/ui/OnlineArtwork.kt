@@ -23,6 +23,7 @@ import dev.cmdrchara.songlass.core.artwork.ArtworkSubject
 import dev.cmdrchara.songlass.core.artwork.DownloadedArtwork
 import dev.cmdrchara.songlass.core.artwork.DownloadedArtworks
 import dev.cmdrchara.songlass.core.artwork.OnlineArtworkPolicy
+import dev.cmdrchara.songlass.core.image.ImageBounds
 import dev.cmdrchara.songlass.core.library.Album
 import dev.cmdrchara.songlass.core.library.MusicLibrary
 import dev.cmdrchara.songlass.core.model.Track
@@ -95,7 +96,9 @@ class OnlineArtworkController(
             downloaded = downloaded,
             nowMs = { automaticClock.elapsedNow().inWholeMilliseconds },
             validImage = { bytes -> withContext(Dispatchers.Default) {
-                runCatching { bytes.decodeToImageBitmap() }.isSuccess
+                // A small compressed image may still describe an enormous bitmap: bound the
+                // declared pixels before the decoder allocates the full canvas.
+                ImageBounds.isWithinDecodeLimits(bytes) && runCatching { bytes.decodeToImageBitmap() }.isSuccess
             } },
         )
     }

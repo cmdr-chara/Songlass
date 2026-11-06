@@ -16,6 +16,7 @@ import dev.cmdrchara.songlass.core.artwork.ArtworkDownloader
 import dev.cmdrchara.songlass.core.artwork.ArtworkFileStore
 import dev.cmdrchara.songlass.core.artwork.ArtworkImageResult
 import dev.cmdrchara.songlass.core.artwork.StoredArtworkFile
+import dev.cmdrchara.songlass.core.net.ArtworkUrls
 import dev.cmdrchara.songlass.core.net.HttpFailureKind
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -25,7 +26,6 @@ import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.io.InterruptedIOException
-import java.net.HttpURLConnection
 import java.net.SocketTimeoutException
 import java.net.URL
 import javax.net.ssl.HttpsURLConnection
@@ -65,7 +65,7 @@ actual fun rememberArtworkFolderPicker(): ArtworkFolderPicker? {
 private const val ARTWORK_DIRECTORY = "online-covers"
 
 /** Copy of the shared transport's identification: no install, device or user identifiers. */
-private const val USER_AGENT = "Songlass/0.1.0 (Android)"
+private const val USER_AGENT = "Songlass/0.2.0-alpha.1 (Android)"
 
 /**
  * Files under [directory], reached only through the names the core derives (a hash plus `.img`).
@@ -120,45 +120,61 @@ private class FileArtworkStore(private val directory: File) : ArtworkFileStore {
  *
  * The shared [dev.cmdrchara.songlass.core.net.HttpTransport] returns bodies already decoded as
  * text, which would corrupt a JPEG, so this is a deliberately separate, narrower path: HTTPS only,
- * image content types only, bounded response size, fixed timeouts and the same User-Agent as the
- * text transport. Redirects are followed by the platform connection; the final URL must still be
- * HTTPS, so a downgrade is rejected. Nothing is logged and no URL is persisted.
+ * Apple artwork hosts only, image content types only, a bounded redirect chain, bounded response
+ * size, fixed timeouts and the same User-Agent as the text transport. Every hop is re-checked, so a
+ * compromised provider cannot turn the downloader into a request to an arbitrary HTTPS endpoint
+ * (loopback, LAN or another internet host). Nothing is logged and no URL is persisted.
  */
 private class HttpsArtworkDownloader : ArtworkDownloader {
-    override suspend fun downloadImage(url: String): ArtworkImageResult = withContext(Dispatchers.IO) {
-        if (!url.startsWith("https://", ignoreCase = true)) return@withContext malformed()
-        var connection: HttpURLConnection? = null
-        try {
-            val opened = URL(url).openConnection() as? HttpsURLConnection ?: return@withContext malformed()
-            connection = opened
-            opened.connectTimeout = CONNECT_TIMEOUT_MS
-            opened.readTimeout = READ_TIMEOUT_MS
-            opened.instanceFollowRedirects = true
-            opened.setRequestProperty("User-Agent", USER_AGENT)
-            opened.setRequestProperty("Accept", "image/*")
-            val status = opened.responseCode
-            if (status !in 200..299) return@withContext ArtworkImageResult.Failure(HttpFailureKind.HttpError)
-            // A redirect chain must not end in cleartext.
-            if (!opened.url.protocol.equals("https", ignoreCase = true)) return@withContext malformed()
-            val declaredLength = opened.contentLengthLong
-            if (declaredLength > MAX_BYTES) return@withContext malformed()
-            val contentType = opened.contentType
-            if (contentType != null && !contentType.startsWith("image/")) return@withContext malformed()
-            val bytes = opened.inputStream.use { stream -> readBounded(stream) } ?: return@withContext malformed()
-            if (bytes.isEmpty()) malformed() else ArtworkImageResult.Success(bytes, contentType)
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (_: SocketTimeoutException) {
-            ArtworkImageResult.Failure(HttpFailureKind.Timeout)
-        } catch (_: InterruptedIOException) {
-            ArtworkImageResult.Failure(HttpFailureKind.Timeout)
-        } catch (_: IOException) {
-            ArtworkImageResult.Failure(HttpFailureKind.Network)
-        } catch (_: Exception) {
-            malformed()
-        } finally {
-            connection?.disconnect()
+    override suspend fun downloadImage(url: String): ArtworkImageResult =
+        withContext(Dispatchers.IO) { download(url) }
+
+    private fun download(url: String): ArtworkImageResult {
+        var current = url
+        var redirects = 0
+        while (redirects <= MAX_REDIRECTS) {
+            if (!ArtworkUrls.isAllowedArtworkUrl(current)) return malformed()
+            var connection: HttpsURLConnection? = null
+            try {
+                val opened = URL(current).openConnection() as? HttpsURLConnection ?: return malformed()
+                connection = opened
+                opened.connectTimeout = CONNECT_TIMEOUT_MS
+                opened.readTimeout = READ_TIMEOUT_MS
+                // Redirects are followed by this loop, not the platform: each target must pass the
+                // same HTTPS + Apple-host checks, and the chain stays bounded.
+                opened.instanceFollowRedirects = false
+                opened.setRequestProperty("User-Agent", USER_AGENT)
+                opened.setRequestProperty("Accept", "image/*")
+                val status = opened.responseCode
+                if (status in 300..399) {
+                    val location = opened.getHeaderField("Location")
+                    if (location.isNullOrBlank()) return ArtworkImageResult.Failure(HttpFailureKind.HttpError)
+                    current = URL(URL(current), location).toExternalForm()
+                    redirects++
+                    continue
+                }
+                if (status !in 200..299) return ArtworkImageResult.Failure(HttpFailureKind.HttpError)
+                val declaredLength = opened.contentLengthLong
+                if (declaredLength > MAX_BYTES) return malformed()
+                val contentType = opened.contentType
+                if (contentType != null && !contentType.startsWith("image/")) return malformed()
+                val bytes = opened.inputStream.use { stream -> readBounded(stream) } ?: return malformed()
+                return if (bytes.isEmpty()) malformed() else ArtworkImageResult.Success(bytes, contentType)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: SocketTimeoutException) {
+                return ArtworkImageResult.Failure(HttpFailureKind.Timeout)
+            } catch (_: InterruptedIOException) {
+                return ArtworkImageResult.Failure(HttpFailureKind.Timeout)
+            } catch (_: IOException) {
+                return ArtworkImageResult.Failure(HttpFailureKind.Network)
+            } catch (_: Exception) {
+                return malformed()
+            } finally {
+                connection?.disconnect()
+            }
         }
+        return ArtworkImageResult.Failure(HttpFailureKind.HttpError)
     }
 
     /** Reads at most [MAX_BYTES]; null as soon as the provider sends more than that. */
@@ -184,6 +200,7 @@ private class HttpsArtworkDownloader : ArtworkDownloader {
 
         /** Far above a 600 px cover, small enough that a wrong URL cannot exhaust memory. */
         const val MAX_BYTES = 2 * 1024 * 1024
+        const val MAX_REDIRECTS = 3
     }
 }
 

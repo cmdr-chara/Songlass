@@ -40,6 +40,7 @@ import dev.cmdrchara.songlass.core.artwork.ArtworkSearchFailure
 import dev.cmdrchara.songlass.core.artwork.ArtworkSearchResult
 import dev.cmdrchara.songlass.core.artwork.ArtworkSubject
 import dev.cmdrchara.songlass.core.artwork.DownloadedArtwork
+import dev.cmdrchara.songlass.core.image.ImageBounds
 import dev.cmdrchara.songlass.core.library.Album
 import dev.cmdrchara.songlass.core.model.Track
 import dev.cmdrchara.songlass.core.settings.SettingsTarget
@@ -220,6 +221,7 @@ fun OnlineArtworkScreen(
             val bytes = (downloader.downloadImage(url) as? ArtworkImageResult.Success)?.bytes ?: continue
             currentCoroutineContext().ensureActive()
             if (!canUseNetwork(activeController, target)) return@LaunchedEffect
+            if (!ImageBounds.isWithinDecodeLimits(bytes)) continue
             val bitmap = withContext(Dispatchers.Default) {
                 runCatching { bytes.decodeToImageBitmap() }.getOrNull()
             } ?: continue
@@ -240,7 +242,7 @@ fun OnlineArtworkScreen(
             currentCoroutineContext().ensureActive()
             if (!canUseNetwork(activeController, target)) return@LaunchedEffect
             val valid = bytes != null && withContext(Dispatchers.Default) {
-                runCatching { bytes.decodeToImageBitmap() }.isSuccess
+                ImageBounds.isWithinDecodeLimits(bytes) && runCatching { bytes.decodeToImageBitmap() }.isSuccess
             }
             currentCoroutineContext().ensureActive()
             if (!canUseNetwork(activeController, target)) return@LaunchedEffect
