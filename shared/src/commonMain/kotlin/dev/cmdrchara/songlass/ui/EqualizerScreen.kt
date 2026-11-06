@@ -66,6 +66,7 @@ import dev.cmdrchara.songlass.designsystem.InfoRow
 import dev.cmdrchara.songlass.designsystem.InfoSheet
 import dev.cmdrchara.songlass.designsystem.SettingsChoiceRow
 import dev.cmdrchara.songlass.designsystem.SettingsGroup
+import dev.cmdrchara.songlass.designsystem.SettingsGroupPosition
 import dev.cmdrchara.songlass.designsystem.SettingsToggleRow
 import dev.cmdrchara.songlass.designsystem.foundation.AppIcon
 import dev.cmdrchara.songlass.designsystem.foundation.AppText
@@ -180,47 +181,54 @@ fun EqualizerScreen(equalizer: Equalizer, settings: AppSettings, backLabel: Stri
                 }
             }
             item { SettingsPageSection(stringResource(Res.string.eq_outputs)) }
-            item { SettingsGroup(Modifier.padding(horizontal = pageInset)) {
-                SettingsSearchAnchor(SettingsTarget.OutputProfiles, searchFocus) {
-                    SettingsToggleRow(stringResource(Res.string.eq_outputs_auto), state.automaticOutputs, { saveChange { equalizer.setAutomaticOutputs(it) } })
-                }
-                state.output?.let { output ->
-                    val name = if (output.id.startsWith("builtin:")) stringResource(Res.string.output_this_phone) else output.name
-                    ListRow(fullText = true, title = name, subtitle = stringResource(if (state.usesOutputProfile) Res.string.eq_outputs_bound else Res.string.eq_outputs_manual), onClick = null)
+            item {
+                LocalGlassLook.current.SettingsGroupFragment(
+                    if (state.outputProfiles.isNotEmpty()) SettingsGroupPosition.First else SettingsGroupPosition.Single,
+                    Modifier.padding(horizontal = pageInset),
+                ) {
+                    SettingsSearchAnchor(SettingsTarget.OutputProfiles, searchFocus) {
+                        SettingsToggleRow(stringResource(Res.string.eq_outputs_auto), state.automaticOutputs, { saveChange { equalizer.setAutomaticOutputs(it) } })
+                    }
+                    state.output?.let { output ->
+                        val name = if (output.id.startsWith("builtin:")) stringResource(Res.string.output_this_phone) else output.name
+                        ListRow(fullText = true, title = name, subtitle = stringResource(if (state.usesOutputProfile) Res.string.eq_outputs_bound else Res.string.eq_outputs_manual), onClick = null)
+                        ListRow(
+                            fullText = true,
+                            title = stringResource(if (state.outputProfile == null) Res.string.eq_outputs_save else Res.string.audio_eq_update_binding),
+                            subtitle = if (state.automaticOutputs) null else stringResource(Res.string.audio_eq_saved_auto_off),
+                            onClick = { saveChange(equalizer::saveForCurrentOutput) },
+                        )
+                    } ?: ListRow(fullText = true, title = stringResource(Res.string.audio_eq_unknown_route), onClick = null)
                     ListRow(
                         fullText = true,
-                        title = stringResource(if (state.outputProfile == null) Res.string.eq_outputs_save else Res.string.audio_eq_update_binding),
-                        subtitle = if (state.automaticOutputs) null else stringResource(Res.string.audio_eq_saved_auto_off),
-                        onClick = { saveChange(equalizer::saveForCurrentOutput) },
-                    )
-                } ?: ListRow(fullText = true, title = stringResource(Res.string.audio_eq_unknown_route), onClick = null)
-                ListRow(
-                    fullText = true,
-                    title = stringResource(Res.string.audio_eq_configured),
-                    subtitle = equalizerCurveLabel(state.enabled, state.preset, state.profile?.name),
-                    onClick = null,
-                )
-                if (state.usesOutputProfile) state.manualCurve.let { manual ->
-                    ListRow(
-                        fullText = true,
-                        title = stringResource(Res.string.audio_eq_manual_fallback),
-                        subtitle = equalizerCurveLabel(manual.enabled, EqPreset.entries.firstOrNull { it.gainsFor(state.tuning.layout) == manual.gainsFor(state.tuning.layout) }, state.profiles.firstOrNull { it.id == manual.profileId }?.name),
+                        title = stringResource(Res.string.audio_eq_configured),
+                        subtitle = equalizerCurveLabel(state.enabled, state.preset, state.profile?.name),
                         onClick = null,
                     )
+                    if (state.usesOutputProfile) state.manualCurve.let { manual ->
+                        ListRow(
+                            fullText = true,
+                            title = stringResource(Res.string.audio_eq_manual_fallback),
+                            subtitle = equalizerCurveLabel(manual.enabled, EqPreset.entries.firstOrNull { it.gainsFor(state.tuning.layout) == manual.gainsFor(state.tuning.layout) }, state.profiles.firstOrNull { it.id == manual.profileId }?.name),
+                            onClick = null,
+                        )
+                    }
                 }
-            } }
-            if (state.outputProfiles.isNotEmpty()) item { SettingsGroup(Modifier.padding(start = pageInset, end = pageInset, top = 8.dp)) {
-                state.outputProfiles.forEach { binding ->
-                    val active = state.usesOutputProfile && state.output?.id == binding.output.id
-                    val status = stringResource(if (active) Res.string.audio_eq_saved_active else Res.string.audio_eq_saved_inactive)
-                    val preset = EqPreset.entries.firstOrNull { it.gainsFor(state.tuning.layout) == binding.gainsFor(state.tuning.layout) }
-                    val description = equalizerCurveLabel(binding.enabled, preset, state.profiles.firstOrNull { it.id == binding.profileId }?.name)
-                    ListRow(fullText = true, title = if (binding.output.id.startsWith("builtin:")) stringResource(Res.string.output_this_phone) else binding.output.name,
-                        subtitle = "$status · $description", trailing = {
-                        dev.cmdrchara.songlass.designsystem.IconButton(AppIcons.Close, stringResource(Res.string.eq_outputs_remove), { saveChange { equalizer.removeOutputProfile(binding.output.id) } })
-                    }, onClick = null)
+            }
+            if (state.outputProfiles.isNotEmpty()) item {
+                LocalGlassLook.current.SettingsGroupFragment(SettingsGroupPosition.Last, Modifier.padding(horizontal = pageInset)) {
+                    state.outputProfiles.forEach { binding ->
+                        val active = state.usesOutputProfile && state.output?.id == binding.output.id
+                        val status = stringResource(if (active) Res.string.audio_eq_saved_active else Res.string.audio_eq_saved_inactive)
+                        val preset = EqPreset.entries.firstOrNull { it.gainsFor(state.tuning.layout) == binding.gainsFor(state.tuning.layout) }
+                        val description = equalizerCurveLabel(binding.enabled, preset, state.profiles.firstOrNull { it.id == binding.profileId }?.name)
+                        ListRow(fullText = true, title = if (binding.output.id.startsWith("builtin:")) stringResource(Res.string.output_this_phone) else binding.output.name,
+                            subtitle = "$status · $description", trailing = {
+                            dev.cmdrchara.songlass.designsystem.IconButton(AppIcons.Close, stringResource(Res.string.eq_outputs_remove), { saveChange { equalizer.removeOutputProfile(binding.output.id) } })
+                        }, onClick = null)
+                    }
                 }
-            } }
+            }
             item { FeatureHint(stringResource(Res.string.eq_outputs_hint)) }
             item {
                 key(state.tuning.layout) {
@@ -252,21 +260,31 @@ fun EqualizerScreen(equalizer: Equalizer, settings: AppSettings, backLabel: Stri
             item { Hint(stringResource(Res.string.audio_eq_headroom_hint)) }
             item(key = "tone-bass") {
                 SettingsSearchAnchor(SettingsTarget.EqualizerBass, searchFocus) {
-                    ToneControl(stringResource(Res.string.eq_tone_bass), preferences.equalizerTuning.bassDb, separator, supportsTuning) {
-                        saveChange { settings.setEqualizerBass(it) }
+                    LocalGlassLook.current.SettingsGroupFragment(
+                        SettingsGroupPosition.First, Modifier.padding(horizontal = pageInset),
+                    ) {
+                        ToneControl(stringResource(Res.string.eq_tone_bass), preferences.equalizerTuning.bassDb, separator, supportsTuning) {
+                            saveChange { settings.setEqualizerBass(it) }
+                        }
                     }
                 }
             }
             item(key = "tone-treble") {
                 SettingsSearchAnchor(SettingsTarget.EqualizerTreble, searchFocus) {
-                    ToneControl(stringResource(Res.string.eq_tone_treble), preferences.equalizerTuning.trebleDb, separator, supportsTuning) {
-                        saveChange { settings.setEqualizerTreble(it) }
+                    LocalGlassLook.current.SettingsGroupFragment(
+                        SettingsGroupPosition.Middle, Modifier.padding(horizontal = pageInset),
+                    ) {
+                        ToneControl(stringResource(Res.string.eq_tone_treble), preferences.equalizerTuning.trebleDb, separator, supportsTuning) {
+                            saveChange { settings.setEqualizerTreble(it) }
+                        }
                     }
                 }
             }
             item(key = "band-count") {
                 SettingsSearchAnchor(SettingsTarget.EqualizerBands, searchFocus) {
-                    LocalGlassLook.current.SettingsPageGroup(Modifier.padding(horizontal = pageInset, vertical = 4.dp)) {
+                    LocalGlassLook.current.SettingsGroupFragment(
+                        SettingsGroupPosition.Last, Modifier.padding(horizontal = pageInset),
+                    ) {
                         Column(Modifier.fillMaxWidth().padding(vertical = 16.dp)) {
                             AppText(stringResource(Res.string.eq_band_count), AppTheme.typography.body, modifier = Modifier.padding(horizontal = 16.dp))
                             if (supportsTuning) FilterChips(GraphicEqLayout.entries.map { it.count.toString() },
@@ -343,7 +361,9 @@ fun EqualizerScreen(equalizer: Equalizer, settings: AppSettings, backLabel: Stri
             item { SettingsPageSection(stringResource(Res.string.eq_headphones)) }
             item {
                 SettingsSearchAnchor(SettingsTarget.HeadphoneCorrection, searchFocus) {
-                    SettingsGroup(Modifier.padding(horizontal = pageInset).selectableGroup()) {
+                    LocalGlassLook.current.SettingsGroupFragment(
+                        SettingsGroupPosition.First, Modifier.padding(horizontal = pageInset).selectableGroup(),
+                    ) {
                         SettingsChoiceRow(stringResource(Res.string.eq_headphones_none), selected = state.profileId == null, onClick = { saveChange { equalizer.selectProfile(null) } })
                         state.profiles.forEach { profile ->
                             SettingsChoiceRow(profile.name, selected = state.profileId == profile.id, onClick = { saveChange { equalizer.selectProfile(profile.id) } })
@@ -352,7 +372,7 @@ fun EqualizerScreen(equalizer: Equalizer, settings: AppSettings, backLabel: Stri
                 }
             }
             item {
-                SettingsGroup(Modifier.padding(start = pageInset, end = pageInset, top = 12.dp)) {
+                LocalGlassLook.current.SettingsGroupFragment(SettingsGroupPosition.Last, Modifier.padding(horizontal = pageInset)) {
                     ListRow(
                         fullText = true,
                         title = stringResource(Res.string.autoeq_browse),
@@ -493,31 +513,29 @@ private fun ToneControl(title: String, db: Double, separator: String, enabled: B
     val lessWidth = measurer.measure(lessText, actionStyle, maxLines = 1).size.width + actionPadding
     val moreWidth = measurer.measure(moreText, actionStyle, maxLines = 1).size.width + actionPadding
     val resetWidth = measurer.measure(resetText, actionStyle, maxLines = 1).size.width + actionPadding
-    LocalGlassLook.current.SettingsPageGroup(Modifier.padding(horizontal = pageInset, vertical = 4.dp)) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            AppText(title, AppTheme.typography.body)
-            AppText(value, AppTheme.typography.body, color = AppTheme.colors.accent)
-            if (enabled) {
-                LocalGlassLook.current.ValueSlider(((db + 12) / 24).toFloat(), { change(EqualizerTuning.gainFromSlider(it)) }, title,
-                    Modifier.fillMaxWidth().semantics { stateDescription = value })
-                BoxWithConstraints(Modifier.fillMaxWidth()) {
-                    val available = (constraints.maxWidth - with(density) { 16.dp.roundToPx() }).coerceAtLeast(0)
-                    val unitWidth = available / 3.5f
-                    val reflow = density.fontScale > 1.3f || lessWidth > unitWidth || moreWidth > unitWidth || resetWidth > unitWidth * 1.5f
-                    if (reflow) {
-                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                ActionButton(lessText, { change((db - .5).coerceAtLeast(-12.0)) }, Modifier.weight(1f).heightIn(min = 48.dp).semantics { contentDescription = lessLabel })
-                                ActionButton(moreText, { change((db + .5).coerceAtMost(12.0)) }, Modifier.weight(1f).heightIn(min = 48.dp).semantics { contentDescription = moreLabel })
-                            }
-                            ActionButton(resetText, { change(0.0) }, Modifier.fillMaxWidth().heightIn(min = 48.dp))
-                        }
-                    } else {
+    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        AppText(title, AppTheme.typography.body)
+        AppText(value, AppTheme.typography.body, color = AppTheme.colors.accent)
+        if (enabled) {
+            LocalGlassLook.current.ValueSlider(((db + 12) / 24).toFloat(), { change(EqualizerTuning.gainFromSlider(it)) }, title,
+                Modifier.fillMaxWidth().semantics { stateDescription = value })
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val available = (constraints.maxWidth - with(density) { 16.dp.roundToPx() }).coerceAtLeast(0)
+                val unitWidth = available / 3.5f
+                val reflow = density.fontScale > 1.3f || lessWidth > unitWidth || moreWidth > unitWidth || resetWidth > unitWidth * 1.5f
+                if (reflow) {
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             ActionButton(lessText, { change((db - .5).coerceAtLeast(-12.0)) }, Modifier.weight(1f).heightIn(min = 48.dp).semantics { contentDescription = lessLabel })
-                            ActionButton(resetText, { change(0.0) }, Modifier.weight(1.5f).heightIn(min = 48.dp))
                             ActionButton(moreText, { change((db + .5).coerceAtMost(12.0)) }, Modifier.weight(1f).heightIn(min = 48.dp).semantics { contentDescription = moreLabel })
                         }
+                        ActionButton(resetText, { change(0.0) }, Modifier.fillMaxWidth().heightIn(min = 48.dp))
+                    }
+                } else {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ActionButton(lessText, { change((db - .5).coerceAtLeast(-12.0)) }, Modifier.weight(1f).heightIn(min = 48.dp).semantics { contentDescription = lessLabel })
+                        ActionButton(resetText, { change(0.0) }, Modifier.weight(1.5f).heightIn(min = 48.dp))
+                        ActionButton(moreText, { change((db + .5).coerceAtMost(12.0)) }, Modifier.weight(1f).heightIn(min = 48.dp).semantics { contentDescription = moreLabel })
                     }
                 }
             }

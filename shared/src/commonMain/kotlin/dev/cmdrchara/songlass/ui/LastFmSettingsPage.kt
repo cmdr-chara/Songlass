@@ -31,6 +31,7 @@ import dev.cmdrchara.songlass.designsystem.ActionSheet
 import dev.cmdrchara.songlass.designsystem.FormField
 import dev.cmdrchara.songlass.designsystem.ListRow
 import dev.cmdrchara.songlass.designsystem.SettingsGroup
+import dev.cmdrchara.songlass.designsystem.SettingsGroupPosition
 import dev.cmdrchara.songlass.designsystem.SettingsToggleRow
 import dev.cmdrchara.songlass.designsystem.SheetAction
 import dev.cmdrchara.songlass.designsystem.foundation.AppIcon
@@ -148,7 +149,7 @@ fun LastFmSettingsPage(
 
             item(key = "connection-title") { SettingsPageSection(stringResource(Res.string.lastfm_section_connection)) }
             item(key = "enable") {
-                SettingsGroup(Modifier.padding(horizontal = pageInset, vertical = 4.dp)) {
+                LocalGlassLook.current.SettingsGroupFragment(SettingsGroupPosition.First, Modifier.padding(horizontal = pageInset)) {
                     SettingsSearchAnchor(SettingsTarget.LastFm, searchFocus) {
                         SettingsToggleRow(
                             title = stringResource(Res.string.lastfm_enable),
@@ -164,7 +165,7 @@ fun LastFmSettingsPage(
                 }
             }
             item(key = "account") {
-                SettingsGroup(Modifier.padding(horizontal = pageInset).padding(top = 4.dp)) {
+                LocalGlassLook.current.SettingsGroupFragment(SettingsGroupPosition.Last, Modifier.padding(horizontal = pageInset)) {
                     val pendingAuthorization = authorization
                     when {
                         status.connected -> {

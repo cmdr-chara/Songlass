@@ -72,25 +72,24 @@ internal fun SettingsItems.onlineArtworkSettings(
                     subtitle = stringResource(Res.string.settings_online_artwork_wifi_hint),
                 )
             }
-        }
-    }
-    item {
-        // The cache is bounded by core; this is the explicit "clear the space" command.
-        val controller = LocalOnlineArtwork.current ?: return@item
-        val covers by controller.downloaded.state.collectAsState()
-        if (covers.isEmpty()) return@item
-        val scope = rememberCoroutineScope()
-        LocalGlassLook.current.SettingsPageGroup(Modifier.padding(horizontal = pageInset, vertical = 4.dp)) {
-            ListRow(
-                title = stringResource(Res.string.settings_online_artwork_stored, covers.size.toString()),
-                subtitle = stringResource(Res.string.settings_online_artwork_clear_hint),
-                fullText = true,
-                trailing = {
-                    AppText(stringResource(Res.string.settings_online_artwork_clear),
-                        AppTheme.typography.footnote, color = AppTheme.colors.accent)
-                },
-                onClick = { scope.launch { controller.downloaded.clear() } },
-            )
+            // The cache is bounded by core; this is the explicit "clear the space" command.
+            val controller = LocalOnlineArtwork.current
+            if (controller != null) {
+                val covers by controller.downloaded.state.collectAsState()
+                val scope = rememberCoroutineScope()
+                if (covers.isNotEmpty()) {
+                    ListRow(
+                        title = stringResource(Res.string.settings_online_artwork_stored, covers.size.toString()),
+                        subtitle = stringResource(Res.string.settings_online_artwork_clear_hint),
+                        fullText = true,
+                        trailing = {
+                            AppText(stringResource(Res.string.settings_online_artwork_clear),
+                                AppTheme.typography.footnote, color = AppTheme.colors.accent)
+                        },
+                        onClick = { scope.launch { controller.downloaded.clear() } },
+                    )
+                }
+            }
         }
     }
 }

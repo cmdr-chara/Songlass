@@ -61,7 +61,7 @@ LocalGlassLook.current.SettingsPage {
             if (searchFocus == null || !searchResultOrigin) backLabel else stringResource(Res.string.settings_search_results), onBack, Modifier) }
         item { LibraryHint(stringResource(Res.string.library_filter_count, library.tracks.size, tracks.size)) }
         item(key = "rescan") {
-            SettingsGroup(Modifier.padding(horizontal = pageInset, vertical = 4.dp)) {
+            LocalGlassLook.current.SettingsGroupFragment(SettingsGroupPosition.First, Modifier.padding(horizontal = pageInset)) {
                 ListRow(
                     title = stringResource(Res.string.library_rescan),
                     subtitle = if (loading) stringResource(Res.string.library_scanning) else null,
@@ -71,7 +71,7 @@ LocalGlassLook.current.SettingsPage {
             }
         }
         item {
-            SettingsGroup(Modifier.padding(horizontal = pageInset, vertical = 12.dp)) {
+            LocalGlassLook.current.SettingsGroupFragment(SettingsGroupPosition.Last, Modifier.padding(horizontal = pageInset)) {
                 SettingsSearchAnchor(SettingsTarget.MinimumDuration, searchFocus) {
                     ListRow(
                         title = stringResource(Res.string.library_minimum_duration),

@@ -510,6 +510,19 @@ private fun SettingsOptions(labels: List<String>, selected: Int, stackedLabels: 
     }
 }
 
+/** Compact segmented choice or full-width rows at large text; the caller supplies the card. */
+@Composable
+private fun SettingsOptionRows(labels: List<String>, selected: Int, stackedLabels: List<String> = labels, onSelect: (Int) -> Unit) {
+    val largeText = LocalDensity.current.fontScale > 1.3f
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        if (largeText || maxWidth < 320.dp) {
+            Column(Modifier.selectableGroup()) {
+                stackedLabels.forEachIndexed { index, label -> SettingsChoiceRow(label, index == selected, { onSelect(index) }) }
+            }
+        } else SegmentedControl(labels, selected, onSelect, Modifier.padding(horizontal = 16.dp, vertical = 8.dp).heightIn(min = 48.dp))
+    }
+}
+
 /** Decorative miniatures describe the layout; the card supplies the accessible radio label. */
 @Composable
 internal fun StylePreview(style: InterfaceStyle) {
@@ -602,17 +615,21 @@ private fun SettingsItems.queueSettings(settings: AppSettings, preferences: AppP
         }
     }
     item { SettingsSection(stringResource(Res.string.queue_order_section)) }
-    mark(SettingsTarget.QueueAddOrder)
-    item {
-        SettingsSearchAnchor(SettingsTarget.QueueAddOrder, request) {
-            SettingsChoices(stringResource(Res.string.queue_order_section), QueueAddOrder.entries, preferences.queueAddOrder, { queueOrderLabel(it) }, settings::setQueueAddOrder)
-        }
-    }
-    mark(SettingsTarget.QueueReplaces)
-    item {
-        SettingsSearchAnchor(SettingsTarget.QueueReplaces, request) {
-            SettingsFormGroup(Modifier.padding(horizontal = pageInset, vertical = 8.dp)) {
-                SettingsToggleRow(stringResource(Res.string.queue_replaces), preferences.queueReplaces, settings::setQueueReplaces)
+    mark(SettingsTarget.QueueAddOrder, SettingsTarget.QueueReplaces)
+    item(key = "queue-order") {
+        // One card per section: the waiting-additions toggle belongs to the order group.
+        SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
+            SettingsSearchAnchor(SettingsTarget.QueueAddOrder, request) {
+                Column(Modifier.fillMaxWidth().selectableGroup()) {
+                    QueueAddOrder.entries.forEach { order ->
+                        SettingsChoiceRow(queueOrderLabel(order), order == preferences.queueAddOrder,
+                            { settings.setQueueAddOrder(order) })
+                    }
+                }
+            }
+            SettingsSearchAnchor(SettingsTarget.QueueReplaces, request) {
+                SettingsToggleRow(stringResource(Res.string.queue_replaces), preferences.queueReplaces,
+                    settings::setQueueReplaces)
             }
         }
     }
@@ -624,17 +641,21 @@ private fun SettingsItems.queueSettings(settings: AppSettings, preferences: AppP
         }
     }
     item { SettingsSection(stringResource(Res.string.shuffle_section)) }
-    mark(SettingsTarget.ShuffleBias)
-    item {
-        SettingsSearchAnchor(SettingsTarget.ShuffleBias, request) {
-            SettingsChoices(stringResource(Res.string.shuffle_section), ShuffleBias.entries, preferences.shuffleBias, { shuffleBiasLabel(it) }, settings::setShuffleBias)
-        }
-    }
-    mark(SettingsTarget.KeepShuffle)
-    item {
-        SettingsSearchAnchor(SettingsTarget.KeepShuffle, request) {
-            SettingsFormGroup(Modifier.padding(horizontal = pageInset, vertical = 8.dp)) {
-                SettingsToggleRow(stringResource(Res.string.shuffle_keep), preferences.keepShuffleOnSelection, settings::setKeepShuffleOnSelection)
+    mark(SettingsTarget.ShuffleBias, SettingsTarget.KeepShuffle)
+    item(key = "shuffle") {
+        // One card per section: "keep shuffle" is another preference of the shuffle group.
+        SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
+            SettingsSearchAnchor(SettingsTarget.ShuffleBias, request) {
+                Column(Modifier.fillMaxWidth().selectableGroup()) {
+                    ShuffleBias.entries.forEach { bias ->
+                        SettingsChoiceRow(shuffleBiasLabel(bias), bias == preferences.shuffleBias,
+                            { settings.setShuffleBias(bias) })
+                    }
+                }
+            }
+            SettingsSearchAnchor(SettingsTarget.KeepShuffle, request) {
+                SettingsToggleRow(stringResource(Res.string.shuffle_keep), preferences.keepShuffleOnSelection,
+                    settings::setKeepShuffleOnSelection)
             }
         }
     }
@@ -643,6 +664,13 @@ private fun SettingsItems.queueSettings(settings: AppSettings, preferences: AppP
 private val transportFadeTargets = listOf(SettingsTarget.PauseFadeDuration, SettingsTarget.StopFadeDuration, SettingsTarget.SeekFadeDuration)
 private val crossfadePresets = listOf(0L, 2_000L, 4_000L, 6_000L, 8_000L, 12_000L)
 private val manualCrossfadePresets = listOf(0L, 400L, 1_000L, 2_000L)
+/** Effect controls share one section card, so the list also drives their search marks. */
+private val audioEffectControls = listOf(
+    SettingsTarget.Balance to AudioEffect.Balance,
+    SettingsTarget.StereoExpand to AudioEffect.StereoExpand,
+    SettingsTarget.Tempo to AudioEffect.Tempo,
+    SettingsTarget.Reverb to AudioEffect.Reverb,
+)
 
 private fun SettingsItems.soundSettings(
     settings: AppSettings,
@@ -693,21 +721,24 @@ private fun SettingsItems.soundSettings(
         }
     }
     item(key = "audio-effects-title") { SettingsSection(stringResource(Res.string.settings_effects)) }
-    listOf(SettingsTarget.Balance to AudioEffect.Balance, SettingsTarget.StereoExpand to AudioEffect.StereoExpand,
-        SettingsTarget.Tempo to AudioEffect.Tempo, SettingsTarget.Reverb to AudioEffect.Reverb).forEach { (target, effect) ->
-        mark(target)
-        item(key = "audio-effect-${effect.name}") {
-            SettingsSearchAnchor(target, request) {
-                AudioEffectControl(target, effect, effect.value(preferences.audioEffects), supportsAudioEffects) {
-                    settings.setAudioEffect(effect, it)
+    // One card per section: every effect slider belongs to the same "Effects" group.
+    audioEffectControls.forEach { (target, _) -> mark(target) }
+    item(key = "audio-effects") {
+        SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
+            audioEffectControls.forEach { (target, effect) ->
+                SettingsSearchAnchor(target, request) {
+                    AudioEffectControl(target, effect, effect.value(preferences.audioEffects), supportsAudioEffects) {
+                        settings.setAudioEffect(effect, it)
+                    }
                 }
             }
         }
     }
     if (!supportsAudioEffects) item { SettingsHint(stringResource(Res.string.settings_crossfade_unsupported)) }
     item { SettingsSection(stringResource(Res.string.settings_replay_gain)) }
-    mark(SettingsTarget.ReplayGain)
-    item {
+    mark(SettingsTarget.ReplayGain, SettingsTarget.ReplayGainProcessing, SettingsTarget.ReplayGainPreamp,
+        SettingsTarget.ReplayGainMissingPreamp, SettingsTarget.ReplayGainLimiter)
+    item(key = "replay-gain") {
         val labels = ReplayGainMode.entries.map { mode ->
             stringResource(when (mode) {
                 ReplayGainMode.Off -> Res.string.settings_replay_gain_off
@@ -717,71 +748,60 @@ private fun SettingsItems.soundSettings(
         }
         val shortLabels = listOf(stringResource(Res.string.settings_replay_gain_off),
             stringResource(Res.string.settings_replay_gain_track_short), stringResource(Res.string.settings_replay_gain_album_short))
-        SettingsSearchAnchor(SettingsTarget.ReplayGain, request) {
-            SettingsOptions(shortLabels, preferences.replayGain.ordinal, labels) { settings.setReplayGain(ReplayGainMode.entries[it]) }
-        }
-    }
-    item { SettingsHint(stringResource(if (preferences.replayGainSettings.enabled)
-        Res.string.settings_rg_fallback_hint else Res.string.settings_replay_gain_hint)) }
-    mark(SettingsTarget.ReplayGainProcessing)
-    item(key = "rg-processing") {
-        SettingsSearchAnchor(SettingsTarget.ReplayGainProcessing, request) {
-            SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
+        // One card per section: mode, processing, preamps and limiter are one "Volume Normalization" group.
+        SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
+            SettingsSearchAnchor(SettingsTarget.ReplayGain, request) {
+                SettingsOptionRows(shortLabels, preferences.replayGain.ordinal, labels) {
+                    settings.setReplayGain(ReplayGainMode.entries[it])
+                }
+            }
+            SettingsSearchAnchor(SettingsTarget.ReplayGainProcessing, request) {
                 SettingsToggleRow(stringResource(Res.string.settings_rg_processing), preferences.replayGainSettings.enabled,
                     settings::setReplayGainProcessing, enabled = supportsReplayGainProcessing,
                     subtitle = stringResource(Res.string.settings_rg_processing_short))
             }
-        }
-    }
-    item { SettingsHint(stringResource(Res.string.settings_rg_processing_hint)) }
-    mark(SettingsTarget.ReplayGainPreamp)
-    item(key = "rg-preamp") {
-        SettingsSearchAnchor(SettingsTarget.ReplayGainPreamp, request) {
-            ReplayGainPreampControl(stringResource(Res.string.settings_rg_preamp), preferences.replayGainSettings.preampDb,
-                supportsReplayGainProcessing, settings::setReplayGainPreamp)
-        }
-    }
-    mark(SettingsTarget.ReplayGainMissingPreamp)
-    item(key = "rg-missing-preamp") {
-        SettingsSearchAnchor(SettingsTarget.ReplayGainMissingPreamp, request) {
-            ReplayGainPreampControl(stringResource(Res.string.settings_rg_missing_preamp), preferences.replayGainSettings.missingPreampDb,
-                supportsReplayGainProcessing, settings::setReplayGainMissingPreamp)
-        }
-    }
-    mark(SettingsTarget.ReplayGainLimiter)
-    item(key = "rg-limiter") {
-        SettingsSearchAnchor(SettingsTarget.ReplayGainLimiter, request) {
-            SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
+            SettingsSearchAnchor(SettingsTarget.ReplayGainPreamp, request) {
+                ReplayGainPreampControl(stringResource(Res.string.settings_rg_preamp), preferences.replayGainSettings.preampDb,
+                    supportsReplayGainProcessing, settings::setReplayGainPreamp)
+            }
+            SettingsSearchAnchor(SettingsTarget.ReplayGainMissingPreamp, request) {
+                ReplayGainPreampControl(stringResource(Res.string.settings_rg_missing_preamp), preferences.replayGainSettings.missingPreampDb,
+                    supportsReplayGainProcessing, settings::setReplayGainMissingPreamp)
+            }
+            SettingsSearchAnchor(SettingsTarget.ReplayGainLimiter, request) {
                 SettingsToggleRow(stringResource(Res.string.settings_rg_limiter), preferences.replayGainSettings.limiter,
                     settings::setReplayGainLimiter, enabled = supportsReplayGainProcessing,
                     subtitle = stringResource(Res.string.settings_rg_limiter_short))
             }
         }
     }
+    item { SettingsHint(stringResource(if (preferences.replayGainSettings.enabled)
+        Res.string.settings_rg_fallback_hint else Res.string.settings_replay_gain_hint)) }
+    item { SettingsHint(stringResource(Res.string.settings_rg_processing_hint)) }
     item { SettingsHint(stringResource(Res.string.settings_rg_limiter_hint)) }
     if (!supportsReplayGainProcessing) item { SettingsHint(stringResource(Res.string.settings_crossfade_unsupported)) }
     item(key = "crossfade-title") { SettingsSection(stringResource(Res.string.settings_crossfade)) }
-    mark(SettingsTarget.Crossfade, SettingsTarget.CrossfadeDuration)
-    item(key = "automatic-crossfade") {
-        SettingsSearchAnchor(SettingsTarget.Crossfade, request) {
-            SettingsSearchAnchor(SettingsTarget.CrossfadeDuration, request) {
-                CrossfadeDurationControl(CrossfadeKind.Automatic, preferences.crossfadeDurationMs,
-                    supportsCrossfade, draft?.takeIf { it.target == SettingsTarget.CrossfadeDuration },
-                    { openDuration(SettingsTarget.CrossfadeDuration) }, closeDuration) { duration ->
-                    settings.setCrossfadeDuration(duration)
-                    closeDuration()
+    mark(SettingsTarget.Crossfade, SettingsTarget.CrossfadeDuration, SettingsTarget.ManualCrossfadeDuration)
+    item(key = "crossfade-controls") {
+        // One card per section: automatic and manual durations share the crossfade group.
+        SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
+            SettingsSearchAnchor(SettingsTarget.Crossfade, request) {
+                SettingsSearchAnchor(SettingsTarget.CrossfadeDuration, request) {
+                    CrossfadeDurationControl(CrossfadeKind.Automatic, preferences.crossfadeDurationMs,
+                        supportsCrossfade, draft?.takeIf { it.target == SettingsTarget.CrossfadeDuration },
+                        { openDuration(SettingsTarget.CrossfadeDuration) }, closeDuration) { duration ->
+                        settings.setCrossfadeDuration(duration)
+                        closeDuration()
+                    }
                 }
             }
-        }
-    }
-    mark(SettingsTarget.ManualCrossfadeDuration)
-    item(key = "manual-crossfade") {
-        SettingsSearchAnchor(SettingsTarget.ManualCrossfadeDuration, request) {
-            CrossfadeDurationControl(CrossfadeKind.Manual, preferences.manualCrossfadeDurationMs,
-                supportsCrossfade, draft?.takeIf { it.target == SettingsTarget.ManualCrossfadeDuration },
-                { openDuration(SettingsTarget.ManualCrossfadeDuration) }, closeDuration) { duration ->
-                settings.setManualCrossfadeDuration(duration)
-                closeDuration()
+            SettingsSearchAnchor(SettingsTarget.ManualCrossfadeDuration, request) {
+                CrossfadeDurationControl(CrossfadeKind.Manual, preferences.manualCrossfadeDurationMs,
+                    supportsCrossfade, draft?.takeIf { it.target == SettingsTarget.ManualCrossfadeDuration },
+                    { openDuration(SettingsTarget.ManualCrossfadeDuration) }, closeDuration) { duration ->
+                    settings.setManualCrossfadeDuration(duration)
+                    closeDuration()
+                }
             }
         }
     }
@@ -880,20 +900,16 @@ private fun SettingsItems.playerSettings(
     supportsOnline: Boolean,
     supportsHeadphones: Boolean,
 ) {
-    if (supportsPlayerImmersiveMode) {
-        mark(SettingsTarget.FullscreenPlayer)
-        item(key = "fullscreen-player") {
-            SettingsSearchAnchor(SettingsTarget.FullscreenPlayer, request) {
-                SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
-                    SettingsToggleRow(stringResource(Res.string.settings_fullscreen_player), preferences.fullscreenPlayer,
-                        settings::setFullscreenPlayer, subtitle = stringResource(Res.string.settings_fullscreen_player_hint))
-                }
-            }
-        }
-    }
+    // Player display preferences share one card: the headerless rows at the top of the page are
+    // one group, not two detached single-row cards.
+    if (supportsPlayerImmersiveMode) mark(SettingsTarget.FullscreenPlayer)
     mark(SettingsTarget.ShowPlayerRating)
-    item(key = "show-player-rating") {
+    item(key = "player-display") {
         SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
+            if (supportsPlayerImmersiveMode) SettingsSearchAnchor(SettingsTarget.FullscreenPlayer, request) {
+                SettingsToggleRow(stringResource(Res.string.settings_fullscreen_player), preferences.fullscreenPlayer,
+                    settings::setFullscreenPlayer, subtitle = stringResource(Res.string.settings_fullscreen_player_hint))
+            }
             SettingsSearchAnchor(SettingsTarget.ShowPlayerRating, request) {
                 SettingsToggleRow(stringResource(Res.string.settings_show_player_rating), preferences.showPlayerRating,
                     settings::setShowPlayerRating)
@@ -901,8 +917,10 @@ private fun SettingsItems.playerSettings(
         }
     }
     item { SettingsSection(stringResource(Res.string.settings_headset)) }
-    mark(SettingsTarget.ResumeOnReconnect, SettingsTarget.ResumeBluetooth, SettingsTarget.PauseOnDisconnect, SettingsTarget.HeadsetMultiPress)
-    item {
+    mark(SettingsTarget.ResumeOnReconnect, SettingsTarget.ResumeBluetooth, SettingsTarget.PauseOnDisconnect,
+        SettingsTarget.HeadsetMultiPress, SettingsTarget.BluetoothCommandDelay)
+    item(key = "headset") {
+        // One card per section: the Bluetooth command delay is another headset preference.
         SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
             SettingsSearchAnchor(SettingsTarget.ResumeOnReconnect, request) {
                 if (supportsHeadphones) SettingsToggleRow(stringResource(Res.string.settings_resume_wired), preferences.headphones.resumeWired,
@@ -922,12 +940,7 @@ private fun SettingsItems.playerSettings(
                 SettingsToggleRow(stringResource(Res.string.settings_headset_multi), preferences.headsetMultiPress,
                     settings::setHeadsetMultiPress, subtitle = stringResource(Res.string.settings_headset_multi_hint))
             }
-        }
-    }
-    mark(SettingsTarget.BluetoothCommandDelay)
-    item(key = "bluetooth-command-delay") {
-        SettingsSearchAnchor(SettingsTarget.BluetoothCommandDelay, request) {
-            SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
+            SettingsSearchAnchor(SettingsTarget.BluetoothCommandDelay, request) {
                 Column(Modifier.padding(vertical = 16.dp)) {
                     AppText(stringResource(Res.string.settings_bluetooth_command_filter), AppTheme.typography.body, modifier = Modifier.padding(horizontal = 16.dp))
                     val choices = HeadphoneSettings.delayChoicesMs
@@ -962,20 +975,17 @@ private fun SettingsItems.playerSettings(
     }
     item(key = "long-tracks-hint") { SettingsHint(stringResource(Res.string.settings_long_hint)) }
     item(key = "lyrics-presentation-title") { SettingsSection(stringResource(Res.string.lyrics_options)) }
-    for (target in listOf(SettingsTarget.LyricsOffset, SettingsTarget.LyricsSize)) {
-        mark(target)
-        item(key = target.name) {
-            SettingsSearchAnchor(target, request) {
-                SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
-                    LyricsAdjustment(target, settings, preferences.lyricsPresentation)
-                }
+    mark(SettingsTarget.LyricsOffset, SettingsTarget.LyricsSize, SettingsTarget.LyricsKeepScreenOn)
+    item(key = "lyrics-options") {
+        // One card per section: both adjustments and the screen-on toggle are lyrics options.
+        SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
+            SettingsSearchAnchor(SettingsTarget.LyricsOffset, request) {
+                LyricsAdjustment(SettingsTarget.LyricsOffset, settings, preferences.lyricsPresentation)
             }
-        }
-    }
-    mark(SettingsTarget.LyricsKeepScreenOn)
-    item(key = "lyrics-keep-screen-on") {
-        SettingsSearchAnchor(SettingsTarget.LyricsKeepScreenOn, request) {
-            SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
+            SettingsSearchAnchor(SettingsTarget.LyricsSize, request) {
+                LyricsAdjustment(SettingsTarget.LyricsSize, settings, preferences.lyricsPresentation)
+            }
+            SettingsSearchAnchor(SettingsTarget.LyricsKeepScreenOn, request) {
                 SettingsToggleRow(stringResource(Res.string.lyrics_keep_screen_on), preferences.lyricsPresentation.keepScreenOn,
                     settings::setLyricsKeepScreenOn, subtitle = stringResource(Res.string.lyrics_keep_screen_hint))
             }
@@ -999,27 +1009,26 @@ private fun SettingsItems.playerSettings(
     }
 }
 
+/** Card-free effect control: its caller owns the section card. */
 @Composable
 private fun AudioEffectControl(target: SettingsTarget, effect: AudioEffect, value: Int, enabled: Boolean, onChange: (Int) -> Unit) {
     val title = settingsTargetTitle(target)
     val readout = audioEffectValue(effect, value)
-    SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
-        LocalGlassLook.current.SettingsAdjustment(
-            title, readout, stringResource(when (effect) {
-                AudioEffect.Balance -> Res.string.settings_balance_hint
-                AudioEffect.StereoExpand -> Res.string.settings_stereo_expand_hint
-                AudioEffect.Tempo -> Res.string.settings_tempo_hint
-                AudioEffect.Reverb -> Res.string.settings_reverb_hint
-            }), enabled,
-            stringResource(Res.string.settings_effect_less), stringResource(Res.string.settings_effect_more),
-            stringResource(Res.string.settings_effect_reset),
-            { onChange((value - 5).coerceAtLeast(effect.minimum)) },
-            { onChange((value + 5).coerceAtMost(effect.maximum)) }, { onChange(effect.default) }, Modifier,
-            resetEnabled = value != effect.default,
-        ) { modifier ->
-            LocalGlassLook.current.ValueSlider(effect.sliderPosition(value), { onChange(effect.fromSlider(it)) }, title,
-                modifier.semantics { stateDescription = readout })
-        }
+    LocalGlassLook.current.SettingsAdjustment(
+        title, readout, stringResource(when (effect) {
+            AudioEffect.Balance -> Res.string.settings_balance_hint
+            AudioEffect.StereoExpand -> Res.string.settings_stereo_expand_hint
+            AudioEffect.Tempo -> Res.string.settings_tempo_hint
+            AudioEffect.Reverb -> Res.string.settings_reverb_hint
+        }), enabled,
+        stringResource(Res.string.settings_effect_less), stringResource(Res.string.settings_effect_more),
+        stringResource(Res.string.settings_effect_reset),
+        { onChange((value - 5).coerceAtLeast(effect.minimum)) },
+        { onChange((value + 5).coerceAtMost(effect.maximum)) }, { onChange(effect.default) }, Modifier,
+        resetEnabled = value != effect.default,
+    ) { modifier ->
+        LocalGlassLook.current.ValueSlider(effect.sliderPosition(value), { onChange(effect.fromSlider(it)) }, title,
+            modifier.semantics { stateDescription = readout })
     }
 }
 
@@ -1031,19 +1040,18 @@ internal fun audioEffectValue(effect: AudioEffect, value: Int): String = when {
     else -> stringResource(Res.string.settings_balance_right, "$value%")
 }
 
+/** Card-free preamp slider: its caller owns the Volume Normalization card. */
 @Composable
 private fun ReplayGainPreampControl(title: String, db: Int, enabled: Boolean, onChange: (Int) -> Unit) {
     val value = formatGain(db.toFloat(), stringResource(Res.string.eq_decimal_separator))
-    SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
-        LocalGlassLook.current.SettingsAdjustment(
-            title, value, null, enabled,
-            stringResource(Res.string.settings_rg_less), stringResource(Res.string.settings_rg_more), null,
-            { onChange((db - 1).coerceAtLeast(-20)) }, { onChange((db + 1).coerceAtMost(20)) }, null, Modifier,
-        ) { modifier ->
-            LocalGlassLook.current.VolumeSlider((db + 20) / 40f,
-                { onChange(ReplayGainSettings.preampFromSlider(it)) }, title,
-                modifier.semantics { stateDescription = value })
-        }
+    LocalGlassLook.current.SettingsAdjustment(
+        title, value, null, enabled,
+        stringResource(Res.string.settings_rg_less), stringResource(Res.string.settings_rg_more), null,
+        { onChange((db - 1).coerceAtLeast(-20)) }, { onChange((db + 1).coerceAtMost(20)) }, null, Modifier,
+    ) { modifier ->
+        LocalGlassLook.current.VolumeSlider((db + 20) / 40f,
+            { onChange(ReplayGainSettings.preampFromSlider(it)) }, title,
+            modifier.semantics { stateDescription = value })
     }
 }
 
@@ -1051,6 +1059,7 @@ private fun ReplayGainPreampControl(title: String, db: Int, enabled: Boolean, on
 private fun crossfadeDurationValue(durationMs: Long): String =
     stringResource(if (durationMs == 0L) Res.string.settings_crossfade_off_ms else Res.string.settings_search_duration_value, durationMs)
 
+/** Card-free duration row: its caller owns the crossfade section card. */
 @Composable
 private fun CrossfadeDurationControl(
     kind: CrossfadeKind,
@@ -1063,7 +1072,7 @@ private fun CrossfadeDurationControl(
 ) {
     val title = stringResource(if (kind == CrossfadeKind.Automatic) Res.string.settings_crossfade_automatic else Res.string.settings_crossfade_manual)
     val value = crossfadeDurationValue(currentMs)
-    SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
+    Column(Modifier.fillMaxWidth()) {
         if (enabled) {
             SettingsLink(title, value, if (kind == CrossfadeKind.Automatic) AppIcons.Queue else AppIcons.Next,
                 summaryIsValue = true, onClick = { if (draft == null) onEdit() else onCancel() })
