@@ -2,6 +2,10 @@ package dev.cmdrchara.songlass.playback
 
 import dev.cmdrchara.songlass.core.player.AudioFocusPolicy
 import dev.cmdrchara.songlass.core.player.AudioFocusSettings
+import dev.cmdrchara.songlass.core.player.AudioOutputMode
+import dev.cmdrchara.songlass.core.player.AudioOutputStatus
+import dev.cmdrchara.songlass.core.player.FocusDucking
+import dev.cmdrchara.songlass.cast.CastAudioPlayer
 import dev.cmdrchara.songlass.core.player.FocusChange
 import dev.cmdrchara.songlass.core.player.FocusDecision
 import dev.cmdrchara.songlass.core.player.FocusPlaybackAction
@@ -89,26 +93,51 @@ class Media3AudioPlayer(
     private val scope: CoroutineScope,
     equalizer: EqualizerProcessor? = null,
     context: android.content.Context,
+    private val outputController: UsbOutputController? = null,
+    private val reconcileBeforeHandoff: () -> Unit = {},
     private val standbyFactory: (() -> PlayerVoice)? = null,
 ) : AudioPlayer {
-    override var eventGeneration: Long = 0
-        private set
-    override var latestAdvance: PlayerEvent.AdvancedToNext? = null
-        private set
+    internal var onRelease: (() -> Unit)? = null
+    private var localEventGeneration: Long = 0
+    override val eventGeneration: Long get() = remote?.eventGeneration ?: localEventGeneration
+    private var localLatestAdvance: PlayerEvent.AdvancedToNext? = null
+    override val latestAdvance: PlayerEvent.AdvancedToNext? get() = remote?.latestAdvance ?: localLatestAdvance
     private var advanceSerial = 0L
     override val monotonicTimeMs: Long get() = SystemClock.elapsedRealtime()
-    override var latestDisconnect: OutputDisconnect? = null
-        private set
+    private var localLatestDisconnect: OutputDisconnect? = null
+    override val latestDisconnect: OutputDisconnect? get() = if (remote != null) null else localLatestDisconnect
     private var disconnectOccurrence = 0L
+    private var remote: CastAudioPlayer? = null
+    private var remoteStateJob: Job? = null
+    private var remoteEventJob: Job? = null
+    private var outputStatusJob: Job? = null
+    private var sessionPlayerJob: Job? = null
+    override val isCasting: Boolean get() = remote != null
+    private val directOutput: Boolean get() = outputController?.mode?.let { it != AudioOutputMode.Standard } == true
+    private val strictUsb: Boolean get() = outputController?.mode == AudioOutputMode.UsbBitPerfect
+    override val outputStatus: StateFlow<AudioOutputStatus> = outputController?.status ?: MutableStateFlow(AudioOutputStatus())
+    override val supportsAdvancedOutput: Boolean get() = outputController != null && !isCasting
     /** Native focus/item callbacks must not expose a half-committed automatic handover. */
     private var automaticHandoverInProgress = false
     private var cancellingSuppressedTransition = false
-    override val supportsCrossfade: Boolean get() = standbyFactory != null
+    override val supportsCrossfade: Boolean get() = standbyFactory != null && !directOutput && !isCasting
     private val _state = MutableStateFlow(PlayerState(outputRoute = AudioOutputRoute()))
     override val state: StateFlow<PlayerState> = _state.asStateFlow()
 
     private val _events = MutableSharedFlow<PlayerEvent>(extraBufferCapacity = 16)
     override val events: Flow<PlayerEvent> = _events.asSharedFlow()
+    private val _visualization = MutableStateFlow(dev.cmdrchara.songlass.core.player.AudioVisualization.Empty)
+    override val visualization = _visualization.asStateFlow()
+    override val supportsVisualization: Boolean get() = primary.equalizer != null && !directOutput && !isCasting
+    private var visualizationEnabled = false
+    private var visualizationJob: Job? = null
+
+    override fun setVisualizationEnabled(enabled: Boolean) {
+        visualizationEnabled = enabled && supportsVisualization
+        primary.equalizer?.visualization?.enabled = visualizationEnabled
+        secondary?.equalizer?.visualization?.enabled = visualizationEnabled
+        if (!visualizationEnabled) _visualization.value = dev.cmdrchara.songlass.core.player.AudioVisualization.Empty
+    }
 
     private val primary = PlayerVoice(primaryPlayer, equalizer, focusOwner = true)
     private var secondary: PlayerVoice? = null
@@ -123,12 +152,16 @@ class Media3AudioPlayer(
 
     /** Emits the ExoPlayer that plays the current track, so the media session can follow it. */
     val activePlayer: StateFlow<ExoPlayer> = _activePlayer.asStateFlow()
+    private val _sessionPlayer = MutableStateFlow<Player>(primaryPlayer)
+    /** The notification and external controllers follow local and Cast playback alike. */
+    val sessionPlayer: StateFlow<Player> = _sessionPlayer.asStateFlow()
 
     /** The session exposes the requested playback intent while this decoder prepares in pause. */
     val isPreparingManualTransition: Boolean get() = manualPreparing != null
 
     private val handler = Handler(primaryPlayer.applicationLooper)
     private val focusPolicy = AudioFocusPolicy()
+    private var configuredFocus = AudioFocusSettings()
     private var applyingFocus = false
     private val nativeFocus = AndroidAudioFocus(context, handler, ::onFocusChanged, ::onCallChanged) {
         if (pauseOnDisconnect) focusPolicy.cancelResume()
@@ -156,7 +189,7 @@ class Media3AudioPlayer(
     }
 
     private fun onFocusChanged(change: FocusChange) {
-        if (!handleAudioFocus) return
+        if (!handleAudioFocus || isCasting) return
         lastFocusChange = change
         focusChangeSerial++
         // Reading the current mode also covers focus/mode callback ordering on the application loop.
@@ -169,7 +202,7 @@ class Media3AudioPlayer(
     }
 
     private fun onCallChanged(active: Boolean) {
-        if (!handleAudioFocus) return
+        if (!handleAudioFocus || isCasting) return
         applyFocusDecision(focusPolicy.callChanged(active, playbackIntent,
             fading == null && !hasPendingTransportIntent && editingUri == null))
     }
@@ -189,9 +222,9 @@ class Media3AudioPlayer(
                 }
                 FocusPlaybackAction.None -> Unit
             }
-            primary.focusGain = decision.gain
+            primary.focusGain = if (strictUsb) 1f else decision.gain
             primary.applyVolume()
-            secondary?.let { it.focusGain = decision.gain; it.applyVolume() }
+            secondary?.let { it.focusGain = if (strictUsb) 1f else decision.gain; it.applyVolume() }
             publishState()
         } finally { applyingFocus = previous }
     }
@@ -214,8 +247,11 @@ class Media3AudioPlayer(
     private var nextEntryId: Long? = null
     private var nextPlacement = NextPlacement.None
     private var transportSettings = TransportFadeSettings()
+    private var configuredTransport = TransportFadeSettings()
+    private var configuredCrossfade = 0L
+    private var configuredManualCrossfade = 0L
     private val transport = TransportFader()
-    override val supportsTransportFades: Boolean get() = true
+    override val supportsTransportFades: Boolean get() = !directOutput && !isCasting
     val hasPendingTransportIntent: Boolean get() = transport.pendingAction == TransportAction.Pause || transport.pendingAction == TransportAction.Stop
     val transportFadeGain: Float get() = transport.gain
     val isTransportFading: Boolean get() = transport.isRunning
@@ -227,8 +263,8 @@ class Media3AudioPlayer(
     private var replayGainMode = ReplayGainMode.Off
     private var replayGainSettings = ReplayGainSettings()
     private var audioEffects = AudioEffectsSettings()
-    override val supportsAudioEffects: Boolean get() = primary.equalizer != null
-    override val supportsReplayGainProcessing: Boolean get() = primary.equalizer != null
+    override val supportsAudioEffects: Boolean get() = primary.equalizer != null && !directOutput && !isCasting
+    override val supportsReplayGainProcessing: Boolean get() = primary.equalizer != null && !directOutput && !isCasting
     private var replayGainSnapshot = ReplayGainApplication(ReplayGainMode.Off, 1f)
     private var replayGainSnapshotTags: ReplayGainTags? = null
     private var outputRoute = AudioOutputRoute()
@@ -259,6 +295,33 @@ class Media3AudioPlayer(
     init {
         primary.applyInterruptionPolicy(true)
         attach(primary)
+        sessionPlayerJob = scope.launch {
+            activePlayer.collect { if (remote == null) _sessionPlayer.value = it }
+        }
+        outputStatusJob = scope.launch {
+            outputStatus.collect { status ->
+                if (strictUsb && status.issue != null && !isCasting) {
+                    val wasPlaying = playbackIntent
+                    focusPolicy.cancelResume()
+                    pauseImmediately()
+                    cancelTransport()
+                    if (wasPlaying && status.issue == dev.cmdrchara.songlass.core.player.AudioOutputIssue.DeviceDisconnected && !reportedDisconnect) {
+                        reportedDisconnect = true
+                        localLatestDisconnect = OutputDisconnect(++disconnectOccurrence, monotonicTimeMs)
+                        _events.emit(PlayerEvent.PausedByDisconnect)
+                    }
+                }
+                publishState()
+            }
+        }
+        visualizationJob = scope.launch {
+            activePlayer.collectLatest { observedPlayer ->
+                _visualization.value = dev.cmdrchara.songlass.core.player.AudioVisualization.Empty
+                active.equalizer?.visualization?.frame?.collect { frame ->
+                    if (visualizationEnabled && active.player === observedPlayer) _visualization.value = frame
+                }
+            }
+        }
         // Follow the current voice, cancelling the old subscription on each crossfade handover.
         // Processor configuration also updates information while paused, without another poller.
         processingJob = scope.launch {
@@ -278,24 +341,28 @@ class Media3AudioPlayer(
     private fun attach(voice: PlayerVoice) {
         voice.player.addListener(object : Player.Listener {
             override fun onEvents(player: Player, events: Player.Events) {
+                if (isCasting) return
                 if (voice === active) publishState()
             }
 
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                if (isCasting) return
                 if (voice === active) onGaplessTransition(mediaItem, reason)
             }
 
             override fun onTracksChanged(tracks: Tracks) {
+                if (isCasting) return
                 voice.replayGain = readReplayGain(tracks)
                 updateBaseVolume(voice)
                 if (voice === active) publishState()
             }
 
             override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                if (isCasting) return
                 if (!applyingFocus && !playWhenReady && voice === active &&
                     reason == Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST) focusPolicy.cancelResume()
                 if (playWhenReady && (voice === active || voice === fading)) {
-                    latestDisconnect = null
+                    localLatestDisconnect = null
                     reportedDisconnect = false
                 }
                 // Either receiver can observe the unplug first. Report before mirroring the pause,
@@ -304,7 +371,7 @@ class Media3AudioPlayer(
                     (voice === active || voice === fading) && !reportedDisconnect) {
                     focusPolicy.cancelResume()
                     reportedDisconnect = true
-                    latestDisconnect = OutputDisconnect(++disconnectOccurrence, monotonicTimeMs)
+                    localLatestDisconnect = OutputDisconnect(++disconnectOccurrence, monotonicTimeMs)
                     _events.tryEmit(PlayerEvent.PausedByDisconnect)
                 }
                 // Only one player owns audio focus and each one watches its own noisy-output
@@ -333,6 +400,7 @@ class Media3AudioPlayer(
             }
 
             override fun onPlaybackStateChanged(playbackState: Int) {
+                if (isCasting) return
                 when {
                     voice === active -> when (playbackState) {
                         Player.STATE_ENDED -> if (voice.player.playbackState == Player.STATE_ENDED) onActiveEnded()
@@ -348,6 +416,7 @@ class Media3AudioPlayer(
             }
 
             override fun onPlaybackSuppressionReasonChanged(playbackSuppressionReason: Int) {
+                if (isCasting) return
                 if ((voice === active || voice === fading) &&
                     playbackSuppressionReason != Player.PLAYBACK_SUPPRESSION_REASON_NONE) interruptTransport()
                 // Transient focus loss can keep playWhenReady=true while suppressing the decoder.
@@ -361,16 +430,19 @@ class Media3AudioPlayer(
             }
 
             override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) {
+                if (isCasting) return
                 // A seek that did not come through seekTo (media session controllers).
                 if (voice === active && reason == Player.DISCONTINUITY_REASON_SEEK) interrupt(CrossfadeInterruption.Seek)
             }
 
             override fun onIsPlayingChanged(isPlaying: Boolean) {
+                if (isCasting) return
                 if (voice === active) updatePositionPolling()
                 scheduleTrigger()
             }
 
             override fun onPlayerError(error: PlaybackException) {
+                if (isCasting) return
                 if (voice === active) {
                     focusPolicy.cancelResume()
                     nativeFocus.abandon()
@@ -405,18 +477,19 @@ class Media3AudioPlayer(
     }
 
     override fun load(track: Track, playWhenReady: Boolean) {
+        remote?.let { it.loadAt(track, playWhenReady, initialPositionMs); return }
         focusPolicy.cancelResume()
         val acceptedPlay = playWhenReady && acquireFocusForPlay()
         cancelTransport()
-        eventGeneration++
-        latestAdvance = null
+        localEventGeneration++
+        localLatestAdvance = null
         interrupt(CrossfadeInterruption.Load)
         returnToPrimaryIfDisabled()
         val voice = active
         voice.track = track
         if (track.uri == editingUri) {
             resumeAfterEdit = acceptedPlay
-            if (acceptedPlay) { latestDisconnect = null; reportedDisconnect = false }
+            if (acceptedPlay) { localLatestDisconnect = null; reportedDisconnect = false }
             positionAfterEdit = initialPositionMs
             voice.player.stop()
             voice.player.clearMediaItems()
@@ -437,6 +510,7 @@ class Media3AudioPlayer(
     }
 
     override fun transitionTo(track: Track, playWhenReady: Boolean) {
+        remote?.let { it.transitionToAt(track, playWhenReady, initialPositionMs); return }
         focusPolicy.cancelResume()
         if (playWhenReady && !acquireFocusForPlay()) { load(track, false); return }
         // A newly selected track replaces any pending pause/stop/seek before it can fire.
@@ -469,8 +543,8 @@ class Media3AudioPlayer(
             publishState()
             return
         }
-        eventGeneration++
-        latestAdvance = null
+        localEventGeneration++
+        localLatestAdvance = null
         handler.removeCallbacks(trigger)
         handler.removeCallbacks(tick)
         removeNextFromActive()
@@ -512,6 +586,7 @@ class Media3AudioPlayer(
     override fun setNext(track: Track?, entryId: Long?) {
         nextTrack = track
         nextEntryId = entryId
+        remote?.let { it.setNext(track, entryId); return }
         if (track?.id != noOverlapFor) {
             noOverlapFor = null
             noOverlapReason = null
@@ -521,6 +596,7 @@ class Media3AudioPlayer(
     }
 
     override fun updateMetadata(track: Track) {
+        remote?.let { it.updateMetadata(track); return }
         val voice = active
         if (voice.track?.isSameFileAs(track) != true) return
         voice.track = track
@@ -545,7 +621,7 @@ class Media3AudioPlayer(
         try {
             // The application reconciles the controller's retained native advance immediately before
             // this guard. Only then may replacing the active decoder invalidate buffered end events.
-            if (affected) { eventGeneration++; latestAdvance = null }
+            if (affected) { localEventGeneration++; localLatestAdvance = null }
             // An overlap holds two files open: end it if either one is the edited file.
             if (fading != null && (affected || fading?.track?.uri == uri)) {
                 finishFade(CrossfadeSkipReason.Interrupted, continuePrepared = !affected)
@@ -591,6 +667,7 @@ class Media3AudioPlayer(
 
     override fun setVolume(volume: Float) {
         outputVolume = volume.coerceIn(0f, 1f)
+        remote?.setVolume(outputVolume)
         updateBaseVolume(primary)
         secondary?.let(::updateBaseVolume)
     }
@@ -612,8 +689,8 @@ class Media3AudioPlayer(
     }
 
     private fun applyAudioEffects(voice: PlayerVoice) {
-        voice.equalizer?.setAudioEffects(audioEffects)
-        val desired = PlaybackParameters(audioEffects.speed, 1f)
+        voice.equalizer?.setAudioEffects(if (directOutput) AudioEffectsSettings() else audioEffects)
+        val desired = if (directOutput) PlaybackParameters.DEFAULT else PlaybackParameters(audioEffects.speed, 1f)
         if (voice.player.playbackParameters != desired) voice.player.playbackParameters = desired
     }
 
@@ -631,18 +708,98 @@ class Media3AudioPlayer(
     }
 
     private fun updateBaseVolume(voice: PlayerVoice) {
-        val pcm = replayGainSettings.enabled && voice.equalizer != null &&
+        val pcm = !directOutput && replayGainSettings.enabled && voice.equalizer != null &&
             voice.equalizer.processingInfo.value?.equalizer != EqualizerProcessing.Unsupported
         voice.equalizer?.setReplayGain(if (pcm) ReplayGainPlan.from(voice.replayGain, replayGainMode, replayGainSettings)
             else ReplayGainPlan(ReplayGainMode.Off, 1.0))
-        voice.baseVolume = outputVolume * if (pcm) 1f else ReplayGain.volumeFor(voice.replayGain, replayGainMode)
+        voice.baseVolume = when {
+            strictUsb -> 1f
+            directOutput || pcm -> outputVolume
+            else -> outputVolume * ReplayGain.volumeFor(voice.replayGain, replayGainMode)
+        }
         voice.applyVolume()
+    }
+
+    override fun setOutputMode(mode: AudioOutputMode) {
+        val controller = outputController ?: return
+        if (controller.mode == mode || isCasting || editingUri != null) return
+        focusPolicy.cancelResume()
+        pauseImmediately()
+        cancelTransport()
+        reconcileBeforeHandoff()
+        val track = loadedTrack
+        val position = active.player.currentPosition.coerceAtLeast(0)
+        stopImmediately()
+        localEventGeneration++
+        localLatestAdvance = null
+        setVisualizationEnabled(false)
+        controller.setMode(mode)
+        // Stored preferences remain intact; direct output has a separate effective configuration.
+        crossfadeMs = if (directOutput) 0 else configuredCrossfade
+        manualCrossfadeMs = if (directOutput) 0 else configuredManualCrossfade
+        transportSettings = if (directOutput) TransportFadeSettings() else configuredTransport
+        lastCrossfadeStatus = null
+        primary.envelope = 1f
+        primary.transportGain = 1f
+        primary.equalizer?.setChain(if (directOutput) EqChain.Flat else chain)
+        secondary?.let {
+            it.envelope = 1f
+            it.transportGain = 1f
+            it.equalizer?.setChain(if (directOutput) EqChain.Flat else chain)
+        }
+        setAudioFocusSettings(configuredFocus)
+        applyAudioEffects(primary)
+        secondary?.let(::applyAudioEffects)
+        updateBaseVolume(primary)
+        secondary?.let(::updateBaseVolume)
+        returnToPrimaryIfDisabled()
+        if (track != null) loadAt(track, false, position) else publishState()
+    }
+
+    /** Called after the controller reconciles any native queue advance on the main thread. */
+    fun attachCast(player: CastAudioPlayer): Boolean {
+        if (editingUri != null || remote != null) return false
+        val playing = state.value.playWhenReady
+        pauseImmediately()
+        cancelTransport()
+        reconcileBeforeHandoff()
+        val track = loadedTrack
+        val position = active.player.currentPosition.coerceAtLeast(0)
+        stopImmediately()
+        localLatestAdvance = null
+        localLatestDisconnect = null
+        setVisualizationEnabled(false)
+        player.onSessionAvailable(localEventGeneration + 1, advanceSerial)
+        remote = player
+        _sessionPlayer.value = player.nativePlayer
+        remoteStateJob = scope.launch { player.state.collect { if (remote === player) _state.value = it } }
+        remoteEventJob = scope.launch { player.events.collect { if (remote === player) _events.emit(it) } }
+        player.setNext(nextTrack, nextEntryId)
+        if (track != null) player.loadAt(track, playing, position)
+        publishState()
+        return true
+    }
+
+    /** A disconnected receiver never starts the phone's speaker automatically. */
+    fun detachCast(player: CastAudioPlayer, restoreTrack: Boolean = true) {
+        if (remote !== player) return
+        val track = player.currentTrack.takeIf { restoreTrack }
+        val position = player.handoffPositionMs
+        localEventGeneration = maxOf(localEventGeneration, player.eventGeneration) + 1
+        advanceSerial = maxOf(advanceSerial, player.advanceSerialWatermark)
+        remoteStateJob?.cancel()
+        remoteEventJob?.cancel()
+        remote = null
+        localLatestAdvance = null
+        _sessionPlayer.value = active.player
+        if (track != null) loadAt(track, false, position) else publishState()
     }
 
     override fun setEqualizer(chain: EqChain) {
         this.chain = chain
-        primary.equalizer?.setChain(chain)
-        secondary?.equalizer?.setChain(chain)
+        val effective = if (directOutput) EqChain.Flat else chain
+        primary.equalizer?.setChain(effective)
+        secondary?.equalizer?.setChain(effective)
     }
 
     private var handleAudioFocus = true
@@ -654,7 +811,7 @@ class Media3AudioPlayer(
         this.pauseOnDisconnect = pauseOnDisconnect
         primary.applyInterruptionPolicy(pauseOnDisconnect)
         secondary?.applyInterruptionPolicy(pauseOnDisconnect)
-        if (!focusHandlingChanged) return
+        if (!focusHandlingChanged || isCasting) return
         focusPolicy.cancelResume()
         if (!handleAudioFocus) {
             nativeFocus.abandon()
@@ -666,16 +823,20 @@ class Media3AudioPlayer(
     }
 
     override fun setAudioFocusSettings(settings: AudioFocusSettings) {
-        applyFocusDecision(focusPolicy.configure(settings, playbackIntent, fading == null && !hasPendingTransportIntent && editingUri == null))
+        configuredFocus = settings
+        val effective = if (strictUsb) settings.copy(ducking = FocusDucking.Pause) else settings
+        applyFocusDecision(focusPolicy.configure(effective, playbackIntent, fading == null && !hasPendingTransportIntent && editingUri == null))
     }
 
     override fun setTransportFades(settings: TransportFadeSettings) {
         // A running envelope keeps its captured duration. New settings affect the next command.
-        transportSettings = settings
+        configuredTransport = settings
+        transportSettings = if (directOutput) TransportFadeSettings() else settings
     }
 
     override fun setCrossfade(durationMs: Long) {
-        val value = Crossfade.normalize(durationMs).takeIf { it >= Crossfade.MIN_EFFECTIVE_MS } ?: 0L
+        configuredCrossfade = Crossfade.normalize(durationMs).takeIf { it >= Crossfade.MIN_EFFECTIVE_MS } ?: 0L
+        val value = if (directOutput) 0L else configuredCrossfade
         if (value == crossfadeMs) return
         crossfadeMs = value
         // Moves the next track between the active player's playlist and the second player.
@@ -683,15 +844,17 @@ class Media3AudioPlayer(
     }
 
     override fun setManualCrossfade(durationMs: Long) {
-        manualCrossfadeMs = Crossfade.normalize(durationMs).takeIf { it >= Crossfade.MIN_EFFECTIVE_MS } ?: 0L
+        configuredManualCrossfade = Crossfade.normalize(durationMs).takeIf { it >= Crossfade.MIN_EFFECTIVE_MS } ?: 0L
+        manualCrossfadeMs = if (directOutput) 0L else configuredManualCrossfade
         // No eager decoder allocation. An in-flight manual transition keeps its requested duration.
         if (manualCrossfadeMs == 0L && crossfadeMs == 0L && fading == null) clearSpare()
     }
 
     override fun play() {
+        remote?.let { it.play(); return }
         if (!acquireFocusForPlay()) { publishState(); return }
         if (loadedTrack?.uri == editingUri && editingUri != null) {
-            latestDisconnect = null
+            localLatestDisconnect = null
             reportedDisconnect = false
             resumeAfterEdit = true
             publishState()
@@ -710,6 +873,7 @@ class Media3AudioPlayer(
     }
 
     override fun pause() {
+        remote?.let { it.pause(); return }
         focusPolicy.cancelResume()
         if (loadedTrack?.uri == editingUri && editingUri != null) { resumeAfterEdit = false; publishState(); return }
         beginTransport(TransportAction.Pause, transportSettings.pauseMs)
@@ -722,9 +886,10 @@ class Media3AudioPlayer(
     }
 
     override fun seekTo(positionMs: Long) {
+        remote?.let { it.seekTo(positionMs); return }
         if (loadedTrack == null) return
-        eventGeneration++
-        latestAdvance = null
+        localEventGeneration++
+        localLatestAdvance = null
         if (loadedTrack?.uri == editingUri && editingUri != null) { positionAfterEdit = positionMs.coerceAtLeast(0); publishState(); return }
         // Seeking during an overlap means the user takes over the incoming track.
         interrupt(CrossfadeInterruption.Seek)
@@ -732,9 +897,10 @@ class Media3AudioPlayer(
     }
 
     override fun stop() {
+        remote?.let { it.stop(); return }
         focusPolicy.cancelResume()
-        eventGeneration++
-        latestAdvance = null
+        localEventGeneration++
+        localLatestAdvance = null
         beginTransport(TransportAction.Stop, transportSettings.stopMs)
     }
 
@@ -829,11 +995,18 @@ class Media3AudioPlayer(
     }
 
     override fun release() {
+        onRelease?.also { onRelease = null }?.let { runCatching(it) }
+        visualizationJob?.cancel()
+        outputStatusJob?.cancel()
+        sessionPlayerJob?.cancel()
+        remoteStateJob?.cancel()
+        remoteEventJob?.cancel()
+        remote = null
         focusPolicy.cancelResume()
         nativeFocus.release()
         cancelTransport()
-        eventGeneration++
-        latestAdvance = null
+        localEventGeneration++
+        localLatestAdvance = null
         handler.removeCallbacksAndMessages(null)
         positionJob?.cancel()
         processingJob?.cancel()
@@ -845,6 +1018,7 @@ class Media3AudioPlayer(
         primary.player.release()
         secondary?.player?.release()
         secondary = null
+        outputController?.close()
         _state.value = PlayerState(outputRoute = outputRoute)
     }
 
@@ -996,6 +1170,7 @@ class Media3AudioPlayer(
 
     /** Decides where the next track waits: nowhere, in the active player, or prepared on the other one. */
     private fun reconcileNext(force: Boolean = false) {
+        if (isCasting) return
         if (transport.blocksAdvance) {
             removeNextFromActive()
             return
@@ -1052,6 +1227,7 @@ class Media3AudioPlayer(
 
     private fun createSecondary(): PlayerVoice? {
         val voice = standbyFactory?.invoke() ?: return null
+        voice.equalizer?.visualization?.enabled = visualizationEnabled
         voice.applyInterruptionPolicy(pauseOnDisconnect)
         voice.focusGain = focusPolicy.gain
         applyAudioEffects(voice)
@@ -1209,7 +1385,7 @@ class Media3AudioPlayer(
             incoming.player.playWhenReady = true
             updatePositionPolling()
             PlayerEvent.AdvancedToNext(consumedGeneration, consumedId, next, ++advanceSerial).also {
-                latestAdvance = it
+                localLatestAdvance = it
             }
         } finally {
             automaticHandoverInProgress = false
@@ -1312,7 +1488,7 @@ class Media3AudioPlayer(
             val index = voice.player.currentMediaItemIndex
             if (index > 0) voice.player.removeMediaItems(0, index)
             PlayerEvent.AdvancedToNext(consumedGeneration, consumedId, next, ++advanceSerial).also {
-                latestAdvance = it
+                localLatestAdvance = it
             }
         } finally {
             automaticHandoverInProgress = false
@@ -1322,6 +1498,7 @@ class Media3AudioPlayer(
     }
 
     private fun onActiveEnded() {
+        if (strictUsb && outputStatus.value.issue != null) return
         if (transport.pendingAction != null) {
             applyTransportStep(transport.finishNow())
             return
@@ -1354,6 +1531,7 @@ class Media3AudioPlayer(
     }
 
     private fun publishState() {
+        remote?.let { _state.value = it.state.value; return }
         if (automaticHandoverInProgress || cancellingSuppressedTransition) return
         val player = active.player
         val editing = editingUri != null && loadedTrack?.uri == editingUri
@@ -1385,9 +1563,9 @@ class Media3AudioPlayer(
             errorMessage = if (editing) null else error?.message,
             audioFormat = currentSourceFormat(),
             replayGain = active.replayGain,
-            crossfadeStatus = lastCrossfadeStatus,
-            processing = active.equalizer?.processingInfo?.value.takeIf { infoReady },
-            replayGainApplication = if (infoReady) currentReplayGainApplication() else null,
+            crossfadeStatus = lastCrossfadeStatus.takeUnless { directOutput },
+            processing = active.equalizer?.processingInfo?.value.takeIf { infoReady && !directOutput },
+            replayGainApplication = if (infoReady && !directOutput) currentReplayGainApplication() else null,
             outputRoute = outputRoute,
             playbackSpeed = player.playbackParameters.speed,
             positionSampledAtMs = sampledAt,

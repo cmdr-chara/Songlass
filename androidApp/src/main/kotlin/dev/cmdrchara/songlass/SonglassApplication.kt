@@ -16,11 +16,19 @@ import android.content.Context
 import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DefaultRenderersFactory
+import androidx.media3.exoplayer.Renderer
+import androidx.media3.exoplayer.audio.AudioRendererEventListener
+import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.DefaultAudioSink
 import dev.cmdrchara.songlass.playback.EqualizerProcessor
 import dev.cmdrchara.songlass.playback.PlaybackAudioAttributes
 import dev.cmdrchara.songlass.playback.PlayerVoice
+import dev.cmdrchara.songlass.playback.OutputAudioSink
+import dev.cmdrchara.songlass.playback.UsbOutputController
+import dev.cmdrchara.songlass.playback.UsbPcmAudioRenderer
+import dev.cmdrchara.songlass.cast.SonglassCastManager
+import dev.cmdrchara.songlass.ui.AndroidCastHost
 import androidx.media3.exoplayer.ExoPlayer
 import dev.cmdrchara.songlass.library.MediaStoreArtworkLoader
 import dev.cmdrchara.songlass.library.MediaStoreMusicSource
@@ -31,19 +39,24 @@ import dev.cmdrchara.songlass.playback.Media3AudioPlayer
 import kotlinx.coroutines.MainScope
 
 /** Creates the process-wide [AppGraph] with real playback and the device's music. */
-class SonglassApplication : Application() {
+class SonglassApplication : Application(), AndroidCastHost {
     lateinit var graph: AppGraph
         private set
     lateinit var musicSource: MediaStoreMusicSource
         private set
     lateinit var artworkLoader: MediaStoreArtworkLoader
         private set
+    lateinit var castManager: SonglassCastManager
+        private set
+    override val isCastAvailable: Boolean get() = ::castManager.isInitialized && castManager.isAvailable
+    override fun openCastPicker(context: Context) = castManager.openPicker(context)
 
     @OptIn(UnstableApi::class)
     override fun onCreate() {
         super.onCreate()
         LauncherIcons.watch(this)
         val scope = MainScope()
+        val outputController = UsbOutputController(this)
         // The equalizer runs inside ExoPlayer's audio sink, so it works the same on every device
         // (android.media.audiofx.Equalizer bands and quality depend on the manufacturer).
         // Crossfade overlaps two tracks on two players, each with its own equalizer instance and
@@ -53,11 +66,19 @@ class SonglassApplication : Application() {
             val equalizer = EqualizerProcessor()
             val renderers = object : DefaultRenderersFactory(this) {
                 override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): AudioSink =
-                    DefaultAudioSink.Builder(context)
+                    OutputAudioSink(context, DefaultAudioSink.Builder(context)
                         .setEnableFloatOutput(enableFloatOutput)
                         .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
                         .setAudioProcessors(arrayOf(equalizer))
-                        .build()
+                        .build(), outputController)
+                override fun buildAudioRenderers(
+                    context: Context, extensionRendererMode: Int, mediaCodecSelector: MediaCodecSelector,
+                    enableDecoderFallback: Boolean, audioSink: AudioSink, eventHandler: Handler,
+                    eventListener: AudioRendererEventListener, out: ArrayList<Renderer>,
+                ) {
+                    out.add(UsbPcmAudioRenderer(context, getCodecAdapterFactory(), mediaCodecSelector,
+                        enableDecoderFallback, eventHandler, eventListener, audioSink as OutputAudioSink, outputController))
+                }
             }
             val player = ExoPlayer.Builder(this, renderers)
                 .setAudioAttributes(PlaybackAudioAttributes, false)
@@ -71,11 +92,16 @@ class SonglassApplication : Application() {
         val store = SharedPreferencesStore(this)
         musicSource = MediaStoreMusicSource(this, dev.cmdrchara.songlass.core.library.TrackIdentityRegistry(store))
         // The second player only exists while crossfade is on: Media3AudioPlayer builds it on demand.
-        val audioPlayer = Media3AudioPlayer(exoPlayer, scope, first.equalizer, this, standbyFactory = { buildVoice(handleAudioFocus = false) })
+        val audioPlayer = Media3AudioPlayer(exoPlayer, scope, first.equalizer, this,
+            standbyFactory = { buildVoice(handleAudioFocus = false) }, outputController = outputController,
+            reconcileBeforeHandoff = { if (::graph.isInitialized) graph.controller.prepareForFileWrite() })
         val tagEditor = dev.cmdrchara.songlass.library.TagLibFileTagEditor(this,
             withFileWrite = { uri, write ->
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
                     graph.controller.prepareForFileWrite()
+                    // A receiver may still hold a range request for either queued file.
+                    // End that session and close every reader before TagLib rewrites offsets.
+                    castManager.disconnectForFileWrite()
                     try { audioPlayer.withFileWriteUri(uri, write) }
                     catch (failure: Throwable) {
                         // A rejected witness may mean this URI now names another recording.
@@ -112,6 +138,8 @@ class SonglassApplication : Application() {
             device = dev.cmdrchara.songlass.core.onboarding.DeviceInfo.android(android.os.Build.MANUFACTURER, android.os.Build.BRAND),
             applyLauncherIcon = { icon -> LauncherIcons.apply(this, icon) },
         )
+        castManager = SonglassCastManager(this, scope, audioPlayer) { graph }
+        audioPlayer.onRelease = castManager::close
         // The loader uses the graph's verified snapshot and current read readiness.
         artworkLoader = MediaStoreArtworkLoader(this)
         dev.cmdrchara.songlass.playback.watchOutputEqualizer(this, graph.equalizer, graph.player, scope)

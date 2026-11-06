@@ -64,7 +64,7 @@ class PlaybackService : MediaLibraryService() {
                 graph.ignoreHeadsetCommand(elapsed)
             }, connectionRevision = { graph.headsetConnectionRevision })
         val audio = graph.player as Media3AudioPlayer
-        forwardingPlayer = QueueForwardingPlayer(audio.exoPlayer, graph.controller, audio,
+        forwardingPlayer = QueueForwardingPlayer(audio.sessionPlayer.value, graph.controller, audio,
             ignoreTransport = { graph.ignoreBluetoothController(session?.controllerForCurrentRequest?.packageName) })
         // The notification uses the app's own status icon and an artist-album secondary line;
         // artwork, transport actions and the system progress bar stay Media3's defaults.
@@ -77,7 +77,7 @@ class PlaybackService : MediaLibraryService() {
         // With crossfade the track that starts becomes the current one on the other ExoPlayer: the
         // session (notification, lock screen, Android Auto) moves to it at that moment.
         scope.launch {
-            audio.activePlayer.collect { active ->
+            audio.sessionPlayer.collect { active ->
                 forwardingPlayer.switchPlayer(active)
             }
         }

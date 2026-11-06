@@ -77,6 +77,8 @@ class TagLibFileTagEditor(
     private val journalFile = AtomicFile(journal)
     private val exportReceiptFile = AtomicFile(File(directory, "export-verified.json"))
 
+    override fun isWritePermissionFailure(failure: Throwable): Boolean = failure is SecurityException
+
     /** Debug fault injection after a durable journal exists, before the normal sequential copy. */
     internal var onCommitPreparedForTest: ((File, ParcelFileDescriptor) -> Unit)? = null
     internal var onRollbackPreparedForTest: ((File, ParcelFileDescriptor) -> Unit)? = null
