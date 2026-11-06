@@ -28,11 +28,17 @@ Songlass è un lettore di file musicali locali. Su Android chiede il permesso di
 audio per indicizzare e riprodurre la raccolta. Legge metadati come titolo, artisti, album,
 durata, cartella, formato e copertine. Il servizio di riproduzione mantiene i controlli audio
 disponibili anche fuori dalla schermata dell'app. I permessi dichiarati comprendono lettura audio,
-Internet e servizio in primo piano per la riproduzione; non sono dichiarati permessi di
+Internet, servizio in primo piano per la riproduzione, impostazioni di sistema (`WRITE_SETTINGS`,
+usato solo quando l'utente imposta un brano come suoneria o sveglia) e modifica delle impostazioni
+audio (`MODIFY_AUDIO_SETTINGS`, per il controllo dell'uscita); non sono dichiarati permessi di
 microfono, contatti o posizione nel manifest applicativo esaminato.
 Il manifest applicativo dichiara anche `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE` e
 `WAKE_LOCK`, usati anche per individuare la rete locale e mantenere attiva la consegna
 dei file durante una riproduzione Cast.
+Quando l'utente sceglie un brano come suoneria o sveglia, Songlass copia una versione audio
+completa nella raccolta multimediale pubblica (`Ringtones/Songlass` o `Alarms/Songlass`) con i
+metadati di titolo: la copia è leggibile da altre app con accesso ai file audio e non viene
+rimossa dalla disinstallazione di Songlass. L'operazione avviene solo su azione esplicita.
 Fonti: [manifest](../androidApp/src/main/AndroidManifest.xml),
 [scansione MediaStore](../androidApp/src/main/kotlin/dev/cmdrchara/songlass/library/MediaStoreMusicSource.kt).
 
@@ -59,7 +65,9 @@ Android, il dispositivo e le altre app possono avere proprie impostazioni diagno
 La ricerca e la riproduzione sul telefono della libreria sono locali. I flussi di rete
 applicativi identificati riguardano testi, profili AutoEQ, copertine online, scrobbling
 Last.fm e la trasmissione Chromecast scelta dall'utente. Le richieste ai servizi online
-usano HTTPS; il codice limita dimensioni delle risposte, attese e redirect. Non invia
+usano HTTPS; il codice limita dimensioni delle risposte, attese e redirect: i client testuali non
+seguono i redirect, mentre il download delle copertine ne accetta al massimo tre, tutti HTTPS e
+verso host Apple autorizzati. Non invia
 file audio ai servizi di testi, AutoEQ, copertine o Last.fm. Cast consegna invece i file
 accodati al ricevitore tramite HTTP sulla rete locale, come descritto sotto.
 I servizi online ricevono i parametri della richiesta e i normali dati di connessione,
@@ -75,7 +83,7 @@ anonime per il server.
 | Collegamento AMLL su `github.com` | Solo quando si preme il collegamento alla fonte nella schermata Informazioni. | Apertura dell'URL nel gestore del dispositivo; il browser/app destinataria gestisce la visita. |
 | Scrobbling, `ws.audioscrobbler.com` | Solo con lo scrobbling Last.fm attivo e un account collegato: «now playing» all'inizio di un brano, ascolti validi in coda e inviati a gruppi. | Artista, titolo, album se presente, durata, numero di traccia e ora di inizio dell'ascolto, più la chiave API e la chiave di sessione necessarie alla firma. Mai percorsi, nomi di file, audio o il resto della libreria. |
 | Autorizzazione Last.fm, `www.last.fm` | Solo quando l'utente preme «Collega» e poi «Apri Last.fm» nella pagina Impostazioni → Last.fm. | Apertura della pagina di autorizzazione nel browser del dispositivo, con chiave API e token temporaneo; il browser e Last.fm gestiscono la visita e l'accesso all'account. |
-| Copertine, `itunes.apple.com` | Con «Copertine online» attivo, recupero automatico della copertina mancante del brano corrente mentre l’app è in primo piano, rispettando la scelta della rete. Un risultato non ambiguo viene salvato automaticamente; la ricerca manuale e la scelta di un’altra copertina restano disponibili. | Artista e titolo del brano, oppure artista e album per una ricerca manuale dell’album, più i parametri della richiesta (media, entity, limite, store country) e l’URL dell’immagine. Non vengono aggiunti percorsi, audio o identificativi di libreria. Se mancano i tag, il titolo può derivare dal nome del file. |
+| Copertine, `itunes.apple.com` e CDN Apple (`*.mzstatic.com`) | Con «Copertine online» attivo, recupero automatico della copertina mancante del brano corrente mentre l’app è in primo piano, rispettando la scelta della rete. Un risultato non ambiguo viene salvato automaticamente; la ricerca manuale e la scelta di un’altra copertina restano disponibili. | Artista e titolo del brano, oppure artista e album per una ricerca manuale dell’album, più i parametri della richiesta (media, entity, limite, store country) e l’URL dell’immagine. Non vengono aggiunti percorsi, audio o identificativi di libreria. Se mancano i tag, il titolo può derivare dal nome del file. |
 | Chromecast, ricevitore scelto dall'utente | Solo dopo l'apertura del selettore Cast e l'avvio di una sessione sulla stessa rete locale. | URL HTTP temporanei dei file messi in riproduzione o accodati; i file audio richiesti dal ricevitore; titolo, artista, album, artista dell'album e numeri di traccia/disco. |
 
 Fonti: [pannello testi](../shared/src/commonMain/kotlin/dev/cmdrchara/songlass/ui/LyricsPane.kt),
@@ -206,12 +214,17 @@ Le regole di backup non eliminano questi file e non impediscono il recupero sull
 dispositivo. Le copie audio non vengono incluse nel backup manuale dei dati Songlass.
 Fonte: [editor dei tag](../androidApp/src/main/kotlin/dev/cmdrchara/songlass/library/TagLibFileTagEditor.kt).
 
+L'esportazione di una playlist in formato M3U8 scrive i percorsi assoluti dei file sul
+dispositivo; il file va condiviso solo con destinazioni fidate.
+
 La condivisione di una scheda testi genera un PNG in una cache privata e apre il selettore
 di condivisione Android. L'app selezionata riceve un permesso temporaneo di lettura del PNG;
-gestisce poi l'invio secondo le proprie regole. I controlli multimediali e i browser compatibili,
-incluso Android Auto, possono leggere metadati della raccolta e copertine per mostrare il player
-e navigare la musica. Questa integrazione non costituisce un servizio di sincronizzazione
-Songlass.
+gestisce poi l'invio secondo le proprie regole. Il servizio di riproduzione è esposto al sistema
+per i controlli multimediali (System UI, Bluetooth) e, come browser di libreria, soltanto ad
+Android Auto e all'Assistente Google: queste due app possono leggere metadati della raccolta e
+copertine per mostrare il player e navigare la musica, mentre le altre app installate ricevono un
+rifiuto. Il permesso di lettura delle copertine viene revocato alla disconnessione del browser.
+Questa integrazione non costituisce un servizio di sincronizzazione Songlass.
 Fonti: [condivisione](../shared/src/androidMain/kotlin/dev/cmdrchara/songlass/ui/LyricsCardSharing.android.kt),
 [sessione multimediale](../androidApp/src/main/kotlin/dev/cmdrchara/songlass/playback/PlaybackService.kt),
 [provider copertine](../androidApp/src/main/kotlin/dev/cmdrchara/songlass/artwork/ArtworkProvider.kt).

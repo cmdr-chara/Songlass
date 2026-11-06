@@ -40,7 +40,7 @@
     <string name="lastfm_error_response">Last.fm returned an unusable response. The listens stay queued and are retried later.</string>
 
     <string name="lastfm_section_privacy">Privacy</string>
-    <string name="lastfm_privacy_hint">Sends only the artist, title, album, duration and time of each listen.</string>
+    <string name="lastfm_privacy_hint">Sends only the artist, title, album, track number, duration and time of each listen.</string>
     <string name="lastfm_privacy_storage">The session key is kept in this app’s private preferences, protected by the operating system but not encrypted by Songlass.</string>
 
     <string name="lastfm_forget">Disconnect and forget</string>
