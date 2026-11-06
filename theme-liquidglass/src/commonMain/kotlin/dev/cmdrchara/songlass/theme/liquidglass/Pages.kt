@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.style.TextAlign
@@ -76,7 +77,7 @@ internal fun LiquidGlassCollectionDetails(
             color = if (onSubtitleClick != null) colors.accent else colors.secondaryLabel,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth()
-                .then(if (onSubtitleClick != null) Modifier.heightIn(min = 44.dp)
+                .then(if (onSubtitleClick != null) Modifier.heightIn(min = 48.dp)
                     .clickable(role = Role.Button, onClick = onSubtitleClick) else Modifier)
                 .padding(vertical = 8.dp))
         if (meta.isNotBlank()) AppText(meta, AppTheme.typography.footnote, color = colors.secondaryLabel,
@@ -133,10 +134,10 @@ internal fun LiquidGlassFilterChips(options: List<String>, selectedIndex: Int, o
             val scale by animateFloatAsState(if (pressed && !reduceMotion) 0.95f else 1f, if (reduceMotion) snap() else spring(dampingRatio = 0.7f, stiffness = 700f), label = "chipPress")
             Box(
                 Modifier
-                    .heightIn(min = 44.dp)
-                    .graphicsLayer { scaleX = scale; scaleY = scale }
+                    .heightIn(min = 48.dp).widthIn(min = 48.dp)
                     .selectable(selected, interaction, indication = null, role = Role.Tab) { onSelect(index) }
-                    .padding(vertical = 5.dp)
+                    .padding(vertical = 7.dp)
+                    .graphicsLayer { scaleX = scale; scaleY = scale }
                     .clip(CircleShape)
                     .background(if (selected) colors.fill else colors.secondaryBackground)
                     .padding(horizontal = 16.dp, vertical = 7.dp),

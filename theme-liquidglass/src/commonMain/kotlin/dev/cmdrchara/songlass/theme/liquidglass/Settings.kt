@@ -33,9 +33,11 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.LayoutDirection
 import dev.cmdrchara.songlass.designsystem.foundation.AppIcon
 import dev.cmdrchara.songlass.designsystem.foundation.AppText
 import dev.cmdrchara.songlass.designsystem.icons.AppIcons
@@ -169,10 +171,12 @@ internal fun LiquidGlassSettingsToggleRow(
 @Composable
 private fun Modifier.settingsSeparator(): Modifier {
     val separator = AppTheme.colors.separator
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     return drawBehind {
         val strokeWidth = 0.5.dp.toPx()
         val y = size.height - strokeWidth / 2
-        drawLine(separator, Offset(16.dp.toPx(), y), Offset(size.width, y), strokeWidth)
+        drawLine(separator, Offset(if (rtl) 0f else 16.dp.toPx(), y),
+            Offset(size.width - if (rtl) 16.dp.toPx() else 0f, y), strokeWidth)
     }
 }
 

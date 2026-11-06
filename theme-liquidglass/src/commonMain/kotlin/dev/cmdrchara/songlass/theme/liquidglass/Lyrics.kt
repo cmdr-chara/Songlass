@@ -80,7 +80,7 @@ internal fun LiquidGlassLyricLine(
     val wordWidths = remember(wordGlyphs) { wordGlyphs.map { run -> run.sumOf { it.bounds.width.toDouble() }.toFloat() } }
     val mask = remember(layout, words) { Path() }
     Box(
-        modifier.fillMaxWidth().heightIn(min = 44.dp)
+        modifier.fillMaxWidth().heightIn(min = 48.dp)
             .semantics { selected = active }
             .then(if (onSeek == null) Modifier else Modifier.clickable(role = Role.Button, onClickLabel = seekLabel, onClick = onSeek))
             .padding(vertical = presentation.verticalPadding.dp),

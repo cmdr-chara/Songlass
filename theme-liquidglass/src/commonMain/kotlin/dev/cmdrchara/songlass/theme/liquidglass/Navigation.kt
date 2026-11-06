@@ -449,7 +449,7 @@ private fun NavigationLayer(
     val reduceMotion = AppTheme.accessibility.reduceMotion
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         // Keep a useful title column after the cover, spacing and both 44 dp controls.
-        val minimumAccessoryWidth = MinimizedHeight + 10.dp + 44.dp * 2 + 80.dp * LocalDensity.current.fontScale
+        val minimumAccessoryWidth = MinimizedHeight + 10.dp + 48.dp * 2 + 80.dp * LocalDensity.current.fontScale
         val circleCount = if (searchIndex >= 0 && searchIndex != selectedTab) 2 else 1
         val accessoryWidth = maxWidth - (MinimizedHeight + BarSpacing) * circleCount
         AnimatedContent(
@@ -1053,7 +1053,7 @@ internal fun LiquidGlassMiniPlayer(
     }
 }
 
-/** Icon button: 44×44 dp hit area, subtle scale on press. */
+/** Icon button: at least 48×48 dp for touch, with feedback confined to the visual layer. */
 @Composable
 internal fun LiquidGlassIconButton(
     icon: ImageVector,
@@ -1062,7 +1062,7 @@ internal fun LiquidGlassIconButton(
     selected: Boolean,
     modifier: Modifier,
     iconSize: Dp = 24.dp,
-    hitSize: Dp = 44.dp,
+    hitSize: Dp = 48.dp,
     filled: Boolean = false,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -1098,7 +1098,7 @@ internal fun LiquidGlassIconButton(
     // Only the visual layer scales: the touch and accessibility target stays at hitSize.
     Box(
         modifier = modifier
-            .size(hitSize)
+            .size(maxOf(48.dp, hitSize))
             .liquidFocusIndicator(interaction, CircleShape)
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,

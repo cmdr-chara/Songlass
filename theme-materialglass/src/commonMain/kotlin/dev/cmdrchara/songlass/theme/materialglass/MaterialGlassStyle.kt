@@ -87,7 +87,7 @@ internal fun MaterialTransportControls(
 @Composable
 internal fun MaterialSettingsGroup(content: @Composable () -> Unit, modifier: Modifier) {
     CompositionLocalProvider(LocalInsideGroup provides true) {
-        Column(modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
+        Column(modifier.fillMaxWidth().clip(RoundedCornerShape(MaterialShapes.ExtraLarge))
             .background(currentPalette().container).padding(vertical = 4.dp)) { content() }
     }
 }
@@ -99,8 +99,8 @@ internal fun MaterialSettingsGroupFragment(position: SettingsGroupPosition, modi
     val last = position == SettingsGroupPosition.Single || position == SettingsGroupPosition.Last
     CompositionLocalProvider(LocalInsideGroup provides true) {
         Column(modifier.fillMaxWidth().clip(RoundedCornerShape(
-            topStart = if (first) 24.dp else 0.dp, topEnd = if (first) 24.dp else 0.dp,
-            bottomStart = if (last) 24.dp else 0.dp, bottomEnd = if (last) 24.dp else 0.dp,
+            topStart = if (first) MaterialShapes.ExtraLarge else 0.dp, topEnd = if (first) MaterialShapes.ExtraLarge else 0.dp,
+            bottomStart = if (last) MaterialShapes.ExtraLarge else 0.dp, bottomEnd = if (last) MaterialShapes.ExtraLarge else 0.dp,
         )).background(currentPalette().container)
             .padding(top = if (first) 4.dp else 0.dp, bottom = if (last) 4.dp else 0.dp)) { content() }
     }

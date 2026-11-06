@@ -18,13 +18,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.cmdrchara.songlass.designsystem.*
@@ -103,21 +106,31 @@ internal fun MiuixRow(title: String, subtitle: String?, leading: (@Composable ()
 
 @Composable
 internal fun MiuixChoice(title: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
-    MiuixRow(title, null, null, { NativeRadioButton(selected = selected, onClick = null) }, false, onClick,
-        modifier.semantics { this.selected = selected; role = Role.RadioButton }, titleMaxLines = Int.MAX_VALUE)
+    BasicComponent(
+        modifier = modifier.fillMaxWidth().heightIn(min = 64.dp)
+            .semantics(mergeDescendants = true) { this.selected = selected },
+        insideMargin = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        endActions = { NativeRadioButton(selected = selected, onClick = null,
+            modifier = Modifier.clearAndSetSemantics { }) },
+        role = Role.RadioButton,
+        onClick = onClick,
+    ) {
+        AppText(title, AppTheme.typography.body, color = AppTheme.colors.label)
+    }
 }
 
 @Composable
 internal fun MiuixToggle(title: String, subtitle: String?, checked: Boolean, onCheckedChange: (Boolean) -> Unit, enabled: Boolean, modifier: Modifier) {
-    BasicComponent(modifier = modifier.fillMaxWidth().semantics { role = Role.Switch; toggleableState = if (checked) androidx.compose.ui.state.ToggleableState.On else androidx.compose.ui.state.ToggleableState.Off },
+    BasicComponent(modifier = modifier.fillMaxWidth().heightIn(min = 64.dp).semantics { role = Role.Switch; toggleableState = if (checked) androidx.compose.ui.state.ToggleableState.On else androidx.compose.ui.state.ToggleableState.Off },
         enabled = enabled, onClick = if (enabled) ({ onCheckedChange(!checked) }) else null,
         // The labeled row owns the switch action; the native thumb only renders its state.
         endActions = { NativeSwitch(checked, onCheckedChange = null,
             modifier = Modifier.clearAndSetSemantics {}, enabled = enabled) },
-        insideMargin = PaddingValues(horizontal = 18.dp, vertical = 14.dp),
+        insideMargin = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
     ) {
         AppText(title, AppTheme.typography.body, color = AppTheme.colors.label.copy(alpha = if (enabled) 1f else 0.45f))
-        subtitle?.let { AppText(it, AppTheme.typography.subheadline, color = AppTheme.colors.secondaryLabel) }
+        subtitle?.let { AppText(it, AppTheme.typography.subheadline, color = AppTheme.colors.secondaryLabel,
+            modifier = Modifier.padding(top = 4.dp)) }
     }
 }
 
@@ -129,10 +142,13 @@ internal fun MiuixSegments(options: List<String>, selectedIndex: Int, onSelect: 
 
 @Composable
 internal fun MiuixIconAction(icon: ImageVector, label: String, onClick: () -> Unit, selected: Boolean, filled: Boolean, modifier: Modifier) {
+    val mirror = LocalLayoutDirection.current == LayoutDirection.Rtl &&
+        (icon == AppIcons.ArrowBack || icon == AppIcons.ChevronLeft || icon == AppIcons.ChevronRight)
     NativeIconButton(onClick, modifier.semantics { contentDescription = label; if (selected) this.selected = true },
         backgroundColor = if (selected) AppTheme.colors.accent.copy(alpha = 0.16f) else if (filled) AppTheme.colors.fill else Color.Transparent,
         cornerRadius = 16.dp, minHeight = 48.dp, minWidth = 48.dp) {
-        AppIcon(icon, null, size = 24.dp, tint = if (selected) AppTheme.colors.accent else AppTheme.colors.label)
+        AppIcon(icon, null, size = 24.dp, tint = if (selected) AppTheme.colors.accent else AppTheme.colors.label,
+            modifier = Modifier.graphicsLayer { scaleX = if (mirror) -1f else 1f })
     }
 }
 
@@ -164,7 +180,7 @@ internal fun MiuixField(
 
 @Composable
 internal fun MiuixVolume(value: Float, onValueChange: (Float) -> Unit, label: String, modifier: Modifier) {
-    NativeSlider(value.coerceIn(0f, 1f), onValueChange, modifier.fillMaxWidth().heightIn(min = 44.dp).semantics { contentDescription = label }, height = 26.dp)
+    NativeSlider(value.coerceIn(0f, 1f), onValueChange, modifier.fillMaxWidth().heightIn(min = 48.dp).semantics { contentDescription = label }, height = 26.dp)
 }
 
 @Composable
@@ -191,7 +207,7 @@ internal fun MiuixSeek(positionMs: Long, durationMs: Long, quality: String?, onS
     Column(modifier.fillMaxWidth()) {
         NativeSlider(fraction, { value ->
             if (duration > 0L && value.isFinite()) dragging = value.coerceIn(0f, 1f)
-        }, Modifier.fillMaxWidth().heightIn(min = 44.dp),
+        }, Modifier.fillMaxWidth().heightIn(min = 48.dp),
             enabled = duration > 0, onValueChangeFinished = {
                 dragging?.let { value ->
                     if (duration > 0L) currentOnSeek((value.toDouble() * duration).toLong().coerceIn(0L, duration))

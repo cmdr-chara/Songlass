@@ -14,13 +14,12 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.*
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import dev.cmdrchara.songlass.designsystem.SettingsGroupPosition
+import dev.cmdrchara.songlass.designsystem.SettingsValueText
 import dev.cmdrchara.songlass.designsystem.foundation.AppIcon
 import dev.cmdrchara.songlass.designsystem.foundation.AppText
 import dev.cmdrchara.songlass.designsystem.icons.AppIcons
@@ -50,28 +49,20 @@ internal fun LiquidSettingsValueChoice(title: String, labels: List<String>, sele
     val interaction = remember { MutableInteractionSource() }
     val pressed = liquidSettingsPressedColor(interaction)
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    BoxWithConstraints(modifier.fillMaxWidth()) {
-        val stacked = maxWidth < 340.dp || LocalDensity.current.fontScale > 1.3f
-        Row(Modifier.fillMaxWidth().background(pressed).drawBehind {
+    Row(modifier.fillMaxWidth().background(pressed).drawBehind {
             val stroke = .5.dp.toPx()
             drawLine(colors.separator, Offset(if (rtl) 0f else 16.dp.toPx(), size.height - stroke / 2),
                 Offset(size.width - if (rtl) 16.dp.toPx() else 0f, size.height - stroke / 2), stroke)
         }.semantics(mergeDescendants = true) { contentDescription = title; stateDescription = value }
+            .liquidFocusIndicator(interaction)
             .clickable(interaction, indication = null, enabled = labels.isNotEmpty(), role = Role.Button) { expanded = true }
-            .heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 12.dp),
+            .heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (stacked) Column(Modifier.weight(1f).clearAndSetSemantics { }, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                AppText(title, AppTheme.typography.body, color = colors.label)
-                AppText(value, AppTheme.typography.subheadline, color = colors.secondaryLabel)
-            } else {
-                AppText(title, AppTheme.typography.body, color = colors.label,
-                    modifier = Modifier.weight(1f).alignByBaseline().clearAndSetSemantics { })
-                AppText(value, AppTheme.typography.body, color = colors.secondaryLabel,
-                    modifier = Modifier.widthIn(max = 160.dp).alignByBaseline().clearAndSetSemantics { }, textAlign = TextAlign.End)
-            }
+            SettingsValueText(title, value, AppTheme.typography.body, AppTheme.typography.body,
+                Modifier.weight(1f).clearAndSetSemantics { }, titleColor = colors.label,
+                valueColor = colors.secondaryLabel, stackedValueStyle = AppTheme.typography.subheadline)
             AppIcon(AppIcons.ChevronRight, null, size = 12.dp, tint = colors.tertiaryLabel,
                 modifier = Modifier.graphicsLayer { scaleX = if (rtl) -1f else 1f })
-        }
     }
     if (expanded) LiquidSettingsChoicePicker(title, labels, selectedIndex, closeLabel, null,
         onDismiss = { expanded = false }, onSelect = { index -> onSelect(index); expanded = false })

@@ -197,7 +197,7 @@ internal fun LiquidGlassProminentButton(icon: ImageVector, contentDescription: S
 internal fun LiquidGlassFloatingBackButton(contentDescription: String, onClick: () -> Unit, modifier: Modifier) =
     FloatingCircleButton(LocalGlassLook.current.backIcon, contentDescription, onClick, modifier)
 
-/** 44 dp target; the visible circle uses the page background so it reads over any cover. */
+/** 48 dp target; the visible circle uses the page background so it reads over any cover. */
 @Composable
 internal fun FloatingCircleButton(icon: ImageVector, contentDescription: String, onClick: () -> Unit, modifier: Modifier) {
     val interaction = remember { MutableInteractionSource() }
@@ -207,7 +207,7 @@ internal fun FloatingCircleButton(icon: ImageVector, contentDescription: String,
         if (reduceMotion) snap() else spring(dampingRatio = 0.7f, stiffness = 700f), label = "floatingBackPress")
     Box(
         modifier
-            .size(44.dp)
+            .size(48.dp)
             .clickable(interaction, indication = null, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {

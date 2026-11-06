@@ -14,7 +14,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.contentDescription
@@ -26,6 +27,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.LayoutDirection
+import dev.cmdrchara.songlass.designsystem.SettingsValueText
 import dev.cmdrchara.songlass.designsystem.foundation.AppIcon
 import dev.cmdrchara.songlass.designsystem.foundation.AppText
 import dev.cmdrchara.songlass.designsystem.icons.AppIcons
@@ -43,7 +46,7 @@ internal fun MiuixSettingsSectionTitle(title: String) {
     if (root) {
         Spacer(Modifier.fillMaxWidth().height(12.dp).semantics { heading(); contentDescription = title })
     } else AppText(title, typography.footnote, color = colors.secondaryLabel,
-        modifier = Modifier.padding(start = 30.dp, end = 24.dp, top = 24.dp, bottom = 8.dp).semantics { heading() })
+        modifier = Modifier.padding(start = 32.dp, end = 32.dp, top = 24.dp, bottom = 8.dp).semantics { heading() })
 }
 
 @Composable
@@ -53,7 +56,7 @@ internal fun MiuixSettingsDestinationGroup(modifier: Modifier, content: @Composa
     val surface = if (root) {
         if (colors.isDark) Color(0xFF242424) else Color(0xFFF2F2F2)
     } else colors.secondaryBackground
-    Card(modifier.fillMaxWidth(), cornerRadius = 20.dp, insideMargin = PaddingValues(0.dp),
+    Card(modifier.fillMaxWidth(), cornerRadius = 24.dp, insideMargin = PaddingValues(0.dp),
         colors = CardDefaults.defaultColors(color = surface)) { content() }
 }
 
@@ -62,56 +65,31 @@ internal fun MiuixSettingsDestination(title: String, summary: String, icon: Imag
     val colors = AppTheme.colors
     val typography = AppTheme.typography
     val root = LocalMiuixSettingsRoot.current
-    val largeText = LocalDensity.current.fontScale > 1.3f
-    if (root) {
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val reflow = largeText || maxWidth < 340.dp
-            BasicComponent(
-                modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp).semantics(mergeDescendants = true) { },
-                insideMargin = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
-                startAction = { Box(Modifier.padding(end = 16.dp)) { MiuixSettingsCategoryIcon(icon, Modifier) } },
-                endActions = {
-                    Row(Modifier.padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (summaryIsValue && !reflow) AppText(summary, typography.subheadline.copy(fontSize = 15.sp),
-                            Modifier.widthIn(max = 128.dp), colors.secondaryLabel, maxLines = 2)
-                        AppIcon(AppIcons.ChevronRight, null, size = 16.dp, tint = colors.tertiaryLabel)
-                    }
-                },
-                role = Role.Button,
-                onClick = onClick,
-            ) {
-                AppText(title, typography.body.copy(fontSize = 17.sp, lineHeight = 23.sp, fontWeight = FontWeight.Medium),
-                    color = colors.label)
-                if (summaryIsValue && reflow) AppText(summary, typography.subheadline,
-                    color = colors.secondaryLabel)
-            }
-        }
-        return
-    }
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val reflow = largeText || maxWidth < 340.dp
-        MiuixRow(title, if (summaryIsValue && reflow) summary else null,
-            leading = { MiuixSettingsCategoryIcon(icon, Modifier) },
-            trailing = {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (summaryIsValue && !reflow) AppText(summary, typography.subheadline,
-                        modifier = Modifier.widthIn(max = 144.dp), color = colors.secondaryLabel, maxLines = 1)
-                    AppIcon(AppIcons.ChevronRight, null, size = 16.dp, tint = colors.tertiaryLabel)
-                }
-            }, highlighted = false, onClick = onClick, modifier = Modifier)
+    val titleStyle = if (root) typography.body.copy(fontSize = 17.sp, lineHeight = 24.sp,
+        fontWeight = FontWeight.Medium) else typography.body
+    BasicComponent(
+        modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).semantics(mergeDescendants = true) { },
+        insideMargin = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        // BasicComponent contributes 8 dp between its slots; add only the remaining clearance.
+        startAction = { Box(Modifier.padding(end = 8.dp)) { MiuixSettingsCategoryIcon(icon, Modifier) } },
+        endActions = { MiuixSettingsChevron(Modifier.padding(start = 4.dp)) },
+        role = Role.Button,
+        onClick = onClick,
+    ) {
+        SettingsValueText(title, if (summaryIsValue) summary else "", titleStyle, typography.subheadline,
+            titleColor = colors.label, valueColor = colors.secondaryLabel)
     }
 }
 
 @Composable
 internal fun MiuixSettingsSearchResult(title: String, path: String, value: String?, onClick: () -> Unit, modifier: Modifier) {
     val colors = AppTheme.colors
-    Card(modifier.fillMaxWidth(), cornerRadius = 20.dp, insideMargin = PaddingValues(0.dp),
+    Card(modifier.fillMaxWidth(), cornerRadius = 24.dp, insideMargin = PaddingValues(0.dp),
         colors = CardDefaults.defaultColors(color = colors.secondaryBackground)) {
         BasicComponent(
             modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).semantics(mergeDescendants = true) { role = Role.Button },
-            insideMargin = PaddingValues(horizontal = 18.dp, vertical = 14.dp),
-            endActions = { AppIcon(AppIcons.ChevronRight, null, modifier = Modifier.padding(start = 12.dp), size = 16.dp, tint = colors.tertiaryLabel) },
+            insideMargin = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+            endActions = { MiuixSettingsChevron(Modifier.padding(start = 4.dp)) },
             onClick = onClick,
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -121,6 +99,13 @@ internal fun MiuixSettingsSearchResult(title: String, path: String, value: Strin
             }
         }
     }
+}
+
+@Composable
+internal fun MiuixSettingsChevron(modifier: Modifier = Modifier) {
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    AppIcon(AppIcons.ChevronRight, null, size = 16.dp, tint = AppTheme.colors.tertiaryLabel,
+        modifier = modifier.graphicsLayer { scaleX = if (rtl) -1f else 1f })
 }
 
 @Composable
@@ -169,7 +154,7 @@ internal fun MiuixSettingsPreviewChoice(title: String, selected: Boolean, onClic
             preview()
             Row(Modifier.fillMaxWidth().heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                AppText(title, AppTheme.typography.footnote, modifier = Modifier.weight(1f), color = colors.label, maxLines = 2)
+                AppText(title, AppTheme.typography.footnote, modifier = Modifier.weight(1f), color = colors.label)
                 Box(Modifier.clearAndSetSemantics { }) {
                     RadioButton(selected = selected, onClick = null)
                 }

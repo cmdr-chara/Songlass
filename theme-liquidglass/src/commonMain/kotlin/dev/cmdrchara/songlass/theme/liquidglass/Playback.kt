@@ -158,7 +158,7 @@ internal fun LiquidGlassSeekBar(
     }
     Column(modifier.fillMaxWidth()) {
         Canvas(
-            modifier = Modifier.fillMaxWidth().height(44.dp)
+            modifier = Modifier.fillMaxWidth().height(48.dp)
                 .semantics {
                     progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f)
                     if (duration == 0L) disabled()
@@ -242,7 +242,7 @@ internal fun LiquidGlassVolumeSlider(value: Float, onValueChange: (Float) -> Uni
         label = "volumeRail",
     )
     fun swell(side: Float) = 1f + 0.22f * (side / maxStretch).coerceIn(0f, 1f)
-    Row(modifier.fillMaxWidth().height(40.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
         if (showSpeakers) AppIcon(
             AppIcons.SpeakerLow, contentDescription = null, size = 18.dp, tint = content.copy(alpha = 0.72f),
             modifier = Modifier.graphicsLayer {
@@ -745,7 +745,7 @@ internal fun LiquidGlassNowPlayingSheet(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(44.dp)
+                            .height(48.dp)
                             .onGloballyPositioned {
                                 headerCoordinates = it
                                 updateHeaderPane(it)
@@ -787,7 +787,7 @@ internal fun LiquidGlassNowPlayingSheet(
                             FloatingCircleButton(AppIcons.ChevronDown, dismissLabel, currentOnDismiss, Modifier.padding(start = 12.dp))
                         } else Box(
                             Modifier
-                                .size(width = 64.dp, height = 44.dp)
+                                .size(width = 64.dp, height = 48.dp)
                                 .clickable(
                                     interactionSource = remember { MutableInteractionSource() },
                                     indication = null,

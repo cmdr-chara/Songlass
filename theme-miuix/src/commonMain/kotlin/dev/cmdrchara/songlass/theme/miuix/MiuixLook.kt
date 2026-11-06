@@ -144,7 +144,7 @@ object MiuixLook : GlassLook {
     override val settingsRootHorizontalInset = 12.dp
 
     @Composable
-    override fun SettingsPage(content: @Composable () -> Unit) = content()
+    override fun SettingsPage(content: @Composable () -> Unit) = SettingsContentFrame(content)
 
     @Composable
     override fun SettingsRootChrome(enabled: Boolean, title: String, listState: LazyListState, content: @Composable () -> Unit) =

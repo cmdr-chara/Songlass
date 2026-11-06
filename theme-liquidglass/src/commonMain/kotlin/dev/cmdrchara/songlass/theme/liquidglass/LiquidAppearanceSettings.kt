@@ -29,7 +29,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -38,13 +37,13 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import dev.cmdrchara.songlass.designsystem.SettingsVisualChoice
 import dev.cmdrchara.songlass.designsystem.SettingsVisualChoiceKind
+import dev.cmdrchara.songlass.designsystem.SettingsValueText
 import dev.cmdrchara.songlass.designsystem.foundation.AppIcon
 import dev.cmdrchara.songlass.designsystem.foundation.AppText
 import dev.cmdrchara.songlass.designsystem.icons.AppIcons
@@ -120,12 +119,10 @@ private fun LiquidAppearanceOptionRow(
     val pressed = liquidSettingsPressedColor(interaction)
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val shape = RoundedCornerShape(
-        topStart = if (firstInGroup) 14.dp else 0.dp, topEnd = if (firstInGroup) 14.dp else 0.dp,
-        bottomStart = if (lastInGroup) 14.dp else 0.dp, bottomEnd = if (lastInGroup) 14.dp else 0.dp,
+        topStart = if (firstInGroup) 20.dp else 0.dp, topEnd = if (firstInGroup) 20.dp else 0.dp,
+        bottomStart = if (lastInGroup) 20.dp else 0.dp, bottomEnd = if (lastInGroup) 20.dp else 0.dp,
     )
-    BoxWithConstraints(modifier.fillMaxWidth()) {
-        val reflow = maxWidth < 340.dp || LocalDensity.current.fontScale > 1.3f
-        Row(Modifier.fillMaxWidth().clip(shape).background(colors.secondaryBackground).background(pressed)
+    Row(modifier.fillMaxWidth().clip(shape).background(colors.secondaryBackground).background(pressed)
             .drawBehind {
                 if (!lastInGroup) {
                     val start = if (rtl) 16.dp.toPx() else 56.dp.toPx()
@@ -142,19 +139,12 @@ private fun LiquidAppearanceOptionRow(
             Box(Modifier.size(28.dp).clip(RoundedCornerShape(7.dp)).background(iconColor), contentAlignment = Alignment.Center) {
                 AppIcon(icon, null, size = 18.dp, tint = Color.White)
             }
-            if (reflow) Column(Modifier.weight(1f).clearAndSetSemantics { }, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                AppText(title, AppTheme.typography.body, color = colors.label)
-                AppText(value, AppTheme.typography.subheadline, color = if (accentValue) colors.accent else colors.secondaryLabel)
-            } else Row(Modifier.weight(1f).clearAndSetSemantics { }, verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                AppText(title, AppTheme.typography.body, color = colors.label,
-                    modifier = Modifier.weight(1f).alignByBaseline())
-                AppText(value, AppTheme.typography.body, color = if (accentValue) colors.accent else colors.secondaryLabel,
-                    modifier = Modifier.widthIn(max = 200.dp).alignByBaseline(), textAlign = TextAlign.End)
-            }
+            SettingsValueText(title, value, AppTheme.typography.body, AppTheme.typography.body,
+                Modifier.weight(1f).clearAndSetSemantics { }, titleColor = colors.label,
+                valueColor = if (accentValue) colors.accent else colors.secondaryLabel,
+                stackedValueStyle = AppTheme.typography.subheadline)
             AppIcon(AppIcons.ChevronRight, null, size = 12.dp, tint = colors.tertiaryLabel,
                 modifier = Modifier.graphicsLayer { scaleX = if (rtl) -1f else 1f })
-        }
     }
     if (expanded) LiquidSettingsChoicePicker(title, labels, selectedIndex, closeLabel, description,
         onDismiss = { expanded = false }, onSelect = { index -> onSelect(index); expanded = false }, optionPreview = optionPreview)
@@ -196,7 +186,8 @@ internal fun LiquidSettingsChoicePicker(
                         modifier = Modifier.weight(1f).semantics { heading() })
                     val closeInteraction = remember { MutableInteractionSource() }
                     val closePressed = liquidSettingsPressedColor(closeInteraction)
-                    Box(Modifier.size(44.dp).clip(RoundedCornerShape(22.dp)).background(closePressed)
+                    Box(Modifier.size(48.dp).clip(RoundedCornerShape(24.dp)).background(closePressed)
+                        .liquidFocusIndicator(closeInteraction, RoundedCornerShape(24.dp))
                         .clickable(closeInteraction, indication = null, role = Role.Button, onClick = onDismiss)
                         .semantics { contentDescription = closeLabel }, contentAlignment = Alignment.Center) {
                         AppIcon(AppIcons.Close, null, size = 18.dp, tint = colors.secondaryLabel)

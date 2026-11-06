@@ -21,6 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.cmdrchara.songlass.designsystem.foundation.AppIcon
+import dev.cmdrchara.songlass.designsystem.SettingsContentFrame
 import dev.cmdrchara.songlass.designsystem.foundation.AppText
 import dev.cmdrchara.songlass.designsystem.icons.AppIcons
 import dev.cmdrchara.songlass.designsystem.theme.AppTheme
@@ -29,7 +30,7 @@ import dev.cmdrchara.songlass.designsystem.theme.AppTheme
 @Composable
 internal fun MaterialSettingsPage(content: @Composable () -> Unit) {
     Box(Modifier.fillMaxSize().background(AppTheme.colors.background), contentAlignment = Alignment.TopCenter) {
-        Box(Modifier.widthIn(max = 720.dp).fillMaxWidth().fillMaxHeight()) { content() }
+        SettingsContentFrame(content)
     }
 }
 

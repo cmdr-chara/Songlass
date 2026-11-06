@@ -72,9 +72,8 @@ internal fun MaterialSettingsChoiceOptions(
         .clickable(remember { MutableInteractionSource() }, MaterialRipple,
             enabled = labels.isNotEmpty(), role = Role.Button, onClick = { expanded = true })
         .heightIn(min = if (emphasized) 80.dp else 64.dp)
-        .padding(horizontal = contentInset ?: if (inlineTitle) 14.dp else 16.dp,
-            vertical = if (inlineTitle) 10.dp else 16.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (inlineTitle) 14.dp else 16.dp)) {
+        .padding(horizontal = contentInset ?: 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         leadingIcon?.let { icon ->
             Box(Modifier.size(if (emphasized) 48.dp else 40.dp)
                 .clip(if (emphasized) ExpressiveShapes.Cookie else RoundedCornerShape(MaterialShapes.Medium))
@@ -84,7 +83,7 @@ internal fun MaterialSettingsChoiceOptions(
                     tint = if (emphasized) palette.onPrimary else palette.onPrimaryContainer)
             }
         }
-        Column(Modifier.weight(1f).clearAndSetSemantics { }, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(Modifier.weight(1f).clearAndSetSemantics { }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             if (inlineTitle) AppText(title,
                 AppTheme.typography.body.copy(fontSize = if (emphasized) 12.sp else 16.sp,
                     lineHeight = if (emphasized) 16.sp else 22.sp, fontWeight = FontWeight.Medium),

@@ -114,7 +114,7 @@ internal fun WavySeekBar(
 
     Column(modifier.fillMaxWidth()) {
         Canvas(
-            modifier = Modifier.fillMaxWidth().height(44.dp)
+            modifier = Modifier.fillMaxWidth().height(48.dp)
                 .semantics {
                     progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f)
                     if (duration == 0L) disabled() else setProgress { value -> seek(value) }

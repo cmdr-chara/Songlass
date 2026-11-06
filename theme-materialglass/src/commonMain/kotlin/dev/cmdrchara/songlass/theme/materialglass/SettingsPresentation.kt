@@ -37,7 +37,7 @@ import dev.cmdrchara.songlass.designsystem.theme.AppTheme
 internal fun MaterialSettingsDestinationGroup(modifier: Modifier, content: @Composable () -> Unit) {
     Column(
         modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(MaterialShapes.LargeIncreased))
+            .clip(RoundedCornerShape(MaterialShapes.ExtraLarge))
             .background(currentPalette().container)
             .padding(vertical = 4.dp),
     ) { content() }
@@ -46,7 +46,7 @@ internal fun MaterialSettingsDestinationGroup(modifier: Modifier, content: @Comp
 @Composable
 internal fun MaterialSettingsSectionTitle(title: String) {
     AppText(title, AppTheme.typography.subheadline.copy(fontWeight = FontWeight.SemiBold), color = currentPalette().primary,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 10.dp).semantics { heading() })
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 8.dp).semantics { heading() })
 }
 
 @Composable
@@ -55,13 +55,12 @@ internal fun MaterialSettingsDestination(title: String, summary: String, icon: I
     val interaction = remember { MutableInteractionSource() }
     Row(Modifier.fillMaxWidth()
         .clickable(interaction, MaterialRipple, role = Role.Button, onClick = onClick)
-        .heightIn(min = 76.dp).padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        .heightIn(min = 72.dp).padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         MaterialSettingsCategoryIcon(icon, Modifier)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             AppText(title, AppTheme.typography.body.copy(fontSize = 17.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium), color = palette.label)
-            AppText(summary, AppTheme.typography.subheadline, color = palette.secondaryLabel,
-                maxLines = if (summaryIsValue) 2 else 3)
+            AppText(summary, AppTheme.typography.subheadline, color = palette.secondaryLabel)
         }
         MaterialSettingsChevron()
     }
@@ -74,11 +73,11 @@ internal fun MaterialSettingsSearchResult(title: String, path: String, value: St
     Row(modifier.fillMaxWidth().clip(RoundedCornerShape(MaterialShapes.LargeIncreased)).background(palette.container)
         .semantics(mergeDescendants = true) { }
         .clickable(interaction, MaterialRipple, role = Role.Button, onClick = onClick)
-        .heightIn(min = 76.dp).padding(horizontal = 16.dp, vertical = 14.dp),
+        .heightIn(min = 72.dp).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             AppText(title, AppTheme.typography.body.copy(fontSize = 17.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium), color = palette.label)
-            AppText(path, AppTheme.typography.subheadline, color = palette.secondaryLabel, maxLines = 3)
+            AppText(path, AppTheme.typography.subheadline, color = palette.secondaryLabel)
             value?.let { AppText(it, AppTheme.typography.subheadline, color = palette.primary) }
         }
         MaterialSettingsChevron()
@@ -106,8 +105,7 @@ internal fun MaterialSettingsPreviewChoice(title: String, selected: Boolean, onC
         Box(Modifier.clearAndSetSemantics { }) { preview() }
         Row(Modifier.fillMaxWidth().heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            AppText(title, AppTheme.typography.subheadline, modifier = Modifier.weight(1f),
-                color = palette.label, maxLines = 3)
+            AppText(title, AppTheme.typography.subheadline, modifier = Modifier.weight(1f), color = palette.label)
             Box(Modifier.size(20.dp).border(2.dp, if (selected) palette.primary else palette.secondaryLabel, CircleShape), contentAlignment = Alignment.Center) {
                 if (selected) Box(Modifier.size(10.dp).background(palette.primary, CircleShape))
             }
