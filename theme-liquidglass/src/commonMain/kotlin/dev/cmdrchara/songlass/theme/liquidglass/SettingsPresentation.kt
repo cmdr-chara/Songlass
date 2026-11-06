@@ -115,9 +115,20 @@ internal fun LiquidSettingsDestination(title: String, summary: String, icon: Ima
             drawLine(colors.separator.copy(alpha = .6f), Offset(0f, size.height - stroke / 2), Offset(size.width, size.height - stroke / 2), stroke)
         }.padding(end = 16.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            SettingsValueText(title, if (summaryIsValue) summary else "", AppTheme.typography.body,
-                AppTheme.typography.body, Modifier.weight(1f), titleColor = colors.label,
-                valueColor = colors.secondaryLabel, stackedValueStyle = AppTheme.typography.subheadline)
+            if (summaryIsValue) {
+                SettingsValueText(title, summary, AppTheme.typography.body,
+                    AppTheme.typography.body, Modifier.weight(1f), titleColor = colors.label,
+                    valueColor = colors.secondaryLabel, stackedValueStyle = AppTheme.typography.subheadline)
+            } else {
+                // A description is supporting copy, not a right-aligned value: it sits under the title
+                // with the same subtitle voice as the other list rows and wraps to two lines at most.
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    AppText(title, AppTheme.typography.body, color = colors.label)
+                    if (summary.isNotBlank()) {
+                        AppText(summary, AppTheme.typography.subheadline, color = colors.secondaryLabel, maxLines = 2)
+                    }
+                }
+            }
             AppIcon(AppIcons.ChevronRight, null, size = 13.dp, tint = colors.tertiaryLabel,
                 modifier = Modifier.graphicsLayer { scaleX = if (rtl) -1f else 1f })
         }

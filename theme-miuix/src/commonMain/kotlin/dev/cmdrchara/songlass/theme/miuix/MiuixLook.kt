@@ -152,7 +152,7 @@ object MiuixLook : GlassLook {
 
     @Composable
     override fun SettingsRootTitle(title: String, backLabel: String, onBack: () -> Unit, modifier: Modifier) =
-        MiuixSettingsRootTitle(title, modifier)
+        MiuixSettingsRootTitle(title, backLabel, onBack, modifier)
 
     @Composable
     override fun SettingsPageTitle(title: String, backLabel: String, onBack: () -> Unit, modifier: Modifier) =

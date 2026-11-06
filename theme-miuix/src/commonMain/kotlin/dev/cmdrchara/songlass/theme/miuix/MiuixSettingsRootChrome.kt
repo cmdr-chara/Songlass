@@ -2,12 +2,15 @@ package dev.cmdrchara.songlass.theme.miuix
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyListState
@@ -29,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.cmdrchara.songlass.designsystem.foundation.AppText
+import dev.cmdrchara.songlass.designsystem.icons.AppIcons
 import dev.cmdrchara.songlass.designsystem.theme.AppTheme
 import dev.cmdrchara.songlass.designsystem.theme.LocalAppColors
 
@@ -70,10 +74,16 @@ internal fun MiuixSettingsRootChrome(enabled: Boolean, title: String, listState:
 }
 
 @Composable
-internal fun MiuixSettingsRootTitle(title: String, modifier: Modifier) {
+internal fun MiuixSettingsRootTitle(title: String, backLabel: String, onBack: () -> Unit, modifier: Modifier) {
     val colors = AppTheme.colors
     val typography = AppTheme.typography
-    AppText(title, typography.largeTitle.copy(fontSize = 32.sp, lineHeight = 40.sp, fontWeight = FontWeight.Normal),
-        modifier.fillMaxWidth().padding(start = 26.dp, end = 26.dp, top = ExpandedTitleTop, bottom = 14.dp)
-            .semantics { heading() }, colors.label)
+    // The expanded index title keeps the same native icon-action button as the subpage headings,
+    // so Back is always reachable and mirrors with the layout direction on its own.
+    Row(modifier.fillMaxWidth().padding(start = 26.dp, end = 26.dp, top = ExpandedTitleTop, bottom = 14.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        MiuixIconAction(AppIcons.ArrowBack, backLabel, onBack, selected = false, filled = true,
+            modifier = Modifier.size(48.dp))
+        AppText(title, typography.largeTitle.copy(fontSize = 32.sp, lineHeight = 40.sp, fontWeight = FontWeight.Normal),
+            Modifier.weight(1f).semantics { heading() }, colors.label)
+    }
 }

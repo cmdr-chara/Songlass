@@ -18,7 +18,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.compositeOver
@@ -43,10 +42,11 @@ internal fun MiuixSettingsSectionTitle(title: String) {
     val root = LocalMiuixSettingsRoot.current
     val typography = AppTheme.typography
     val colors = AppTheme.colors
-    if (root) {
-        Spacer(Modifier.fillMaxWidth().height(12.dp).semantics { heading(); contentDescription = title })
-    } else AppText(title, typography.footnote, color = colors.secondaryLabel,
-        modifier = Modifier.padding(start = 32.dp, end = 32.dp, top = 24.dp, bottom = 8.dp).semantics { heading() })
+    // Root cards sit 12 dp inside the page edge with the same 16 dp cell inset, so 28 dp keeps the
+    // visible heading on the category-icon rail; subpages already offset their groups by 16 dp.
+    AppText(title, typography.footnote, color = colors.secondaryLabel,
+        modifier = Modifier.padding(start = if (root) 28.dp else 32.dp, end = 32.dp, top = 24.dp, bottom = 8.dp)
+            .semantics { heading() })
 }
 
 @Composable
@@ -76,8 +76,18 @@ internal fun MiuixSettingsDestination(title: String, summary: String, icon: Imag
         role = Role.Button,
         onClick = onClick,
     ) {
-        SettingsValueText(title, if (summaryIsValue) summary else "", titleStyle, typography.subheadline,
-            titleColor = colors.label, valueColor = colors.secondaryLabel)
+        if (summaryIsValue) {
+            SettingsValueText(title, summary, titleStyle, typography.subheadline,
+                titleColor = colors.label, valueColor = colors.secondaryLabel)
+        } else {
+            // A non-value summary is the row's description: it reads under the title, like the other
+            // native settings rows, and keeps its own two lines without squeezing the chevron.
+            AppText(title, titleStyle, color = colors.label)
+            if (summary.isNotBlank()) {
+                AppText(summary, typography.subheadline, color = colors.secondaryLabel, maxLines = 2,
+                    modifier = Modifier.padding(top = 4.dp))
+            }
+        }
     }
 }
 
