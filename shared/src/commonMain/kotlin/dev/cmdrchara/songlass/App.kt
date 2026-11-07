@@ -454,7 +454,6 @@ private fun AppContent(graph: AppGraph, onRequestLibraryAccess: (() -> Unit)?, p
                 SleepTimerMenu(state)
                 dev.cmdrchara.songlass.ui.RestoreDefaultsSheet(state)
                 dev.cmdrchara.songlass.ui.LibraryDurationMenu(state)
-                dev.cmdrchara.songlass.ui.LibraryAlphabetMenu(state)
                 PlaylistSheets(state, rememberPlaylistExporter())
                 dev.cmdrchara.songlass.ui.SmartPlaylistDeleteSheet(state)
             }

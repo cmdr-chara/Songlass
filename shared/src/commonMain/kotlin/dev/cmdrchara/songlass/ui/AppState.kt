@@ -76,7 +76,6 @@ data class PlaylistRemovalRequest(
     val missingCandidateIds: List<String> = emptyList(),
     val mutationTicket: MutationTicket? = null,
 )
-data class AlphabetJumpRequest(val sections: List<AlphabetSection>, val onSelect: (Int) -> Unit)
 
 sealed interface Route {
     data object About : Route
@@ -211,12 +210,6 @@ class AppState(graph: AppGraph) {
         private set
     fun openLibraryDurationPicker() { isLibraryDurationPickerOpen = true }
     fun closeLibraryDurationPicker() { isLibraryDurationPickerOpen = false }
-    var alphabetJumpRequest by mutableStateOf<AlphabetJumpRequest?>(null)
-        private set
-    fun openAlphabetJump(sections: List<AlphabetSection>, onSelect: (Int) -> Unit) {
-        alphabetJumpRequest = AlphabetJumpRequest(sections, onSelect)
-    }
-    fun closeAlphabetJump() { alphabetJumpRequest = null }
     var restoreDefaultsArea by mutableStateOf<SettingsArea?>(null)
         private set
     fun askRestoreDefaults(area: SettingsArea) { restoreDefaultsArea = area }
@@ -361,7 +354,6 @@ class AppState(graph: AppGraph) {
     fun selectTab(newTab: Tab) {
         if (!restoreMutations.canMutate) return
         finishPlayerSettings()
-        closeAlphabetJump()
         if (newTab == Tab.Search) searchFocusRequest += 1
         // Tapping the current tab again returns to its root, as in iOS.
         if (newTab == tab) backStacks.getValue(tab).clear()
@@ -370,7 +362,6 @@ class AppState(graph: AppGraph) {
 
     /** Refresh route snapshots too: hidden songs must not survive in an older collection page. */
     fun updateLibrary(updated: dev.cmdrchara.songlass.core.library.MusicLibrary) {
-        if (library !== updated) closeAlphabetJump()
         library = updated
         backStacks.forEach { (stackTab, stack) ->
             for (index in stack.lastIndex downTo 0) {
@@ -396,7 +387,6 @@ class AppState(graph: AppGraph) {
 
     fun open(route: Route) {
         if (!restoreMutations.canMutate) return
-        closeAlphabetJump()
         if (route == Route.Settings) {
             settingsPane = SettingsPane.Overview
             settingsSearch = SettingsSearchSession()
@@ -408,7 +398,6 @@ class AppState(graph: AppGraph) {
         if (!restoreMutations.canMutate) return
         when {
             playlistMutationRejected -> closePlaylistMutationNotice()
-            alphabetJumpRequest != null -> closeAlphabetJump()
             playlistAdditionNotice != null -> closePlaylistAdditionNotice()
             playlistRemovalRequest != null -> closePlaylistRemoval()
             playlistInsertionRequest != null -> closePlaylistInsertion()
@@ -635,7 +624,7 @@ class AppState(graph: AppGraph) {
     fun closeDeleteSmartPlaylist() { deletingSmartPlaylistId = null }
 
     val hasOverlay: Boolean
-        get() = playlistMutationRejected || alphabetJumpRequest != null || playlistInsertionRequest != null || playlistAdditionNotice != null || playlistRemovalRequest != null ||
+        get() = playlistMutationRejected || playlistInsertionRequest != null || playlistAdditionNotice != null || playlistRemovalRequest != null ||
             deletingSmartPlaylistId != null || isLibraryDurationPickerOpen || isSleepMenuOpen || restoreDefaultsArea != null || defaultSoundRequest != null || menuTrack != null || isSongInfoVisible || addToPlaylistTracks != null ||
             playlistPrompt != null || playlistOptionsId != null
 

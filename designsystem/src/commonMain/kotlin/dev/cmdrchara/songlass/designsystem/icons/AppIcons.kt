@@ -102,14 +102,25 @@ object AppIcons {
 
     val Library: ImageVector by lazy {
         icon("Library") {
-            // Two book spines and a shelf note, following the Material Symbols library_music.
-            fill {
-                roundRect(3.8f, 3.4f, 6f, 20.6f, 1.1f)
-                roundRect(7.2f, 3.4f, 9.4f, 20.6f, 1.1f)
+            // Two album covers, one stacked behind the other: the library is a shelf of records.
+            stroke(width = 1.7f) { roundRect(7.6f, 3f, 21f, 16.4f, 2.6f) }
+            fillEvenOdd {
+                roundRect(3f, 7.6f, 16.4f, 21f, 2.6f)
+                // The disc ring reads as a record inside the front cover.
+                circle(9.7f, 14.3f, 2.5f)
             }
-            stroke(width = 2f) { moveTo(12f, 4.6f); lineTo(12f, 19.4f) }
-            fill { circle(16.4f, 16.6f, 2f) }
-            stroke(width = 1.9f) { moveTo(18.4f, 16.6f); lineTo(18.4f, 8.4f); lineTo(20.8f, 7.7f) }
+        }
+    }
+
+    val Trash: ImageVector by lazy {
+        icon("Trash") {
+            stroke(width = 1.9f) {
+                moveTo(4.5f, 7f); lineTo(19.5f, 7f)
+                moveTo(9.6f, 7f); lineTo(9.9f, 4.8f); lineTo(14.1f, 4.8f); lineTo(14.4f, 7f)
+                moveTo(6.4f, 7f); lineTo(7.2f, 19.4f); lineTo(16.8f, 19.4f); lineTo(17.6f, 7f)
+                moveTo(10.3f, 10.3f); lineTo(10.5f, 16.1f)
+                moveTo(13.7f, 10.3f); lineTo(13.5f, 16.1f)
+            }
         }
     }
 

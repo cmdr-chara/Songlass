@@ -757,7 +757,9 @@ private fun SettingsItems.soundSettings(
                 ReplayGainMode.Album -> Res.string.settings_replay_gain_album
             })
         }
-        val shortLabels = listOf(stringResource(Res.string.settings_replay_gain_off),
+        // The segmented control must fit three fixed segments; the full "Off" wording pushed
+        // the third one outside the control and made the whole row scrollable.
+        val shortLabels = listOf(stringResource(Res.string.settings_replay_gain_off_short),
             stringResource(Res.string.settings_replay_gain_track_short), stringResource(Res.string.settings_replay_gain_album_short))
         // One card per section: mode, processing, preamps and limiter are one "Volume Normalization" group.
         SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {

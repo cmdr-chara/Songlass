@@ -83,7 +83,9 @@ class VisualAuditActivity : ComponentActivity() {
                 )
             }
             key(graph, request) {
-                App(graph = graph, onRequestLibraryAccess = { /* Visual-only: never opens permission settings. */ }, artworkLoader = if (fixture == null) app.artworkLoader else null, navigationState = state, windowLayout = auditLayout)
+                dev.cmdrchara.songlass.ProvideTrackDeleter {
+                    App(graph = graph, onRequestLibraryAccess = { /* Visual-only: never opens permission settings. */ }, artworkLoader = if (fixture == null) app.artworkLoader else null, navigationState = state, windowLayout = auditLayout)
+                }
             }
             LaunchedEffect(request, fixture) {
                 val requestTag = "${request.first} generation=${request.second}"
@@ -271,6 +273,7 @@ class VisualAuditActivity : ComponentActivity() {
             "autoeq" -> state.open(Route.AutoEqCatalog)
             "autoeq-detail" -> { val catalog = withContext(Dispatchers.IO) { graph.autoEq.catalog() }; state.open(Route.AutoEqDetail(catalog.entries.first())) }
             "home-customization" -> state.open(Route.HomeCustomization)
+            "duplicates-real" -> state.open(Route.PossibleDuplicates)
             "library-settings" -> state.open(Route.LibrarySettings)
             "backup" -> state.open(Route.Backup)
             "about", "licenses" -> state.open(Route.About)

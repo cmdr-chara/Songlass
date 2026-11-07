@@ -10,6 +10,7 @@
     <string name="settings_accessibility_summary">Movimento e trasparenza</string>
     <string name="settings_backup_summary">Impostazioni, preferiti e playlist</string>
     <string name="settings_about_summary">Versione, privacy e licenze</string>
+    <string name="settings_replay_gain_off_short">Off</string>
     <string name="settings_replay_gain_track_short">Brano</string>
     <string name="settings_replay_gain_album_short">Album</string>
     <string name="settings_crossfade_custom">Personalizzato…</string>

@@ -23,6 +23,7 @@ import dev.cmdrchara.songlass.designsystem.theme.ArtworkTint
 import dev.cmdrchara.songlass.theme.liquidglass.collectionArtworkFadeAlpha
 import dev.cmdrchara.songlass.designsystem.foundation.prefetchArtworkOnPress
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -405,7 +406,7 @@ fun LibraryCategoryScreen(
     val showAlphabet = hasContent && alphabet.isNotEmpty()
     // These are the exact lazy items preceding the first artist, album row or song.
     val firstContentItem = 1 + (if (showRefreshNotice) 1 else 0) +
-        (if (showAlbumLayout) 1 else 0) + (if (showAlphabet) 1 else 0) + (if (showPlayback) 1 else 0)
+        (if (showAlbumLayout) 1 else 0) + (if (showPlayback) 1 else 0)
     // A scan notice can appear while the alphabet picker retains its selection callback.
     val currentContentStart by rememberUpdatedState(firstContentItem)
     val currentAlbumGrid by rememberUpdatedState(category == LibraryCategory.Albums && albumLayout == AlbumLayout.Grid)
@@ -417,6 +418,7 @@ fun LibraryCategoryScreen(
             else -> Unit
         }
     }
+    Box(Modifier.fillMaxSize()) {
     LazyColumn(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars), state = listState, contentPadding = contentPadding) {
         item { BackPageTitle(stringResource(category.label), backLabel, state::goBack) }
         if (showRefreshNotice) item(key = "category.scan-error") {
@@ -478,11 +480,6 @@ fun LibraryCategoryScreen(
                 { state.settings.setAlbumLayout(if (it == 0) AlbumLayout.Grid else AlbumLayout.List) },
                 Modifier.padding(horizontal = pageInset, vertical = 8.dp))
         }
-        if (showAlphabet) item {
-            LibraryAlphabetButton(state, alphabet.asStable(), listState, scrollScope) { index ->
-                currentContentStart + if (currentAlbumGrid) index / 2 else index
-            }
-        }
         if (showPlayback) item {
             PlayShuffleRow(
                 (if (category == LibraryCategory.Favorites) favoriteTracks else library.tracks).asStable(),
@@ -517,6 +514,17 @@ fun LibraryCategoryScreen(
                     }
                 }
             }
+        }
+    }
+        if (showAlphabet) {
+            AlphabetRail(
+                sections = alphabet,
+                listState = listState,
+                itemIndex = { index -> currentContentStart + if (currentAlbumGrid) index / 2 else index },
+                modifier = Modifier.align(Alignment.CenterEnd)
+                    .windowInsetsPadding(WindowInsets.statusBars)
+                    .padding(contentPadding),
+            )
         }
     }
 }

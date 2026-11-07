@@ -366,4 +366,8 @@
     <string name="default_sound_source_changed">La sorgente non è più disponibile. Chiudi e seleziona di nuovo il brano.</string>
     <string name="default_sound_failed">Non è stato possibile aggiornare il suono di sistema. Controlla l’accesso e riprova.</string>
     <string name="default_sound_notice">Suono di sistema</string>
+    <string name="duplicates_delete">Elimina file</string>
+    <string name="duplicates_delete_title">Eliminare il file?</string>
+    <string name="duplicates_delete_hint">Il file audio viene rimosso dal dispositivo. L'operazione non può essere annullata.</string>
+    <string name="duplicates_delete_failed">Impossibile eliminare il file.</string>
 </resources>

@@ -57,17 +57,27 @@ internal fun LibraryFacetCategories(state: AppState) {
 fun LibraryFacetListScreen(kind: LibraryFacetKind, state: AppState, backLabel: String, contentPadding: PaddingValues) {
     val facets = state.library.facets(kind)
     val listState = rememberLazyListState()
-    val scrollScope = rememberCoroutineScope()
     val sections = remember(facets) { if (kind == LibraryFacetKind.Year || facets.size < ALPHABET_MIN_ITEMS) emptyList()
         else AlphabeticalIndex.build(facets.map { it.value }).takeIf { it.size > 1 }.orEmpty() }
+    Box(Modifier.fillMaxSize()) {
     LazyColumn(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars), state = listState, contentPadding = contentPadding) {
         item { BackPageTitle(facetKindLabel(kind), backLabel, state::goBack) }
-        if (sections.isNotEmpty()) item { LibraryAlphabetButton(state, sections.asStable(), listState, scrollScope) { index -> index + 2 } }
         if (facets.isEmpty()) item {
             AppText(stringResource(Res.string.library_metadata_empty), AppTheme.typography.body, modifier = Modifier.padding(24.dp))
         }
         items(facets, key = { it.context.key }) { facet ->
             LibraryFacetRow(facet) { state.open(Route.FacetDetail(facet.context)) }
+        }
+    }
+        if (sections.size > 1) {
+            AlphabetRail(
+                sections = sections,
+                listState = listState,
+                itemIndex = { index -> index + 1 },
+                modifier = Modifier.align(Alignment.CenterEnd)
+                    .windowInsetsPadding(WindowInsets.statusBars)
+                    .padding(contentPadding),
+            )
         }
     }
 }
@@ -104,29 +114,3 @@ fun LibraryFacetScreen(context: PlayContext.Facet, state: AppState, currentTrack
 
 internal const val ALPHABET_MIN_ITEMS = 50
 
-@Composable
-internal fun LibraryAlphabetButton(state: AppState, sections: StableList<AlphabetSection>, listState: LazyListState, scope: CoroutineScope,
-    itemIndex: (Int) -> Int,
-) {
-    val reduceMotion = AppTheme.accessibility.reduceMotion
-    ActionButton(stringResource(Res.string.library_jump_letter), {
-        state.openAlphabetJump(sections) { index ->
-            scope.launch {
-                if (reduceMotion) listState.scrollToItem(itemIndex(index)) else listState.animateScrollToItem(itemIndex(index))
-            }
-        }
-    }, Modifier.padding(horizontal = pageInset, vertical = 4.dp))
-}
-
-/** Hosted above the scaffold; Back dismisses this picker before leaving its collection. */
-@Composable
-fun LibraryAlphabetMenu(state: AppState) {
-    var last by remember { mutableStateOf<AlphabetJumpRequest?>(null) }
-    state.alphabetJumpRequest?.let { last = it }
-    val request = last
-    ActionSheet(visible = state.alphabetJumpRequest != null, title = stringResource(Res.string.library_jump_letter),
-        cancelLabel = stringResource(Res.string.action_cancel), onDismiss = state::closeAlphabetJump,
-        actions = request?.sections?.map { section ->
-            SheetAction(stringResource(Res.string.library_jump_to, section.label), null) { request.onSelect(section.firstIndex) }
-        }.orEmpty())
-}

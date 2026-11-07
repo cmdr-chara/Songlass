@@ -366,4 +366,8 @@
     <string name="default_sound_source_changed">The source is no longer available. Close and select the track again.</string>
     <string name="default_sound_failed">Could not update the system sound. Check access and try again.</string>
     <string name="default_sound_notice">System sound</string>
+    <string name="duplicates_delete">Delete file</string>
+    <string name="duplicates_delete_title">Delete file?</string>
+    <string name="duplicates_delete_hint">The audio file is removed from this device. This cannot be undone.</string>
+    <string name="duplicates_delete_failed">The file could not be deleted.</string>
 </resources>
