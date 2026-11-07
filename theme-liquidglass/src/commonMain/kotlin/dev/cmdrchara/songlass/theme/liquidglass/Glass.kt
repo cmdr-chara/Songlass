@@ -13,10 +13,9 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import dev.chrisbanes.haze.ExperimentalHazeApi
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.glass.GlassDefaults
+import dev.chrisbanes.haze.glass.GlassOptics
 import dev.chrisbanes.haze.glass.GlassStyle
 import dev.chrisbanes.haze.glass.OpticalSizeValue
 import dev.chrisbanes.haze.glass.hazeGlass
@@ -52,7 +51,6 @@ internal fun Modifier.navigationBarGlass(
 ): Modifier = LocalGlassLook.current.navigationBarSurface(this, shape, interactionSource, edges)
 
 /** Songlass's Liquid Glass approximation, the default [GlassLook.navigationSurface]. */
-@OptIn(ExperimentalHazeApi::class)
 @Composable
 internal fun Modifier.appleGlass(
     shape: RoundedCornerShape,
@@ -82,7 +80,7 @@ internal fun Modifier.appleGlass(
             // regular optics: the optics(...) builder defaults add a sharp, unblurred detail
             // pass along the edges that shows text underneath as streaks.
             optics(
-                GlassDefaults.optics.copy(
+                GlassOptics.regular.copy(
                     depth = OpticalSizeValue.Fixed(1f),
                     blurRadius = OpticalSizeValue.Fixed(blur.scale(20.dp)),
                     refractionDisplacement = if (navigationBar) 10.dp else 9.dp,
@@ -117,7 +115,7 @@ internal fun Modifier.appleGlass(
                 // Just the body of the material: no lens, rim light or edge shadow, so a piece
                 // laid over the edges of two shapes reads as part of them (the liquid bridge).
                 optics(
-                    GlassDefaults.optics.copy(
+                    GlassOptics.regular.copy(
                         depth = OpticalSizeValue.Fixed(1f),
                         blurRadius = OpticalSizeValue.Fixed(blur.scale(20.dp)),
                         refractionStrength = 0f,
@@ -162,7 +160,6 @@ internal fun liquidNavigationRim(isDark: Boolean): Brush = Brush.verticalGradien
 )
 
 /** Independent lens over the same page source, never a blur of the bar or its labels. */
-@OptIn(ExperimentalHazeApi::class)
 @Composable
 internal fun Modifier.navigationLens(shape: RoundedCornerShape): Modifier {
     val colors = AppTheme.colors
@@ -178,7 +175,7 @@ internal fun Modifier.navigationLens(shape: RoundedCornerShape): Modifier {
         GlassStyle.regular.then {
             shape(shape)
             backgroundColor(colors.background)
-            optics(GlassDefaults.optics.copy(
+            optics(GlassOptics.regular.copy(
                 depth = OpticalSizeValue.Fixed(1f),
                 blurRadius = OpticalSizeValue.Fixed(blur.scale(12.dp)),
                 refractionDisplacement = 26.dp,

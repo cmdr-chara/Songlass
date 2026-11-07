@@ -28,9 +28,8 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.chrisbanes.haze.ExperimentalHazeApi
 import dev.chrisbanes.haze.HazeInput
-import dev.chrisbanes.haze.glass.GlassDefaults
+import dev.chrisbanes.haze.glass.GlassOptics
 import dev.chrisbanes.haze.glass.GlassStyle
 import dev.chrisbanes.haze.glass.OpticalSizeValue
 import dev.chrisbanes.haze.glass.hazeGlass
@@ -163,7 +162,6 @@ internal class MaterialLook(private val base: SeaPalette) : GlassLook {
         return modifier.clip(shape).background(palette.secondaryContainer)
     }
 
-    @OptIn(ExperimentalHazeApi::class)
     @Composable
     private fun glassSurface(
         modifier: Modifier,
@@ -188,7 +186,7 @@ internal class MaterialLook(private val base: SeaPalette) : GlassLook {
                 shape(shape)
                 backgroundColor(colors.background)
                 optics(
-                    GlassDefaults.optics.copy(
+                    GlassOptics.regular.copy(
                         depth = OpticalSizeValue.Fixed(1f),
                         blurRadius = OpticalSizeValue.Fixed(blur.scale(20.dp)),
                         refractionDisplacement = if (edges) { if (navigationBar) 10.dp else 6.dp } else 0.dp,
