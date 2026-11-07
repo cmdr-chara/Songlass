@@ -1,5 +1,7 @@
 package dev.cmdrchara.songlass.ui
 
+import dev.cmdrchara.songlass.designsystem.foundation.asStable
+import dev.cmdrchara.songlass.designsystem.foundation.StableList
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -159,7 +161,7 @@ LocalGlassLook.current.SettingsPage {
     MinimumRatingMenu(
         visible = ratingPicker,
         selected = filter.minimumRating,
-        labels = ratingLabels,
+        labels = ratingLabels.asStable(),
         onSelect = graph.settings::setMinimumRating,
         onDismiss = { ratingPicker = false },
     )
@@ -170,7 +172,7 @@ LocalGlassLook.current.SettingsPage {
 private fun MinimumRatingMenu(
     visible: Boolean,
     selected: Int,
-    labels: List<String>,
+    labels: StableList<String>,
     onSelect: (Int) -> Unit,
     onDismiss: () -> Unit,
 ) {

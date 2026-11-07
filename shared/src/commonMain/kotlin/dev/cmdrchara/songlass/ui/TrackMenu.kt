@@ -1,5 +1,6 @@
 package dev.cmdrchara.songlass.ui
 
+import dev.cmdrchara.songlass.designsystem.foundation.StableList
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -21,7 +22,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /** Frequent actions stay on the first page; secondary actions share the existing sheet host. */
 @Composable
-fun TrackMenu(state: AppState, favoriteIds: List<String>) {
+fun TrackMenu(state: AppState, favoriteIds: StableList<String>) {
     val supportsDefaultSounds = DefaultSoundSheet(state)
     // Keep the last track and page while the sheet animates out.
     var lastShown by remember { mutableStateOf<Track?>(null) }

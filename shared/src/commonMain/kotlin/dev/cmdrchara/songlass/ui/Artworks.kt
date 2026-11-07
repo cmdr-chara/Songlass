@@ -1,5 +1,6 @@
 package dev.cmdrchara.songlass.ui
 
+import dev.cmdrchara.songlass.designsystem.foundation.StableList
 import dev.cmdrchara.songlass.designsystem.foundation.PrefetchListArtwork
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
@@ -56,7 +57,7 @@ fun rememberTrackArtwork(track: Track): Artwork {
 
 /** Loads the covers of the song rows (lazy keys = track ids) just beyond the visible ones, album stand-ins first. */
 @Composable
-fun PrefetchTrackRowArtwork(state: LazyListState, tracks: List<Track>) {
+fun PrefetchTrackRowArtwork(state: LazyListState, tracks: StableList<Track>) {
     val library = LocalMusicLibrary.current
     val keys = remember(tracks) { tracks.map<Track, Any> { it.id } }
     PrefetchListArtwork(state, keys, { index ->

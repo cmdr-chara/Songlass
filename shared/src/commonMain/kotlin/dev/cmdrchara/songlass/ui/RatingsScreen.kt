@@ -1,5 +1,6 @@
 package dev.cmdrchara.songlass.ui
 
+import dev.cmdrchara.songlass.designsystem.foundation.asStable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -53,7 +54,7 @@ fun RatingsScreen(state: AppState, currentTrackId: String?, backLabel: String, c
     val groups = remember(storedRatings, library) { state.ratings.groupsIn(library) }
     val tracks = remember(groups, library) { state.ratings.ratedTracks(library) }
     val listState = rememberLazyListState()
-    if (tracks.isNotEmpty()) PrefetchTrackRowArtwork(listState, tracks)
+    if (tracks.isNotEmpty()) PrefetchTrackRowArtwork(listState, tracks.asStable())
     LazyColumn(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars), state = listState, contentPadding = contentPadding) {
         item { BackPageTitle(stringResource(Res.string.ratings_library_title), backLabel, state::goBack) }
         if (tracks.isEmpty()) {
@@ -61,7 +62,7 @@ fun RatingsScreen(state: AppState, currentTrackId: String?, backLabel: String, c
             return@LazyColumn
         }
         // Play and Shuffle act on every rated song, highest rating first, as the Songs page does.
-        item(key = "ratings.playback") { PlayShuffleRow(tracks, null, state) }
+        item(key = "ratings.playback") { PlayShuffleRow(tracks.asStable(), null, state) }
         groups.forEach { group ->
             item(key = "ratings.group.${group.stars}") { RatingsGroupHeader(group) }
             itemsIndexed(group.tracks, key = { _, track -> track.id }) { index, track ->

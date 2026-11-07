@@ -1,5 +1,6 @@
 package dev.cmdrchara.songlass.ui
 
+import dev.cmdrchara.songlass.designsystem.foundation.asStable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.*
@@ -61,7 +62,7 @@ fun SmartPlaylistScreen(id: String, state: AppState, currentTrackId: String?, ba
         artwork = playlist.artwork(tracks),
         kind = stringResource(Res.string.smart_title), title = playlist.name,
         subtitle = stringResource(Res.string.smart_dynamic), onSubtitleClick = null,
-        tracks = tracks, durationMs = tracks.sumOf { it.durationMs }, context = PlayContext.SmartPlaylist(id),
+        tracks = tracks.asStable(), durationMs = tracks.sumOf { it.durationMs }, context = PlayContext.SmartPlaylist(id),
         state = state, backLabel = backLabel, contentPadding = contentPadding,
         extra = if (tracks.isEmpty()) {{ item { FeatureHint(stringResource(Res.string.smart_empty)) } }} else null,
         headerAction = {

@@ -419,11 +419,11 @@ private fun AppContent(graph: AppGraph, onRequestLibraryAccess: (() -> Unit)?, p
                             is Route.FacetDetail -> dev.cmdrchara.songlass.ui.LibraryFacetScreen(route.context, state, currentId, backLabel, padding)
                             is Route.FolderDetail -> FolderScreen(route.folder, state, currentId, backLabel, padding)
                             is Route.UserPlaylistDetail -> UserPlaylistScreen(route.id, state, currentId, backLabel, padding)
-                            is Route.LibraryPage -> LibraryCategoryScreen(route.category, state, currentId, favoriteIds,
+                            is Route.LibraryPage -> LibraryCategoryScreen(route.category, state, currentId, favoriteIds.asStable(),
                                 hasLibraryAccess, onRequestLibraryAccess, backLabel, padding)
                             null -> when (destination.tab) {
                                 Tab.Home -> HomeScreen(state, currentId, favoriteIds.asStable(), hasLibraryAccess, onRequestLibraryAccess, padding)
-                                Tab.Library -> LibraryScreen(state, currentId, favoriteIds, hasLibraryAccess, onRequestLibraryAccess, padding)
+                                Tab.Library -> LibraryScreen(state, currentId, favoriteIds.asStable(), hasLibraryAccess, onRequestLibraryAccess, padding)
                                 Tab.Search -> SearchScreen(state, currentId, hasLibraryAccess, onRequestLibraryAccess, padding)
                             }
                         }
@@ -444,13 +444,13 @@ private fun AppContent(graph: AppGraph, onRequestLibraryAccess: (() -> Unit)?, p
                     onDismiss = state::closeNowPlaying,
                     onStatusBarAppearanceChange = { playerStatusBarLightIcons = it },
                 ) { onArtworkTap ->
-                    NowPlayingContent(state, queue, player, favoriteIds, labels, onArtworkTap)
+                    NowPlayingContent(state, queue, player, favoriteIds.asStable(), labels, onArtworkTap)
                 }
             }
             // Sheets take the tint of the screen they open from (player, album or playlist page).
             CompositionLocalProvider(LocalSheetTint provides tintedArtwork?.let { contextTint }) {
                 if (current != null) SongInformation(state, current, player)
-                TrackMenu(state, favoriteIds)
+                TrackMenu(state, favoriteIds.asStable())
                 SleepTimerMenu(state)
                 dev.cmdrchara.songlass.ui.RestoreDefaultsSheet(state)
                 dev.cmdrchara.songlass.ui.LibraryDurationMenu(state)

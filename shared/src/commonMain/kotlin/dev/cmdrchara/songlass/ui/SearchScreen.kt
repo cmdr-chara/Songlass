@@ -1,5 +1,6 @@
 package dev.cmdrchara.songlass.ui
 
+import dev.cmdrchara.songlass.designsystem.foundation.asStable
 import androidx.compose.foundation.lazy.rememberLazyListState
 import dev.cmdrchara.songlass.designsystem.foundation.prefetchArtworkOnPress
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -139,7 +140,7 @@ fun SearchScreen(
             keyboard?.show()
         }
     }
-    PrefetchTrackRowArtwork(listState, if (shows(SearchFilter.Songs)) results.tracks.preview(8) else emptyList())
+    PrefetchTrackRowArtwork(listState, if (shows(SearchFilter.Songs)) results.tracks.preview(8).asStable() else emptyList<dev.cmdrchara.songlass.core.model.Track>().asStable())
     LazyColumn(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).imePadding(), state = listState, contentPadding = contentPadding) {
         item { ScreenTitle(stringResource(Res.string.tab_search)) }
         item {

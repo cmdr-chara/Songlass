@@ -1,5 +1,7 @@
 package dev.cmdrchara.songlass.ui
 
+import dev.cmdrchara.songlass.designsystem.foundation.asStable
+import dev.cmdrchara.songlass.designsystem.foundation.StableList
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -60,7 +62,7 @@ fun LibraryFacetListScreen(kind: LibraryFacetKind, state: AppState, backLabel: S
         else AlphabeticalIndex.build(facets.map { it.value }).takeIf { it.size > 1 }.orEmpty() }
     LazyColumn(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars), state = listState, contentPadding = contentPadding) {
         item { BackPageTitle(facetKindLabel(kind), backLabel, state::goBack) }
-        if (sections.isNotEmpty()) item { LibraryAlphabetButton(state, sections, listState, scrollScope) { index -> index + 2 } }
+        if (sections.isNotEmpty()) item { LibraryAlphabetButton(state, sections.asStable(), listState, scrollScope) { index -> index + 2 } }
         if (facets.isEmpty()) item {
             AppText(stringResource(Res.string.library_metadata_empty), AppTheme.typography.body, modifier = Modifier.padding(24.dp))
         }
@@ -90,7 +92,7 @@ fun LibraryFacetScreen(context: PlayContext.Facet, state: AppState, currentTrack
     }
     ArtworkCollectionPage(
         artwork = facet.tracks.first().artwork(), kind = facetKindLabel(facet.kind), title = facet.value,
-        subtitle = null, onSubtitleClick = null, tracks = facet.tracks,
+        subtitle = null, onSubtitleClick = null, tracks = facet.tracks.asStable(),
         durationMs = facet.tracks.sumOf { it.durationMs }, context = facet.context, state = state,
         backLabel = backLabel, contentPadding = contentPadding,
     ) { index, track ->
@@ -103,7 +105,7 @@ fun LibraryFacetScreen(context: PlayContext.Facet, state: AppState, currentTrack
 internal const val ALPHABET_MIN_ITEMS = 50
 
 @Composable
-internal fun LibraryAlphabetButton(state: AppState, sections: List<AlphabetSection>, listState: LazyListState, scope: CoroutineScope,
+internal fun LibraryAlphabetButton(state: AppState, sections: StableList<AlphabetSection>, listState: LazyListState, scope: CoroutineScope,
     itemIndex: (Int) -> Int,
 ) {
     val reduceMotion = AppTheme.accessibility.reduceMotion

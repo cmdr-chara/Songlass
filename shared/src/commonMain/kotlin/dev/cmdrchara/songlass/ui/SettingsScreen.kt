@@ -1,5 +1,7 @@
 package dev.cmdrchara.songlass.ui
 
+import dev.cmdrchara.songlass.designsystem.foundation.asStable
+import dev.cmdrchara.songlass.designsystem.foundation.StableList
 import dev.cmdrchara.songlass.core.playback.HeadphoneSettings
 
 import dev.cmdrchara.songlass.core.player.FocusDucking
@@ -341,7 +343,7 @@ private fun SettingsItems.appearanceSettings(
             LocalGlassLook.current.SettingsAppearanceModeOptions(stringResource(Res.string.settings_theme),
                 labels, preferences.appearance.ordinal, onSelect, stringResource(Res.string.action_cancel),
                 Modifier.padding(horizontal = pageInset)) {
-                SettingsOptions(labels, preferences.appearance.ordinal, onSelect = onSelect)
+                SettingsOptions(labels.asStable(), preferences.appearance.ordinal, onSelect = onSelect)
             }
         }
     }
@@ -508,7 +510,7 @@ private fun AppIconPreview(icon: LauncherIconVariant) {
 
 /** Small related choices fit a native segmented control; large text gets full-width rows. */
 @Composable
-private fun SettingsOptions(labels: List<String>, selected: Int, stackedLabels: List<String> = labels, onSelect: (Int) -> Unit) {
+private fun SettingsOptions(labels: StableList<String>, selected: Int, stackedLabels: StableList<String> = labels, onSelect: (Int) -> Unit) {
     val largeText = LocalDensity.current.fontScale > 1.3f
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         if (largeText || maxWidth - pageInset * 2 < 320.dp) {
@@ -521,7 +523,7 @@ private fun SettingsOptions(labels: List<String>, selected: Int, stackedLabels: 
 
 /** Compact segmented choice or full-width rows at large text; the caller supplies the card. */
 @Composable
-private fun SettingsOptionRows(labels: List<String>, selected: Int, stackedLabels: List<String> = labels, onSelect: (Int) -> Unit) {
+private fun SettingsOptionRows(labels: StableList<String>, selected: Int, stackedLabels: StableList<String> = labels, onSelect: (Int) -> Unit) {
     val largeText = LocalDensity.current.fontScale > 1.3f
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         if (largeText || maxWidth < 320.dp) {
@@ -575,7 +577,7 @@ private fun ArtworkPreview(style: ArtworkStyle) {
 
 /** One exclusive choice per row, like the other settings lists. */
 @Composable
-private fun <T> SettingsChoices(title: String, options: List<T>, selected: T, label: @Composable (T) -> String, onSelect: (T) -> Unit) {
+private fun <T> SettingsChoices(title: String, options: StableList<T>, selected: T, label: @Composable (T) -> String, onSelect: (T) -> Unit) {
     val labels = options.map { label(it) }
     LocalGlassLook.current.SettingsChoiceOptions(title, labels, options.indexOf(selected),
         { index -> options.getOrNull(index)?.let(onSelect) }, stringResource(Res.string.action_cancel),
@@ -613,14 +615,14 @@ private fun SettingsItems.queueSettings(settings: AppSettings, preferences: AppP
     mark(SettingsTarget.TrackClickAction)
     item {
         SettingsSearchAnchor(SettingsTarget.TrackClickAction, request) {
-            SettingsChoices(stringResource(Res.string.queue_click_section), TrackClickAction.entries, preferences.trackClickAction, { clickActionLabel(it) }, settings::setTrackClickAction)
+            SettingsChoices(stringResource(Res.string.queue_click_section), TrackClickAction.entries.asStable(), preferences.trackClickAction, { clickActionLabel(it) }, settings::setTrackClickAction)
         }
     }
     item { SettingsSection(stringResource(Res.string.queue_start_section)) }
     mark(SettingsTarget.QueueStart)
     item {
         SettingsSearchAnchor(SettingsTarget.QueueStart, request) {
-            SettingsChoices(stringResource(Res.string.queue_start_section), QueueStart.entries, preferences.queueStart, { queueStartLabel(it) }, settings::setQueueStart)
+            SettingsChoices(stringResource(Res.string.queue_start_section), QueueStart.entries.asStable(), preferences.queueStart, { queueStartLabel(it) }, settings::setQueueStart)
         }
     }
     item { SettingsSection(stringResource(Res.string.queue_order_section)) }
@@ -646,7 +648,7 @@ private fun SettingsItems.queueSettings(settings: AppSettings, preferences: AppP
     mark(SettingsTarget.QueueEnd)
     item {
         SettingsSearchAnchor(SettingsTarget.QueueEnd, request) {
-            SettingsChoices(stringResource(Res.string.queue_end_section), QueueEnd.entries, preferences.queueEnd, { queueEndLabel(it) }, settings::setQueueEnd)
+            SettingsChoices(stringResource(Res.string.queue_end_section), QueueEnd.entries.asStable(), preferences.queueEnd, { queueEndLabel(it) }, settings::setQueueEnd)
         }
     }
     item { SettingsSection(stringResource(Res.string.shuffle_section)) }
@@ -760,7 +762,7 @@ private fun SettingsItems.soundSettings(
         // One card per section: mode, processing, preamps and limiter are one "Volume Normalization" group.
         SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
             SettingsSearchAnchor(SettingsTarget.ReplayGain, request) {
-                SettingsOptionRows(shortLabels, preferences.replayGain.ordinal, labels) {
+                SettingsOptionRows(shortLabels.asStable(), preferences.replayGain.ordinal, labels.asStable()) {
                     settings.setReplayGain(ReplayGainMode.entries[it])
                 }
             }

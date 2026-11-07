@@ -1,5 +1,6 @@
 package dev.cmdrchara.songlass.ui
 
+import dev.cmdrchara.songlass.designsystem.foundation.asStable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -163,7 +164,7 @@ fun UserPlaylistScreen(id: String, state: AppState, currentTrackId: String?, bac
         title = playlist.name,
         subtitle = null,
         onSubtitleClick = null,
-        tracks = tracks,
+        tracks = tracks.asStable(),
         durationMs = tracks.sumOf { it.durationMs },
         context = context,
         state = state,
