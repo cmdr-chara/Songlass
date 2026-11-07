@@ -48,6 +48,8 @@ import dev.cmdrchara.songlass.designsystem.foundation.AppIcon
 import dev.cmdrchara.songlass.designsystem.foundation.AppText
 import dev.cmdrchara.songlass.designsystem.icons.AppIcons
 import dev.cmdrchara.songlass.designsystem.theme.AppTheme
+import dev.cmdrchara.songlass.designsystem.foundation.StableList
+import dev.cmdrchara.songlass.designsystem.foundation.asStable
 import dev.cmdrchara.songlass.shared.resources.Res
 import dev.cmdrchara.songlass.shared.resources.home_change_of_pace
 import dev.cmdrchara.songlass.shared.resources.home_for_you
@@ -96,7 +98,7 @@ import org.jetbrains.compose.resources.stringResource
 fun HomeScreen(
     state: AppState,
     currentTrackId: String?,
-    favoriteIds: List<String>,
+    favoriteIds: StableList<String>,
     hasAccess: Boolean,
     onRequestAccess: (() -> Unit)?,
     contentPadding: PaddingValues,
@@ -216,20 +218,20 @@ private fun LazyListScope.onThisDaySection(anniversaries: OnThisDay, state: AppS
             AppText(stringResource(Res.string.home_release_anniversaries), AppTheme.typography.subheadline,
                 color = AppTheme.colors.secondaryLabel, modifier = Modifier.padding(horizontal = pageInset, vertical = 4.dp))
         }
-        item(key = "home.on_this_day.releases.row") { HomeItemRow(anniversaries.releases.map(HomeItem::TrackItem), state, tileWidth, compactSingle = true) }
+        item(key = "home.on_this_day.releases.row") { HomeItemRow(anniversaries.releases.map(HomeItem::TrackItem).asStable(), state, tileWidth, compactSingle = true) }
     }
     if (anniversaries.memories.isNotEmpty()) {
         item(key = "home.on_this_day.memories.label") {
             AppText(stringResource(Res.string.home_listening_memories), AppTheme.typography.subheadline,
                 color = AppTheme.colors.secondaryLabel, modifier = Modifier.padding(horizontal = pageInset, vertical = 4.dp))
         }
-        item(key = "home.on_this_day.memories.row") { HomeItemRow(anniversaries.memories.map(HomeItem::TrackItem), state, tileWidth, compactSingle = true) }
+        item(key = "home.on_this_day.memories.row") { HomeItemRow(anniversaries.memories.map(HomeItem::TrackItem).asStable(), state, tileWidth, compactSingle = true) }
     }
 }
 
 private fun LazyListScope.shortcutsSection(feed: HomeFeed, state: AppState) {
     if (feed.shortcuts.isEmpty()) return
-    item(key = "home.shortcuts") { ShortcutGrid(feed.shortcuts, state) }
+    item(key = "home.shortcuts") { ShortcutGrid(feed.shortcuts.asStable(), state) }
 }
 
 private fun LazyListScope.forYouSection(feed: HomeFeed, library: MusicLibrary, state: AppState, posterWidth: Dp) {
@@ -271,7 +273,7 @@ private fun LazyListScope.forYouSection(feed: HomeFeed, library: MusicLibrary, s
 private fun LazyListScope.recentlyAddedSection(feed: HomeFeed, state: AppState, tileWidth: Dp) {
     if (feed.recentlyAdded.isEmpty()) return
     item(key = "home.recently_added.title") { SectionTitle(stringResource(Res.string.home_recently_added)) }
-    item(key = "home.recently_added.row") { HomeItemRow(feed.recentlyAdded, state, tileWidth) }
+    item(key = "home.recently_added.row") { HomeItemRow(feed.recentlyAdded.asStable(), state, tileWidth) }
 }
 
 private fun LazyListScope.changeOfPaceSection(feed: HomeFeed, currentTrackId: String?, state: AppState, shelfWidth: Dp, fullWidth: Dp) {
@@ -291,7 +293,7 @@ private fun LazyListScope.changeOfPaceSection(feed: HomeFeed, currentTrackId: St
             modifier = Modifier.padding(start = pageInset, end = pageInset, bottom = 4.dp),
         )
     }
-    item(key = "home.change_of_pace.shelf") { TrackShelf(pace.tracks, currentTrackId, state, shelfWidth, fullWidth) }
+    item(key = "home.change_of_pace.shelf") { TrackShelf(pace.tracks.asStable(), currentTrackId, state, shelfWidth, fullWidth) }
 }
 
 private fun LazyListScope.mostPlayedSection(feed: HomeFeed, currentTrackId: String?, state: AppState, shelfWidth: Dp, fullWidth: Dp) {
@@ -299,13 +301,13 @@ private fun LazyListScope.mostPlayedSection(feed: HomeFeed, currentTrackId: Stri
     item(key = "home.most_played.title") {
         SectionTitle(stringResource(Res.string.home_most_played), action = { PlayAllButton { state.controller.playTracks(feed.mostPlayed) } })
     }
-    item(key = "home.most_played.shelf") { TrackShelf(feed.mostPlayed, currentTrackId, state, shelfWidth, fullWidth) }
+    item(key = "home.most_played.shelf") { TrackShelf(feed.mostPlayed.asStable(), currentTrackId, state, shelfWidth, fullWidth) }
 }
 
 private fun LazyListScope.playlistsSection(feed: HomeFeed, state: AppState, tileWidth: Dp) {
     if (feed.playlists.isEmpty()) return
     item(key = "home.playlists.title") { SectionTitle(stringResource(Res.string.home_your_playlists)) }
-    item(key = "home.playlists.row") { HomeItemRow(feed.playlists.map(HomeItem::PlaylistItem), state, tileWidth) }
+    item(key = "home.playlists.row") { HomeItemRow(feed.playlists.map(HomeItem::PlaylistItem).asStable(), state, tileWidth) }
 }
 
 /** Why the rediscover pick is there: never played, or for how long it has not been. */
@@ -323,7 +325,7 @@ private fun PlayAllButton(onClick: () -> Unit) {
 
 /** Two columns of compact shortcuts to jump back into recent albums, playlists and artists. */
 @Composable
-private fun ShortcutGrid(items: List<HomeItem>, state: AppState) {
+private fun ShortcutGrid(items: StableList<HomeItem>, state: AppState) {
     val inset = dev.cmdrchara.songlass.theme.liquidglass.LocalGlassLook.current.contentHorizontalInset
     Column(
         Modifier.padding(start = inset, end = inset, top = 12.dp, bottom = 8.dp),
@@ -352,7 +354,7 @@ private fun ShortcutGrid(items: List<HomeItem>, state: AppState) {
  * column takes the full width.
  */
 @Composable
-private fun TrackShelf(tracks: List<Track>, currentTrackId: String?, state: AppState, columnWidth: Dp, fullWidth: Dp) {
+private fun TrackShelf(tracks: StableList<Track>, currentTrackId: String?, state: AppState, columnWidth: Dp, fullWidth: Dp) {
     val columns = tracks.chunked(ShelfRows)
     val listState = rememberLazyListState()
     androidx.compose.runtime.CompositionLocalProvider(dev.cmdrchara.songlass.theme.liquidglass.LocalGlassRowHorizontalInset provides 0.dp) {
@@ -392,7 +394,7 @@ private fun openItem(item: HomeItem, state: AppState) {
 
 /** Horizontal carousel of albums, playlists, artists and songs. */
 @Composable
-private fun HomeItemRow(items: List<HomeItem>, state: AppState, tileWidth: Dp, compactSingle: Boolean = false) {
+private fun HomeItemRow(items: StableList<HomeItem>, state: AppState, tileWidth: Dp, compactSingle: Boolean = false) {
     if (compactSingle && items.size == 1) {
         val item = items.single()
         val tile = tileContent(item)

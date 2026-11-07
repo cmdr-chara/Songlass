@@ -3,6 +3,7 @@ package dev.cmdrchara.songlass
 import dev.cmdrchara.songlass.ui.rememberPersonalFont
 import dev.cmdrchara.songlass.ui.LocalPersonalFont
 import dev.cmdrchara.songlass.ui.PlayerImmersiveMode
+import dev.cmdrchara.songlass.designsystem.foundation.asStable
 import dev.cmdrchara.songlass.designsystem.theme.LocalPersonalFontFamily
 import dev.cmdrchara.songlass.shared.resources.player_return
 
@@ -421,7 +422,7 @@ private fun AppContent(graph: AppGraph, onRequestLibraryAccess: (() -> Unit)?, p
                             is Route.LibraryPage -> LibraryCategoryScreen(route.category, state, currentId, favoriteIds,
                                 hasLibraryAccess, onRequestLibraryAccess, backLabel, padding)
                             null -> when (destination.tab) {
-                                Tab.Home -> HomeScreen(state, currentId, favoriteIds, hasLibraryAccess, onRequestLibraryAccess, padding)
+                                Tab.Home -> HomeScreen(state, currentId, favoriteIds.asStable(), hasLibraryAccess, onRequestLibraryAccess, padding)
                                 Tab.Library -> LibraryScreen(state, currentId, favoriteIds, hasLibraryAccess, onRequestLibraryAccess, padding)
                                 Tab.Search -> SearchScreen(state, currentId, hasLibraryAccess, onRequestLibraryAccess, padding)
                             }
