@@ -51,11 +51,19 @@ internal fun AlphabetRail(
     val jumpLabel = stringResource(Res.string.library_jump_letter)
     val currentItemIndex by rememberUpdatedState(itemIndex)
     var activeSection by remember { mutableStateOf<Int?>(null) }
+    // The index shows the whole alphabet, like a contact list: letters without a section stay
+    // visible but dimmed, so the rail keeps the same shape as the library grows.
+    val sectionsByLabel = remember(sections) { sections.associateBy { it.label } }
+    val letters = remember(sections) { buildList {
+        ('A'..'Z').forEach { add(it.toString()) }
+        if ("#" in sectionsByLabel) add("#")
+    } }
 
-    fun jump(section: Int) {
-        activeSection = section
+    fun jump(label: String) {
+        val section = sectionsByLabel[label] ?: return
+        activeSection = sections.indexOf(section)
         scope.launch {
-            val item = currentItemIndex(sections[section.coerceIn(sections.indices)].firstIndex)
+            val item = currentItemIndex(section.firstIndex)
             if (item < 0) return@launch
             if (reduceMotion) listState.scrollToItem(item) else listState.animateScrollToItem(item)
         }
@@ -69,17 +77,23 @@ internal fun AlphabetRail(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        sections.forEachIndexed { index, section ->
+        letters.forEach { letter ->
+            val available = letter in sectionsByLabel
+            val active = available && sectionsByLabel[letter] == sections.getOrNull(activeSection ?: -1)
             Box(
                 modifier = Modifier
                     .size(20.dp)
-                    .clickable(role = Role.Button) { jump(index) },
+                    .then(if (available) Modifier.clickable(role = Role.Button) { jump(letter) } else Modifier),
                 contentAlignment = Alignment.Center,
             ) {
                 AppText(
-                    text = section.label.take(1),
+                    text = letter,
                     style = AppTheme.typography.caption2,
-                    color = if (activeSection == index) colors.accent else colors.secondaryLabel,
+                    color = when {
+                        active -> colors.accent
+                        available -> colors.secondaryLabel
+                        else -> colors.tertiaryLabel.copy(alpha = 0.55f)
+                    },
                 )
             }
         }
