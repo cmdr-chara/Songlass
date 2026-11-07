@@ -102,15 +102,13 @@ object AppIcons {
 
     val Library: ImageVector by lazy {
         icon("Library") {
-            // An album with the record sliding out of its sleeve: the disc is drawn first and the
-            // filled sleeve covers its left half, leaving the grooved half and label visible.
-            fillEvenOdd {
-                circle(16.4f, 14.2f, 6.4f)
-                circle(16.4f, 14.2f, 5f)
-                circle(16.4f, 14.2f, 1.2f)
-            }
+            // The conventional single note: whatever the tab is called, this is instantly "music".
+            fill { circle(7.6f, 17f, 2.9f) }
             fill {
-                roundRect(2.8f, 3.6f, 13.6f, 14.4f, 2.1f)
+                moveTo(10.2f, 17f); lineTo(10.2f, 5.3f)
+                quadTo(10.2f, 4.2f, 11.2f, 4f); lineTo(16.6f, 2.8f)
+                quadTo(17.8f, 2.6f, 17.8f, 3.8f); lineTo(17.8f, 6.1f)
+                quadTo(17.8f, 7.1f, 16.9f, 7.3f); lineTo(12.7f, 8.2f); lineTo(12.7f, 17f); close()
             }
         }
     }
