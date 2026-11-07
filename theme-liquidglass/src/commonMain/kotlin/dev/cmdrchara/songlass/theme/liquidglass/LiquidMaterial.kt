@@ -28,18 +28,20 @@ internal val LocalMetalMotionVisible = staticCompositionLocalOf { true }
 internal val LocalMetalInkProtection = staticCompositionLocalOf { true }
 
 /** One clock per theme/window, allocated independently of any platform singleton. */
-private class MetalMotionClock {
+internal class MetalMotionClock {
     var subscribers by mutableIntStateOf(0)
+    /** Set while the page moves: the phase holds, so the material neither snaps nor redraws. */
+    var frozen by mutableStateOf(false)
     val phase = mutableFloatStateOf(0f)
 }
 
-private val LocalMetalMotionClock = staticCompositionLocalOf<MetalMotionClock?> { null }
+internal val LocalMetalMotionClock = staticCompositionLocalOf<MetalMotionClock?> { null }
 
 /** Composed materials share a draw-only clock. No subscribers means no frame callbacks. */
 @Composable
 internal fun ProvideLiquidMetalMotion(content: @Composable () -> Unit) {
     val clock = remember { MetalMotionClock() }
-    AnimateMetalPhase(clock.phase, clock.subscribers > 0 && metalMotionEnabled())
+    AnimateMetalPhase(clock.phase, clock.subscribers > 0 && !clock.frozen && metalMotionEnabled())
     CompositionLocalProvider(LocalMetalMotionClock provides clock, content = content)
 }
 

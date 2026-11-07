@@ -137,7 +137,7 @@ private val MiniArtInset = 4.dp
 private val MinimizeScrollThreshold = 24.dp
 
 /** How long the opaque chrome fallback outlives the last scroll event, drag or fling. */
-private const val ScrollFallbackMillis = 220L
+private const val ScrollFallbackMillis = 400L
 private const val FlingFallbackMillis = 1_200L
 
 /**
@@ -170,6 +170,22 @@ internal fun LiquidGlassScaffold(
     var scrolling by remember { mutableStateOf(false) }
     var scrollActivityToken by remember { mutableStateOf(0) }
     val scrollScope = rememberCoroutineScope()
+    // The metal shimmer lives above this scaffold, so it is frozen through its own clock. It also
+    // stays frozen while the page settles: resuming the animation between two flicks would redraw
+    // the bars exactly when the next gesture starts.
+    val metalClock = LocalMetalMotionClock.current
+    var metalFrozen by remember { mutableStateOf(false) }
+    var metalActivityToken by remember { mutableStateOf(0) }
+    fun markMetalActivity() {
+        metalFrozen = true
+        val token = ++metalActivityToken
+        scrollScope.launch {
+            delay(1_200L)
+            if (token == metalActivityToken) metalFrozen = false
+        }
+    }
+    LaunchedEffect(metalFrozen) { metalClock?.frozen = metalFrozen }
+    DisposableEffect(metalClock) { onDispose { metalClock?.frozen = false } }
     fun markScrollActivity(holdMillis: Long) {
         scrolling = true
         val token = ++scrollActivityToken
@@ -206,7 +222,10 @@ internal fun LiquidGlassScaffold(
             thresholdPx = with(density) { MinimizeScrollThreshold.toPx() },
             onMinimizedChange = { minimizeRequested = it },
             // A fling keeps moving after the gesture, so its fallback outlives the drag.
-            onScroll = { fling -> markScrollActivity(if (fling) FlingFallbackMillis else ScrollFallbackMillis) },
+            onScroll = { fling ->
+                markScrollActivity(if (fling) FlingFallbackMillis else ScrollFallbackMillis)
+                markMetalActivity()
+            },
         )
     }
     // Without an accessory there is nothing to show inline, so the bar stays expanded.
@@ -319,6 +338,7 @@ internal fun LiquidGlassScaffold(
                     onExpand = { minimizeRequested = false },
                     accessory = visibleAccessory,
                     minimized = minimized,
+                    scrolling = scrolling,
                     onExpandedHeightChanged = { expandedBarsHeightPx = it },
                 )
             }
@@ -477,6 +497,7 @@ private fun NavigationLayer(
     onExpand: () -> Unit,
     accessory: (@Composable () -> Unit)?,
     minimized: Boolean,
+    scrolling: Boolean,
     onExpandedHeightChanged: (Int) -> Unit,
 ) {
     val searchIndex = tabs.indexOfFirst { it.isSearch }
@@ -489,7 +510,9 @@ private fun NavigationLayer(
         AnimatedContent(
             targetState = minimized && accessoryWidth >= minimumAccessoryWidth,
             transitionSpec = {
-                if (reduceMotion) {
+                // A page in motion cannot show this morph: animating it only lays the whole
+                // scaffold out again on the scroll path, so it switches without a transition.
+                if (reduceMotion || scrolling) {
                     fadeIn(tween(0)) togetherWith fadeOut(tween(0)) using null
                 } else {
                     fadeIn(tween(LiquidGlassMotion.FadeMillis, delayMillis = 60)) togetherWith
@@ -518,7 +541,9 @@ private fun NavigationLayer(
                 }
             } else {
                 Column(
-                    modifier = Modifier.onSizeChanged { onExpandedHeightChanged(it.height) },
+                    // Sizes reported mid-morph are intermediate frames; forwarding them
+                    // relaid out the page on every animation frame.
+                    modifier = Modifier.onSizeChanged { if (!transition.isRunning) onExpandedHeightChanged(it.height) },
                     verticalArrangement = Arrangement.spacedBy(BarSpacing),
                 ) {
                     accessory?.invoke()
