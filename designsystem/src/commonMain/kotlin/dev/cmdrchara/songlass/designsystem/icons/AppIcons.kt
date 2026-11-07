@@ -102,10 +102,16 @@ object AppIcons {
 
     val Library: ImageVector by lazy {
         icon("Library") {
-            // A record seen face on: outer disc, one groove ring and the label in the middle.
-            stroke(width = 2f) { circle(12f, 12f, 8.4f) }
-            stroke(width = 1.1f) { circle(12f, 12f, 5.4f) }
-            fill { circle(12f, 12f, 1.8f) }
+            // An album with the record sliding out of its sleeve: the disc is drawn first and the
+            // filled sleeve covers its left half, leaving the grooved half and label visible.
+            fillEvenOdd {
+                circle(16.4f, 14.2f, 6.4f)
+                circle(16.4f, 14.2f, 5f)
+                circle(16.4f, 14.2f, 1.2f)
+            }
+            fill {
+                roundRect(2.8f, 3.6f, 13.6f, 14.4f, 2.1f)
+            }
         }
     }
 
