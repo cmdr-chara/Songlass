@@ -84,7 +84,12 @@ data class SearchResults(
  */
 class MusicLibrary(tracks: List<Track>) {
 
-    val tracks: List<Track> = tracks.sortedWith(compareBy { it.title.sortKey() })
+    val tracks: List<Track> = run {
+        // Precompute every title key once. A comparator that lowercases on each comparison
+        // allocates O(n log n) strings per snapshot; a 10k-track library spent ~85 ms here.
+        val keys = Array(tracks.size) { tracks[it].title.sortKey() }
+        tracks.indices.sortedWith(compareBy { keys[it] }).map { tracks[it] }
+    }
 
     // Playlist shelves repeatedly resolve the same snapshot. Keep one index instead of
     // rebuilding a full-library map for every playlist and every composition. Preserve the
