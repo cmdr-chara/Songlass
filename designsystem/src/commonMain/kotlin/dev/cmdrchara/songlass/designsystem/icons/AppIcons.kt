@@ -102,13 +102,10 @@ object AppIcons {
 
     val Library: ImageVector by lazy {
         icon("Library") {
-            // Two album covers, one stacked behind the other: the library is a shelf of records.
-            stroke(width = 1.7f) { roundRect(7.6f, 3f, 21f, 16.4f, 2.6f) }
-            fillEvenOdd {
-                roundRect(3f, 7.6f, 16.4f, 21f, 2.6f)
-                // The disc ring reads as a record inside the front cover.
-                circle(9.7f, 14.3f, 2.5f)
-            }
+            // A record seen face on: outer disc, one groove ring and the label in the middle.
+            stroke(width = 2f) { circle(12f, 12f, 8.4f) }
+            stroke(width = 1.1f) { circle(12f, 12f, 5.4f) }
+            fill { circle(12f, 12f, 1.8f) }
         }
     }
 
