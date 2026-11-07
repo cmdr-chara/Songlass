@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import dev.cmdrchara.songlass.designsystem.LocalSettingsSubpage
 import dev.cmdrchara.songlass.core.player.Crossfade
 import dev.cmdrchara.songlass.core.player.CrossfadeKind
 import dev.cmdrchara.songlass.core.player.TransportFadeSettings
@@ -163,6 +164,8 @@ fun SettingsScreen(
             val look = LocalGlassLook.current
             val isRoot = page == SettingsPane.Overview && !searching
             look.SettingsRootChrome(isRoot, stringResource(Res.string.settings_title), scroll) {
+                // Android 17: only the Settings root shows category badges; subpage rows are plain.
+                CompositionLocalProvider(LocalSettingsSubpage provides (page != SettingsPane.Overview)) {
                 LazyColumn(
                     Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).imePadding().then(reveal),
                     state = scroll,
@@ -227,6 +230,7 @@ fun SettingsScreen(
                     if (restoreArea != null) items.item(key = "restore-defaults") { RestoreDefaultsButton(restoreArea, onRestoreDefaults) }
                     items.item(key = "end") { Spacer(Modifier.height(20.dp)) }
                 }
+                }
             }
         }
     }
@@ -260,7 +264,7 @@ private fun SettingsItems.overviewSettings(
     item {
         SettingsDestinations(Modifier.padding(horizontal = LocalGlassLook.current.settingsRootHorizontalInset)) {
             SettingsLink(stringResource(Res.string.settings_sound),
-                stringResource(Res.string.settings_sound_summary), AppIcons.SpeakerLow) { open(SettingsPane.Sound) }
+                stringResource(Res.string.settings_sound_summary), AppIcons.AudioOutput) { open(SettingsPane.Sound) }
             SettingsLink(stringResource(Res.string.eq_title),
                 if (!eq.enabled) stringResource(Res.string.eq_off) else listOfNotNull(stringResource(Res.string.eq_on), eq.profile?.name).joinToString(" · "),
                 AppIcons.Equalizer, summaryIsValue = true, onClick = onEqualizer)
@@ -270,7 +274,7 @@ private fun SettingsItems.overviewSettings(
     item {
         SettingsDestinations(Modifier.padding(horizontal = LocalGlassLook.current.settingsRootHorizontalInset)) {
             SettingsLink(stringResource(Res.string.settings_playback),
-                stringResource(Res.string.settings_player_summary), AppIcons.AudioOutput) { open(SettingsPane.Player) }
+                stringResource(Res.string.settings_player_summary), AppIcons.Headphones) { open(SettingsPane.Player) }
             SettingsLink(stringResource(Res.string.settings_queue),
                 stringResource(Res.string.settings_queue_summary), AppIcons.Queue) { open(SettingsPane.Queue) }
             SettingsLink(stringResource(Res.string.library_settings),
@@ -419,18 +423,23 @@ private fun SettingsItems.appearanceSettings(
                         stringResource(Res.string.action_cancel), Modifier)
                 }
                 if (font != null) SettingsSearchAnchor(SettingsTarget.CustomFont, request) {
+                    val hint = stringResource(if (font.failed) Res.string.settings_font_failed
+                        else Res.string.settings_font_hint)
+                    // The guidance is the row's supporting text, as the platform settings do, so the
+                    // note never floats alone under the group.
                     ListRow(title = stringResource(Res.string.settings_custom_font),
-                        subtitle = if (font.busy) stringResource(Res.string.settings_font_loading)
-                            else font.name ?: stringResource(Res.string.settings_import_font),
+                        subtitle = when {
+                            font.busy -> stringResource(Res.string.settings_font_loading)
+                            font.failed -> hint
+                            else -> font.name ?: hint
+                        },
+                        fullText = true,
                         onClick = if (font.busy) null else font.import)
                 }
                 if (font != null && preferences.customFont != null) {
                     ListRow(title = stringResource(Res.string.settings_font_default),
                         onClick = { settings.setCustomFont(null) })
                 }
-            }
-            if (font != null) {
-                SettingsHint(stringResource(if (font.failed) Res.string.settings_font_failed else Res.string.settings_font_hint))
             }
         }
     }
@@ -732,9 +741,9 @@ private fun SettingsItems.soundSettings(
                     }
                 }
             }
+            if (!supportsAudioEffects) SettingsGroupHint(stringResource(Res.string.settings_crossfade_unsupported))
         }
     }
-    if (!supportsAudioEffects) item { SettingsHint(stringResource(Res.string.settings_crossfade_unsupported)) }
     item { SettingsSection(stringResource(Res.string.settings_replay_gain)) }
     mark(SettingsTarget.ReplayGain, SettingsTarget.ReplayGainProcessing, SettingsTarget.ReplayGainPreamp,
         SettingsTarget.ReplayGainMissingPreamp, SettingsTarget.ReplayGainLimiter)
@@ -755,10 +764,12 @@ private fun SettingsItems.soundSettings(
                     settings.setReplayGain(ReplayGainMode.entries[it])
                 }
             }
+            SettingsGroupHint(stringResource(if (preferences.replayGainSettings.enabled)
+                Res.string.settings_rg_fallback_hint else Res.string.settings_replay_gain_hint))
             SettingsSearchAnchor(SettingsTarget.ReplayGainProcessing, request) {
                 SettingsToggleRow(stringResource(Res.string.settings_rg_processing), preferences.replayGainSettings.enabled,
                     settings::setReplayGainProcessing, enabled = supportsReplayGainProcessing,
-                    subtitle = stringResource(Res.string.settings_rg_processing_short))
+                    subtitle = stringResource(Res.string.settings_rg_processing_hint))
             }
             SettingsSearchAnchor(SettingsTarget.ReplayGainPreamp, request) {
                 ReplayGainPreampControl(stringResource(Res.string.settings_rg_preamp), preferences.replayGainSettings.preampDb,
@@ -771,15 +782,11 @@ private fun SettingsItems.soundSettings(
             SettingsSearchAnchor(SettingsTarget.ReplayGainLimiter, request) {
                 SettingsToggleRow(stringResource(Res.string.settings_rg_limiter), preferences.replayGainSettings.limiter,
                     settings::setReplayGainLimiter, enabled = supportsReplayGainProcessing,
-                    subtitle = stringResource(Res.string.settings_rg_limiter_short))
+                    subtitle = stringResource(Res.string.settings_rg_limiter_hint))
             }
+            if (!supportsReplayGainProcessing) SettingsGroupHint(stringResource(Res.string.settings_crossfade_unsupported))
         }
     }
-    item { SettingsHint(stringResource(if (preferences.replayGainSettings.enabled)
-        Res.string.settings_rg_fallback_hint else Res.string.settings_replay_gain_hint)) }
-    item { SettingsHint(stringResource(Res.string.settings_rg_processing_hint)) }
-    item { SettingsHint(stringResource(Res.string.settings_rg_limiter_hint)) }
-    if (!supportsReplayGainProcessing) item { SettingsHint(stringResource(Res.string.settings_crossfade_unsupported)) }
     item(key = "crossfade-title") { SettingsSection(stringResource(Res.string.settings_crossfade)) }
     mark(SettingsTarget.Crossfade, SettingsTarget.CrossfadeDuration, SettingsTarget.ManualCrossfadeDuration)
     item(key = "crossfade-controls") {
@@ -803,10 +810,10 @@ private fun SettingsItems.soundSettings(
                     closeDuration()
                 }
             }
+            SettingsGroupHint(stringResource(Res.string.settings_crossfade_manual_hint))
+            if (!supportsCrossfade) SettingsGroupHint(stringResource(Res.string.settings_crossfade_unsupported))
         }
     }
-    item(key = "manual-crossfade-hint") { SettingsHint(stringResource(Res.string.settings_crossfade_manual_hint)) }
-    if (!supportsCrossfade) item(key = "crossfade-unsupported") { SettingsHint(stringResource(Res.string.settings_crossfade_unsupported)) }
     item(key = "transport-fades-title") { SettingsSection(stringResource(Res.string.settings_transport_fades)) }
     transportFadeTargets.forEachIndexed { index, target ->
         mark(target)
@@ -826,6 +833,9 @@ private fun SettingsItems.soundSettings(
                     if (supportsTransportFades) SettingsLink(settingsTargetTitle(target), crossfadeDurationValue(value), AppIcons.Pause,
                         summaryIsValue = true, onClick = { if (draft?.target == target) closeDuration() else openDuration(target) })
                     else ListRow(settingsTargetTitle(target), subtitle = crossfadeDurationValue(value))
+                    if (!supportsTransportFades && index == transportFadeTargets.size - 1) {
+                        SettingsGroupHint(stringResource(Res.string.settings_crossfade_unsupported))
+                    }
                     if (supportsTransportFades && draft?.target == target) CrossfadeDurationEditor(draft, { duration ->
                         when (target) {
                             SettingsTarget.PauseFadeDuration -> settings.setPauseFadeDuration(duration)
@@ -838,7 +848,6 @@ private fun SettingsItems.soundSettings(
             }
         }
     }
-    if (!supportsTransportFades) item(key = "transport-fades-unsupported") { SettingsHint(stringResource(Res.string.settings_crossfade_unsupported)) }
     item { SettingsSection(stringResource(Res.string.settings_interruptions)) }
     mark(SettingsTarget.AudioFocus)
     item {
@@ -875,12 +884,14 @@ private fun SettingsItems.soundSettings(
                     if (supportsAudioFocusSettings && preferences.handleAudioFocus) SettingsToggleRow(settingsTargetTitle(target), value,
                         { if (target == SettingsTarget.ResumeAfterCall) settings.setResumeAfterCall(it) else settings.setResumeOnFocusGain(it) })
                     else ListRow(settingsTargetTitle(target), subtitle = stringResource(if (value) Res.string.eq_on else Res.string.eq_off))
+                    if (target == SettingsTarget.ResumeAfterCall) {
+                        SettingsGroupHint(stringResource(Res.string.settings_focus_policy_hint))
+                        if (!supportsAudioFocusSettings) SettingsGroupHint(stringResource(Res.string.settings_crossfade_unsupported))
+                    }
                 }
             }
         }
     }
-    item(key = "focus-policy-hint") { SettingsHint(stringResource(Res.string.settings_focus_policy_hint)) }
-    if (!supportsAudioFocusSettings) item { SettingsHint(stringResource(Res.string.settings_crossfade_unsupported)) }
 }
 
 @Composable
@@ -950,10 +961,10 @@ private fun SettingsItems.playerSettings(
                     else ListRow(bluetoothCommandDelayLabel(preferences.headphones.bluetoothCommandDelayMs))
                 }
             }
+            SettingsGroupHint(stringResource(Res.string.settings_bluetooth_command_filter_hint))
+            if (!supportsHeadphones) SettingsGroupHint(stringResource(Res.string.settings_crossfade_unsupported))
         }
     }
-    item(key = "bluetooth-filter-hint") { SettingsHint(stringResource(Res.string.settings_bluetooth_command_filter_hint)) }
-    if (!supportsHeadphones) item { SettingsHint(stringResource(Res.string.settings_crossfade_unsupported)) }
     item(key = "long-tracks-title") { SettingsSection(stringResource(Res.string.settings_long_section)) }
     mark(SettingsTarget.ResumePerTrack)
     item(key = "per-track-resume") {
@@ -967,14 +978,18 @@ private fun SettingsItems.playerSettings(
     item(key = "long-threshold-title") { SettingsSection(stringResource(Res.string.settings_long_threshold)) }
     mark(SettingsTarget.LongTrackThreshold)
     item(key = "long-duration-threshold") {
-        SettingsSearchAnchor(SettingsTarget.LongTrackThreshold, request) {
-            val choices = AppSettings.LONG_TRACK_CHOICES_MS
-            FilterChips(choices.map { stringResource(Res.string.settings_long_minutes, (it / 60_000L).toInt()) },
-                choices.indexOf(preferences.longTrackThresholdMs).coerceAtLeast(0),
-                { settings.setLongTrackThreshold(choices[it]) }, Modifier.padding(horizontal = pageInset, vertical = 4.dp))
+        Column {
+            SettingsSearchAnchor(SettingsTarget.LongTrackThreshold, request) {
+                val choices = AppSettings.LONG_TRACK_CHOICES_MS
+                FilterChips(choices.map { stringResource(Res.string.settings_long_minutes, (it / 60_000L).toInt()) },
+                    choices.indexOf(preferences.longTrackThresholdMs).coerceAtLeast(0),
+                    { settings.setLongTrackThreshold(choices[it]) }, Modifier.padding(horizontal = pageInset, vertical = 4.dp))
+            }
+            AppText(stringResource(Res.string.settings_long_hint), AppTheme.typography.footnote,
+                color = AppTheme.colors.secondaryLabel,
+                modifier = Modifier.padding(horizontal = pageInset + 4.dp, vertical = 8.dp))
         }
     }
-    item(key = "long-tracks-hint") { SettingsHint(stringResource(Res.string.settings_long_hint)) }
     item(key = "lyrics-presentation-title") { SettingsSection(stringResource(Res.string.lyrics_options)) }
     mark(SettingsTarget.LyricsOffset, SettingsTarget.LyricsSize, SettingsTarget.LyricsKeepScreenOn)
     item(key = "lyrics-options") {

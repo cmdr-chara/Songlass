@@ -97,10 +97,15 @@ LocalGlassLook.current.SettingsPage {
                 SettingsPageSection(stringResource(Res.string.library_excluded_folders))
             }
         }
-        item { LibraryHint(stringResource(Res.string.library_exclusions_hint)) }
-        if (folders.isEmpty()) item { LibraryHint(stringResource(Res.string.library_no_folders)) }
+        if (folders.isEmpty()) item {
+            Column {
+                LibraryHint(stringResource(Res.string.library_exclusions_hint))
+                LibraryHint(stringResource(Res.string.library_no_folders))
+            }
+        }
         else item {
             SettingsGroup(Modifier.padding(horizontal = pageInset)) {
+                SettingsGroupHint(stringResource(Res.string.library_exclusions_hint))
                 @Composable fun folderRow(folder: LibraryFolderOption, depth: Int) {
                     val path = folder.path
                     val parentExcluded = filter.excludedFolders.any { path != it && path.startsWith("$it/") }
@@ -130,10 +135,10 @@ LocalGlassLook.current.SettingsPage {
                         SettingsChoiceRow(playCountRuleLabel(rule), preferences.playCountRule == rule,
                             { graph.settings.setPlayCountRule(rule) })
                     }
+                    SettingsGroupHint(stringResource(Res.string.library_counting_hint))
                 }
             }
         }
-        item { LibraryHint(stringResource(Res.string.library_counting_hint)) }
         item { SettingsPageSection(stringResource(Res.string.library_album_layout)) }
         item {
             SettingsSearchAnchor(SettingsTarget.AlbumLayout, searchFocus) {

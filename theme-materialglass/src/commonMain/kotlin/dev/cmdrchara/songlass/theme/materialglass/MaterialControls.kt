@@ -334,7 +334,7 @@ internal fun MaterialSettingsToggleRow(
     val thumb = animatedThumb.coerceIn(16.dp, 28.dp)
     val animatedOffset by animateDpAsState(if (checked) 24.dp else 4.dp, motion, label = "switchOffset")
     val offset = animatedOffset.coerceIn(4.dp, 24.dp)
-    val track by animateColorAsState(if (checked) palette.primary else palette.containerHigh, if (reduceMotion) snap() else MaterialMotion.effects(), label = "switchTrack")
+    val track by animateColorAsState(if (checked) palette.primary else palette.containerHighest, if (reduceMotion) snap() else MaterialMotion.effects(), label = "switchTrack")
     val outline = palette.secondaryLabel
     Row(
         modifier

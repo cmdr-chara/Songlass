@@ -69,6 +69,7 @@ import dev.cmdrchara.songlass.designsystem.InfoRow
 import dev.cmdrchara.songlass.designsystem.InfoSheet
 import dev.cmdrchara.songlass.designsystem.SettingsChoiceRow
 import dev.cmdrchara.songlass.designsystem.SettingsGroup
+import dev.cmdrchara.songlass.designsystem.SettingsGroupHint
 import dev.cmdrchara.songlass.designsystem.SettingsNavChevron
 import dev.cmdrchara.songlass.designsystem.SettingsGroupPosition
 import dev.cmdrchara.songlass.designsystem.SettingsToggleRow
@@ -231,9 +232,9 @@ fun EqualizerScreen(equalizer: Equalizer, settings: AppSettings, backLabel: Stri
                             dev.cmdrchara.songlass.designsystem.IconButton(AppIcons.Close, stringResource(Res.string.eq_outputs_remove), { saveChange { equalizer.removeOutputProfile(binding.output.id) } })
                         }, onClick = null)
                     }
+                    SettingsGroupHint(stringResource(Res.string.eq_outputs_hint))
                 }
             }
-            item { FeatureHint(stringResource(Res.string.eq_outputs_hint)) }
             item {
                 key(state.tuning.layout) {
                     Column {
@@ -245,9 +246,9 @@ fun EqualizerScreen(equalizer: Equalizer, settings: AppSettings, backLabel: Stri
                                     { saveChange { settings.setEqualizerLocked(it) } },
                                     subtitle = stringResource(Res.string.eq_lock_subtitle),
                                 )
+                                if (preferences.equalizerLocked) SettingsGroupHint(stringResource(Res.string.eq_lock_hint))
                             }
                         }
-                        if (preferences.equalizerLocked) Hint(stringResource(Res.string.eq_lock_hint))
                         BoxWithConstraints(Modifier.fillMaxWidth().padding(start = pageInset, end = pageInset, top = 12.dp)) {
                             // Dense layouts keep readable labels and touch targets by scrolling horizontally.
                             val width = if (bands.size > 10) maxOf(maxWidth, (bands.size * 48 + 50).dp) else maxWidth
@@ -258,10 +259,10 @@ fun EqualizerScreen(equalizer: Equalizer, settings: AppSettings, backLabel: Stri
                                     }, Modifier.width(width))
                             }
                         }
+                        Hint(stringResource(Res.string.audio_eq_headroom_hint))
                     }
                 }
             }
-            item { Hint(stringResource(Res.string.audio_eq_headroom_hint)) }
             item(key = "tone-bass") {
                 SettingsSearchAnchor(SettingsTarget.EqualizerBass, searchFocus) {
                     LocalGlassLook.current.SettingsGroupFragment(
@@ -296,11 +297,11 @@ fun EqualizerScreen(equalizer: Equalizer, settings: AppSettings, backLabel: Stri
                                     saveChange { settings.setEqualizerLayout(GraphicEqLayout.entries[it]) }
                                 }, Modifier.padding(horizontal = LocalSettingsGroupContentInset))
                             else AppText(preferences.equalizerTuning.layout.count.toString(), AppTheme.typography.body, modifier = Modifier.padding(horizontal = LocalSettingsGroupContentInset, vertical = 16.dp))
+                            SettingsGroupHint(stringResource(Res.string.eq_tuning_hint))
                         }
                     }
                 }
             }
-            item { Hint(stringResource(Res.string.eq_tuning_hint)) }
             item { SettingsPageSection(stringResource(Res.string.eq_presets)) }
             item {
                 SettingsSearchAnchor(SettingsTarget.EqualizerPresets, searchFocus) {
@@ -403,6 +404,7 @@ fun EqualizerScreen(equalizer: Equalizer, settings: AppSettings, backLabel: Stri
                             onClick = { saveChange { equalizer.deleteProfile(profile.id) } },
                         )
                     }
+                    SettingsGroupHint(stringResource(Res.string.eq_headphones_hint))
                 }
             }
             if (importing) item { Hint(stringResource(Res.string.eq_import_reading)) }
@@ -411,7 +413,6 @@ fun EqualizerScreen(equalizer: Equalizer, settings: AppSettings, backLabel: Stri
                 ProfileImportFailure.Changed -> Res.string.eq_import_changed
                 ProfileImportFailure.Failed -> Res.string.eq_import_save_failed
             }), Modifier.semantics { liveRegion = LiveRegionMode.Polite }) } }
-            item { Hint(stringResource(Res.string.eq_headphones_hint)) }
         }
     }
     importPreview?.let { preview ->

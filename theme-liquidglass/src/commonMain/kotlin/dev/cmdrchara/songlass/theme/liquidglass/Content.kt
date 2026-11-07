@@ -241,7 +241,7 @@ internal fun LiquidGlassSegmentedControl(options: List<String>, selectedIndex: I
 @Composable
 internal fun LiquidGlassActionButton(text: String, icon: ImageVector?, onClick: () -> Unit, modifier: Modifier, enabled: Boolean) {
     val colors = AppTheme.colors
-    val foreground = if (enabled) colors.accent else colors.tertiaryLabel
+    val foreground = if (enabled) colors.accent else colors.secondaryLabel
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val pressedAlpha by animateFloatAsState(

@@ -1,10 +1,12 @@
 package dev.cmdrchara.songlass.ui
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -27,10 +29,12 @@ import dev.cmdrchara.songlass.core.scrobble.LastFmFailure
 import dev.cmdrchara.songlass.core.scrobble.LastFmScrobbler
 import dev.cmdrchara.songlass.core.settings.AppSettings
 import dev.cmdrchara.songlass.core.settings.SettingsTarget
+import dev.cmdrchara.songlass.designsystem.ActionButton
 import dev.cmdrchara.songlass.designsystem.ActionSheet
 import dev.cmdrchara.songlass.designsystem.FormField
 import dev.cmdrchara.songlass.designsystem.ListRow
 import dev.cmdrchara.songlass.designsystem.SettingsGroup
+import dev.cmdrchara.songlass.designsystem.SettingsGroupHint
 import dev.cmdrchara.songlass.designsystem.SettingsGroupPosition
 import dev.cmdrchara.songlass.designsystem.SettingsToggleRow
 import dev.cmdrchara.songlass.designsystem.SheetAction
@@ -231,24 +235,28 @@ fun LastFmSettingsPage(
             item(key = "api-title") { SettingsPageSection(stringResource(Res.string.lastfm_section_api)) }
             item(key = "api") {
                 SettingsGroup(Modifier.padding(horizontal = pageInset)) {
-                    ListRow(
-                        title = stringResource(Res.string.lastfm_api_state),
-                        fullText = true,
-                        subtitle = stringResource(
-                            if (status.configured) Res.string.lastfm_api_configured else Res.string.lastfm_api_missing,
-                        ),
-                    )
-                    FormField(keyDraft, { keyDraft = it }, stringResource(Res.string.lastfm_api_key), Modifier)
-                    FormField(secretDraft, { secretDraft = it }, stringResource(Res.string.lastfm_api_secret), Modifier, secret = true)
-                    ListRow(
-                        title = stringResource(Res.string.lastfm_api_save),
-                        fullText = true,
-                        leading = { AppIcon(AppIcons.Checkmark, contentDescription = null, size = 24.dp, tint = AppTheme.colors.accent) },
-                        onClick = { saveCredentials() },
-                    )
+                    // One block: a form card reads better without the row separators running between
+                    // rounded fields and their action.
+                    Column(Modifier.fillMaxWidth()) {
+                        ListRow(
+                            title = stringResource(Res.string.lastfm_api_state),
+                            fullText = true,
+                            subtitle = stringResource(
+                                if (status.configured) Res.string.lastfm_api_configured else Res.string.lastfm_api_missing,
+                            ),
+                        )
+                        FormField(keyDraft, { keyDraft = it }, stringResource(Res.string.lastfm_api_key),
+                            Modifier.padding(horizontal = 16.dp))
+                        FormField(secretDraft, { secretDraft = it }, stringResource(Res.string.lastfm_api_secret),
+                            Modifier.padding(horizontal = 16.dp), secret = true)
+                        ActionButton(stringResource(Res.string.lastfm_api_save), { saveCredentials() },
+                            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                            icon = AppIcons.Checkmark,
+                            enabled = !busy && keyDraft.isNotBlank() && secretDraft.isNotBlank())
+                        SettingsGroupHint(stringResource(Res.string.lastfm_api_hint))
+                    }
                 }
             }
-            item(key = "api-hint") { LastFmHint(stringResource(Res.string.lastfm_api_hint)) }
 
             item(key = "pending-title") { SettingsPageSection(stringResource(Res.string.lastfm_section_pending)) }
             item(key = "pending") {
@@ -274,11 +282,11 @@ fun LastFmSettingsPage(
             }
 
             item(key = "privacy-title") { SettingsPageSection(stringResource(Res.string.lastfm_section_privacy)) }
-            item(key = "privacy") { LastFmHint(stringResource(Res.string.lastfm_privacy_hint)) }
-            item(key = "privacy-storage") { LastFmHint(stringResource(Res.string.lastfm_privacy_storage)) }
 
             item(key = "forget") {
                 SettingsGroup(Modifier.padding(horizontal = pageInset, vertical = 8.dp)) {
+                    SettingsGroupHint(stringResource(Res.string.lastfm_privacy_hint))
+                    SettingsGroupHint(stringResource(Res.string.lastfm_privacy_storage))
                     ListRow(
                         title = stringResource(Res.string.lastfm_forget),
                         fullText = true,

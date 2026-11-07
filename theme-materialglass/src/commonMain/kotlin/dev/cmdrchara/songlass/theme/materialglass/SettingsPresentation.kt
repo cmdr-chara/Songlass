@@ -31,42 +31,43 @@ import dev.cmdrchara.songlass.designsystem.SettingsValueText
 import dev.cmdrchara.songlass.designsystem.SettingsVisualChoiceKind
 import dev.cmdrchara.songlass.designsystem.foundation.AppIcon
 import dev.cmdrchara.songlass.designsystem.foundation.AppText
+import dev.cmdrchara.songlass.designsystem.LocalSettingsSubpage
 import dev.cmdrchara.songlass.designsystem.icons.AppIcons
 import dev.cmdrchara.songlass.designsystem.theme.AppTheme
 
-/** One tonal settings surface; rows share its outline instead of becoming individual cards. */
+/**
+ * Android 17 Settings root: every destination is its own 20 dp card with a 2 dp gutter, so the
+ * group owns no surface and the rows draw theirs.
+ */
 @Composable
 internal fun MaterialSettingsDestinationGroup(modifier: Modifier, content: @Composable () -> Unit) {
-    Column(
-        modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(MaterialShapes.ExtraLarge))
-            .background(currentPalette().container),
-    ) { content() }
+    MaterialSettingsCard(RoundedCornerShape(20.dp), modifier) { content() }
 }
 
 @Composable
 internal fun MaterialSettingsSectionTitle(title: String) {
-    AppText(title, AppTheme.typography.subheadline.copy(fontWeight = FontWeight.SemiBold), color = currentPalette().primary,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 8.dp).semantics { heading() })
+    AppText(title, AppTheme.typography.subheadline, color = currentPalette().primary,
+        modifier = Modifier.padding(start = 24.dp, end = 16.dp, top = 24.dp, bottom = 8.dp).semantics { heading() })
 }
 
 @Composable
 internal fun MaterialSettingsDestination(title: String, summary: String, icon: ImageVector, summaryIsValue: Boolean, onClick: () -> Unit) {
     val palette = currentPalette()
     val interaction = remember { MutableInteractionSource() }
+    val subpage = LocalSettingsSubpage.current
     Row(Modifier.fillMaxWidth()
         .clickable(interaction, MaterialRipple, role = Role.Button, onClick = onClick)
         .heightIn(min = 72.dp).padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        MaterialSettingsCategoryIcon(icon, Modifier)
-        if (summaryIsValue) {
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(if (subpage) 0.dp else 12.dp)) {
+        if (!subpage) MaterialSettingsCategoryIcon(icon, Modifier)
+        if (summaryIsValue && !subpage) {
             // The current value trails the label on the same line, or stacks under it when the
             // measured pair does not fit: the title is never ellipsized for a long value.
             SettingsValueText(
                 title = title,
                 value = summary,
-                titleStyle = AppTheme.typography.body.copy(fontSize = 17.sp, lineHeight = 24.sp,
-                    fontWeight = FontWeight.Medium),
+                titleStyle = AppTheme.typography.body,
                 valueStyle = AppTheme.typography.subheadline,
                 modifier = Modifier.weight(1f),
                 titleColor = palette.label,
@@ -76,11 +77,10 @@ internal fun MaterialSettingsDestination(title: String, summary: String, icon: I
         } else {
             // A description stays under the title as supporting copy.
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                AppText(title, AppTheme.typography.body.copy(fontSize = 17.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium), color = palette.label)
+                AppText(title, AppTheme.typography.body, color = palette.label)
                 AppText(summary, AppTheme.typography.subheadline, color = palette.secondaryLabel)
             }
         }
-        MaterialSettingsChevron()
     }
 }
 
@@ -88,26 +88,34 @@ internal fun MaterialSettingsDestination(title: String, summary: String, icon: I
 internal fun MaterialSettingsSearchResult(title: String, path: String, value: String?, onClick: () -> Unit, modifier: Modifier) {
     val palette = currentPalette()
     val interaction = remember { MutableInteractionSource() }
-    Row(modifier.fillMaxWidth().clip(RoundedCornerShape(MaterialShapes.LargeIncreased)).background(palette.container)
+    Row(modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(palette.settingsCard)
         .semantics(mergeDescendants = true) { }
         .clickable(interaction, MaterialRipple, role = Role.Button, onClick = onClick)
-        .heightIn(min = 72.dp).padding(horizontal = 16.dp, vertical = 12.dp),
+        .heightIn(min = 72.dp).padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            AppText(title, AppTheme.typography.body.copy(fontSize = 17.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium), color = palette.label)
+            AppText(title, AppTheme.typography.body.copy(fontWeight = FontWeight.Medium), color = palette.label)
             AppText(path, AppTheme.typography.subheadline, color = palette.secondaryLabel)
             value?.let { AppText(it, AppTheme.typography.subheadline, color = palette.primary) }
         }
-        MaterialSettingsChevron()
     }
 }
 
 @Composable
 internal fun MaterialSettingsCategoryIcon(icon: ImageVector, modifier: Modifier) {
     val palette = currentPalette()
-    Box(modifier.size(36.dp).clip(RoundedCornerShape(MaterialShapes.Medium)).background(palette.primaryContainer),
+    // Android 17: a 40 dp circle on a fixed pastel tone with the category glyph at 24 dp, so the
+    // badge keeps its colour in light and dark. Related categories rotate through the three tones.
+    val badge = when (icon) {
+        AppIcons.SpeakerLow, AppIcons.AudioOutput, AppIcons.Headphones, AppIcons.Equalizer ->
+            palette.tertiaryBadge
+        AppIcons.Library, AppIcons.MusicNote, AppIcons.Queue, AppIcons.ChartBars, AppIcons.Timer ->
+            palette.secondaryBadge
+        else -> palette.primaryBadge
+    }
+    Box(modifier.size(40.dp).clip(CircleShape).background(badge.container),
         contentAlignment = Alignment.Center) {
-        AppIcon(icon, null, size = 22.dp, tint = palette.onPrimaryContainer)
+        AppIcon(icon, null, size = 24.dp, tint = badge.content)
     }
 }
 

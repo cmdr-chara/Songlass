@@ -13,6 +13,9 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 
+/** True while composing a settings subpage, where Android 17 drops the category badge from rows. */
+val LocalSettingsSubpage = staticCompositionLocalOf { false }
+
 /**
  * Cover art. [imageKey] identifies the real image for the platform [ArtworkImageLoader]
  * (a content URI on Android); [colors] are the placeholder gradient shown while it loads

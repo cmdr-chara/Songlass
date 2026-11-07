@@ -2,6 +2,7 @@ package dev.cmdrchara.songlass.designsystem.icons
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -11,8 +12,8 @@ import androidx.compose.ui.unit.dp
 
 /**
  * Hand-drawn icon set on a 24×24 grid, owned by the project (no third-party glyphs).
- * Placeholder quality: replace with a proper icon set once the visual identity is defined.
- * Icons are drawn in black and tinted at use site.
+ * The settings category glyphs follow the Material Symbols silhouettes (filled, rounded) so the
+ * Material Glass badges read like Android 17; icons are drawn in black and tinted at use site.
  */
 object AppIcons {
     val Share: ImageVector by lazy {
@@ -81,21 +82,34 @@ object AppIcons {
 
     val Home: ImageVector by lazy {
         icon("Home") {
-            // House with a rounded body and a door cut-out, filled like the other tab icons.
-            fill {
-                moveTo(12f, 3.2f); lineTo(21f, 10.4f); lineTo(19.2f, 10.4f); lineTo(19.2f, 19f)
-                quadTo(19.2f, 20.8f, 17.4f, 20.8f); lineTo(14.4f, 20.8f); lineTo(14.4f, 15.2f)
-                quadTo(14.4f, 14f, 13.2f, 14f); lineTo(10.8f, 14f); quadTo(9.6f, 14f, 9.6f, 15.2f)
-                lineTo(9.6f, 20.8f); lineTo(6.6f, 20.8f); quadTo(4.8f, 20.8f, 4.8f, 19f)
-                lineTo(4.8f, 10.4f); lineTo(3f, 10.4f); close()
+            // Filled house with a cut-out door, following the Material Symbols proportions.
+            fillEvenOdd {
+                moveTo(12f, 3f)
+                quadTo(11.4f, 3f, 11f, 3.4f); lineTo(3.6f, 10f)
+                quadTo(2.9f, 10.6f, 3.4f, 11.4f); quadTo(3.8f, 12f, 4.7f, 12f)
+                lineTo(5.2f, 12f); lineTo(5.2f, 18.4f)
+                quadTo(5.2f, 21f, 7.8f, 21f); lineTo(16.2f, 21f)
+                quadTo(18.8f, 21f, 18.8f, 18.4f); lineTo(18.8f, 12f)
+                lineTo(19.3f, 12f); quadTo(20.2f, 12f, 20.6f, 11.4f)
+                quadTo(21.1f, 10.6f, 20.4f, 10f); lineTo(13f, 3.4f)
+                quadTo(12.6f, 3f, 12f, 3f); close()
+                moveTo(10f, 21f); lineTo(10f, 15.6f)
+                quadTo(10f, 14.6f, 11f, 14.6f); lineTo(13f, 14.6f)
+                quadTo(14f, 14.6f, 14f, 15.6f); lineTo(14f, 21f); close()
             }
         }
     }
 
     val Library: ImageVector by lazy {
         icon("Library") {
-            fill { roundRect(4f, 8f, 20f, 20f, 2.5f) }
-            stroke { moveTo(6.5f, 5f); lineTo(17.5f, 5f) }
+            // Two book spines and a shelf note, following the Material Symbols library_music.
+            fill {
+                roundRect(3.8f, 3.4f, 6f, 20.6f, 1.1f)
+                roundRect(7.2f, 3.4f, 9.4f, 20.6f, 1.1f)
+            }
+            stroke(width = 2f) { moveTo(12f, 4.6f); lineTo(12f, 19.4f) }
+            fill { circle(16.4f, 16.6f, 2f) }
+            stroke(width = 1.9f) { moveTo(18.4f, 16.6f); lineTo(18.4f, 8.4f); lineTo(20.8f, 7.7f) }
         }
     }
 
@@ -112,17 +126,17 @@ object AppIcons {
 
     val Settings: ImageVector by lazy {
         icon("Settings") {
-            stroke {
-                // Eight original teeth with a rounded outline, on the shared 24 dp grid.
-                for (i in 0 until 32) {
-                    val radius = if (i % 4 == 1 || i % 4 == 2) 10f else 8f
-                    val angle = kotlin.math.PI / 16 * i - kotlin.math.PI / 2
-                    val x = 12f + radius * kotlin.math.cos(angle).toFloat()
-                    val y = 12f + radius * kotlin.math.sin(angle).toFloat()
-                    if (i == 0) moveTo(x, y) else lineTo(x, y)
+            // Filled twelve-tooth gear with a hub hole, following the Material Symbols settings.
+            fillEvenOdd {
+                val teeth = 12
+                val points = (0 until teeth * 2).map { i ->
+                    val radius = if (i % 2 == 0) 9.9f else 7.9f
+                    val angle = kotlin.math.PI / teeth * i - kotlin.math.PI / 2
+                    (12f + radius * kotlin.math.cos(angle).toFloat()) to
+                        (12f + radius * kotlin.math.sin(angle).toFloat())
                 }
-                close()
-                circle(12f, 12f, 3.25f)
+                roundedPolygon(points, cornerFraction = { 0.16f })
+                circle(12f, 12f, 3.4f)
             }
         }
     }
@@ -168,11 +182,11 @@ object AppIcons {
     /** Track details and other informational actions, on the shared original icon grid. */
     val InfoCircle: ImageVector by lazy {
         icon("InfoCircle") {
-            stroke(width = 1.9f) { circle(12f, 12f, 9f) }
-            fill { circle(12f, 7.7f, 1.2f) }
-            stroke(width = 2.2f) {
-                moveTo(10.8f, 11f); lineTo(12f, 11f); lineTo(12f, 16.7f)
-                moveTo(10.5f, 16.7f); lineTo(13.5f, 16.7f)
+            // Filled disc with the information glyph cut out, as in the Material Symbols info icon.
+            fillEvenOdd {
+                circle(12f, 12f, 9f)
+                circle(12f, 7.9f, 1.15f)
+                roundRect(10.85f, 10.4f, 13.15f, 16.6f, 1.15f)
             }
         }
     }
@@ -268,10 +282,16 @@ object AppIcons {
     /** Audio output: a speaker with sound waves (our own glyph). */
     val AudioOutput: ImageVector by lazy {
         icon("AudioOutput") {
-            fill { moveTo(3f, 9.5f); lineTo(7f, 9.5f); lineTo(12f, 5f); lineTo(12f, 19f); lineTo(7f, 14.5f); lineTo(3f, 14.5f); close() }
-            stroke {
-                moveTo(15.5f, 9f); quadTo(17.2f, 12f, 15.5f, 15f)
-                moveTo(18.5f, 6.5f); quadTo(21.8f, 12f, 18.5f, 17.5f)
+            // Filled speaker plus two rounded arcs, following the Material volume_up icon.
+            fill {
+                moveTo(4f, 8.8f); lineTo(7.4f, 8.8f); lineTo(11.6f, 4.6f)
+                quadTo(12.6f, 4f, 12.6f, 5.2f); lineTo(12.6f, 18.8f)
+                quadTo(12.6f, 20f, 11.6f, 19.4f); lineTo(7.4f, 15.2f); lineTo(4f, 15.2f)
+                quadTo(3f, 15.2f, 3f, 14.2f); lineTo(3f, 9.8f); quadTo(3f, 8.8f, 4f, 8.8f); close()
+            }
+            stroke(width = 2.2f) {
+                moveTo(15.6f, 9f); quadTo(17.6f, 12f, 15.6f, 15f)
+                moveTo(18.8f, 6.4f); quadTo(22f, 12f, 18.8f, 17.6f)
             }
         }
     }
@@ -279,7 +299,28 @@ object AppIcons {
     /** Speaker without waves, the quiet end of the volume slider. */
     val SpeakerLow: ImageVector by lazy {
         icon("SpeakerLow") {
-            fill { moveTo(5f, 9.5f); lineTo(9f, 9.5f); lineTo(14f, 5f); lineTo(14f, 19f); lineTo(9f, 14.5f); lineTo(5f, 14.5f); close() }
+            // Filled speaker body without waves, matching the Material volume_down silhouette.
+            fill {
+                moveTo(4f, 9.2f); lineTo(7.2f, 9.2f); lineTo(11.4f, 5.1f)
+                quadTo(12.4f, 4.5f, 12.4f, 5.6f); lineTo(12.4f, 18.4f)
+                quadTo(12.4f, 19.5f, 11.4f, 18.9f); lineTo(7.2f, 14.8f); lineTo(4f, 14.8f)
+                quadTo(3f, 14.8f, 3f, 13.8f); lineTo(3f, 10.2f); quadTo(3f, 9.2f, 4f, 9.2f); close()
+            }
+        }
+    }
+
+    /** Playback tools: a rounded headband with two ear cups, as in the Material Symbols headphones. */
+    val Headphones: ImageVector by lazy {
+        icon("Headphones") {
+            stroke(width = 2f) {
+                moveTo(4.9f, 16.4f)
+                quadTo(4.9f, 4.8f, 12f, 4.8f)
+                quadTo(19.1f, 4.8f, 19.1f, 16.4f)
+            }
+            fill {
+                roundRect(2.6f, 12.6f, 8.2f, 20.8f, 2.6f)
+                roundRect(15.8f, 12.6f, 21.4f, 20.8f, 2.6f)
+            }
         }
     }
 
@@ -303,10 +344,11 @@ object AppIcons {
     /** Listening statistics, drawn here rather than borrowed from a platform asset. */
     val ChartBars: ImageVector by lazy {
         icon("ChartBars") {
-            stroke(width = 3.5f) {
-                moveTo(5f, 19f); lineTo(5f, 12f)
-                moveTo(12f, 19f); lineTo(12f, 5f)
-                moveTo(19f, 19f); lineTo(19f, 9f)
+            // Three filled rounded columns, following the Material bar_chart proportions.
+            fill {
+                roundRect(4.2f, 11f, 7.8f, 20f, 1.4f)
+                roundRect(10.2f, 4f, 13.8f, 20f, 1.4f)
+                roundRect(16.2f, 8f, 19.8f, 20f, 1.4f)
             }
         }
     }
@@ -314,13 +356,12 @@ object AppIcons {
     /** Three sliders at different heights. */
     val Equalizer: ImageVector by lazy {
         icon("Equalizer") {
-            stroke {
-                for ((x, knob) in listOf(6f to 15f, 12f to 8f, 18f to 13f)) {
-                    moveTo(x, 4f); lineTo(x, knob - 2.2f)
-                    moveTo(x, knob + 2.2f); lineTo(x, 20f)
-                }
+            // Three filled rounded bars, following the Material equalizer icon.
+            fill {
+                roundRect(4.2f, 9f, 8f, 20f, 1.9f)
+                roundRect(10.1f, 4f, 13.9f, 20f, 1.9f)
+                roundRect(16f, 13f, 19.8f, 20f, 1.9f)
             }
-            for ((x, knob) in listOf(6f to 15f, 12f to 8f, 18f to 13f)) fill { circle(x, knob, 2.4f) }
         }
     }
 
@@ -344,27 +385,43 @@ object AppIcons {
     }
 
     val ImportFile: ImageVector by lazy {
-        icon("ImportFile") { stroke {
-            moveTo(14f, 3f); lineTo(5f, 3f); lineTo(5f, 21f); lineTo(19f, 21f)
-            lineTo(19f, 8f); lineTo(14f, 3f); lineTo(14f, 8f); lineTo(19f, 8f)
-            moveTo(12f, 11f); lineTo(12f, 18f)
-            moveTo(9f, 15f); lineTo(12f, 18f); lineTo(15f, 15f)
-        } }
+        icon("ImportFile") {
+            // Rounded page with a folded corner and an up arrow, following Material upload_file.
+            stroke(width = 1.9f) {
+                moveTo(14f, 3f); lineTo(6.2f, 3f)
+                quadTo(4.6f, 3f, 4.6f, 4.6f); lineTo(4.6f, 19.4f)
+                quadTo(4.6f, 21f, 6.2f, 21f); lineTo(17.8f, 21f)
+                quadTo(19.4f, 21f, 19.4f, 19.4f); lineTo(19.4f, 8.8f)
+                lineTo(14f, 3f); lineTo(14f, 8.8f); lineTo(19.4f, 8.8f)
+                moveTo(12f, 12.2f); lineTo(12f, 18f)
+                moveTo(9.2f, 15f); lineTo(12f, 12.2f); lineTo(14.8f, 15f)
+            }
+        }
     }
 
     val Queue: ImageVector by lazy {
         icon("Queue") {
-            stroke {
-                for (y in listOf(6f, 12f, 18f)) { moveTo(9f, y); lineTo(20f, y) }
+            // Three rows plus a trailing note, following the Material queue_music icon.
+            stroke(width = 2f) {
+                moveTo(3f, 6f); lineTo(14f, 6f)
+                moveTo(3f, 12f); lineTo(14f, 12f)
+                moveTo(3f, 18f); lineTo(10.5f, 18f)
             }
-            for (y in listOf(6f, 12f, 18f)) fill { circle(4.5f, y, 1.5f) }
+            fill { circle(16.6f, 17.6f, 2.1f) }
+            stroke(width = 1.9f) { moveTo(18.7f, 17.6f); lineTo(18.7f, 9.6f); lineTo(21.4f, 8.6f) }
         }
     }
 
     val MusicNote: ImageVector by lazy {
         icon("MusicNote") {
-            stroke { moveTo(11f, 17f); lineTo(11f, 4f); lineTo(18f, 6f) }
-            fill { circle(8f, 17f, 3f) }
+            // Filled eighth note, following the Material music_note icon.
+            fill { circle(7.6f, 17f, 2.9f) }
+            fill {
+                moveTo(10.2f, 17f); lineTo(10.2f, 5.3f)
+                quadTo(10.2f, 4.2f, 11.2f, 4f); lineTo(16.6f, 2.8f)
+                quadTo(17.8f, 2.6f, 17.8f, 3.8f); lineTo(17.8f, 6.1f)
+                quadTo(17.8f, 7.1f, 16.9f, 7.3f); lineTo(12.7f, 8.2f); lineTo(12.7f, 17f); close()
+            }
         }
     }
 
@@ -403,6 +460,11 @@ object AppIcons {
 private class IconScope(val builder: ImageVector.Builder) {
     fun fill(block: PathBuilder.() -> Unit) {
         builder.path(fill = SolidColor(Color.Black), pathBuilder = block)
+    }
+
+    /** Filled path with even-odd winding, so inner shapes carve holes (gear hub, info dot). */
+    fun fillEvenOdd(block: PathBuilder.() -> Unit) {
+        builder.path(fill = SolidColor(Color.Black), pathFillType = PathFillType.EvenOdd, pathBuilder = block)
     }
 
     fun stroke(width: Float = 2f, block: PathBuilder.() -> Unit) {

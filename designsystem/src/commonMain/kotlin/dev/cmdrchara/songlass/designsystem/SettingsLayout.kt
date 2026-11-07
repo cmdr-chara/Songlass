@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
@@ -43,6 +44,21 @@ fun SettingsNavChevron(size: Dp = 16.dp) {
 /** Horizontal inset for custom content placed inside a grouped settings surface. */
 val LocalSettingsGroupContentInset: Dp
     @Composable get() = if (LocalSettingsGroupsFlat.current) 0.dp else 16.dp
+
+/**
+ * Guidance attached to a settings group: the look draws it under the controls it explains, so the
+ * note stays inside the group instead of floating between groups. Every style uses the same
+ * typography and colour roles, so the three interfaces keep the same reading pattern.
+ */
+@Composable
+fun SettingsGroupHint(text: String, modifier: Modifier = Modifier) {
+    AppText(
+        text,
+        AppTheme.typography.footnote,
+        color = AppTheme.colors.secondaryLabel,
+        modifier = modifier.fillMaxWidth().padding(horizontal = LocalSettingsGroupContentInset, vertical = 8.dp),
+    )
+}
 
 /** Keep preferences readable on a wide window without changing their scroll or navigation state. */
 @Composable
