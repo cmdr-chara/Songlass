@@ -1,5 +1,18 @@
 package dev.cmdrchara.songlass.ui
 
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.key
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,7 +61,13 @@ internal fun AlphabetRail(
     val colors = AppTheme.colors
     val reduceMotion = AppTheme.accessibility.reduceMotion
     val scope = rememberCoroutineScope()
+    val haptics = LocalHapticFeedback.current
     val jumpLabel = stringResource(Res.string.library_jump_letter)
+    // A short fade/slide keeps the index from appearing abruptly over the list.
+    val appear = remember { Animatable(if (reduceMotion) 1f else 0f) }
+    LaunchedEffect(Unit) {
+        if (!reduceMotion) appear.animateTo(1f, tween(durationMillis = 180))
+    }
     val currentItemIndex by rememberUpdatedState(itemIndex)
     var activeSection by remember { mutableStateOf<Int?>(null) }
     // The index shows the whole alphabet, like a contact list: letters without a section stay
@@ -61,6 +80,7 @@ internal fun AlphabetRail(
 
     fun jump(label: String) {
         val section = sectionsByLabel[label] ?: return
+        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         activeSection = sections.indexOf(section)
         scope.launch {
             val item = currentItemIndex(section.firstIndex)
@@ -73,28 +93,54 @@ internal fun AlphabetRail(
         modifier = modifier
             .width(24.dp)
             .padding(vertical = 4.dp)
+            .graphicsLayer {
+                alpha = appear.value
+                translationX = (1f - appear.value) * 10.dp.toPx()
+            }
             .semantics { contentDescription = jumpLabel },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         letters.forEach { letter ->
-            val available = letter in sectionsByLabel
-            val active = available && sectionsByLabel[letter] == sections.getOrNull(activeSection ?: -1)
-            Box(
-                modifier = Modifier
-                    .size(20.dp)
-                    .then(if (available) Modifier.clickable(role = Role.Button) { jump(letter) } else Modifier),
-                contentAlignment = Alignment.Center,
-            ) {
-                AppText(
-                    text = letter,
-                    style = AppTheme.typography.caption2,
-                    color = when {
+            key(letter) {
+                val available = letter in sectionsByLabel
+                val active = available && sectionsByLabel[letter] == sections.getOrNull(activeSection ?: -1)
+                val interaction = remember { MutableInteractionSource() }
+                val pressed by interaction.collectIsPressedAsState()
+                val scale by animateFloatAsState(
+                    targetValue = when { pressed -> 0.78f; active -> 1.28f; else -> 1f },
+                    animationSpec = if (reduceMotion) snap() else spring(dampingRatio = 0.55f, stiffness = 900f),
+                    label = "railLetterScale",
+                )
+                val color by animateColorAsState(
+                    targetValue = when {
                         active -> colors.accent
                         available -> colors.secondaryLabel
                         else -> colors.tertiaryLabel.copy(alpha = 0.55f)
                     },
+                    animationSpec = if (reduceMotion) snap() else tween(durationMillis = 140),
+                    label = "railLetterColor",
                 )
+                Box(
+                    modifier = Modifier
+                        .size(20.dp)
+                        .graphicsLayer {
+                            scaleX = scale
+                            scaleY = scale
+                        }
+                        .then(
+                            if (available) {
+                                Modifier.clickable(
+                                    interactionSource = interaction,
+                                    indication = null,
+                                    role = Role.Button,
+                                ) { jump(letter) }
+                            } else Modifier,
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    AppText(text = letter, style = AppTheme.typography.caption2, color = color)
+                }
             }
         }
     }
