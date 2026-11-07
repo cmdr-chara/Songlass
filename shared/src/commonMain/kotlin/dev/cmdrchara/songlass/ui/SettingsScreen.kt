@@ -1,5 +1,6 @@
 package dev.cmdrchara.songlass.ui
 
+import androidx.compose.ui.text.rememberTextMeasurer
 import dev.cmdrchara.songlass.designsystem.foundation.asStable
 import dev.cmdrchara.songlass.designsystem.foundation.StableList
 import dev.cmdrchara.songlass.core.playback.HeadphoneSettings
@@ -525,8 +526,17 @@ private fun SettingsOptions(labels: StableList<String>, selected: Int, stackedLa
 @Composable
 private fun SettingsOptionRows(labels: StableList<String>, selected: Int, stackedLabels: StableList<String> = labels, onSelect: (Int) -> Unit) {
     val largeText = LocalDensity.current.fontScale > 1.3f
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val labelStyle = AppTheme.typography.footnote
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        if (largeText || maxWidth < 320.dp) {
+        // A segmented control only stays fixed while every segment fits: its own fallback scrolls
+        // when they do not, which moves the last choice out of the track. Prefer plain rows then.
+        val widestLabelPx = labels.maxOfOrNull { label -> measurer.measure(label, labelStyle, softWrap = false, maxLines = 1).size.width } ?: 0
+        val segmentWidthPx = widestLabelPx + with(density) { 24.dp.roundToPx() }
+        val availablePx = with(density) { (maxWidth - LocalSettingsGroupContentInset * 2).roundToPx() }
+        val fits = segmentWidthPx * labels.size <= availablePx
+        if (largeText || maxWidth < 320.dp || !fits) {
             Column(Modifier.selectableGroup()) {
                 stackedLabels.forEachIndexed { index, label -> SettingsChoiceRow(label, index == selected, { onSelect(index) }) }
             }
