@@ -101,14 +101,21 @@ object AppIcons {
     }
 
     val Library: ImageVector by lazy {
+        // Path from Material Icons "music_note" (Apache-2.0), used as-is instead of a hand-drawn
+        // approximation: the conventional single note reads immediately at tab size.
         icon("Library") {
-            // The conventional single note: whatever the tab is called, this is instantly "music".
-            fill { circle(7.6f, 17f, 2.9f) }
             fill {
-                moveTo(10.2f, 17f); lineTo(10.2f, 5.3f)
-                quadTo(10.2f, 4.2f, 11.2f, 4f); lineTo(16.6f, 2.8f)
-                quadTo(17.8f, 2.6f, 17.8f, 3.8f); lineTo(17.8f, 6.1f)
-                quadTo(17.8f, 7.1f, 16.9f, 7.3f); lineTo(12.7f, 8.2f); lineTo(12.7f, 17f); close()
+                moveTo(12f, 3f)
+                verticalLineTo(13.55f)
+                curveTo(11.41f, 13.21f, 10.73f, 13f, 10f, 13f)
+                curveTo(7.79f, 13f, 6f, 14.79f, 6f, 17f)
+                curveTo(6f, 19.21f, 7.79f, 21f, 10f, 21f)
+                curveTo(12.21f, 21f, 14f, 19.21f, 14f, 17f)
+                verticalLineTo(7f)
+                horizontalLineTo(18f)
+                verticalLineTo(3f)
+                horizontalLineTo(12f)
+                close()
             }
         }
     }
