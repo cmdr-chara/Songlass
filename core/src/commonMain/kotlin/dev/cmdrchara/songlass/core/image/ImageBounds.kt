@@ -111,7 +111,8 @@ object ImageBounds {
             bytes[10] == 'B'.code.toByte() && bytes[11] == 'P'.code.toByte()
 
     private fun webpDimensions(bytes: ByteArray): ImageDimensions? {
-        fun fourCc(offset: Int) = String(bytes, offset, 4, Charsets.US_ASCII)
+        // FourCC tags are ASCII by definition; decode without the JVM-only US_ASCII charset.
+        fun fourCc(offset: Int) = bytes.decodeToString(offset, offset + 4)
         return when (fourCc(12)) {
             "VP8X" -> {
                 // VP8X: 4 flags/reserved bytes, then 24-bit little-endian (canvas - 1) each.

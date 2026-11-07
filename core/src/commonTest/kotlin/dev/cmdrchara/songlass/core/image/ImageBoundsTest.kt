@@ -43,7 +43,7 @@ class ImageBoundsTest {
         assertNull(ImageBounds.dimensions(byteArrayOf(1, 2, 3)))
         assertNull(ImageBounds.dimensions(ByteArray(0)))
         assertNull(ImageBounds.dimensions(png(width = 10, height = 10).copyOf(20)))
-        assertFalse(ImageBounds.isWithinDecodeLimits("GIF89a".toByteArray()))
+        assertFalse(ImageBounds.isWithinDecodeLimits("GIF89a".encodeToByteArray()))
         assertFalse(ImageBounds.isWithinDecodeLimits(ByteArray(64) { 0xFF.toByte() }))
     }
 
@@ -57,7 +57,7 @@ class ImageBoundsTest {
         val signature = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
         signature.copyInto(header, 0)
         writeIntBigEndian(header, 8, 13)
-        "IHDR".toByteArray(Charsets.US_ASCII).copyInto(header, 12)
+        "IHDR".encodeToByteArray().copyInto(header, 12)
         writeIntBigEndian(header, 16, width)
         writeIntBigEndian(header, 20, height)
         header[24] = 8 // bit depth
@@ -97,7 +97,7 @@ class ImageBoundsTest {
 
     private fun gif(width: Int, height: Int): ByteArray {
         val bytes = ByteArray(16)
-        "GIF89a".toByteArray(Charsets.US_ASCII).copyInto(bytes, 0)
+        "GIF89a".encodeToByteArray().copyInto(bytes, 0)
         bytes[6] = width.toByte()
         bytes[7] = (width shr 8).toByte()
         bytes[8] = height.toByte()
@@ -141,10 +141,10 @@ class ImageBoundsTest {
     }
 
     private fun webpHeader(bytes: ByteArray, fourCc: String, chunkSize: Int) {
-        "RIFF".toByteArray(Charsets.US_ASCII).copyInto(bytes, 0)
+        "RIFF".encodeToByteArray().copyInto(bytes, 0)
         writeIntLittleEndian(bytes, 4, bytes.size - 8)
-        "WEBP".toByteArray(Charsets.US_ASCII).copyInto(bytes, 8)
-        fourCc.toByteArray(Charsets.US_ASCII).copyInto(bytes, 12)
+        "WEBP".encodeToByteArray().copyInto(bytes, 8)
+        fourCc.encodeToByteArray().copyInto(bytes, 12)
         writeIntLittleEndian(bytes, 16, chunkSize)
     }
 

@@ -35,7 +35,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBarsIgnoringVisibility
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
@@ -744,7 +743,7 @@ internal fun LiquidGlassNowPlayingSheet(
                         .onGloballyPositioned(squareTransition::placeContainer)
                         // Immersive bars change visibility during opening. Keep the artwork destination
                         // stable instead of reflowing it partway through the shared transition.
-                        .windowInsetsPadding(WindowInsets.safeDrawing.union(WindowInsets.systemBarsIgnoringVisibility))
+                        .windowInsetsPadding(WindowInsets.safeDrawing.union(stableSystemBars()))
                         .then(if (artworkExpanded) Modifier.clearAndSetSemantics {} else Modifier),
                 ) {
                     // Only the header drags the sheet, leaving queue scrolling, reordering
