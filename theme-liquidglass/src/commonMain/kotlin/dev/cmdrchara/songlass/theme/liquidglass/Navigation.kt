@@ -27,6 +27,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import dev.cmdrchara.songlass.designsystem.foundation.SpringFollower
 import kotlin.math.abs
@@ -135,6 +136,10 @@ private val MinimizedHeight = 56.dp
 private val MiniArtInset = 4.dp
 private val MinimizeScrollThreshold = 24.dp
 
+/** How long the opaque chrome fallback outlives the last scroll event, drag or fling. */
+private const val ScrollFallbackMillis = 220L
+private const val FlingFallbackMillis = 1_200L
+
 /**
  * Content fills the screen and is the glass source; the navigation layer floats above it at
  * the bottom. Liquid keeps search in its own bubble and folds the mini player inline on
@@ -158,9 +163,25 @@ internal fun LiquidGlassScaffold(
     val morph = LocalPlayerMorph.current
     val accessibility = AppTheme.accessibility
     val look = LocalGlassLook.current
+    // A moving page forces every glass surface to resample the backdrop on each frame. While the
+    // user scrolls, draw the same chrome with its opaque, readable fallback instead: nothing can
+    // inspect a backdrop in motion, and the capture layer stops costing frames. The bars return to
+    // glass shortly after the page settles.
+    var scrolling by remember { mutableStateOf(false) }
+    var scrollActivityToken by remember { mutableStateOf(0) }
+    val scrollScope = rememberCoroutineScope()
+    fun markScrollActivity(holdMillis: Long) {
+        scrolling = true
+        val token = ++scrollActivityToken
+        scrollScope.launch {
+            delay(holdMillis)
+            if (token == scrollActivityToken) scrolling = false
+        }
+    }
     // No source is recorded at all when the blur is off: every glass surface then uses its opaque,
     // readable fallback, and the scaffold does not pay for a backdrop nobody samples.
-    val hazeState = if (accessibility.reduceTransparency || !LocalBlurStrength.current.blurred || !look.requiresHazeBackdrop()) {
+    val hazeState = if (accessibility.reduceTransparency || !LocalBlurStrength.current.blurred ||
+        !look.requiresHazeBackdrop() || scrolling) {
         null
     } else rememberHazeState()
     val density = LocalDensity.current
@@ -181,7 +202,12 @@ internal fun LiquidGlassScaffold(
         if (accessibility.reduceMotion) minimizeRequested = false
     }
     val scrollConnection = remember(density, accessibility.reduceMotion) {
-        MinimizeOnScroll(thresholdPx = with(density) { MinimizeScrollThreshold.toPx() }) { minimizeRequested = it }
+        MinimizeOnScroll(
+            thresholdPx = with(density) { MinimizeScrollThreshold.toPx() },
+            onMinimizedChange = { minimizeRequested = it },
+            // A fling keeps moving after the gesture, so its fallback outlives the drag.
+            onScroll = { fling -> markScrollActivity(if (fling) FlingFallbackMillis else ScrollFallbackMillis) },
+        )
     }
     // Without an accessory there is nothing to show inline, so the bar stays expanded.
     // Large text keeps the accessory at full width instead of squeezing it between two
@@ -402,10 +428,17 @@ private fun NavigationTintScope(tint: ArtworkTint?, content: @Composable () -> U
 private class MinimizeOnScroll(
     private val thresholdPx: Float,
     private val onMinimizedChange: (Boolean) -> Unit,
+    private val onScroll: (fling: Boolean) -> Unit,
 ) : NestedScrollConnection {
     private var travelled = 0f
 
+    override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+        if (available.y != 0f) onScroll(false)
+        return Offset.Zero
+    }
+
     override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+        if (consumed.y != 0f || available.y != 0f) onScroll(false)
         when {
             consumed.y < 0f -> {
                 travelled = minOf(travelled, 0f) + consumed.y
@@ -430,6 +463,7 @@ private class MinimizeOnScroll(
     }
 
     override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+        if (available.y != 0f || consumed.y != 0f) onScroll(true)
         if (available.y > 0f) onMinimizedChange(false)
         return Velocity.Zero
     }
