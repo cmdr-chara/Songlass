@@ -1,29 +1,20 @@
 package dev.cmdrchara.songlass.theme.miuix
 
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.GraphicsLayerScope
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import top.yukonga.miuix.kmp.blur.Backdrop
-import top.yukonga.miuix.kmp.blur.highlight.*
+import top.yukonga.miuix.kmp.blur.highlight.BloomStroke
+import top.yukonga.miuix.kmp.blur.highlight.Highlight
+import top.yukonga.miuix.kmp.blur.highlight.LightPosition
+import top.yukonga.miuix.kmp.blur.highlight.LightSource
 import top.yukonga.miuix.kmp.blur.sensor.DeviceTilt
 import top.yukonga.miuix.kmp.blur.sensor.rememberDeviceTilt
 import kotlin.math.abs
 import kotlin.math.roundToInt
-
-/** Paint an ordered scene through Miuix's public Backdrop contract. */
-internal class NavigationScene(private val planes: List<Backdrop>) : Backdrop {
-    override val isCoordinatesDependent get() = planes.any { it.isCoordinatesDependent }
-    override val offsetResidualX get() = planes.firstOrNull()?.offsetResidualX ?: 0f
-    override val offsetResidualY get() = planes.firstOrNull()?.offsetResidualY ?: 0f
-    override fun DrawScope.drawBackdrop(density: Density, coordinates: LayoutCoordinates?, layerBlock: (GraphicsLayerScope.() -> Unit)?, downscaleFactor: Int) {
-        val destination = this
-        planes.forEach { plane -> with(plane) { destination.drawBackdrop(density, coordinates, layerBlock, downscaleFactor) } }
-    }
-}
 
 /** Quantized light coordinates keep small sensor noise from invalidating the rim every frame. */
 @Composable
