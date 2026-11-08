@@ -3,7 +3,10 @@ package dev.cmdrchara.songlass.theme.miuix
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import top.yukonga.miuix.kmp.basic.NavigationBarDefaults
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -157,6 +160,7 @@ internal fun MiuixNavigation(tabs: List<TabItem>, selectedTab: Int, onTabSelecte
                     selectedColor = colors.label.copy(alpha = NavigationBarDefaults.UnselectedAlpha),
                     magnification = { 1f },
                     activate = activate,
+                    reduceMotion = reduced,
                     modifier = Modifier.fillMaxSize().padding(inset).selectableGroup(),
                 )
             }
@@ -173,6 +177,7 @@ internal fun MiuixNavigation(tabs: List<TabItem>, selectedTab: Int, onTabSelecte
                         selectedColor = colors.accent,
                         magnification = { 1f + 0.18f * pressure.value.coerceIn(0f, 1f) },
                         activate = null,
+                        reduceMotion = reduced,
                         modifier = Modifier.fillMaxSize().padding(inset),
                     )
                 }
@@ -195,6 +200,7 @@ internal fun MiuixNavigation(tabs: List<TabItem>, selectedTab: Int, onTabSelecte
                         tabs = tabs, selected = selected,
                         unselectedColor = colors.accent, selectedColor = colors.accent,
                         magnification = { 1f }, activate = null,
+                        reduceMotion = reduced,
                         Modifier.wrapContentWidth(Alignment.Start, unbounded = true).requiredWidth(width - inset * 2).fillMaxHeight().offset {
                             IntOffset(-(motion.location.value.coerceIn(0f, tabs.lastIndex.toFloat()) * slotPx).roundToInt(), 0)
                         }.clearAndSetSemantics {})
@@ -223,6 +229,7 @@ private fun NavigationItems(
     selectedColor: Color,
     magnification: () -> Float,
     activate: ((Int) -> Unit)?,
+    reduceMotion: Boolean,
     modifier: Modifier,
 ) {
     // Miuix typography defaults: 12 sp labels, semibold only on the selected item.
@@ -235,6 +242,16 @@ private fun NavigationItems(
             val isSelected = index == selected
             val interaction = remember { MutableInteractionSource() }
             val pressed by interaction.collectIsPressedAsState()
+            // Buttons must feel responsive: a subtle 0.96 press scale, strong ease-out, 160 ms.
+            // Reduced motion keeps the colour feedback but drops the movement.
+            val pressScale by animateFloatAsState(
+                targetValue = if (pressed && activate != null && !reduceMotion) 0.96f else 1f,
+                animationSpec = if (reduceMotion) snap() else tween(
+                    durationMillis = 160,
+                    easing = CubicBezierEasing(0.23f, 1f, 0.32f, 1f),
+                ),
+                label = "navItemPressScale",
+            )
             val tint = when {
                 pressed && isSelected -> selectedColor.copy(alpha = selectedColor.alpha * NavigationBarDefaults.SelectedPressedAlpha)
                 pressed -> unselectedColor.copy(alpha = unselectedColor.alpha * NavigationBarDefaults.UnselectedPressedAlpha)
@@ -253,7 +270,11 @@ private fun NavigationItems(
                             onClick = { activate(index) },
                         ),
                     )
-                    .graphicsLayer { scaleX = magnification(); scaleY = magnification() },
+                    .graphicsLayer {
+                        val scale = magnification() * pressScale
+                        scaleX = scale
+                        scaleY = scale
+                    },
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {

@@ -3,6 +3,7 @@ package dev.cmdrchara.songlass.theme.miuix
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.*
 import dev.cmdrchara.songlass.designsystem.foundation.SpringFollower
 import kotlinx.coroutines.flow.first
@@ -34,10 +35,9 @@ internal fun rememberNavigationMotion(initial: Int, count: Int, reduced: Boolean
 
 @Composable
 internal fun navigationPressure(motion: NavigationMotion, reduced: Boolean): State<Float> {
-    val engaged by remember(motion) {
-        derivedStateOf { motion.touching || abs(motion.destination - motion.location.value) > 0.018f }
-    }
-    return animateFloatAsState(if (engaged && !reduced) 1f else 0f,
+    // Feedback belongs to the press: a tab switch by itself is tens of times a day, so the
+    // glass bulge must not fire on every tap. It follows the finger only.
+    return animateFloatAsState(if (motion.touching && !reduced) 1f else 0f,
         if (reduced) snap() else spring(dampingRatio = 0.90f, stiffness = 800f), label = "Navigation pressure")
 }
 
@@ -45,12 +45,11 @@ internal data class NavigationExpansion(val width: State<Float>, val height: Sta
 
 @Composable
 internal fun navigationExpansion(motion: NavigationMotion, reduced: Boolean): NavigationExpansion {
-    val engaged by remember(motion) {
-        derivedStateOf { motion.touching || abs(motion.destination - motion.location.value) > 0.018f }
-    }
-    val width = animateFloatAsState(if (engaged && !reduced) 1.34f else 1f,
+    // Smaller bulge, and only while a finger is down: it is press feedback, not decoration for
+    // every tab change. The rest state stays a clean pill.
+    val width = animateFloatAsState(if (motion.touching && !reduced) 1.16f else 1f,
         if (reduced) snap() else spring(dampingRatio = 0.65f, stiffness = 300f), label = "Navigation lens width")
-    val height = animateFloatAsState(if (engaged && !reduced) 1.40f else 1f,
+    val height = animateFloatAsState(if (motion.touching && !reduced) 1.12f else 1f,
         if (reduced) snap() else spring(dampingRatio = 0.72f, stiffness = 340f), label = "Navigation lens height")
     return NavigationExpansion(width, height)
 }
