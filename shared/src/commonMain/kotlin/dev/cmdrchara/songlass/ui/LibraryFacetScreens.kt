@@ -1,5 +1,6 @@
 package dev.cmdrchara.songlass.ui
 
+import androidx.compose.ui.platform.LocalLayoutDirection
 import dev.cmdrchara.songlass.designsystem.foundation.asStable
 import dev.cmdrchara.songlass.designsystem.foundation.StableList
 import androidx.compose.foundation.layout.*
@@ -60,7 +61,9 @@ fun LibraryFacetListScreen(kind: LibraryFacetKind, state: AppState, backLabel: S
     val sections = remember(facets) { if (kind == LibraryFacetKind.Year || facets.size < ALPHABET_MIN_ITEMS) emptyList()
         else AlphabeticalIndex.build(facets.map { it.value }).takeIf { it.size > 1 }.orEmpty() }
     Box(Modifier.fillMaxSize()) {
-    LazyColumn(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars), state = listState, contentPadding = contentPadding) {
+    val layoutDirection = LocalLayoutDirection.current
+    val listContentPadding = contentPadding.withTrailingExtra(if (sections.size > 1) SectionIndexWidth else 0.dp, layoutDirection)
+    LazyColumn(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars), state = listState, contentPadding = listContentPadding) {
         item { BackPageTitle(facetKindLabel(kind), backLabel, state::goBack) }
         if (facets.isEmpty()) item {
             AppText(stringResource(Res.string.library_metadata_empty), AppTheme.typography.body, modifier = Modifier.padding(24.dp))

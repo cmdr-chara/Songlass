@@ -1,5 +1,6 @@
 package dev.cmdrchara.songlass.ui
 
+import androidx.compose.ui.platform.LocalLayoutDirection
 import dev.cmdrchara.songlass.designsystem.foundation.asStable
 import dev.cmdrchara.songlass.designsystem.foundation.StableList
 import dev.cmdrchara.songlass.shared.resources.bulk_tags_title
@@ -419,7 +420,11 @@ fun LibraryCategoryScreen(
         }
     }
     Box(Modifier.fillMaxSize()) {
-    LazyColumn(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars), state = listState, contentPadding = contentPadding) {
+    val layoutDirection = LocalLayoutDirection.current
+    // Reserve the trailing gutter while the section index is visible; rows and the play/shuffle
+    // controls must end before it so the index owns only empty space.
+    val listContentPadding = contentPadding.withTrailingExtra(if (showAlphabet) SectionIndexWidth else 0.dp, layoutDirection)
+    LazyColumn(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars), state = listState, contentPadding = listContentPadding) {
         item { BackPageTitle(stringResource(category.label), backLabel, state::goBack) }
         if (showRefreshNotice) item(key = "category.scan-error") {
             LibraryRefreshNotice(refreshFailure, loading, state.requestLibraryRefresh)

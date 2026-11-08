@@ -51,6 +51,9 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
 
+/** Width of the trailing index, shared with the list gutter reserved while it is visible. */
+internal val SectionIndexWidth = 26.dp
+
 /**
  * The trailing A–Z section index, modelled on the iOS/UIKit indexed list: the strip owns the whole
  * trailing edge, so a press never falls through to the list row underneath. Dragging along it
@@ -128,7 +131,9 @@ internal fun AlphabetRail(
 
     Box(
         modifier = modifier
-            .width(44.dp)
+            // Narrow enough to sit outside the row "…" controls: the old 44 dp strip painted the
+            // letters on top of them and swallowed their taps.
+            .width(SectionIndexWidth)
             .fillMaxHeight()
             .graphicsLayer {
                 alpha = appear.value
