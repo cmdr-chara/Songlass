@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
@@ -199,6 +200,9 @@ internal fun AlphabetRail(
             val bubbleSize = 58.dp
             val bubbleSizePx = with(density) { bubbleSize.toPx() }
             val gapPx = with(density) { 10.dp.toPx() }
+            // Clear the row's trailing "…" control (a 48 dp touch target) as well as the strip:
+            // the bubble used to sit on top of it and clipped the menu glyph.
+            val trailingControlsPx = with(density) { 54.dp.toPx() }
             val topPx = (pressedYPx - bubbleSizePx / 2f)
                 .coerceIn(0f, (stripHeightPx - bubbleSizePx).coerceAtLeast(0f))
             Box(
@@ -207,10 +211,12 @@ internal fun AlphabetRail(
                         alpha = bubbleAlpha
                         scaleX = bubbleScale
                         scaleY = bubbleScale
-                        translationX = -bubbleSizePx - gapPx
+                        translationX = -bubbleSizePx - gapPx - trailingControlsPx
                         translationY = topPx
                     }
-                    .size(bubbleSize)
+                    // requiredSize: the strip is only 26 dp wide, and a plain size() would be
+                    // coerced to that width, squashing the bubble behind the letter.
+                    .requiredSize(bubbleSize)
                     .clip(RoundedCornerShape(20.dp))
                     .background(colors.secondaryBackground.copy(alpha = 0.96f)),
                 contentAlignment = Alignment.Center,
