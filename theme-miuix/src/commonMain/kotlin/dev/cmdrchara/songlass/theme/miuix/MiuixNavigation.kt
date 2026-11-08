@@ -1,5 +1,8 @@
 package dev.cmdrchara.songlass.theme.miuix
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import top.yukonga.miuix.kmp.basic.NavigationBarDefaults
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -147,8 +150,15 @@ internal fun MiuixNavigation(tabs: List<TabItem>, selectedTab: Int, onTabSelecte
                     scaleX = 1f + expansion; scaleY = 1f + expansion
                 })) {
                 if (root != null) NavigationGlow(pressure = { pressure.value }, spot = { (motion.location.value + 0.5f) / tabs.size }, Modifier.matchParentSize())
-                NavigationItems(tabs, selected, colors.secondaryLabel, { 1f }, activate,
-                    Modifier.fillMaxSize().padding(inset).selectableGroup())
+                NavigationItems(
+                    tabs = tabs,
+                    selected = selected,
+                    unselectedColor = colors.label.copy(alpha = NavigationBarDefaults.UnselectedAlpha),
+                    selectedColor = colors.label.copy(alpha = NavigationBarDefaults.UnselectedAlpha),
+                    magnification = { 1f },
+                    activate = activate,
+                    modifier = Modifier.fillMaxSize().padding(inset).selectableGroup(),
+                )
             }
             if (accentLayer != null) {
                 Box(Modifier.matchParentSize().graphicsLayer { alpha = 0f }.layerBackdrop(accentLayer).clearAndSetSemantics {}) {
@@ -156,8 +166,15 @@ internal fun MiuixNavigation(tabs: List<TabItem>, selectedTab: Int, onTabSelecte
                         source = root, pressure = { pressure.value }, rim = { null }, castShadow = false)) {
                         NavigationGlow(pressure = { pressure.value }, spot = { (motion.location.value + 0.5f) / tabs.size }, Modifier.matchParentSize())
                     }
-                    NavigationItems(tabs, selected, colors.accent,
-                        { 1f + 0.18f * pressure.value.coerceIn(0f, 1f) }, null, Modifier.fillMaxSize().padding(inset))
+                    NavigationItems(
+                        tabs = tabs,
+                        selected = selected,
+                        unselectedColor = colors.accent,
+                        selectedColor = colors.accent,
+                        magnification = { 1f + 0.18f * pressure.value.coerceIn(0f, 1f) },
+                        activate = null,
+                        modifier = Modifier.fillMaxSize().padding(inset),
+                    )
                 }
             }
             Box(Modifier.fillMaxSize().padding(inset)) {
@@ -174,7 +191,10 @@ internal fun MiuixNavigation(tabs: List<TabItem>, selectedTab: Int, onTabSelecte
                     colors.accent.copy(alpha = if (colors.isDark) 0.22f else 0.13f),
                     colors.accent.copy(alpha = if (colors.isDark) 0.15f else 0.08f),
                 ))).border(0.7.dp, colors.accent.copy(alpha = if (colors.isDark) 0.28f else 0.18f), RoundedCornerShape(percent = 50))) {
-                    NavigationItems(tabs, selected, colors.accent, { 1f }, null,
+                    NavigationItems(
+                        tabs = tabs, selected = selected,
+                        unselectedColor = colors.accent, selectedColor = colors.accent,
+                        magnification = { 1f }, activate = null,
                         Modifier.wrapContentWidth(Alignment.Start, unbounded = true).requiredWidth(width - inset * 2).fillMaxHeight().offset {
                             IntOffset(-(motion.location.value.coerceIn(0f, tabs.lastIndex.toFloat()) * slotPx).roundToInt(), 0)
                         }.clearAndSetSemantics {})
@@ -196,17 +216,55 @@ internal fun MiuixNavigation(tabs: List<TabItem>, selectedTab: Int, onTabSelecte
 }
 
 @Composable
-private fun NavigationItems(tabs: List<TabItem>, selected: Int, tint: Color, magnification: () -> Float, activate: ((Int) -> Unit)?, modifier: Modifier) {
-    val label = AppTheme.typography.caption1.copy(fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Medium)
+private fun NavigationItems(
+    tabs: List<TabItem>,
+    selected: Int,
+    unselectedColor: Color,
+    selectedColor: Color,
+    magnification: () -> Float,
+    activate: ((Int) -> Unit)?,
+    modifier: Modifier,
+) {
+    // Miuix typography defaults: 12 sp labels, semibold only on the selected item.
+    val label = AppTheme.typography.caption1.copy(
+        fontSize = NavigationBarDefaults.LabelFontSize,
+        lineHeight = 15.sp,
+    )
     Row(modifier) {
         tabs.forEachIndexed { index, tab ->
-            Column(Modifier.weight(1f).fillMaxHeight()
-                .then(if (activate == null) Modifier else Modifier.selectable(index == selected, role = Role.Tab, onClick = { activate(index) }))
-                .graphicsLayer { scaleX = magnification(); scaleY = magnification() },
-                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                AppIcon(tab.icon, null, size = 25.dp, tint = tint)
+            val isSelected = index == selected
+            val interaction = remember { MutableInteractionSource() }
+            val pressed by interaction.collectIsPressedAsState()
+            val tint = when {
+                pressed && isSelected -> selectedColor.copy(alpha = selectedColor.alpha * NavigationBarDefaults.SelectedPressedAlpha)
+                pressed -> unselectedColor.copy(alpha = unselectedColor.alpha * NavigationBarDefaults.UnselectedPressedAlpha)
+                isSelected -> selectedColor
+                else -> unselectedColor
+            }
+            Column(
+                Modifier.weight(1f).fillMaxHeight()
+                    .then(
+                        if (activate == null) Modifier
+                        else Modifier.selectable(
+                            selected = isSelected,
+                            interactionSource = interaction,
+                            indication = null,
+                            role = Role.Tab,
+                            onClick = { activate(index) },
+                        ),
+                    )
+                    .graphicsLayer { scaleX = magnification(); scaleY = magnification() },
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                AppIcon(tab.icon, null, size = NavigationBarDefaults.IconSize, tint = tint)
                 Spacer(Modifier.height(2.dp))
-                AppText(tab.label, label, color = tint, maxLines = 1)
+                AppText(
+                    tab.label,
+                    label.copy(fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal),
+                    color = tint,
+                    maxLines = 1,
+                )
             }
         }
     }
