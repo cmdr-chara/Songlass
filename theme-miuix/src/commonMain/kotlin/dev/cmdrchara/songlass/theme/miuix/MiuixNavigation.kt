@@ -147,7 +147,7 @@ internal fun MiuixNavigation(tabs: List<TabItem>, selectedTab: Int, onTabSelecte
                     scaleX = 1f + expansion; scaleY = 1f + expansion
                 })) {
                 if (root != null) NavigationGlow(pressure = { pressure.value }, spot = { (motion.location.value + 0.5f) / tabs.size }, Modifier.matchParentSize())
-                NavigationItems(tabs, selected, colors.label.copy(alpha = 0.94f), { 1f }, activate,
+                NavigationItems(tabs, selected, colors.secondaryLabel, { 1f }, activate,
                     Modifier.fillMaxSize().padding(inset).selectableGroup())
             }
             if (accentLayer != null) {
@@ -171,9 +171,9 @@ internal fun MiuixNavigation(tabs: List<TabItem>, selectedTab: Int, onTabSelecte
                     shape = RoundedCornerShape(percent = 50)
                     alpha = if (scene == null) 1f else 1f - (pressure.value * 3f).coerceIn(0f, 1f)
                 }.background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(
-                    colors.label.copy(alpha = if (colors.isDark) 0.16f else 0.085f),
-                    colors.label.copy(alpha = if (colors.isDark) 0.09f else 0.045f),
-                ))).border(0.6.dp, colors.label.copy(alpha = if (colors.isDark) 0.10f else 0.055f), RoundedCornerShape(percent = 50))) {
+                    colors.accent.copy(alpha = if (colors.isDark) 0.22f else 0.13f),
+                    colors.accent.copy(alpha = if (colors.isDark) 0.15f else 0.08f),
+                ))).border(0.7.dp, colors.accent.copy(alpha = if (colors.isDark) 0.28f else 0.18f), RoundedCornerShape(percent = 50))) {
                     NavigationItems(tabs, selected, colors.accent, { 1f }, null,
                         Modifier.wrapContentWidth(Alignment.Start, unbounded = true).requiredWidth(width - inset * 2).fillMaxHeight().offset {
                             IntOffset(-(motion.location.value.coerceIn(0f, tabs.lastIndex.toFloat()) * slotPx).roundToInt(), 0)
@@ -205,7 +205,7 @@ private fun NavigationItems(tabs: List<TabItem>, selected: Int, tint: Color, mag
                 .graphicsLayer { scaleX = magnification(); scaleY = magnification() },
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                 AppIcon(tab.icon, null, size = 25.dp, tint = tint)
-                Spacer(Modifier.height(1.dp))
+                Spacer(Modifier.height(2.dp))
                 AppText(tab.label, label, color = tint, maxLines = 1)
             }
         }
