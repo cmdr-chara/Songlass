@@ -45,6 +45,7 @@ fun GlassFormField(value: String, onValueChange: (String) -> Unit, label: String
     }
     val fieldKeyboardOptions = if (secret) keyboardOptions.copy(keyboardType = KeyboardType.Password) else keyboardOptions
     val floating = focused || value.isNotEmpty()
+    val reduceMotion = AppTheme.accessibility.reduceMotion
     val shape = RoundedCornerShape(if (material) 16.dp else 14.dp)
     val fill = colors.label.copy(alpha = 0.06f)
     val stroke = if (focused) colors.accent else Color.Transparent
@@ -52,7 +53,7 @@ fun GlassFormField(value: String, onValueChange: (String) -> Unit, label: String
         .clip(shape)
         .background(fill)
         .border(if (focused) 2.dp else 1.dp, stroke, shape)
-        .animateContentSize()
+        .then(if (reduceMotion) Modifier else Modifier.animateContentSize())
         .padding(horizontal = 16.dp, vertical = if (floating) 8.dp else 14.dp)) {
         if (floating) {
             AppText(label, AppTheme.typography.caption1,

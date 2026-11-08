@@ -242,7 +242,8 @@ private fun ActionSheetContent(
                     fadeOut(tween(fadeDuration))
                 } else {
                     slideOutVertically(tween(LiquidGlassMotion.NavigationMillis, easing = LiquidGlassMotion.Emphasized)) { it } +
-                        fadeOut(tween(LiquidGlassMotion.NavigationMillis))
+                        // Exits should feel faster than enters: fade out at the feedback duration.
+                        fadeOut(tween(if (reduceMotion) fadeDuration else LiquidGlassMotion.FadeMillis))
                 },
                 modifier = Modifier.align(Alignment.BottomCenter),
             ) {

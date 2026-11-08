@@ -244,16 +244,30 @@ internal fun LiquidGlassActionButton(text: String, icon: ImageVector?, onClick: 
     val foreground = if (enabled) colors.accent else colors.secondaryLabel
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
+    val reduceMotion = AppTheme.accessibility.reduceMotion
     val pressedAlpha by animateFloatAsState(
         targetValue = if (enabled && pressed) 0.6f else 1f,
-        animationSpec = if (AppTheme.accessibility.reduceMotion) snap() else tween(LiquidGlassMotion.FeedbackMillis),
+        animationSpec = if (reduceMotion) snap() else tween(LiquidGlassMotion.FeedbackMillis),
         label = "actionButtonPress",
+    )
+    // Buttons must answer the press: a subtle scale on top of the opacity, transform-only.
+    val pressScale by animateFloatAsState(
+        targetValue = if (enabled && pressed && !reduceMotion) 0.97f else 1f,
+        animationSpec = if (reduceMotion) snap() else tween(
+            durationMillis = LiquidGlassMotion.FeedbackMillis,
+            easing = LiquidGlassMotion.Emphasized,
+        ),
+        label = "actionButtonScale",
     )
     Row(
         modifier = modifier
             .heightIn(min = 48.dp)
             .liquidFocusIndicator(interaction, RoundedCornerShape(percent = 50), enabled = enabled)
-            .graphicsLayer { alpha = pressedAlpha }
+            .graphicsLayer {
+                alpha = pressedAlpha
+                scaleX = pressScale
+                scaleY = pressScale
+            }
             .let { LocalGlassLook.current.controlSurface(it, RoundedCornerShape(percent = 50), colors.fill, prominent = false) }
             .clickable(interaction, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 12.dp),
