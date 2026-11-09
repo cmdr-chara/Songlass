@@ -81,11 +81,11 @@ interface GlassLook {
     fun HomeHighlights(items: List<HomeHighlight>, itemWidth: Dp, modifier: Modifier) = LiquidHomeHighlights(items, itemWidth, modifier)
 
     /** Styles own the backdrop source and whether the background recedes under the player. */
-    val usesHazeBackdrop: Boolean get() = true
+    val usesBackdrop: Boolean get() = true
 
     /** Dynamic materials can opt out without changing another look's capture policy. */
     @Composable
-    fun requiresHazeBackdrop(): Boolean = usesHazeBackdrop
+    fun requiresBackdrop(): Boolean = usesBackdrop
     val recedesUnderPlayer: Boolean get() = true
     val tintsNavigation: Boolean get() = true
     /** False when collection artwork is inset below a status bar on the theme canvas. */
@@ -164,8 +164,12 @@ interface GlassLook {
 
     /** Raised, refracting selection lens. Material overrides it with a tonal surface. */
     @Composable
-    fun navigationSelectionSurface(modifier: Modifier, shape: RoundedCornerShape): Modifier =
-        modifier.navigationLens(shape)
+    fun navigationSelectionSurface(modifier: Modifier, shape: RoundedCornerShape): Modifier {
+        // The pill refracts the recorded accent ink through drawBackdrop
+        // (see navigationLens); Metal adds its animated rim and ink guard on
+        // top of this surface in Navigation.kt.
+        return modifier.navigationLens(shape)
+    }
 
     /** Keep icon and label clear at larger system text sizes. */
     @Composable

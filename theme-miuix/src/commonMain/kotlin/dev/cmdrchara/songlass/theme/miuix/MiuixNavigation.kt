@@ -112,7 +112,7 @@ internal fun MiuixNavigation(
     }
     val blurred = pageBackdrop != null
     val surfaceContainer = MiuixTheme.colorScheme.surfaceContainer
-    val containerColor = if (blurred) surfaceContainer.copy(alpha = 0.55f) else surfaceContainer
+    val containerColor = if (blurred) surfaceContainer.copy(alpha = 0.40f) else surfaceContainer
 
     val scope = rememberCoroutineScope()
     val motion = rememberDockMotion(selected, tabs.size, reducedMotion)
@@ -227,11 +227,11 @@ internal fun MiuixNavigation(
                                     liquidVibrancy()
                                     blur(blurStrength.scale(4.dp).toPx(), blurStrength.scale(4.dp).toPx())
                                     liquidLens(
-                                        refractionHeight = 24.dp.toPx(),
-                                        refractionAmount = 24.dp.toPx(),
+                                        refractionHeight = 20.dp.toPx(),
+                                        refractionAmount = 18.dp.toPx(),
                                     )
                                 },
-                                highlight = { barSpecular.value.copy(alpha = 0.75f) },
+                                highlight = { barSpecular.value.copy(alpha = 0.6f) },
                                 layerBlock = {
                                     // The dock grows by exactly 16 dp across the press; nothing
                                     // else on screen moves. The crisp row scales with the glass.
@@ -301,7 +301,7 @@ internal fun MiuixNavigation(
                                     chromaticAberration = 0.5f,
                                 )
                             },
-                            highlight = { pillSpecular.value.copy(alpha = motion.pressProgress) },
+                            highlight = { pillSpecular.value.copy(alpha = motion.pressProgress * 0.8f) },
                             layerBlock = {
                                 // Held pill thickness plus the trailing stretch that reads the
                                 // spring velocity; scale is centred on the slot.
@@ -310,9 +310,12 @@ internal fun MiuixNavigation(
                             },
                             onDrawSurface = {
                                 val press = motion.pressProgress
+                                // Rest: opaque surface so the page below cannot form a dark band.
+                                // Press: fades back so the glass lens reads the page.
+                                drawRect(surfaceContainer.copy(alpha = 1f - 0.55f * press))
                                 drawRect(
-                                    color = if (dark) Color.White.copy(alpha = 0.10f)
-                                    else Color.Black.copy(alpha = 0.10f),
+                                    color = if (dark) Color.White.copy(alpha = 0.08f)
+                                    else Color.Black.copy(alpha = 0.08f),
                                     alpha = 1f - press,
                                 )
                                 drawRect(Color.Black.copy(alpha = 0.03f * press))

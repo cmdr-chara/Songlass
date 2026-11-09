@@ -204,7 +204,7 @@ internal val NavigationRingProgram = """
         float2 q = abs(point - halfSize) - halfSize + radius;
         float distance = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
         float depth = -distance;
-        float ring = 2.25 * px;
+        float ring = 1.5 * px;
         float3 core = dark > 0.5 ? float3(0.0) : float3(1.0);
         // The broad neutral face avoids all reflection and simplex work.
         if (depth > ring + 0.5) return half4(core, 1.0);

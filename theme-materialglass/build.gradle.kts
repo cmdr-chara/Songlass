@@ -28,8 +28,7 @@ kotlin {
         commonMain.dependencies {
             // Material Glass reuses the glass components and swaps their look (GlassLook).
             api(projects.themeLiquidglass)
-            implementation(libs.haze)
-            implementation(libs.haze.glass)
+            implementation(libs.miuix.blur)
             implementation(libs.compose.components.resources)
         }
     }

@@ -25,14 +25,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.chrisbanes.haze.HazeInput
-import dev.chrisbanes.haze.glass.GlassOptics
-import dev.chrisbanes.haze.glass.GlassStyle
-import dev.chrisbanes.haze.glass.OpticalSizeValue
-import dev.chrisbanes.haze.glass.hazeGlass
+import top.yukonga.miuix.kmp.blur.blur
+import top.yukonga.miuix.kmp.blur.colorControls
+import top.yukonga.miuix.kmp.blur.drawBackdrop
+import top.yukonga.miuix.kmp.blur.highlight.Highlight
 import androidx.compose.ui.graphics.vector.ImageVector
 import dev.cmdrchara.songlass.designsystem.Artwork
 import dev.cmdrchara.songlass.designsystem.MiniPlayerState
@@ -181,37 +181,28 @@ internal class MaterialLook(private val base: SeaPalette) : GlassLook {
         if (accessibility.reduceTransparency || !blur.blurred || source == null) {
             return modifier.clip(shape).background(palette.containerHigh).then(outline)
         }
-        val style = remember(shape, palette, edges, colors.background, navigationBar, blur) {
-            GlassStyle.regular.then {
-                shape(shape)
-                backgroundColor(colors.background)
-                optics(
-                    GlassOptics.regular.copy(
-                        depth = OpticalSizeValue.Fixed(1f),
-                        blurRadius = OpticalSizeValue.Fixed(blur.scale(20.dp)),
-                        refractionDisplacement = if (edges) { if (navigationBar) 10.dp else 6.dp } else 0.dp,
-                        refractionStrength = if (edges) { if (navigationBar) 0.32f else 0.18f } else 0f,
-                    ),
-                )
-                val tintAlpha = if (navigationBar) {
-                    if (palette.dark) 0.62f else 0.68f
-                } else {
-                    if (palette.dark) 0.80f else 0.86f
-                }
-                tint(palette.containerHigh.copy(alpha = tintAlpha))
-                whitePoint(if (palette.dark) -0.04f else 0.10f)
-                chromaMultiplier(1.05f)
-                contentNormalBlend(0f)
-                specularIntensity(if (navigationBar && edges) 0.25f else 0.08f)
-                ambientResponse(0.12f)
-                edgeShadow(Color.Transparent)
-                chromaticAberrationStrength(if (edges) 0.025f else 0f)
-                pressed { lightingIntensity(0.35f) }
-            }
+        val tintAlpha = if (navigationBar) {
+            if (palette.dark) 0.62f else 0.68f
+        } else {
+            if (palette.dark) 0.80f else 0.86f
         }
-        return modifier
-            .hazeGlass(input = HazeInput.Sources(source), style = style, interactionSource = interactionSource)
-            .then(outline)
+        val rim = if (palette.dark) Highlight.GlassStrokeMiddleDark else Highlight.GlassStrokeMiddleLight
+        // The dock vessel uses the same 6.5 dp backdrop blur as the Liquid dock;
+        // the mini player keeps its denser, more opaque 20 dp recipe.
+        val materialDensity = LocalDensity.current
+        val backdropBlur = with(materialDensity) {
+            if (navigationBar) blur.scale(6.5.dp).toPx() else blur.scale(20.dp).toPx()
+        }
+        return modifier.drawBackdrop(
+            backdrop = requireNotNull(source),
+            shape = { shape },
+            effects = {
+                blur(backdropBlur)
+                colorControls(saturation = 1.05f)
+            },
+            onDrawSurface = { drawRect(palette.containerHigh.copy(alpha = tintAlpha)) },
+            highlight = { rim },
+        ).then(outline)
     }
 
     @Composable

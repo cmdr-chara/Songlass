@@ -41,7 +41,7 @@ class NavigationLayerProbeActivity : ComponentActivity() {
                                     drawLayer(source)
                                 }
                             }
-                            // Haze also releases its source when the Activity stops. A recorded
+                            // The backdrop also releases its source when the Activity stops. A recorded
                             // consumer must keep that child alive until it replaces its input.
                             graphics.releaseGraphicsLayer(source)
                             releasedSource = true

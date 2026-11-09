@@ -67,7 +67,7 @@ object MiuixLook : GlassLook {
     override fun navigationBarHeight(): Dp = with(LocalDensity.current) { maxOf(64.dp, 42.dp + 15.sp.toDp()) }
 
     override val minimizesOnScroll = false
-    override val usesHazeBackdrop = false
+    override val usesBackdrop = false
     override val recedesUnderPlayer = false
     override val tintsNavigation = false
     override val artworkHeaderCoversStatusBar = false
