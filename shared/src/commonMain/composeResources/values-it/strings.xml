@@ -216,7 +216,9 @@
     <string name="library_all_durations">Mostra tutti i brani</string>
     <string name="library_duration_seconds">Almeno %1$d secondi</string>
     <string name="library_excluded_folders">Cartelle escluse</string>
-    <string name="library_exclusions_hint">Include le sottocartelle.</string>
+    <string name="library_exclusions_hint">Include le sottocartelle. Vocali, suonerie e registrazioni sono nascosti di default.</string>
+    <string name="library_advanced">Avanzate</string>
+    <string name="library_advanced_hint">Durata minima, valutazioni, conteggio ascolti, vista album e regole di ripresa.</string>
     <string name="library_parent_excluded">Nascosta dalla cartella superiore esclusa</string>
     <string name="library_no_folders">Nessuna cartella musicale trovata.</string>
     <string name="stats_title">Il tuo ascolto</string>

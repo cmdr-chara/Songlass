@@ -100,3 +100,12 @@ composition over the original Glass material. No reference images or logos
 are included in the app.
 https://github.com/paper-design/shaders
 https://shaders.paper.design/liquid-metal
+
+AndroidLiquidGlass — Copyright 2025 Kyant
+Apache License 2.0
+Songlass's Miuix floating navigation bar adapts the rounded-rectangle lens
+refraction shader and the vibrancy treatment from AndroidLiquidGlass, as mirrored
+by the compose-miuix-ui sample. The Songlass implementation is rewritten for its
+own Miuix backdrop pipeline; the upstream copyright and license are retained here.
+https://github.com/Kyant0/AndroidLiquidGlass
+https://github.com/compose-miuix-ui/miuix

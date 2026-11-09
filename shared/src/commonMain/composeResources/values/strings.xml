@@ -216,7 +216,9 @@
     <string name="library_all_durations">Show all songs</string>
     <string name="library_duration_seconds">At least %1$d seconds</string>
     <string name="library_excluded_folders">Excluded folders</string>
-    <string name="library_exclusions_hint">Includes subfolders.</string>
+    <string name="library_exclusions_hint">Includes subfolders. Voice notes, ringtones and recorder files are hidden by default.</string>
+    <string name="library_advanced">Advanced</string>
+    <string name="library_advanced_hint">Minimum duration, ratings, play counting, album view and resume rules.</string>
     <string name="library_parent_excluded">Hidden by an excluded parent folder</string>
     <string name="library_no_folders">No music folders found.</string>
     <string name="stats_title">Your listening</string>

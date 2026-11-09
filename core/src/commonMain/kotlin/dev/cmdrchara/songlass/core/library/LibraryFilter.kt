@@ -8,7 +8,7 @@ data class LibraryFolderOption(val path: String, val trackCount: Int, val childr
 
 /** A view of the library: exclusions never delete files or saved playlist/favourite ids. */
 data class LibraryFilter(
-    val excludedFolders: Set<String> = emptySet(),
+    val excludedFolders: Set<String> = defaultExclusions,
     val minimumDurationMs: Long = 0,
     /**
      * Smallest star rating a track needs to stay visible: 0 shows every track, 1..5 keep the
@@ -31,6 +31,25 @@ data class LibraryFilter(
 
     companion object {
         val durationChoicesMs = listOf(0L, 30_000L, 60_000L, 90_000L, 120_000L)
+
+        /**
+         * Folders hidden on a fresh install, so voice notes, ringtones and recorder caches never
+         * enter the library before the user picks their music. A stored empty set still means
+         * "show everything": defaults only apply when the key was never written.
+         */
+        val defaultExclusions = setOf(
+            "WhatsApp/Media/WhatsApp Voice Notes",
+            "WhatsApp/Media/WhatsApp Audio",
+            "Telegram/Telegram Voice",
+            "Telegram/Telegram Audio",
+            "MIUI/sound_recorder",
+            "Sounds",
+            "Ringtones",
+            "Notifications",
+            "Alarms",
+            "Podcasts",
+            "Audiobooks",
+        )
 
         /** A hierarchy for the exclusion picker, retaining unavailable excluded folders. */
         fun folderTree(tracks: List<Track>, excludedPaths: Set<String> = emptySet()): List<LibraryFolderOption> {

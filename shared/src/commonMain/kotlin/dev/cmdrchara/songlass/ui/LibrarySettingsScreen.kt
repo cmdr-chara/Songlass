@@ -32,21 +32,24 @@ fun LibrarySettingsScreen(graph: AppGraph, onBack: () -> Unit, onPickDuration: (
     val refreshFailure by graph.libraryRefreshFailure.collectAsState()
     val loading by graph.isLibraryLoading.collectAsState()
     val listState = rememberLazyListState()
-    val targetIndex = when (searchFocus?.target) {
-        SettingsTarget.MinimumDuration -> 3
-        SettingsTarget.MinimumRating -> 3
-        SettingsTarget.ExcludedFolders -> 4
-        SettingsTarget.PlayCountRule -> 8
-        SettingsTarget.AlbumLayout -> 11
-        SettingsTarget.ResumeOverrides -> 12
-        else -> null
-    }
-    val searchReveal = SettingsSearchScroll(searchFocus, listState, targetIndex)
     val tracks by graph.allTracks.collectAsState()
     val library by graph.library.collectAsState()
     val filter = preferences.libraryFilter
     val folders = remember(tracks, filter.excludedFolders) { LibraryFilter.folderTree(tracks, filter.excludedFolders) }
     var expanded by remember(tracks) { mutableStateOf(folders.map { it.path }.toSet()) }
+    // Advanced stays collapsed until the user opens it or a settings search lands inside it.
+    var advancedOpen by remember { mutableStateOf(false) }
+    val advancedTargets = setOf(SettingsTarget.MinimumDuration, SettingsTarget.MinimumRating,
+        SettingsTarget.PlayCountRule, SettingsTarget.AlbumLayout, SettingsTarget.ResumeOverrides)
+    LaunchedEffect(searchFocus) { if (searchFocus != null && searchFocus.target in advancedTargets) advancedOpen = true }
+    val targetIndex = when (searchFocus?.target) {
+        SettingsTarget.ExcludedFolders -> 2
+        SettingsTarget.MinimumDuration, SettingsTarget.MinimumRating -> 4
+        SettingsTarget.PlayCountRule -> 5
+        SettingsTarget.AlbumLayout -> 6
+        SettingsTarget.ResumeOverrides -> 7
+        else -> null
+    }
     val durations = LibraryFilter.durationChoicesMs
     val durationLabels = durations.map { duration ->
         if (duration == 0L) stringResource(Res.string.library_all_durations)
@@ -57,41 +60,20 @@ fun LibrarySettingsScreen(graph: AppGraph, onBack: () -> Unit, onPickDuration: (
         else pluralStringResource(Res.plurals.min_rating_stars, stars, stars)
     }
     var ratingPicker by remember { mutableStateOf(false) }
+    val searchReveal = SettingsSearchScroll(searchFocus, listState, targetIndex)
 LocalGlassLook.current.SettingsPage {
         LazyColumn(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).then(searchReveal), state = listState, contentPadding = contentPadding) {
         item { LocalGlassLook.current.SettingsPageTitle(stringResource(Res.string.library_settings),
             if (searchFocus == null || !searchResultOrigin) backLabel else stringResource(Res.string.settings_search_results), onBack, Modifier) }
         item { LibraryHint(stringResource(Res.string.library_filter_count, library.tracks.size, tracks.size)) }
         item(key = "rescan") {
-            LocalGlassLook.current.SettingsGroupFragment(SettingsGroupPosition.First, Modifier.padding(horizontal = pageInset)) {
+            LocalGlassLook.current.SettingsGroupFragment(SettingsGroupPosition.Single, Modifier.padding(horizontal = pageInset)) {
                 ListRow(
                     title = stringResource(Res.string.library_rescan),
                     subtitle = if (loading) stringResource(Res.string.library_scanning) else null,
                     leading = { AppIcon(AppIcons.Library, contentDescription = null, size = 24.dp, tint = AppTheme.colors.accent) },
                     onClick = if (loading) null else graph::requestLibraryRefresh,
                 )
-            }
-        }
-        item {
-            LocalGlassLook.current.SettingsGroupFragment(SettingsGroupPosition.Last, Modifier.padding(horizontal = pageInset)) {
-                SettingsSearchAnchor(SettingsTarget.MinimumDuration, searchFocus) {
-                    ListRow(
-                        title = stringResource(Res.string.library_minimum_duration),
-                        subtitle = durationLabels[durations.indexOf(filter.minimumDurationMs)],
-                        leading = { AppIcon(AppIcons.Clock, contentDescription = null, size = 24.dp, tint = AppTheme.colors.accent) },
-                        trailing = { SettingsNavChevron() },
-                        onClick = onPickDuration,
-                    )
-                }
-                SettingsSearchAnchor(SettingsTarget.MinimumRating, searchFocus) {
-                    ListRow(
-                        title = stringResource(Res.string.min_rating_title),
-                        subtitle = ratingLabels[filter.minimumRating.coerceIn(0, Ratings.MAX_STARS)],
-                        leading = { AppIcon(AppIcons.StarFilled, contentDescription = null, size = 24.dp, tint = AppTheme.colors.accent) },
-                        trailing = { SettingsNavChevron() },
-                        onClick = { ratingPicker = true },
-                    )
-                }
             }
         }
         item {
@@ -129,6 +111,40 @@ LocalGlassLook.current.SettingsPage {
                 folders.forEach { folderRow(it, 0) }
             }
         }
+        item(key = "advanced") {
+            LocalGlassLook.current.SettingsGroupFragment(SettingsGroupPosition.Single, Modifier.padding(horizontal = pageInset)) {
+                ListRow(
+                    title = stringResource(Res.string.library_advanced),
+                    subtitle = if (advancedOpen) null else stringResource(Res.string.library_advanced_hint),
+                    leading = { AppIcon(AppIcons.More, contentDescription = null, size = 24.dp, tint = AppTheme.colors.accent) },
+                    trailing = { SettingsNavChevron() },
+                    onClick = { advancedOpen = !advancedOpen },
+                )
+            }
+        }
+        if (advancedOpen) {
+        item {
+            LocalGlassLook.current.SettingsGroupFragment(SettingsGroupPosition.First, Modifier.padding(horizontal = pageInset)) {
+                SettingsSearchAnchor(SettingsTarget.MinimumDuration, searchFocus) {
+                    ListRow(
+                        title = stringResource(Res.string.library_minimum_duration),
+                        subtitle = durationLabels[durations.indexOf(filter.minimumDurationMs)],
+                        leading = { AppIcon(AppIcons.Clock, contentDescription = null, size = 24.dp, tint = AppTheme.colors.accent) },
+                        trailing = { SettingsNavChevron() },
+                        onClick = onPickDuration,
+                    )
+                }
+                SettingsSearchAnchor(SettingsTarget.MinimumRating, searchFocus) {
+                    ListRow(
+                        title = stringResource(Res.string.min_rating_title),
+                        subtitle = ratingLabels[filter.minimumRating.coerceIn(0, Ratings.MAX_STARS)],
+                        leading = { AppIcon(AppIcons.StarFilled, contentDescription = null, size = 24.dp, tint = AppTheme.colors.accent) },
+                        trailing = { SettingsNavChevron() },
+                        onClick = { ratingPicker = true },
+                    )
+                }
+            }
+        }
         item { SettingsPageSection(stringResource(Res.string.library_counting_title)) }
         item {
             SettingsSearchAnchor(SettingsTarget.PlayCountRule, searchFocus) {
@@ -151,6 +167,7 @@ LocalGlassLook.current.SettingsPage {
             }
         }
         item { ResumeOverridesSettingsSection(graph, preferences, searchFocus) }
+        }
         if (refreshFailure != null) item {
             LibraryRefreshNotice(refreshFailure, loading, graph::requestLibraryRefresh)
         }

@@ -3,7 +3,6 @@ package dev.cmdrchara.songlass.theme.miuix
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.GraphicsLayerScope
@@ -16,15 +15,17 @@ import top.yukonga.miuix.kmp.blur.highlight.BloomStroke
 import top.yukonga.miuix.kmp.blur.highlight.Highlight
 import top.yukonga.miuix.kmp.blur.highlight.LightPosition
 import top.yukonga.miuix.kmp.blur.highlight.LightSource
-import top.yukonga.miuix.kmp.blur.sensor.DeviceTilt
 import top.yukonga.miuix.kmp.blur.sensor.rememberDeviceTilt
-import kotlin.math.abs
+import kotlin.math.PI
+import kotlin.math.atan2
+import kotlin.math.cos
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 /**
- * Paints an ordered scene through Miuix's public Backdrop contract. The selection lens reads
- * the page and the accent-ink copy as one backdrop, so the accent refraction and the surface
- * share a single coordinate space.
+ * Paints an ordered set of backdrop planes as one scene. The selection pill reads the page and
+ * the recorded accent-ink row together, so the accent copy and the page share the same coordinate
+ * space and one lens pass can refract both.
  */
 internal class NavigationScene(private val planes: List<Backdrop>) : Backdrop {
     override val isCoordinatesDependent get() = planes.any { it.isCoordinatesDependent }
@@ -44,22 +45,67 @@ internal class NavigationScene(private val planes: List<Backdrop>) : Backdrop {
     }
 }
 
-/** Quantized light coordinates keep small sensor noise from invalidating the rim every frame. */
+/** Reference dual-peak specular: a key light and a low fill light on one glass rim. */
+private val SpecularBase = Highlight(
+    width = 1.dp,
+    alpha = 1f,
+    style = BloomStroke(
+        color = Color.White.copy(alpha = 0.12f),
+        innerBlurRadius = 2.dp,
+        dualPeak = true,
+        primaryLight = LightSource(
+            position = LightPosition(0.5f, -0.3f, -0.05f),
+            color = Color.White,
+            intensity = 1f,
+        ),
+        secondaryLight = LightSource(
+            position = LightPosition(0.5f, 0.8f, -0.5f),
+            color = Color.White,
+            intensity = 0.4f,
+        ),
+    ),
+)
+
+private const val LightAnchorX = 0.5f
+private const val LightAnchorY = 0.7f
+private const val TiltThresholdSquared = 0.01f
+private val TiltStepRadians = (3.0 * PI / 180.0).toFloat()
+private val RestingLightAngle = (-PI / 2).toFloat()
+private val DegreesToRadians = (PI / 180.0).toFloat()
+
+/**
+ * The bar and the pill share one specular recipe, rotated by the device's screen-plane gravity.
+ *
+ * The angle is quantized to 3 degrees so sensor noise cannot rebuild the rim every frame, and a
+ * nearly flat phone falls back to the reference's upright key light. [extraDegrees] biases the
+ * key light per surface: the dock uses -45, the pill 90, exactly as the reference does.
+ */
 @Composable
-internal fun rememberNavigationLighting(active: Boolean): State<Highlight> {
-    val sensor = if (active) rememberDeviceTilt(smoothing = 0.12f) else remember { mutableStateOf(DeviceTilt.Zero) }
-    return remember(sensor) {
+internal fun rememberTiltedSpecular(extraDegrees: Float): State<Highlight> {
+    val tilt = rememberDeviceTilt()
+    return remember(tilt, extraDegrees) {
         derivedStateOf {
-            val value = sensor.value
-            val x = (value.gravityX * 12f).roundToInt() / 12f
-            val y = (value.gravityY * 12f).roundToInt() / 12f
-            val dx = if (abs(x) + abs(y) < 0.15f) -0.65f else x
-            val dy = if (abs(x) + abs(y) < 0.15f) 0.75f else y
-            Highlight(width = 0.9.dp, style = BloomStroke(
-                color = Color.White.copy(alpha = 0.10f), innerBlurRadius = 2.4.dp, dualPeak = true,
-                primaryLight = LightSource(LightPosition(0.5f + dx * 0.8f, 0.55f - dy * 0.8f, -0.2f), intensity = 0.85f),
-                secondaryLight = LightSource(LightPosition(0.5f - dx * 0.5f, 0.55f + dy * 0.5f, -0.45f), intensity = 0.30f),
-            ))
+            val sample = tilt.value
+            val squared = sample.gravityX * sample.gravityX + sample.gravityY * sample.gravityY
+            val angle = if (squared > TiltThresholdSquared) {
+                (atan2(sample.gravityY, sample.gravityX) / TiltStepRadians).roundToInt() * TiltStepRadians
+            } else {
+                RestingLightAngle
+            }
+            val radians = angle + extraDegrees * DegreesToRadians
+            val style = SpecularBase.style as BloomStroke
+            val key = style.primaryLight
+            SpecularBase.copy(
+                style = style.copy(
+                    primaryLight = key.copy(
+                        position = LightPosition(
+                            x = LightAnchorX + cos(radians),
+                            y = LightAnchorY + sin(radians),
+                            z = key.position.z,
+                        ),
+                    ),
+                ),
+            )
         }
     }
 }

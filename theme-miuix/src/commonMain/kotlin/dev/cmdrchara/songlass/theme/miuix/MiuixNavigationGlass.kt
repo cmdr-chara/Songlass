@@ -1,168 +1,215 @@
+// Adapted from Kyant0/AndroidLiquidGlass (Apache-2.0), mirrored from the compose-miuix-ui sample.
+
 package dev.cmdrchara.songlass.theme.miuix
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.dropShadow
-import androidx.compose.ui.draw.innerShadow
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.GraphicsLayerScope
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.shadow.Shadow
-import androidx.compose.ui.unit.DpOffset
-import androidx.compose.ui.unit.dp
-import dev.cmdrchara.songlass.designsystem.theme.AppTheme
-import dev.cmdrchara.songlass.designsystem.theme.LocalBlurStrength
-import top.yukonga.miuix.kmp.blur.*
-import top.yukonga.miuix.kmp.blur.highlight.Highlight
+import androidx.compose.foundation.shape.CornerBasedShape
+import androidx.compose.ui.unit.LayoutDirection
+import top.yukonga.miuix.kmp.blur.BackdropEffectScope
+import top.yukonga.miuix.kmp.blur.colorControls
+import top.yukonga.miuix.kmp.blur.isRuntimeShaderSupported
+import top.yukonga.miuix.kmp.blur.runtimeShaderEffect
+import kotlin.math.min
 
 /**
- * The dock's glass. The panel is a blurred page surface with a rim light and a fixed
- * footprint. The selection lens ([bubble]) is the same recipe tuned for a small, thick
- * capsule: a tighter blur, a stronger accent bend, a specular rim and an inner shadow.
- * Neither branch ever changes the size of its node; press feedback lives in the caller.
+ * Rounded-rectangle lens optics for the floating dock and its selection pill.
+ *
+ * The near edge of a glass shape bends the backdrop inward: the first [refractionHeight] pixels
+ * of the shape are sampled along an SDF gradient, and the bend follows a circular falloff so the
+ * rim never folds the page back onto itself. A pill can additionally ask for a stronger inner
+ * gradient ([depthEffect]) and a seven-tap spectral split ([chromaticAberration]).
+ *
+ * Values are set in backdrop-sample pixels, so the same dp recipe stays consistent at every
+ * device scale and after Miuix downscales the source layer.
  */
-@Composable
-internal fun miuixNavigationGlass(
-    modifier: Modifier,
-    shape: RoundedCornerShape,
-    bubble: Boolean = false,
-    source: Backdrop? = null,
-    pressure: () -> Float = { 0f },
-    rim: () -> Highlight? = { null },
-): Modifier {
-    val colors = AppTheme.colors
-    // Off skips the recorded backdrop entirely and uses the plain native surface below.
-    val blurStrength = LocalBlurStrength.current
-    val backdrop = if (AppTheme.accessibility.reduceTransparency || !blurStrength.blurred) null
-        else source ?: LocalMiuixBackdrop.current
-    // Reference lens: a neutral light film over the refracted page, not an accent tint.
-    val fill = if (bubble) {
-        if (colors.isDark) Color.White.copy(alpha = 0.10f) else Color.Black.copy(alpha = 0.08f)
-    } else colors.secondaryBackground
-    val panelSheen = remember(colors.isDark) {
-        Brush.verticalGradient(listOf(
-            Color.White.copy(alpha = if (colors.isDark) 0.045f else 0.16f),
-            Color.Transparent,
-            Color.Black.copy(alpha = if (colors.isDark) 0.05f else 0.025f),
-        ))
+internal fun BackdropEffectScope.liquidLens(
+    refractionHeight: Float,
+    refractionAmount: Float,
+    depthEffect: Boolean = false,
+    chromaticAberration: Float = 0f,
+) {
+    if (!isRuntimeShaderSupported()) return
+    if (refractionHeight <= 0f || refractionAmount <= 0f) return
+
+    if (padding < refractionAmount) padding = refractionAmount
+    val corners = cornerRadiiPx() ?: return
+    val dispersive = chromaticAberration > 0f
+    val factor = downscaleFactor.coerceAtLeast(1).toFloat()
+    val scaledCorners = FloatArray(corners.size) { corners[it] / factor }
+
+    runtimeShaderEffect(
+        if (dispersive) "SonglassLiquidLensDispersion" else "SonglassLiquidLens",
+        if (dispersive) LensWithDispersion else LensOnly,
+        "content",
+    ) {
+        setFloatUniform("surfaceSize", size.width / factor, size.height / factor)
+        setFloatUniform("surfaceOffset", -padding / factor, -padding / factor)
+        setFloatUniform("cornerRadii", scaledCorners)
+        setFloatUniform("refractionHeight", refractionHeight / factor)
+        // Negative because the gradient points inward; the sample must run opposite to it.
+        setFloatUniform("refractionAmount", -refractionAmount / factor)
+        setFloatUniform("depthEffect", if (depthEffect) 1f else 0f)
+        if (dispersive) setFloatUniform("chromaticAberration", chromaticAberration)
     }
-    val bubbleSheen = remember(colors.isDark) {
-        Brush.verticalGradient(listOf(
-            Color.White.copy(alpha = if (colors.isDark) 0.16f else 0.30f),
-            Color.Transparent,
-            Color.Black.copy(alpha = if (colors.isDark) 0.10f else 0.035f),
-        ))
-    }
-    val layer: GraphicsLayerScope.() -> Unit = {
-        this.shape = shape
-        // Clip the optical recording itself: its padded samples must not leak below the node.
-        clip = true
-    }
-    if (backdrop == null) {
-        val stroke = if (bubble) Color.White.copy(alpha = if (colors.isDark) 0.22f else 0.35f)
-            else colors.label.copy(alpha = if (colors.isDark) 0.14f else 0.08f)
-        val solid = modifier.graphicsLayer(layer).clip(shape).background(fill)
-            .border(0.8.dp, stroke, shape)
-        return if (bubble) solid.innerShadow(shape) {
-            radius = 6.dp.toPx()
-            offset = Offset(0f, 2.dp.toPx())
-            color = Color.Black.copy(alpha = 0.18f)
-            alpha = 1f
-        } else solid
-    }
-    // Light surfaces use an outer shadow so the dock reads as floating. In dark mode the rim
-    // defines depth without a second silhouette. The lens never casts a second shadow.
-    val panel = if (!bubble && !colors.isDark) modifier.dropShadow(shape, Shadow(
-        radius = 10.dp, offset = DpOffset(0.dp, 3.dp),
-        color = Color.Black.copy(alpha = 0.10f),
-    )) else modifier
-    val optics = panel.drawBackdrop(
-        backdrop = backdrop, shape = { shape }, layerBlock = layer,
-        effects = {
-            padding = maxOf(padding, if (bubble) 18.dp.toPx() else 22.dp.toPx())
-            // The panel diffuses page edges; the smaller lens keeps some page texture while
-            // the accent ink behind it stays saturated enough to read as selection.
-            blur(blurStrength.scale(if (bubble) 12.dp else 16.dp).toPx())
-            colorControls(
-                contrast = if (bubble) 0.98f else 0.90f,
-                saturation = if (bubble) 1.12f else 1.10f,
-            )
-            val scale = downscaleFactor.toFloat().coerceAtLeast(1f)
-            val band = (if (bubble) 12.dp else 6.dp).toPx() / scale
-            // Keep the rim sampling monotonic. A larger bend folds the page back onto itself.
-            val bend = band * (if (bubble) 0.50f else 0.35f)
-            // A small red/blue split and inward zoom sell the lens thickness. The panel
-            // keeps both at zero because its whole surface is seen through a wide rim.
-            // The pressed bubble thickens its lens: stronger chromatic fringe and inward zoom.
-            val press = if (bubble) pressure().coerceIn(0f, 1f) else 0f
-            val dispersion = if (bubble) (0.7.dp.toPx() * (1f + 2.2f * press)) / scale else 0f
-            val zoom = if (bubble) 0.015f + 0.03f * press else 0f
-            runtimeShaderEffect("SonglassNavOpticsV2", CapsuleRefraction, "page") {
-                setFloatUniform("bounds", size.width / scale, size.height / scale)
-                setFloatUniform("padding", padding / scale)
-                setFloatUniform("bend", bend)
-                setFloatUniform("band", band)
-                setFloatUniform("dispersion", dispersion)
-                setFloatUniform("zoom", zoom)
-            }
-        },
-        highlight = { rim()?.copy(alpha = if (bubble) 0.85f else 0.65f) },
-        onDrawSurface = {
-            val p = pressure().coerceIn(0f, 1f)
-            if (bubble) {
-                drawRect(fill)
-                drawRect(bubbleSheen)
-                // The pressed lens darkens slightly; the footprint and the rim stay put.
-                drawRect(Color.Black.copy(alpha = 0.055f * p))
-            } else {
-                drawRect(fill.copy(alpha = if (colors.isDark) 0.68f else 0.74f))
-                // Shape-bound light gives the resting panel depth without another blur layer.
-                drawRect(panelSheen)
-            }
-        },
-    )
-    return if (!bubble) optics else optics.innerShadow(shape) {
-        radius = 6.dp.toPx()
-        offset = Offset(0f, 2.dp.toPx())
-        color = Color.Black.copy(alpha = 0.16f)
-        alpha = 1f
-    }.border(0.7.dp, Color.White.copy(alpha = if (colors.isDark) 0.22f else 0.52f), shape)
 }
 
-// Original Songlass distance-field rim refractive pass for the floating dock and its lens.
-private const val CapsuleRefraction = """
-uniform shader page;
-uniform float2 bounds;
-uniform float padding;
-uniform float bend;
-uniform float band;
-uniform float dispersion;
-uniform float zoom;
-half4 main(float2 coord) {
-    if (bend < 0.001 && zoom < 0.001) return page.eval(coord);
-    float2 center = bounds * 0.5 + float2(padding);
-    float2 p = coord - center;
-    float2 halfSize = bounds * 0.5;
-    float radius = min(halfSize.x, halfSize.y);
-    float2 q = abs(p) - (halfSize - float2(radius));
-    float2 outside = max(q, float2(0.0));
-    float distanceToRim = length(outside) + min(max(q.x, q.y), 0.0) - radius;
-    float edge = smoothstep(-max(band, 0.001), 0.0, distanceToRim);
-    float2 normal = sign(p) * outside / max(length(outside), 0.001);
-    float2 uv = coord - p * zoom - normal * bend * edge * edge;
-    half4 color = page.eval(uv);
-    float2 fringe = normal * dispersion * edge;
-    if (dispersion > 0.001) {
-        color.r = page.eval(uv + fringe).r;
-        color.b = page.eval(uv - fringe).b;
+/** Saturation boost over the sampled page, the reference's vibrancy recipe. */
+internal fun BackdropEffectScope.liquidVibrancy() {
+    colorControls(
+        brightness = 0f,
+        contrast = 1f,
+        saturation = 1.5f,
+    )
+}
+
+/** Corner radii in pixels, clamped so a capsule reports a true half-height radius. */
+private fun BackdropEffectScope.cornerRadiiPx(): FloatArray? {
+    val rounded = shape as? CornerBasedShape ?: return null
+    val bounds = size
+    val cap = bounds.minDimension / 2f
+    val ltr = layoutDirection == LayoutDirection.Ltr
+    val topStart = rounded.topStart.toPx(bounds, this)
+    val topEnd = rounded.topEnd.toPx(bounds, this)
+    val bottomStart = rounded.bottomStart.toPx(bounds, this)
+    val bottomEnd = rounded.bottomEnd.toPx(bounds, this)
+    val topLeft = if (ltr) topStart else topEnd
+    val topRight = if (ltr) topEnd else topStart
+    val bottomRight = if (ltr) bottomEnd else bottomStart
+    val bottomLeft = if (ltr) bottomStart else bottomEnd
+    return floatArrayOf(
+        min(topLeft, cap),
+        min(topRight, cap),
+        min(bottomRight, cap),
+        min(bottomLeft, cap),
+    )
+}
+
+private const val LensSdf = """
+float cornerRadiusAt(float2 p, float4 radii) {
+    if (p.x >= 0.0) {
+        if (p.y <= 0.0) return radii.y;
+        return radii.z;
     }
+    if (p.y <= 0.0) return radii.x;
+    return radii.w;
+}
+
+float roundedRectDistance(float2 p, float2 halfSize, float radius) {
+    float2 q = abs(p) - halfSize + radius;
+    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
+}
+
+float2 outwardDirection(float2 p, float2 halfSize, float radius) {
+    float2 q = abs(p) - halfSize + radius;
+    if (q.x >= 0.0 || q.y >= 0.0) {
+        return sign(p) * normalize(max(q, 0.0));
+    }
+    float horizontal = step(q.y, q.x);
+    return sign(p) * float2(horizontal, 1.0 - horizontal);
+}
+
+float circularBend(float t) {
+    return 1.0 - sqrt(1.0 - t * t);
+}
+"""
+
+private const val LensOnly = """
+uniform shader content;
+
+uniform float2 surfaceSize;
+uniform float2 surfaceOffset;
+uniform float4 cornerRadii;
+uniform float refractionHeight;
+uniform float refractionAmount;
+uniform float depthEffect;
+
+$LensSdf
+
+half4 main(float2 coord) {
+    float2 halfSize = surfaceSize * 0.5;
+    float2 p = (coord + surfaceOffset) - halfSize;
+    float radius = cornerRadiusAt(p, cornerRadii);
+    float edgeDistance = roundedRectDistance(p, halfSize, radius);
+    if (-edgeDistance >= refractionHeight) return content.eval(coord);
+    edgeDistance = min(edgeDistance, 0.0);
+
+    float bend = circularBend(1.0 + edgeDistance / refractionHeight) * refractionAmount;
+    float gradientRadius = min(radius * 1.5, min(halfSize.x, halfSize.y));
+    float2 direction = normalize(
+        outwardDirection(p, halfSize, gradientRadius) +
+        depthEffect * normalize(p)
+    );
+    return content.eval(coord + bend * direction);
+}
+"""
+
+private const val LensWithDispersion = """
+uniform shader content;
+
+uniform float2 surfaceSize;
+uniform float2 surfaceOffset;
+uniform float4 cornerRadii;
+uniform float refractionHeight;
+uniform float refractionAmount;
+uniform float depthEffect;
+uniform float chromaticAberration;
+
+$LensSdf
+
+half4 main(float2 coord) {
+    float2 halfSize = surfaceSize * 0.5;
+    float2 p = (coord + surfaceOffset) - halfSize;
+    float radius = cornerRadiusAt(p, cornerRadii);
+    float edgeDistance = roundedRectDistance(p, halfSize, radius);
+    if (-edgeDistance >= refractionHeight) return content.eval(coord);
+    edgeDistance = min(edgeDistance, 0.0);
+
+    float bend = circularBend(1.0 + edgeDistance / refractionHeight) * refractionAmount;
+    float gradientRadius = min(radius * 1.5, min(halfSize.x, halfSize.y));
+    float2 direction = normalize(
+        outwardDirection(p, halfSize, gradientRadius) +
+        depthEffect * normalize(p)
+    );
+    float2 sampleAt = coord + bend * direction;
+
+    // Split the bend into seven spectral taps. Red and blue separate the most; the summed
+    // weights keep overall luminance close to the unsplit sample while tinting the rim.
+    float split = chromaticAberration * ((p.x * p.y) / (halfSize.x * halfSize.y));
+    float2 fringe = bend * direction * split;
+    half4 color = half4(0.0);
+    half4 tap;
+
+    tap = content.eval(sampleAt + fringe);
+    color.r += tap.r / 3.5;
+    color.a += tap.a / 7.0;
+
+    tap = content.eval(sampleAt + fringe * 0.666667);
+    color.r += tap.r / 3.5;
+    color.g += tap.g / 7.0;
+    color.a += tap.a / 7.0;
+
+    tap = content.eval(sampleAt + fringe * 0.333333);
+    color.r += tap.r / 3.5;
+    color.g += tap.g / 3.5;
+    color.a += tap.a / 7.0;
+
+    tap = content.eval(sampleAt);
+    color.g += tap.g / 3.5;
+    color.a += tap.a / 7.0;
+
+    tap = content.eval(sampleAt - fringe * 0.333333);
+    color.g += tap.g / 3.5;
+    color.b += tap.b / 3.0;
+    color.a += tap.a / 7.0;
+
+    tap = content.eval(sampleAt - fringe * 0.666667);
+    color.b += tap.b / 3.0;
+    color.a += tap.a / 7.0;
+
+    tap = content.eval(sampleAt - fringe);
+    color.r += tap.r / 7.0;
+    color.b += tap.b / 3.0;
+    color.a += tap.a / 7.0;
+
     return color;
 }
 """

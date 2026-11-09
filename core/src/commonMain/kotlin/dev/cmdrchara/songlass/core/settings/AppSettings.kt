@@ -115,8 +115,16 @@ class AppSettings(
         lastFmApiKey = store.getString(LASTFM_API_KEY).orEmpty(),
         lastFmApiSecret = store.getString(LASTFM_API_SECRET).orEmpty(),
         libraryFilter = LibraryFilter(
-            excludedFolders = store.getStringList(EXCLUDED_FOLDERS_KEY).map { it.trim('/') }
-                .filter { it.isNotBlank() }.toSet(),
+            excludedFolders = run {
+                val raw = store.getString(EXCLUDED_FOLDERS_KEY)
+                val parsed = store.getStringList(EXCLUDED_FOLDERS_KEY).map { it.trim('/') }
+                    .filter { it.isNotBlank() }.toSet()
+                // A missing key means "never set": fresh installs hide voice notes and system
+                // sounds. A stored empty string is an explicit "show everything". Anything else
+                // that parses to nothing (e.g. "/") is corrupt, so the defaults return.
+                if (raw == null || (parsed.isEmpty() && raw.isNotEmpty())) LibraryFilter.defaultExclusions
+                else parsed
+            },
             minimumDurationMs = store.getString(MIN_DURATION_KEY)?.toLongOrNull()
                 ?.takeIf { it in LibraryFilter.durationChoicesMs } ?: 0,
             minimumRating = store.getString(MIN_RATING_KEY)?.toIntOrNull()
@@ -621,6 +629,8 @@ class AppSettings(
         if (folder.isBlank()) return
         val current = state.value.libraryFilter
         val folders = if (excluded) current.excludedFolders + folder else current.excludedFolders - folder
+        // An empty set is a real choice ("show everything"), distinct from "never set":
+        // putStringList writes the key even when empty, so a fresh install still gets defaults.
         store.putStringList(EXCLUDED_FOLDERS_KEY, folders.sorted())
         _state.update { it.copy(libraryFilter = it.libraryFilter.copy(excludedFolders = folders)) }
     }
