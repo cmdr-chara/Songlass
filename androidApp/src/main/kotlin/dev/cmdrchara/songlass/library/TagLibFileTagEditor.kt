@@ -1,6 +1,7 @@
 package dev.cmdrchara.songlass.library
 
 import android.content.Context
+import android.content.Intent
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaScannerConnection
@@ -26,6 +27,7 @@ import dev.cmdrchara.songlass.core.model.Track
 import dev.cmdrchara.songlass.core.tags.TagEditSelection
 import dev.cmdrchara.songlass.core.tags.TagRecoveryRequiredException
 import dev.cmdrchara.songlass.core.tags.TagRecoveryRequiredException.Reason
+import dev.cmdrchara.songlass.core.tags.TagWriteConsentRequiredException
 import dev.cmdrchara.songlass.core.tags.TagWritePrefixProof
 import dev.cmdrchara.songlass.core.tags.TagRecoveryAction
 import dev.cmdrchara.songlass.core.tags.TagRecoveryFingerprint
@@ -76,6 +78,22 @@ class TagLibFileTagEditor(
     private val journal = File(directory, "pending.json")
     private val journalFile = AtomicFile(journal)
     private val exportReceiptFile = AtomicFile(File(directory, "export-verified.json"))
+
+    override fun isWritePermissionFailure(failure: Throwable): Boolean = failure is TagWriteConsentRequiredException
+
+    /**
+     * Opens the destination for writing, translating only the platform's write-consent denial.
+     *
+     * MediaStore can still grant this write through its own consent prompt, and that is the only
+     * SecurityException here a user prompt can fix. Read, witness and query failures keep their
+     * original type so the bulk editor does not request write access it cannot use.
+     */
+    private fun openWriteDestination(uri: Uri): ParcelFileDescriptor? =
+        try {
+            resolver.openFileDescriptor(uri, "rw")
+        } catch (error: SecurityException) {
+            throw TagWriteConsentRequiredException(uri.toString(), error)
+        }
 
     /** Debug fault injection after a durable journal exists, before the normal sequential copy. */
     internal var onCommitPreparedForTest: ((File, ParcelFileDescriptor) -> Unit)? = null
@@ -159,11 +177,15 @@ class TagLibFileTagEditor(
             if (!isCurrentSelection(request.track)) sourceChanged()
             directory.mkdirs()
             recoverPending(request.track.uri.toUri())
+            // recoverPending either clears the journal or refuses the save, so any staging copy left
+            // in the directory now has no owner (process death during staging, or after a verified
+            // commit but before the finally block). Remove it before this save creates new copies.
+            cleanOrphanedRecoveryState()
             val changes = request.edited.changesFrom(request.original)
             if (changes.isEmpty() && request.coverUri == null) return@withLock
             val uri = request.track.uri.toUri()
             // Opening rw requests consent before any expensive staging, without truncation.
-            resolver.openFileDescriptor(uri, "rw")?.use { destination ->
+            openWriteDestination(uri)?.use { destination ->
                 requireReadWitness(witness, destination)
                 val identity = witness.identity
                 val suffix = request.track.fileName?.substringAfterLast('.', "")?.takeIf { it.matches(Regex("[A-Za-z0-9]{1,8}")) }
@@ -245,11 +267,15 @@ class TagLibFileTagEditor(
     }
 
     suspend fun pendingRecoveryUri(): Uri? = withContext(Dispatchers.IO) {
-        mutex.withLock { readRecord()?.also(::requireInstallation)?.uri?.toUri() }
+        mutex.withLock {
+            cleanOrphanedRecoveryState()
+            readRecord()?.also(::requireInstallation)?.uri?.toUri()
+        }
     }
 
     suspend fun recoverInterruptedSave() = withContext(Dispatchers.IO) {
         mutex.withLock {
+            cleanOrphanedRecoveryState()
             readRecord()?.let { record ->
                 val uri = record.uri.toUri()
                 withContext(NonCancellable) { recoverPending(uri); kotlinx.coroutines.withTimeoutOrNull(15_000) { scan(uri) } }
@@ -259,9 +285,13 @@ class TagLibFileTagEditor(
 
     override suspend fun recoveryInfo(): TagRecoveryInfo? = withContext(Dispatchers.IO) {
         mutex.withLock {
+            cleanOrphanedRecoveryState()
             recoveryPackage()?.let { pending ->
+                val exported = readExportReceipt()
+                // A receipt whose id no longer matches the pending package can never be archived.
+                if (exported != null && exported.receipt.recoveryId != pending.id) releasePersistedExportGrant(exported.uri)
                 TagRecoveryInfo(pending.id, pending.files.count { it.name != journal.name }, pending.bytes,
-                    readExportReceipt()?.receipt?.recoveryId == pending.id)
+                    exported?.receipt?.recoveryId == pending.id)
             }
         }
     }
@@ -310,6 +340,9 @@ class TagLibFileTagEditor(
 
     override suspend fun archiveRecovery(recoveryId: String) = withContext(Dispatchers.IO) {
         mutex.withLock {
+            // The whole directory is renamed, so remove unreferenced copies first: only the journal
+            // and its own copies belong in the permanent archive.
+            cleanOrphanedRecoveryState()
             val pending = recoveryPackage()?.takeIf { it.id == recoveryId } ?: throw IOException("Recovery changed; reopen its details")
             val exported = readExportReceipt() ?: throw IOException("Save and verify a recovery archive first")
             val readBack = documentFingerprint(exported.uri.toUri(), exported.receipt.document.bytes)
@@ -324,6 +357,12 @@ class TagLibFileTagEditor(
                 val target = File(archives, UUID.randomUUID().toString())
                 if (target.exists()) throw IOException("Recovery archive already exists")
                 Os.rename(directory.absolutePath, target.absolutePath)
+                // The receipt moved into the archive with the directory and can never be used again.
+                // Release the persisted read grant here, inside NonCancellable, so a cancelled screen
+                // cannot leave it behind after the archive already exists. A process death between
+                // the rename and this call leaves a read-only grant on one user-picked document;
+                // no durable record remains from which it could safely be retried later.
+                releasePersistedExportGrant(exported.uri)
             }
         }
     }
@@ -334,8 +373,22 @@ class TagLibFileTagEditor(
         // for export: even a malformed legacy record must not trap the user's private copies.
         journalFile.openRead().use { }
         val coroutine = currentCoroutineContext()
-        val files = directory.listFiles()?.filter { it.name == journal.name || RECOVERY_COPY_NAME.matches(it.name) }
-            ?.sortedBy(File::getName) ?: throw IOException("Cannot list retained recovery copies")
+        // A version-2 journal names exactly the copies of this interrupted edit, so the package
+        // contains the journal plus those copies only: audio left behind by an unrelated edit is
+        // never exported or archived. Only the editor's own staging names are ever accepted, so a
+        // damaged journal cannot inject an unexpected ZIP entry name. A legacy or malformed journal
+        // cannot be trusted to name its copies (and must not trap the user), so every matching file
+        // is kept for that fallback.
+        val record = try { readRecord() } catch (_: TagRecoveryRequiredException) { null }
+        val allowed = record?.let { parsed ->
+            mutableSetOf(journal.name, parsed.original.name, parsed.staged.name).also { names ->
+                parsed.rollback?.let { names.add(it.name) }
+            }
+        }
+        val files = directory.listFiles()?.filter { file ->
+            if (allowed != null) file.name == journal.name || (file.name in allowed && RECOVERY_COPY_NAME.matches(file.name))
+            else file.name == journal.name || RECOVERY_COPY_NAME.matches(file.name)
+        }?.sortedBy(File::getName) ?: throw IOException("Cannot list retained recovery copies")
         val copies = files.map { file ->
             coroutine.ensureActive()
             if (!file.isFile || file.canonicalFile != File(directory.canonicalFile, file.name)) throw IOException("Invalid recovery copy")
@@ -352,6 +405,47 @@ class TagLibFileTagEditor(
         val description = copies.joinToString("") { "${it.name.length}:${it.name}:${it.bytes}:${it.sha256};" }
         val id = MessageDigest.getInstance("SHA-256").digest(description.toByteArray(Charsets.UTF_8)).hex()
         return RecoveryPackage(id, copies, bytes)
+    }
+
+    /**
+     * Best-effort maintenance of the private recovery directory, always run under [mutex] before a
+     * recovery decision, before a new save creates copies, or when an archive starts.
+     *
+     * Staging copies are written before the journal exists, so a process death can leave them with
+     * no owner; a receipt whose journal is gone can never be archived either.
+     */
+    private fun cleanOrphanedRecoveryState() {
+        deleteOrphanStagingCopies()
+        if (!journal.exists() && !File("${journal.path}.bak").exists()) releaseSupersededExportGrant()
+    }
+
+    /**
+     * Deletes the editor's own staging copies that no durable journal references, and nothing else.
+     * The journal, its AtomicFile backup, the export receipt and every copy named by a journal stay.
+     * A journal that exists but does not parse (legacy or damaged) may reference any name, so no
+     * file is deleted in that case: the all-files export fallback must remain possible.
+     */
+    private fun deleteOrphanStagingCopies() {
+        if (!directory.isDirectory) return
+        val hasJournal = journal.exists() || File("${journal.path}.bak").exists()
+        val referenced = if (hasJournal) {
+            // A journal that cannot be parsed (legacy or malformed) names no provable copy.
+            val record = try { readRecord() } catch (_: TagRecoveryRequiredException) { null } ?: return
+            mutableSetOf(record.original.name, record.staged.name).also { names ->
+                record.rollback?.let { names.add(it.name) }
+            }
+        } else {
+            emptySet()
+        }
+        val canonicalDirectory = try { directory.canonicalFile } catch (_: IOException) { return }
+        directory.listFiles()?.forEach { file ->
+            if (!RECOVERY_COPY_NAME.matches(file.name) || file.name in referenced) return@forEach
+            // Never follow a link or a name that resolves outside the private directory.
+            val inside = try {
+                file.isFile && file.canonicalFile == File(canonicalDirectory, file.name)
+            } catch (_: IOException) { false }
+            if (inside) file.delete()
+        }
     }
 
     private suspend fun documentFingerprint(uri: Uri, bytes: Long): TagRecoveryFingerprint {
@@ -380,6 +474,26 @@ class TagLibFileTagEditor(
         try { out.write(data); out.fd.sync(); exportReceiptFile.finishWrite(out) }
         catch (error: Exception) { exportReceiptFile.failWrite(out); throw error }
         if (readExportReceipt() != exported) throw IOException("Recovery export receipt was not saved")
+    }
+
+    /**
+     * Releases the persistable grant held for an exported recovery document. Only read access is
+     * persisted now (the export write uses the transient CreateDocument grant), but older versions
+     * persisted write access too, so both modes are released best-effort. A provider may refuse, or
+     * the grant may already be gone: that must never fail a recovery transaction.
+     */
+    private fun releasePersistedExportGrant(uri: String) {
+        val parsed = uri.toUri()
+        if (parsed.scheme != "content") return
+        for (mode in PERSISTABLE_EXPORT_MODES) {
+            try { resolver.releasePersistableUriPermission(parsed, mode) }
+            catch (_: Exception) { /* Never persisted, already released, or provider declined. */ }
+        }
+    }
+
+    /** Drops the grant of a receipt that the current (or a completed) recovery can never archive. */
+    private fun releaseSupersededExportGrant() {
+        readExportReceipt()?.let { releasePersistedExportGrant(it.uri) }
     }
 
     private class CountingOutputStream(output: OutputStream) : FilterOutputStream(output) {
@@ -714,6 +828,9 @@ class TagLibFileTagEditor(
 
     private fun finishRecovery(record: RecoveryRecord) {
         clearJournal()
+        // No pending journal remains, so no receipt can be archived: release its persisted grant
+        // before deleting the copies, which may already be partially gone.
+        releaseSupersededExportGrant()
         listOfNotNull(record.original, record.staged, record.rollback).forEach { copyFile(it).delete() }
     }
 
@@ -876,6 +993,7 @@ class TagLibFileTagEditor(
         val INSTALLATION_LOCK = Any()
         val SHA256 = Regex("[0-9a-f]{64}")
         val RECOVERY_COPY_NAME = Regex("(?:original|staged|rollback)-[A-Za-z0-9_-]+\\.[A-Za-z0-9]{1,8}")
+        val PERSISTABLE_EXPORT_MODES = intArrayOf(Intent.FLAG_GRANT_READ_URI_PERMISSION, Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
         const val RECOVERY_README = """Songlass tag-edit recovery archive
 
 These are retained copies from an interrupted tag edit. A legacy or damaged journal may not

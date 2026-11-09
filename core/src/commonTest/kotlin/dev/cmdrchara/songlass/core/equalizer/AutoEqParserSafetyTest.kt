@@ -103,7 +103,7 @@ class AutoEqParserSafetyTest {
 
     @Test fun disabledUnsupportedAndOverflowFiltersAreReportedOnce() {
         val supported = (1..AutoEq.MAX_FILTERS + 2).joinToString("\n") { valid }
-        val parsed = AutoEq.parse("Filter 1: OFF PK Fc 100 Hz\nFilter 2: ON HP Fc 20 Hz\n$supported")
+        val parsed = AutoEq.parse("Filter 1: OFF PK Fc 100 Hz\nFilter 2: ON UNKNOWN Fc 20 Hz\n$supported")
         assertEquals(List(AutoEq.MAX_FILTERS) { expected }, parsed.filters)
         assertEquals(4, parsed.skipped)
     }

@@ -40,6 +40,9 @@ fun AudioInformationSheet(state: AppState, track: Track, player: PlayerState) {
     val page = state.audioInformationPage
     // Output switching (and, with it, the volume) lives here now rather than on the player itself.
     val outputPicker = rememberAudioOutputPicker()
+    val castPicker = rememberCastPicker()
+    val outputStatus by state.audioPlayer.outputStatus.collectAsState()
+    val processingBypassed = state.audioPlayer.isCasting || outputStatus.mode != dev.cmdrchara.songlass.core.player.AudioOutputMode.Standard
     val file = stringResource(Res.string.audio_tools_file)
     val processing = stringResource(Res.string.audio_tools_processing)
     val output = stringResource(Res.string.audio_tools_output)
@@ -48,7 +51,8 @@ fun AudioInformationSheet(state: AppState, track: Track, player: PlayerState) {
             PlaybackToolRow(file, audioQualityLabel(player.audioFormat) ?: stringResource(Res.string.audio_unknown), AppIcons.MusicNote) {
                 state.showAudioInformationPage(AudioInformationPage.File)
             },
-            PlaybackToolRow(processing, stringResource(Res.string.audio_tools_eq_observed, observedEqualizerLabel(player)), AppIcons.Equalizer) {
+            PlaybackToolRow(processing, if (processingBypassed) stringResource(Res.string.output_processing_bypassed)
+                else stringResource(Res.string.audio_tools_eq_observed, observedEqualizerLabel(player)), AppIcons.Equalizer) {
                 state.showAudioInformationPage(AudioInformationPage.Processing)
             },
             PlaybackToolRow(output, player.outputRoute?.let { audioOutputName(it) } ?: stringResource(Res.string.audio_output_unknown), AppIcons.AudioOutput) {
@@ -56,6 +60,13 @@ fun AudioInformationSheet(state: AppState, track: Track, player: PlayerState) {
             },
         )),
         PlaybackToolGroup(stringResource(Res.string.audio_tools_adjust), rows = listOfNotNull(
+            if (state.audioPlayer.supportsAdvancedOutput || state.audioPlayer.isCasting) PlaybackToolRow(
+                stringResource(Res.string.output_mode_title), if (state.audioPlayer.isCasting) stringResource(Res.string.cast_playing)
+                    else outputModeName(outputStatus.mode), AppIcons.AudioOutput) { state.openPlayerTool(Route.AudioOutput) } else null,
+            castPicker?.let { open -> PlaybackToolRow(stringResource(Res.string.cast_title),
+                stringResource(if (state.audioPlayer.isCasting) Res.string.cast_manage else Res.string.cast_hint), AppIcons.AudioOutput) { open() } },
+            if (state.audioPlayer.supportsVisualization) PlaybackToolRow(stringResource(Res.string.visualizer_title),
+                stringResource(Res.string.visualizer_spectrum), AppIcons.ChartBars) { state.openPlayerTool(Route.Visualizer) } else null,
             outputPicker?.let { open ->
                 PlaybackToolRow(stringResource(Res.string.audio_tools_output_volume), stringResource(Res.string.audio_tools_output_change), AppIcons.SpeakerLow) { open() }
             },
@@ -78,7 +89,13 @@ fun AudioInformationSheet(state: AppState, track: Track, player: PlayerState) {
         )),
     ) else listOf(PlaybackToolGroup(null, when (page) {
         AudioInformationPage.File -> fileInformationRows(track, player)
-        AudioInformationPage.Processing -> processingInformationRows(player, equalizer, settings)
+        AudioInformationPage.Processing -> if (processingBypassed) listOf(
+            InfoRow(stringResource(Res.string.audio_tools_processing), stringResource(Res.string.output_processing_bypassed)),
+            InfoRow(stringResource(Res.string.audio_tools_output), if (state.audioPlayer.isCasting) stringResource(Res.string.cast_playing)
+                else outputModeName(outputStatus.mode)),
+            InfoRow(stringResource(Res.string.audio_source_properties), stringResource(if (state.audioPlayer.isCasting)
+                Res.string.cast_processing_note else Res.string.output_processing_bypassed_note)),
+        ) else processingInformationRows(player, equalizer, settings)
         AudioInformationPage.Output -> outputInformationRows(player.outputRoute)
         AudioInformationPage.Overview -> emptyList()
     }.map { PlaybackToolRow(it.label, it.value) }))

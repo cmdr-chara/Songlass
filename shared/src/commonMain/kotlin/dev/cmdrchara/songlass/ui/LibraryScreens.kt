@@ -1,5 +1,11 @@
 package dev.cmdrchara.songlass.ui
 
+import androidx.compose.ui.platform.LocalLayoutDirection
+import dev.cmdrchara.songlass.designsystem.foundation.asStable
+import dev.cmdrchara.songlass.designsystem.foundation.StableList
+import dev.cmdrchara.songlass.shared.resources.bulk_tags_title
+import dev.cmdrchara.songlass.shared.resources.bulk_tags_open_hint
+
 import dev.cmdrchara.songlass.shared.resources.cue_import_title
 import dev.cmdrchara.songlass.shared.resources.duplicates_title
 import dev.cmdrchara.songlass.shared.resources.duplicates_open_hint
@@ -18,6 +24,7 @@ import dev.cmdrchara.songlass.designsystem.theme.ArtworkTint
 import dev.cmdrchara.songlass.theme.liquidglass.collectionArtworkFadeAlpha
 import dev.cmdrchara.songlass.designsystem.foundation.prefetchArtworkOnPress
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -155,7 +162,7 @@ import org.jetbrains.compose.resources.stringResource
 fun LibraryScreen(
     state: AppState,
     currentTrackId: String?,
-    favoriteIds: List<String>,
+    favoriteIds: StableList<String>,
     hasAccess: Boolean,
     onRequestAccess: (() -> Unit)?,
     contentPadding: PaddingValues,
@@ -216,9 +223,9 @@ fun LibraryScreen(
         val pinned = pinnedItems
         if (pinned.isNotEmpty()) {
             item { SectionTitle(stringResource(Res.string.library_pinned)) }
-            item { PinnedRow(pinned, state) }
+            item { PinnedRow(pinned.asStable(), state) }
         }
-        item { CategoryGrid(library, favoriteTracks, state) }
+        item { CategoryGrid(library, favoriteTracks.asStable(), state) }
         item {
             val storedRatings by state.ratings.values.collectAsState()
             val ratedCount = remember(storedRatings, library) { state.ratings.ratedTracks(library).size }
@@ -237,6 +244,11 @@ fun LibraryScreen(
                 subtitle = stringResource(Res.string.duplicates_open_hint), fullText = true,
                 leading = { AppIcon(AppIcons.Search, null, size = 24.dp, tint = AppTheme.colors.accent) },
                 onClick = { state.open(Route.PossibleDuplicates) })
+        }
+        if (state.tagEditor != null) item(key = "library.bulk-tags") {
+            ListRow(stringResource(Res.string.bulk_tags_title), subtitle = stringResource(Res.string.bulk_tags_open_hint),
+                fullText = true, leading = { AppIcon(AppIcons.Lyrics, null, size = 24.dp, tint = AppTheme.colors.accent) },
+                onClick = { state.open(Route.BulkTagEditor(library.tracks)) })
         }
         item { SectionTitle(stringResource(Res.string.library_metadata)) }
         item { LibraryFacetCategories(state) }
@@ -257,14 +269,14 @@ fun LibraryScreen(
                     modifier = Modifier.padding(horizontal = pageInset, vertical = 4.dp),
                 )
             }
-            items(sortedFolders.chunked(2)) { pair -> FolderGridRow(pair, state) }
+            items(sortedFolders.chunked(2)) { pair -> FolderGridRow(pair.asStable(), state) }
         }
     }
 }
 
 /** Artists, Albums, Songs and Favorites as tiles with a fan of their covers. */
 @Composable
-private fun CategoryGrid(library: MusicLibrary, favorites: List<Track>, state: AppState) {
+private fun CategoryGrid(library: MusicLibrary, favorites: StableList<Track>, state: AppState) {
     if (LocalGlassLook.current.libraryCategoriesAsRows) {
         Column(Modifier.padding(vertical = 8.dp)) {
             LibraryCategory.entries.forEach { category ->
@@ -288,7 +300,7 @@ private fun CategoryGrid(library: MusicLibrary, favorites: List<Track>, state: A
         return
     }
     @Composable
-    fun tile(category: LibraryCategory, count: Int, covers: List<Artwork>, modifier: Modifier) = CollectionTile(
+    fun tile(category: LibraryCategory, count: Int, covers: StableList<Artwork>, modifier: Modifier) = CollectionTile(
         title = stringResource(category.label),
         subtitle = count.toString(),
         icon = category.icon,
@@ -303,19 +315,19 @@ private fun CategoryGrid(library: MusicLibrary, favorites: List<Track>, state: A
     val favoriteCovers = remember(favorites) { favorites.distinctBy { it.album }.take(3).map { it.artwork() } }
     Column(Modifier.padding(horizontal = pageInset, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            tile(LibraryCategory.Artists, library.artists.size, artistCovers, Modifier.weight(1f))
-            tile(LibraryCategory.Albums, library.albums.size, albumCovers, Modifier.weight(1f))
+            tile(LibraryCategory.Artists, library.artists.size, artistCovers.asStable(), Modifier.weight(1f))
+            tile(LibraryCategory.Albums, library.albums.size, albumCovers.asStable(), Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            tile(LibraryCategory.Songs, library.tracks.size, songCovers, Modifier.weight(1f))
-            tile(LibraryCategory.Favorites, favorites.size, favoriteCovers, Modifier.weight(1f))
+            tile(LibraryCategory.Songs, library.tracks.size, songCovers.asStable(), Modifier.weight(1f))
+            tile(LibraryCategory.Favorites, favorites.size, favoriteCovers.asStable(), Modifier.weight(1f))
         }
     }
 }
 
 /** Pinned albums, folders and artists, one tap away (as Pins in iOS 26 Apple Music). */
 @Composable
-private fun PinnedRow(items: List<PinnedItem>, state: AppState) {
+private fun PinnedRow(items: StableList<PinnedItem>, state: AppState) {
     val shelf = items.map { item ->
         when (item) {
             is PinnedItem.AlbumPin -> ShelfItem(item.context.key, albumTitle(item.album.title), null, item.album.artwork(), { state.open(Route.AlbumDetail(item.album)) })
@@ -350,7 +362,7 @@ fun LibraryCategoryScreen(
     category: LibraryCategory,
     state: AppState,
     currentTrackId: String?,
-    favoriteIds: List<String>,
+    favoriteIds: StableList<String>,
     hasAccess: Boolean,
     onRequestAccess: (() -> Unit)?,
     backLabel: String,
@@ -395,19 +407,24 @@ fun LibraryCategoryScreen(
     val showAlphabet = hasContent && alphabet.isNotEmpty()
     // These are the exact lazy items preceding the first artist, album row or song.
     val firstContentItem = 1 + (if (showRefreshNotice) 1 else 0) +
-        (if (showAlbumLayout) 1 else 0) + (if (showAlphabet) 1 else 0) + (if (showPlayback) 1 else 0)
+        (if (showAlbumLayout) 1 else 0) + (if (showPlayback) 1 else 0)
     // A scan notice can appear while the alphabet picker retains its selection callback.
     val currentContentStart by rememberUpdatedState(firstContentItem)
     val currentAlbumGrid by rememberUpdatedState(category == LibraryCategory.Albums && albumLayout == AlbumLayout.Grid)
     val albumRows = remember(library) { library.albums.chunked(2) }
     if (hasContent) {
         when (category) {
-            LibraryCategory.Songs -> PrefetchTrackRowArtwork(listState, library.tracks)
-            LibraryCategory.Favorites -> PrefetchTrackRowArtwork(listState, favoriteTracks)
+            LibraryCategory.Songs -> PrefetchTrackRowArtwork(listState, library.tracks.asStable())
+            LibraryCategory.Favorites -> PrefetchTrackRowArtwork(listState, favoriteTracks.asStable())
             else -> Unit
         }
     }
-    LazyColumn(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars), state = listState, contentPadding = contentPadding) {
+    Box(Modifier.fillMaxSize()) {
+    val layoutDirection = LocalLayoutDirection.current
+    // Reserve the trailing gutter while the section index is visible; rows and the play/shuffle
+    // controls must end before it so the index owns only empty space.
+    val listContentPadding = contentPadding.withTrailingExtra(if (showAlphabet) SectionIndexWidth else 0.dp, layoutDirection)
+    LazyColumn(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars), state = listState, contentPadding = listContentPadding) {
         item { BackPageTitle(stringResource(category.label), backLabel, state::goBack) }
         if (showRefreshNotice) item(key = "category.scan-error") {
             LibraryRefreshNotice(refreshFailure, loading, state.requestLibraryRefresh)
@@ -468,14 +485,9 @@ fun LibraryCategoryScreen(
                 { state.settings.setAlbumLayout(if (it == 0) AlbumLayout.Grid else AlbumLayout.List) },
                 Modifier.padding(horizontal = pageInset, vertical = 8.dp))
         }
-        if (showAlphabet) item {
-            LibraryAlphabetButton(state, alphabet, listState, scrollScope) { index ->
-                currentContentStart + if (currentAlbumGrid) index / 2 else index
-            }
-        }
         if (showPlayback) item {
             PlayShuffleRow(
-                if (category == LibraryCategory.Favorites) favoriteTracks else library.tracks,
+                (if (category == LibraryCategory.Favorites) favoriteTracks else library.tracks).asStable(),
                 if (category == LibraryCategory.Favorites) PlayContext.Favorites else null,
                 state,
             )
@@ -485,7 +497,7 @@ fun LibraryCategoryScreen(
                 ArtistRow(artist) { state.open(Route.ArtistDetail(artist)) }
             }
             LibraryCategory.Albums -> if (albumLayout == AlbumLayout.Grid) {
-                items(albumRows) { pair -> AlbumGridRow(pair) { state.open(Route.AlbumDetail(it)) } }
+                items(albumRows) { pair -> AlbumGridRow(pair.asStable()) { state.open(Route.AlbumDetail(it)) } }
             } else {
                 items(library.albums) { album ->
                     ListRow(albumTitle(album.title), subtitle = artistName(album.artist),
@@ -509,11 +521,22 @@ fun LibraryCategoryScreen(
             }
         }
     }
+        if (showAlphabet) {
+            AlphabetRail(
+                sections = alphabet,
+                listState = listState,
+                itemIndex = { index -> currentContentStart + if (currentAlbumGrid) index / 2 else index },
+                modifier = Modifier.align(Alignment.CenterEnd)
+                    .windowInsetsPadding(WindowInsets.statusBars)
+                    .padding(contentPadding),
+            )
+        }
+    }
 }
 
 /** Play and Shuffle share a row only while both labels fit the current typography. */
 @Composable
-internal fun PlayShuffleRow(tracks: List<Track>, context: PlayContext?, state: AppState) {
+internal fun PlayShuffleRow(tracks: StableList<Track>, context: PlayContext?, state: AppState) {
     val playLabel = stringResource(Res.string.action_play)
     val shuffleLabel = stringResource(Res.string.action_shuffle)
     val measurer = rememberTextMeasurer()
@@ -552,7 +575,7 @@ internal fun PlayShuffleRow(tracks: List<Track>, context: PlayContext?, state: A
 
 /** Two folders per row, as cover tiles. */
 @Composable
-internal fun FolderGridRow(folders: List<Folder>, state: AppState) {
+internal fun FolderGridRow(folders: StableList<Folder>, state: AppState) {
     Row(Modifier.fillMaxWidth().padding(horizontal = pageInset, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         folders.forEach { folder -> FolderTile(folder, Modifier.weight(1f)) { state.open(Route.FolderDetail(folder)) } }
         if (folders.size == 1) Spacer(Modifier.weight(1f))
@@ -625,7 +648,7 @@ fun ArtistScreen(artist: Artist, state: AppState, currentTrackId: String?, backL
         title = artistName(artist.name),
         subtitle = if (albums.isEmpty()) null else pluralStringResource(Res.plurals.albums_count, albums.size, albums.size),
         onSubtitleClick = null,
-        tracks = artist.tracks,
+        tracks = artist.tracks.asStable(),
         durationMs = artist.tracks.sumOf { it.durationMs },
         context = context,
         state = state,
@@ -750,7 +773,7 @@ fun AlbumScreen(album: Album, state: AppState, currentTrackId: String?, backLabe
         title = albumTitle(album.title),
         subtitle = artistName(album.artist),
         onSubtitleClick = artist?.let { { state.open(Route.ArtistDetail(it)) } },
-        tracks = album.tracks,
+        tracks = album.tracks.asStable(),
         durationMs = album.durationMs,
         releaseYear = album.tracks.mapNotNull { it.releaseDate?.year }.distinct().singleOrNull(),
         context = album.playContext(),
@@ -811,8 +834,8 @@ fun FolderScreen(folder: Folder, state: AppState, currentTrackId: String?, backL
         title = folder.name,
         subtitle = if (folder.children.isEmpty()) null else pluralStringResource(Res.plurals.folders_count, folder.children.size, folder.children.size),
         onSubtitleClick = null,
-        tracks = folder.allTracks,
-        rows = folder.tracks,
+        tracks = folder.allTracks.asStable(),
+        rows = folder.tracks.asStable(),
         durationMs = folder.durationMs,
         context = context,
         state = state,
@@ -827,7 +850,7 @@ fun FolderScreen(folder: Folder, state: AppState, currentTrackId: String?, backL
         extra = if (folder.children.isEmpty()) null else {
             {
                 item { SectionTitle(stringResource(Res.string.library_folders)) }
-                items(folder.children.chunked(2)) { pair -> FolderGridRow(pair, state) }
+                items(folder.children.chunked(2)) { pair -> FolderGridRow(pair.asStable(), state) }
                 if (folder.tracks.isNotEmpty()) item { SectionTitle(stringResource(Res.string.library_songs)) }
             }
         },
@@ -847,7 +870,7 @@ internal fun ArtworkCollectionPage(
     title: String,
     subtitle: String?,
     onSubtitleClick: (() -> Unit)?,
-    tracks: List<Track>,
+    tracks: StableList<Track>,
     durationMs: Long,
     releaseYear: Int? = null,
     context: PlayContext,
@@ -855,7 +878,7 @@ internal fun ArtworkCollectionPage(
     backLabel: String,
     contentPadding: PaddingValues,
     /** Songs listed as rows; [tracks] (counted and played by the header) by default. */
-    rows: List<Track> = tracks,
+    rows: StableList<Track> = tracks,
     /** Content between the header and the rows (e.g. a folder's sub-folders). */
     extra: (LazyListScope.() -> Unit)? = null,
     /** Small action beside shuffle; pinning by default. */
@@ -870,7 +893,7 @@ internal fun ArtworkCollectionPage(
     val fullBleed = LocalArtworkPresentation.current == ArtworkPresentation.FullBleed
     val headerCoversStatusBar = fullBleed && LocalGlassLook.current.artworkHeaderCoversStatusBar
     val headerTint = rememberArtworkTint(artwork, AppTheme.colors.isDark, followArtwork = fullBleed)
-    if (rowArtwork) PrefetchTrackRowArtwork(listState, rows)
+    if (rowArtwork) PrefetchTrackRowArtwork(listState, rows.asStable())
     DisposableEffect(state, destination) {
         onDispose {
             if (state.collectionStatusBarAppearance?.destination == destination) state.collectionStatusBarAppearance = null
@@ -913,6 +936,10 @@ internal fun ArtworkCollectionPage(
                     onShuffle = { state.controller.shuffleTracks(tracks, context) },
                     action = headerAction,
                 )
+            }
+            if (state.tagEditor != null && tracks.any { !it.isCueTrack }) item {
+                ActionButton(stringResource(Res.string.bulk_tags_title), { state.open(Route.BulkTagEditor(tracks)) },
+                    Modifier.fillMaxWidth().padding(horizontal = pageInset, vertical = 8.dp), icon = AppIcons.Lyrics)
             }
             extra?.invoke(this)
             itemsIndexed(rows, key = { _, t -> t.id }) { index, track -> row(index, track) }

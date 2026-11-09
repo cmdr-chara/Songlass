@@ -40,6 +40,7 @@ import dev.cmdrchara.songlass.core.artwork.ArtworkSearchFailure
 import dev.cmdrchara.songlass.core.artwork.ArtworkSearchResult
 import dev.cmdrchara.songlass.core.artwork.ArtworkSubject
 import dev.cmdrchara.songlass.core.artwork.DownloadedArtwork
+import dev.cmdrchara.songlass.core.image.ImageBounds
 import dev.cmdrchara.songlass.core.library.Album
 import dev.cmdrchara.songlass.core.model.Track
 import dev.cmdrchara.songlass.core.settings.SettingsTarget
@@ -47,6 +48,7 @@ import dev.cmdrchara.songlass.designsystem.ActionButton
 import dev.cmdrchara.songlass.designsystem.Artwork
 import dev.cmdrchara.songlass.designsystem.AlbumArt
 import dev.cmdrchara.songlass.designsystem.ListRow
+import dev.cmdrchara.songlass.designsystem.LocalSettingsGroupContentInset
 import dev.cmdrchara.songlass.designsystem.foundation.AppIcon
 import dev.cmdrchara.songlass.designsystem.foundation.AppText
 import dev.cmdrchara.songlass.designsystem.icons.AppIcons
@@ -220,6 +222,7 @@ fun OnlineArtworkScreen(
             val bytes = (downloader.downloadImage(url) as? ArtworkImageResult.Success)?.bytes ?: continue
             currentCoroutineContext().ensureActive()
             if (!canUseNetwork(activeController, target)) return@LaunchedEffect
+            if (!ImageBounds.isWithinDecodeLimits(bytes)) continue
             val bitmap = withContext(Dispatchers.Default) {
                 runCatching { bytes.decodeToImageBitmap() }.getOrNull()
             } ?: continue
@@ -240,7 +243,7 @@ fun OnlineArtworkScreen(
             currentCoroutineContext().ensureActive()
             if (!canUseNetwork(activeController, target)) return@LaunchedEffect
             val valid = bytes != null && withContext(Dispatchers.Default) {
-                runCatching { bytes.decodeToImageBitmap() }.isSuccess
+                ImageBounds.isWithinDecodeLimits(bytes) && runCatching { bytes.decodeToImageBitmap() }.isSuccess
             }
             currentCoroutineContext().ensureActive()
             if (!canUseNetwork(activeController, target)) return@LaunchedEffect
@@ -352,7 +355,7 @@ fun OnlineArtworkScreen(
                 AppText(
                     stringResource(Res.string.artwork_online_provider),
                     AppTheme.typography.footnote,
-                    color = AppTheme.colors.tertiaryLabel,
+                    color = AppTheme.colors.secondaryLabel,
                     modifier = Modifier.padding(horizontal = pageInset + 4.dp),
                 )
             }
@@ -375,7 +378,7 @@ private fun OnlineArtworkCoverCard(
             leading = { AlbumArt(artwork, Modifier.size(56.dp), cornerRadius = 8.dp) },
         )
         if (downloaded) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = LocalSettingsGroupContentInset, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 AppText(stringResource(Res.string.artwork_online_remove_hint), AppTheme.typography.footnote,
                     color = AppTheme.colors.secondaryLabel)
                 ActionButton(stringResource(Res.string.artwork_online_remove), onRemove, Modifier.fillMaxWidth())

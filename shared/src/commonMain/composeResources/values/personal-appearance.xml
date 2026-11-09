@@ -1,0 +1,10 @@
+<resources>
+    <string name="settings_custom_font">Custom font</string>
+    <string name="settings_import_font">Import font…</string>
+    <string name="settings_font_default">Use theme font</string>
+    <string name="settings_font_hint">Import a .ttf or .otf file (up to 16 MB). Applies to all three interfaces.</string>
+    <string name="settings_font_loading">Importing font…</string>
+    <string name="settings_font_failed">This file could not be loaded. Choose a valid .ttf or .otf font.</string>
+    <string name="settings_fullscreen_player">Fullscreen player</string>
+    <string name="settings_fullscreen_player_hint">Hide system bars while the player is open. Swipe from an edge to reveal them.</string>
+</resources>

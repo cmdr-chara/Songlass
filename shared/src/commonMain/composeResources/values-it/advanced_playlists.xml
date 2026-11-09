@@ -38,7 +38,7 @@
     <string name="smart_builder_to">Fino a %1$d</string>
     <string name="homecfg_builder_count">%1$d di %2$d scorciatoie</string>
     <string name="homecfg_builder_full">Rimuovine una per aggiungerne un’altra</string>
-    <string name="homecfg_builder_done">Fatto</string>
+    <string name="homecfg_builder_done">Fine</string>
     <string name="homecfg_builder_manage">Gestisci scorciatoia: %1$s</string>
     <string name="homecfg_builder_empty">Fissa ciò che vuoi trovare subito nella Home.</string>
     <string name="homecfg_builder_layout">Disposizione</string>

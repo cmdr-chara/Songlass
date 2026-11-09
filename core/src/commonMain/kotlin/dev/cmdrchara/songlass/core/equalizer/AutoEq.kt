@@ -4,7 +4,7 @@ package dev.cmdrchara.songlass.core.equalizer
 data class ParametricImport(val filters: List<EqFilter>, val skipped: Int)
 
 /**
- * Reads AutoEQ's Equalizer APO parametric exports. Peaking and shelf filters are retained;
+ * Reads AutoEQ's Equalizer APO parametric exports. Peaking, shelf, pass and notch filters are retained;
  * unsupported/disabled filters are reported as skipped. The file's preamp is ignored because
  * [EqChain.withHeadroom] computes attenuation for the actual combined correction and graphic EQ.
  */
@@ -59,16 +59,23 @@ object AutoEq {
         val frequency = cursor.number() ?: return null
         if (!cursor.word("Hz")) return null
         var gain = 0.0
-        var q = DEFAULT_SHELF_Q
+        var q = if (type.supportsGain) DEFAULT_SHELF_Q else DEFAULT_PASS_Q
         if (cursor.nextWordIs("Gain")) {
+            // APO pass/notch filters have no gain parameter. Do not silently reinterpret an
+            // export whose author intended a different (for example DCX2496) band-pass filter.
+            if (!type.supportsGain) return null
             cursor.word("Gain")
             gain = cursor.number() ?: return null
             if (!cursor.word("dB")) return null
         }
-        if (cursor.nextWordIs("Q")) {
+        val hasQ = cursor.nextWordIs("Q")
+        if (hasQ) {
             cursor.word("Q")
             q = cursor.number() ?: return null
         }
+        // Only the standard second-order low/high-pass defaults are unambiguous here.
+        // Require an explicit Q for the other new types instead of guessing their bandwidth.
+        if (!hasQ && type in listOf(FilterType.BandPass, FilterType.Notch, FilterType.AllPass)) return null
         if (!cursor.finished()) return null
         return EqFilter(type, frequency, gain, q)
     }
@@ -90,6 +97,11 @@ object AutoEq {
         "PK", "PEQ" -> FilterType.Peaking
         "LS", "LSC", "LSQ" -> FilterType.LowShelf
         "HS", "HSC", "HSQ" -> FilterType.HighShelf
+        "LP", "LPQ" -> FilterType.LowPass
+        "HP", "HPQ" -> FilterType.HighPass
+        "BP" -> FilterType.BandPass
+        "NO" -> FilterType.Notch
+        "AP" -> FilterType.AllPass
         else -> null
     }
 
@@ -148,5 +160,6 @@ object AutoEq {
 
     private const val MAX_GAIN_DB = 24.0
     private const val DEFAULT_SHELF_Q = 0.71
+    private const val DEFAULT_PASS_Q = 0.7071067811865476
     private const val MAX_NUMBER_CHARS = 64
 }

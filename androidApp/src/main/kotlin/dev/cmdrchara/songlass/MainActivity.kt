@@ -69,11 +69,13 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) handleVoiceRequest(intent)
         enableEdgeToEdge()
         setContent {
-            App(
-                graph = app.graph,
-                onRequestLibraryAccess = ::requestLibraryAccess,
-                artworkLoader = app.artworkLoader,
-            )
+            ProvideTrackDeleter {
+                App(
+                    graph = app.graph,
+                    onRequestLibraryAccess = ::requestLibraryAccess,
+                    artworkLoader = app.artworkLoader,
+                )
+            }
         }
     }
 

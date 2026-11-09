@@ -1,5 +1,6 @@
 package dev.cmdrchara.songlass.ui
 
+import dev.cmdrchara.songlass.designsystem.foundation.asStable
 import androidx.compose.foundation.lazy.rememberLazyListState
 import dev.cmdrchara.songlass.designsystem.foundation.prefetchArtworkOnPress
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -24,7 +26,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import dev.cmdrchara.songlass.core.settings.InterfaceStyle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.cmdrchara.songlass.core.search.SearchItem
@@ -63,6 +64,7 @@ import dev.cmdrchara.songlass.shared.resources.tag_album
 import dev.cmdrchara.songlass.shared.resources.tag_artist
 import dev.cmdrchara.songlass.shared.resources.tag_playlist
 import dev.cmdrchara.songlass.shared.resources.library_metadata
+import dev.cmdrchara.songlass.theme.liquidglass.LocalGlassLook
 import org.jetbrains.compose.resources.stringResource
 
 /** What the search results show: everything, or one kind of result. */
@@ -117,13 +119,15 @@ fun SearchScreen(
     val listState = rememberLazyListState()
     val focusRequest = state.searchFocusRequest
     val reduceMotion = AppTheme.accessibility.reduceMotion
+    // Focus on open is a look capability, not a style check: Material and Miuix enter their
+    // discovery page without opening the keyboard.
+    val searchFieldFocusesOnOpen = LocalGlassLook.current.searchFieldFocusesOnOpen
     // This effect must outlive the lazy search-field item: a repeated Search tap must also
     // work after a long list has scrolled the field out of composition. Consume the explicit
     // request once so returning from a result never unexpectedly opens the keyboard.
-    LaunchedEffect(searchRootActive, focusRequest, preferences.interfaceStyle) {
+    LaunchedEffect(searchRootActive, focusRequest, searchFieldFocusesOnOpen) {
         if (!searchRootActive || !state.consumeSearchFocusRequest(focusRequest)) return@LaunchedEffect
-        // Material and Miuix enter their discovery page without opening the keyboard.
-        if (preferences.interfaceStyle != InterfaceStyle.LiquidGlass) return@LaunchedEffect
+        if (!searchFieldFocusesOnOpen) return@LaunchedEffect
         snapshotFlow { listState.layoutInfo.totalItemsCount }.first { it > SEARCH_FIELD_INDEX }
         if (reduceMotion) listState.scrollToItem(SEARCH_FIELD_INDEX)
         else listState.animateScrollToItem(SEARCH_FIELD_INDEX)
@@ -131,13 +135,13 @@ fun SearchScreen(
         withFrameNanos { }
         if (state.tab == Tab.Search && state.currentRoute == null && !state.isNowPlayingOpen &&
             !state.hasOverlay && state.searchFocusRequest == focusRequest &&
-            state.settings.state.value.interfaceStyle == InterfaceStyle.LiquidGlass) {
+            searchFieldFocusesOnOpen) {
             searchFocus.requestFocus()
             keyboard?.show()
         }
     }
-    PrefetchTrackRowArtwork(listState, if (shows(SearchFilter.Songs)) results.tracks.preview(8) else emptyList())
-    LazyColumn(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars), state = listState, contentPadding = contentPadding) {
+    PrefetchTrackRowArtwork(listState, if (shows(SearchFilter.Songs)) results.tracks.preview(8).asStable() else emptyList<dev.cmdrchara.songlass.core.model.Track>().asStable())
+    LazyColumn(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).imePadding(), state = listState, contentPadding = contentPadding) {
         item { ScreenTitle(stringResource(Res.string.tab_search)) }
         item {
             SearchField(
@@ -207,7 +211,7 @@ fun SearchScreen(
                             options = available.map { stringResource(it.label) },
                             selectedIndex = available.indexOf(filter),
                             onSelect = { state.searchFilter = available[it] },
-                            modifier = Modifier.padding(vertical = 4.dp),
+                            modifier = Modifier.padding(horizontal = pageInset, vertical = 4.dp),
                         )
                     }
                 }

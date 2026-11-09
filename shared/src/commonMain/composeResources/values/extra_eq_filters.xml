@@ -1,0 +1,9 @@
+<resources>
+    <string name="eq_filter_low_pass">Low-pass</string>
+    <string name="eq_filter_high_pass">High-pass</string>
+    <string name="eq_filter_band_pass">Band-pass</string>
+    <string name="eq_filter_notch">Notch</string>
+    <string name="eq_filter_all_pass">All-pass</string>
+    <string name="eq_filter_no_gain_hint">Frequency and Q shape this filter. It has no gain control.</string>
+    <string name="eq_filter_phase_hint">Changes phase while keeping the frequency response flat. Q controls the phase transition.</string>
+</resources>

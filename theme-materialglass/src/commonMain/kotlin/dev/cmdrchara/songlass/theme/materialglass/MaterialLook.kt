@@ -25,15 +25,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.chrisbanes.haze.ExperimentalHazeApi
-import dev.chrisbanes.haze.HazeInput
-import dev.chrisbanes.haze.glass.GlassDefaults
-import dev.chrisbanes.haze.glass.GlassStyle
-import dev.chrisbanes.haze.glass.OpticalSizeValue
-import dev.chrisbanes.haze.glass.hazeGlass
+import top.yukonga.miuix.kmp.blur.blur
+import top.yukonga.miuix.kmp.blur.colorControls
+import top.yukonga.miuix.kmp.blur.drawBackdrop
+import top.yukonga.miuix.kmp.blur.highlight.Highlight
 import androidx.compose.ui.graphics.vector.ImageVector
 import dev.cmdrchara.songlass.designsystem.Artwork
 import dev.cmdrchara.songlass.designsystem.MiniPlayerState
@@ -101,12 +100,14 @@ internal class MaterialLook(private val base: SeaPalette) : GlassLook {
 
 
     @Composable
-    override fun FormField(value: String, onValueChange: (String) -> Unit, label: String, enabled: Boolean, modifier: Modifier) =
-        dev.cmdrchara.songlass.theme.liquidglass.GlassFormField(value, onValueChange, label, enabled, material = true, modifier = modifier)
+    override fun FormField(value: String, onValueChange: (String) -> Unit, label: String, enabled: Boolean, modifier: Modifier, secret: Boolean) =
+        dev.cmdrchara.songlass.theme.liquidglass.GlassFormField(value, onValueChange, label, enabled, material = true, modifier = modifier, secret = secret)
 
-    override val playerOpenMotion = spring<Float>(dampingRatio = 1f, stiffness = 340f, visibilityThreshold = 0.002f)
-    override val playerCloseMotion = spring<Float>(dampingRatio = 1f, stiffness = 480f, visibilityThreshold = 0.002f)
-    override fun playerThumbnailShape() = RoundedCornerShape(MaterialShapes.Medium)
+    override val playerOpenMotion = spring<Float>(dampingRatio = 1f, stiffness = 220f, visibilityThreshold = 0.002f)
+    override val playerCloseMotion = spring<Float>(dampingRatio = 1f, stiffness = 360f, visibilityThreshold = 0.002f)
+    override fun playerThumbnailShape() = RoundedCornerShape(
+        topStartPercent = 50, bottomStartPercent = 50, topEndPercent = 20, bottomEndPercent = 20,
+    )
 
     @Composable
     override fun FolderChoiceRow(choice: dev.cmdrchara.songlass.designsystem.FolderChoice, onExpand: () -> Unit, onExcludedChange: (Boolean) -> Unit, modifier: Modifier) =
@@ -161,7 +162,6 @@ internal class MaterialLook(private val base: SeaPalette) : GlassLook {
         return modifier.clip(shape).background(palette.secondaryContainer)
     }
 
-    @OptIn(ExperimentalHazeApi::class)
     @Composable
     private fun glassSurface(
         modifier: Modifier,
@@ -181,37 +181,28 @@ internal class MaterialLook(private val base: SeaPalette) : GlassLook {
         if (accessibility.reduceTransparency || !blur.blurred || source == null) {
             return modifier.clip(shape).background(palette.containerHigh).then(outline)
         }
-        val style = remember(shape, palette, edges, colors.background, navigationBar, blur) {
-            GlassStyle.regular.then {
-                shape(shape)
-                backgroundColor(colors.background)
-                optics(
-                    GlassDefaults.optics.copy(
-                        depth = OpticalSizeValue.Fixed(1f),
-                        blurRadius = OpticalSizeValue.Fixed(blur.scale(20.dp)),
-                        refractionDisplacement = if (edges) { if (navigationBar) 10.dp else 6.dp } else 0.dp,
-                        refractionStrength = if (edges) { if (navigationBar) 0.32f else 0.18f } else 0f,
-                    ),
-                )
-                val tintAlpha = if (navigationBar) {
-                    if (palette.dark) 0.62f else 0.68f
-                } else {
-                    if (palette.dark) 0.80f else 0.86f
-                }
-                tint(palette.containerHigh.copy(alpha = tintAlpha))
-                whitePoint(if (palette.dark) -0.04f else 0.10f)
-                chromaMultiplier(1.05f)
-                contentNormalBlend(0f)
-                specularIntensity(if (navigationBar && edges) 0.25f else 0.08f)
-                ambientResponse(0.12f)
-                edgeShadow(Color.Transparent)
-                chromaticAberrationStrength(if (edges) 0.025f else 0f)
-                pressed { lightingIntensity(0.35f) }
-            }
+        val tintAlpha = if (navigationBar) {
+            if (palette.dark) 0.62f else 0.68f
+        } else {
+            if (palette.dark) 0.80f else 0.86f
         }
-        return modifier
-            .hazeGlass(input = HazeInput.Sources(source), style = style, interactionSource = interactionSource)
-            .then(outline)
+        val rim = if (palette.dark) Highlight.GlassStrokeMiddleDark else Highlight.GlassStrokeMiddleLight
+        // The dock vessel uses the same 6.5 dp backdrop blur as the Liquid dock;
+        // the mini player keeps its denser, more opaque 20 dp recipe.
+        val materialDensity = LocalDensity.current
+        val backdropBlur = with(materialDensity) {
+            if (navigationBar) blur.scale(6.5.dp).toPx() else blur.scale(20.dp).toPx()
+        }
+        return modifier.drawBackdrop(
+            backdrop = requireNotNull(source),
+            shape = { shape },
+            effects = {
+                blur(backdropBlur)
+                colorControls(saturation = 1.05f)
+            },
+            onDrawSurface = { drawRect(palette.containerHigh.copy(alpha = tintAlpha)) },
+            highlight = { rim },
+        ).then(outline)
     }
 
     @Composable
@@ -275,7 +266,7 @@ internal class MaterialLook(private val base: SeaPalette) : GlassLook {
     @Composable
     override fun SettingsValueChoice(title: String, labels: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, closeLabel: String, modifier: Modifier) =
         MaterialSettingsChoiceOptions(title, labels, selectedIndex, onSelect, closeLabel, modifier,
-            inlineTitle = true, leadingIcon = null, emphasized = false, contentInset = 16.dp)
+            inlineTitle = true, singleLineValue = true, leadingIcon = null, emphasized = false, contentInset = 16.dp)
 
     @Composable
     override fun SettingsDurationField(value: String, onValueChange: (String) -> Unit, label: String, onSubmit: () -> Unit, modifier: Modifier) =
@@ -310,7 +301,8 @@ internal class MaterialLook(private val base: SeaPalette) : GlassLook {
 
     @Composable
     override fun SettingsAppearanceModeOptions(title: String, labels: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, closeLabel: String, modifier: Modifier, legacy: @Composable () -> Unit) =
-        MaterialSettingsChoiceOptions(title, labels, selectedIndex, onSelect, closeLabel, modifier, inlineTitle = true, leadingIcon = AppIcons.Contrast)
+        MaterialSettingsChoiceOptions(title, labels, selectedIndex, onSelect, closeLabel, modifier,
+            inlineTitle = true, singleLineValue = true, leadingIcon = AppIcons.Contrast)
 
     @Composable
     override fun SettingsVisualChoices(kind: dev.cmdrchara.songlass.designsystem.SettingsVisualChoiceKind, title: String, choices: List<dev.cmdrchara.songlass.designsystem.SettingsVisualChoice>, closeLabel: String, description: String?, lastInGroup: Boolean, modifier: Modifier) =

@@ -1,5 +1,10 @@
 package dev.cmdrchara.songlass
 
+import dev.cmdrchara.songlass.ui.rememberPersonalFont
+import dev.cmdrchara.songlass.ui.LocalPersonalFont
+import dev.cmdrchara.songlass.ui.PlayerImmersiveMode
+import dev.cmdrchara.songlass.designsystem.foundation.asStable
+import dev.cmdrchara.songlass.designsystem.theme.LocalPersonalFontFamily
 import dev.cmdrchara.songlass.shared.resources.player_return
 
 import dev.cmdrchara.songlass.designsystem.Artwork
@@ -18,6 +23,7 @@ import dev.cmdrchara.songlass.core.settings.AppPreferences
 import dev.cmdrchara.songlass.core.settings.ArtworkStyle
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -27,6 +33,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Density
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import dev.cmdrchara.songlass.core.settings.AppFontScale
 import dev.cmdrchara.songlass.theme.liquidglass.LiquidFinish
 import dev.cmdrchara.songlass.theme.liquidglass.LocalLiquidFinish
@@ -119,7 +127,10 @@ fun App(
     windowLayout: WindowLayout = WindowLayout(),
 ) {
     val state = remember(graph, navigationState) { navigationState ?: AppState(graph) }
+    graph.bulkTagEditor?.let { dev.cmdrchara.songlass.ui.BulkTagPermissionHost(it) }
     val preferences by graph.settings.state.collectAsState()
+    val personalFont = rememberPersonalFont(preferences.customFont, graph.settings::setCustomFont)
+    PlayerImmersiveMode(preferences.fullscreenPlayer && state.isNowPlayingOpen && !state.hasOverlay)
     val presentation = when (preferences.artworkStyle) {
         ArtworkStyle.FullBleed -> ArtworkPresentation.FullBleed
         ArtworkStyle.Square -> ArtworkPresentation.Square
@@ -134,6 +145,8 @@ fun App(
     val onlineArtwork = rememberOnlineArtworkController()
     val resolvedArtworkLoader = rememberOnlineArtworkImageLoader(onlineArtwork, artworkLoader)
     CompositionLocalProvider(
+        LocalPersonalFont provides personalFont,
+        LocalPersonalFontFamily provides personalFont?.family,
         LocalDensity provides Density(density.density, fontScale),
         LocalWindowLayout provides windowLayout,
         LocalArtworkImageLoader provides resolvedArtworkLoader,
@@ -206,6 +219,14 @@ private fun AppContent(graph: AppGraph, onRequestLibraryAccess: (() -> Unit)?, p
         val currentArtwork = current?.let { rememberTrackCoverView(it, library).artwork }
         LaunchedEffect(currentId) { state.updateArtworkExpansion(false); state.closeSongInfo() }
         val nowPlayingVisible = state.isNowPlayingOpen && current != null
+        val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState()
+        val visualizing = state.currentRoute == Route.Visualizer && !nowPlayingVisible && !state.hasOverlay &&
+            !restoration.restoring && lifecycle.isAtLeast(Lifecycle.State.RESUMED) && player.positionAdvancing
+        // One owner above animated destinations: an outgoing visualizer cannot disable its successor.
+        DisposableEffect(graph.player, visualizing) {
+            graph.player.setVisualizationEnabled(visualizing)
+            onDispose { graph.player.setVisualizationEnabled(false) }
+        }
         // Page tints may follow artwork; playback controls always keep the selected appearance.
         val followArtwork = preferences.artworkStyle == ArtworkStyle.FullBleed
         val tintedArtwork = when {
@@ -330,6 +351,8 @@ private fun AppContent(graph: AppGraph, onRequestLibraryAccess: (() -> Unit)?, p
                             onOpenSleepTimer = state::openSleepMenu,
                             onRestoreDefaults = state::askRestoreDefaults,
                             onOpenEqualizer = { state.open(Route.Equalizer) },
+                            onOpenAudioOutput = if (graph.player.supportsAdvancedOutput || graph.player.isCasting) ({ state.open(Route.AudioOutput) }) else null,
+                            onOpenVisualizer = if (graph.player.supportsVisualization) ({ state.open(Route.Visualizer) }) else null,
                             onOpenLibrary = { state.open(Route.LibrarySettings) },
                             onOpenAbout = { state.open(Route.About) },
                             onOpenHomeCustomization = { state.open(Route.HomeCustomization) },
@@ -368,6 +391,9 @@ private fun AppContent(graph: AppGraph, onRequestLibraryAccess: (() -> Unit)?, p
                             )
                             Route.ListeningStatistics -> dev.cmdrchara.songlass.ui.ListeningStatsScreen(state, currentId, padding)
                             Route.Ratings -> RatingsScreen(state, currentId, backLabel, padding)
+                            Route.Visualizer -> dev.cmdrchara.songlass.ui.AudioVisualizerScreen(graph.player, state, backLabel, padding,
+                                isActive = state.destination == destination && !nowPlayingVisible && !state.hasOverlay)
+                            Route.AudioOutput -> dev.cmdrchara.songlass.ui.AudioOutputScreen(graph.player, state, backLabel, padding)
                             Route.PossibleDuplicates -> dev.cmdrchara.songlass.ui.PossibleDuplicatesScreen(state, currentId, backLabel, padding)
                             Route.LibrarySettings -> dev.cmdrchara.songlass.ui.LibrarySettingsScreen(
                                 graph, state::goBack, state::openLibraryDurationPicker, state::askRestoreDefaults, padding,
@@ -377,6 +403,8 @@ private fun AppContent(graph: AppGraph, onRequestLibraryAccess: (() -> Unit)?, p
                             is Route.SmartPlaylistDetail -> dev.cmdrchara.songlass.ui.SmartPlaylistScreen(route.id, state, currentId, backLabel, padding)
                             is Route.SmartPlaylistEditor -> dev.cmdrchara.songlass.ui.SmartPlaylistEditorScreen(route.id, state, backLabel, padding)
                             is Route.TagEditor -> dev.cmdrchara.songlass.ui.TagEditorScreen(route.track, graph, state, backLabel, padding)
+                            is Route.BulkTagEditor -> dev.cmdrchara.songlass.ui.BulkTagEditorScreen(route.tracks, graph, backLabel,
+                                state::goBack, padding, isActive = state.destination == destination && !nowPlayingVisible && !state.hasOverlay)
                             Route.Equalizer -> EqualizerScreen(graph.equalizer, graph.settings, if (state.returnsToPlayerFrom(destination)) backLabel else stringResource(Res.string.settings_title), state::goBack, { state.open(Route.AutoEqCatalog) }, padding, state.settingsFocusFor(Route.Equalizer), returnToPlayer = state.returnsToPlayerFrom(destination), supportsTuning = graph.player.supportsAudioEffects)
                             Route.AutoEqCatalog -> dev.cmdrchara.songlass.ui.AutoEqCatalogScreen(graph.autoEq, state, padding)
                             is Route.AutoEqDetail -> dev.cmdrchara.songlass.ui.AutoEqDetailScreen(route.entry, graph.autoEq, graph.equalizer,
@@ -391,11 +419,11 @@ private fun AppContent(graph: AppGraph, onRequestLibraryAccess: (() -> Unit)?, p
                             is Route.FacetDetail -> dev.cmdrchara.songlass.ui.LibraryFacetScreen(route.context, state, currentId, backLabel, padding)
                             is Route.FolderDetail -> FolderScreen(route.folder, state, currentId, backLabel, padding)
                             is Route.UserPlaylistDetail -> UserPlaylistScreen(route.id, state, currentId, backLabel, padding)
-                            is Route.LibraryPage -> LibraryCategoryScreen(route.category, state, currentId, favoriteIds,
+                            is Route.LibraryPage -> LibraryCategoryScreen(route.category, state, currentId, favoriteIds.asStable(),
                                 hasLibraryAccess, onRequestLibraryAccess, backLabel, padding)
                             null -> when (destination.tab) {
-                                Tab.Home -> HomeScreen(state, currentId, favoriteIds, hasLibraryAccess, onRequestLibraryAccess, padding)
-                                Tab.Library -> LibraryScreen(state, currentId, favoriteIds, hasLibraryAccess, onRequestLibraryAccess, padding)
+                                Tab.Home -> HomeScreen(state, currentId, favoriteIds.asStable(), hasLibraryAccess, onRequestLibraryAccess, padding)
+                                Tab.Library -> LibraryScreen(state, currentId, favoriteIds.asStable(), hasLibraryAccess, onRequestLibraryAccess, padding)
                                 Tab.Search -> SearchScreen(state, currentId, hasLibraryAccess, onRequestLibraryAccess, padding)
                             }
                         }
@@ -416,17 +444,16 @@ private fun AppContent(graph: AppGraph, onRequestLibraryAccess: (() -> Unit)?, p
                     onDismiss = state::closeNowPlaying,
                     onStatusBarAppearanceChange = { playerStatusBarLightIcons = it },
                 ) { onArtworkTap ->
-                    NowPlayingContent(state, queue, player, favoriteIds, labels, onArtworkTap)
+                    NowPlayingContent(state, queue, player, favoriteIds.asStable(), labels, onArtworkTap)
                 }
             }
             // Sheets take the tint of the screen they open from (player, album or playlist page).
             CompositionLocalProvider(LocalSheetTint provides tintedArtwork?.let { contextTint }) {
                 if (current != null) SongInformation(state, current, player)
-                TrackMenu(state, favoriteIds)
+                TrackMenu(state, favoriteIds.asStable())
                 SleepTimerMenu(state)
                 dev.cmdrchara.songlass.ui.RestoreDefaultsSheet(state)
                 dev.cmdrchara.songlass.ui.LibraryDurationMenu(state)
-                dev.cmdrchara.songlass.ui.LibraryAlphabetMenu(state)
                 PlaylistSheets(state, rememberPlaylistExporter())
                 dev.cmdrchara.songlass.ui.SmartPlaylistDeleteSheet(state)
             }

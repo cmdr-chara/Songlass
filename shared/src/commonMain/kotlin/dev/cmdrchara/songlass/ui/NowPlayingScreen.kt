@@ -1,5 +1,6 @@
 package dev.cmdrchara.songlass.ui
 
+import dev.cmdrchara.songlass.designsystem.foundation.StableList
 import dev.cmdrchara.songlass.core.player.presentationPositionAt
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
@@ -69,7 +70,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /** Artwork, lyrics and queue share one stable set of playback controls. */
 @Composable
-fun NowPlayingContent(state: AppState, queue: PlaybackQueue, player: PlayerState, favoriteIds: List<String>, labels: PlaybackLabels, onArtworkTap: () -> Unit) {
+fun NowPlayingContent(state: AppState, queue: PlaybackQueue, player: PlayerState, favoriteIds: StableList<String>, labels: PlaybackLabels, onArtworkTap: () -> Unit) {
     val track = queue.current?.track ?: return
     val trackArtwork = rememberTrackCoverView(track, state.library).artwork
     val needsCover = rememberTrackNeedsCover(track)
@@ -276,7 +277,6 @@ fun NowPlayingContent(state: AppState, queue: PlaybackQueue, player: PlayerState
                                 Modifier.weight(1f).semantics { contentDescription = forwardLabel })
                         }
                     }
-                    AbLoopControls(controller, track.id, player, durationForControls)
                     Spacer(Modifier.height(controlGap))
                     if (compact) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {

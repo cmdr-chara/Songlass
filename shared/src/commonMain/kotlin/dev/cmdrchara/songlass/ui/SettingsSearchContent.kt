@@ -24,11 +24,16 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun settingsTargetTitle(target: SettingsTarget): String = stringResource(when (target) {
+    SettingsTarget.AudioOutput -> Res.string.output_mode_title
+    SettingsTarget.Visualizations -> Res.string.visualizer_title
+    SettingsTarget.Chromecast -> Res.string.cast_title
     SettingsTarget.ShowPlayerRating -> Res.string.settings_show_player_rating
     SettingsTarget.InterfaceStyle -> Res.string.settings_ui_style
     SettingsTarget.LiquidMaterial -> Res.string.settings_liquid_finish
     SettingsTarget.Appearance -> Res.string.settings_appearance
     SettingsTarget.ArtworkStyle -> Res.string.settings_artwork
+    SettingsTarget.CustomFont -> Res.string.settings_custom_font
+    SettingsTarget.FullscreenPlayer -> Res.string.settings_fullscreen_player
     SettingsTarget.TextScale -> Res.string.settings_text_scale
     SettingsTarget.BlurIntensity -> Res.string.settings_blur_intensity
     SettingsTarget.SearchInNavigationBar -> Res.string.settings_search_in_bar
@@ -109,7 +114,11 @@ internal fun settingsSearchDocuments(): List<SettingsSearchDocument> {
     val library = stringResource(Res.string.library_settings)
     val lyrics = stringResource(Res.string.settings_lyrics)
     val accessibility = stringResource(Res.string.settings_accessibility)
-    return SettingsTarget.entries.map { target ->
+    val fontsAvailable = LocalPersonalFont.current != null
+    return SettingsTarget.entries.filter {
+        (it != SettingsTarget.CustomFont || fontsAvailable) &&
+            (it != SettingsTarget.FullscreenPlayer || supportsPlayerImmersiveMode)
+    }.map { target ->
         val section = when (target) {
             SettingsTarget.InterfaceStyle, SettingsTarget.Appearance, SettingsTarget.ArtworkStyle, SettingsTarget.AppIcon,
             SettingsTarget.SearchInNavigationBar, SettingsTarget.LiquidMaterial,
@@ -118,10 +127,10 @@ internal fun settingsSearchDocuments(): List<SettingsSearchDocument> {
             SettingsTarget.ReplayGainProcessing, SettingsTarget.ReplayGainPreamp, SettingsTarget.ReplayGainMissingPreamp, SettingsTarget.ReplayGainLimiter,
             SettingsTarget.FocusDucking, SettingsTarget.ResumeOnFocusGain, SettingsTarget.ResumeAfterCall,
             SettingsTarget.ReplayGain, SettingsTarget.Crossfade, SettingsTarget.SleepTimer, SettingsTarget.AudioFocus,
-            SettingsTarget.Equalizer -> sound
+            SettingsTarget.Equalizer, SettingsTarget.AudioOutput, SettingsTarget.Visualizations, SettingsTarget.Chromecast -> sound
             SettingsTarget.ResumeOnReconnect, SettingsTarget.ResumeBluetooth, SettingsTarget.BluetoothCommandDelay, SettingsTarget.PauseOnDisconnect, SettingsTarget.HeadsetMultiPress,
             SettingsTarget.ResumePerTrack, SettingsTarget.LongTrackThreshold,
-            SettingsTarget.AmllLyrics, SettingsTarget.LrclibLyrics, SettingsTarget.ShowPlayerRating,
+            SettingsTarget.FullscreenPlayer, SettingsTarget.AmllLyrics, SettingsTarget.LrclibLyrics, SettingsTarget.ShowPlayerRating,
             SettingsTarget.LyricsOffset, SettingsTarget.LyricsSize, SettingsTarget.LyricsKeepScreenOn -> playback
             SettingsTarget.TrackClickAction, SettingsTarget.QueueStart, SettingsTarget.QueueAddOrder, SettingsTarget.QueueReplaces,
             SettingsTarget.QueueEnd, SettingsTarget.ShuffleBias, SettingsTarget.KeepShuffle -> queue
@@ -133,7 +142,7 @@ internal fun settingsSearchDocuments(): List<SettingsSearchDocument> {
             SettingsTarget.MinimumDuration, SettingsTarget.MinimumRating, SettingsTarget.ExcludedFolders,
             SettingsTarget.PlayCountRule, SettingsTarget.AlbumLayout, SettingsTarget.ResumeOverrides -> library
             SettingsTarget.ReduceMotion, SettingsTarget.ReduceTransparency -> "$appearance › ${stringResource(Res.string.settings_accessibility)}"
-            SettingsTarget.TextScale, SettingsTarget.BlurIntensity -> "$appearance › ${stringResource(Res.string.settings_text_and_background)}"
+            SettingsTarget.CustomFont, SettingsTarget.TextScale, SettingsTarget.BlurIntensity -> "$appearance › ${stringResource(Res.string.settings_text_and_background)}"
             SettingsTarget.LastFm -> stringResource(Res.string.settings_app_section)
             else -> null
         }
@@ -146,6 +155,8 @@ internal fun settingsSearchDocuments(): List<SettingsSearchDocument> {
 private fun settingsCurrentValue(target: SettingsTarget, preferences: AppPreferences, eq: EqualizerState, system: UiAccessibility): String? {
     @Composable fun enabled(value: Boolean) = stringResource(if (value) Res.string.eq_on else Res.string.eq_off)
     return when (target) {
+        SettingsTarget.CustomFont -> LocalPersonalFont.current?.name ?: stringResource(Res.string.settings_font_default)
+        SettingsTarget.FullscreenPlayer -> enabled(preferences.fullscreenPlayer)
         SettingsTarget.ShowPlayerRating -> enabled(preferences.showPlayerRating)
         SettingsTarget.InterfaceStyle -> stringResource(when (preferences.interfaceStyle) {
             InterfaceStyle.LiquidGlass -> Res.string.settings_liquid_glass
@@ -240,7 +251,8 @@ private fun settingsCurrentValue(target: SettingsTarget, preferences: AppPrefere
         SettingsTarget.OnlineArtworkEnabled -> enabled(preferences.onlineArtworkEnabled)
         SettingsTarget.OnlineArtworkWifiOnly -> enabled(preferences.onlineArtworkWifiOnly)
         SettingsTarget.LastFm -> enabled(preferences.lastFmEnabled)
-        SettingsTarget.HomeCustomization, SettingsTarget.Backup, SettingsTarget.About, SettingsTarget.SleepTimer -> null
+        SettingsTarget.HomeCustomization, SettingsTarget.Backup, SettingsTarget.About, SettingsTarget.SleepTimer,
+        SettingsTarget.AudioOutput, SettingsTarget.Visualizations, SettingsTarget.Chromecast -> null
     }
 }
 

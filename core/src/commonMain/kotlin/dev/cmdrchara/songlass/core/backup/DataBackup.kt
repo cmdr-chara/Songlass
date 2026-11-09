@@ -135,6 +135,15 @@ class BackupPreview internal constructor(
     val unavailableImportedLyrics: Int,
     /** References removed from lists, history and search because their track is [UnresolvedKind.Conflict]. */
     val droppedReferences: Int,
+    /** CUE sheets kept by the restore, limited like the interactive CUE importer. */
+    val cueSheetsRestored: Int,
+    /** CUE sheets present in the backup but skipped as invalid or over an importer limit. */
+    val cueSheetsSkipped: Int,
+    /**
+     * Network/privacy preferences whose effective value this restore changes. Empty when the
+     * restore keeps the behaviour the device has now.
+     */
+    val privacyRelevantChanges: List<PrivacyChange>,
     /** Tracks in the scanned library the backup was matched against; a complete scan may be empty. */
     val libraryTrackCount: Int,
     internal val entries: Map<String, String>,
@@ -148,7 +157,10 @@ class BackupPreview internal constructor(
             unavailableTrackProgress == other.unavailableTrackProgress &&
             unavailableBookmarks == other.unavailableBookmarks &&
             unavailableImportedLyrics == other.unavailableImportedLyrics &&
-            droppedReferences == other.droppedReferences
+            droppedReferences == other.droppedReferences &&
+            // CUE counts are derived from entries, but the reviewed privacy warnings are the
+            // decision too: they depend on the destination's current effective values.
+            privacyRelevantChanges == other.privacyRelevantChanges
 
     override fun toString(): String = "BackupPreview(entries=${entries.size}, tracks=$tracks)"
 }
@@ -198,14 +210,20 @@ class DataBackup(private val store: KeyValueStore, private val clock: () -> Long
 
     /**
      * Reads [text] completely and checks it against the allowlist and the [tracks] of this device.
-     * Writes nothing. Throws [BackupException] if the file is not a valid, complete backup.
+     * Writes nothing. CUE sheets are limited like the interactive importer, and network/privacy
+     * preferences are compared with the destination's effective values for the confirmation.
+     * Throws [BackupException] if the file is not a valid, complete backup.
      */
     fun preview(text: String, tracks: List<Track>): BackupPreview {
         val parsed = BackupFormat.read(text)
+        // CUE sheets bypass the interactive importer on restore, so apply its limits here:
+        // invalid or over-limit sheets are skipped before they could be reparsed on every refresh.
+        val cuePlan = CueBackup.plan(parsed.entries)
+        val entries = cuePlan.entries
         val sourcesById = parsed.sources.associateBy { it.id }
 
         val referenced = LinkedHashSet<String>()
-        for ((key, value) in parsed.entries) {
+        for ((key, value) in entries) {
             val kind = BackupKeys.kindOf(key) ?: throw BackupException(BackupError.InvalidEntry)
             if (kind == ValueKind.SavedLyrics) {
                 boundLyricsRecord(key, value)?.let { referenced += it.id }
@@ -248,14 +266,14 @@ class DataBackup(private val store: KeyValueStore, private val clock: () -> Long
         val restored = LinkedHashMap<String, String>()
         // Legacy SourceTrack rows may have been inferred from an already reused URI. They
         // cannot establish ownership of historical text, even if they match today's library.
-        for ((key, value) in parsed.entries) {
+        for ((key, value) in entries) {
             val kind = BackupKeys.kindOf(key) ?: throw BackupException(BackupError.InvalidEntry)
             if (kind != ValueKind.SavedLyrics) {
                 restored[key] = ValueCodecs.remap(kind, value, ::idFor, resolveMarker = ::resolveMarker) { dropped++ }
             }
         }
         data class LyricsPlan(val oldKey: String, val raw: String, val record: ImportedLyricsRecord?, val targetKey: String?)
-        val lyricsPlans = parsed.entries.mapNotNull { (key, value) ->
+        val lyricsPlans = entries.mapNotNull { (key, value) ->
             if (BackupKeys.kindOf(key) != ValueKind.SavedLyrics) return@mapNotNull null
             val record = ImportedLyricsCodec.decode(value)
             val bound = boundLyricsRecord(key, value)
@@ -279,7 +297,7 @@ class DataBackup(private val store: KeyValueStore, private val clock: () -> Long
         }
         val destinationCounts = lyricsPlans.mapNotNull { it.targetKey }.groupingBy { it }.eachCount()
         val safeDestinations = destinationCounts.filterValues { it == 1 }.keys
-        val reserved = (parsed.entries.keys + safeDestinations).toMutableSet()
+        val reserved = (entries.keys + safeDestinations).toMutableSet()
         var recoverySequence = 0
         fun recoveryKey(): String {
             while (true) {
@@ -312,6 +330,8 @@ class DataBackup(private val store: KeyValueStore, private val clock: () -> Long
             missing = unresolved.count { it.kind == UnresolvedKind.Missing },
             conflicting = unresolved.count { it.kind == UnresolvedKind.Conflict },
         )
+        // Read the destination's effective privacy values only; preview never writes them.
+        val privacyChanges = BackupPrivacy.changes(restored, store::getString)
         return BackupPreview(
             createdMs = parsed.createdMs,
             counts = countsOf(restored),
@@ -333,6 +353,9 @@ class DataBackup(private val store: KeyValueStore, private val clock: () -> Long
                 }
             },
             droppedReferences = dropped,
+            cueSheetsRestored = cuePlan.restoredSheets,
+            cueSheetsSkipped = cuePlan.skippedSheets,
+            privacyRelevantChanges = privacyChanges,
             libraryTrackCount = tracks.size,
             entries = restored,
             sourceTracks = sourcesById,

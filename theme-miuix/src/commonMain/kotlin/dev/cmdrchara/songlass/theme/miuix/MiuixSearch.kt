@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -19,14 +20,19 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.cmdrchara.songlass.designsystem.foundation.AppIcon
+import dev.cmdrchara.songlass.designsystem.foundation.AppText
 import dev.cmdrchara.songlass.designsystem.icons.AppIcons
 import dev.cmdrchara.songlass.designsystem.theme.AppTheme
+import top.yukonga.miuix.kmp.basic.Button as NativeButton
+import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.InputField
 import top.yukonga.miuix.kmp.basic.TabRowDefaults
@@ -145,40 +151,38 @@ internal fun MiuixContourSegments(options: List<String>, selectedIndex: Int, onS
     }
 }
 
-/** Native contour tabs: one tonal selection, no opaque strip behind the other filters. */
+/**
+ * Native filter buttons that wrap instead of scrolling. Each choice is a Miuix button whose
+ * selected state keeps the tonal accent fill and body2 label the contour tabs used.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun MiuixFilters(options: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, modifier: Modifier) {
     val colors = AppTheme.colors
-    val density = LocalDensity.current
-    val textMeasurer = rememberTextMeasurer()
-    val labelStyle = MiuixTheme.textStyles.body2.copy(fontWeight = FontWeight.Bold)
-    // Long translations and larger system text scroll instead of clipping labels.
-    val minWidth = remember(options, labelStyle, density, textMeasurer) {
-        with(density) {
-            val labelWidth = options.maxOfOrNull { textMeasurer.measure(it, labelStyle, maxLines = 1).size.width } ?: 0
-            maxOf(64.dp, labelWidth.toDp() + 28.dp)
+    val selectedFill = colors.accent.copy(alpha = if (colors.isDark) 0.18f else 0.10f).compositeOver(colors.background)
+    FlowRow(
+        modifier.fillMaxWidth().selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        options.forEachIndexed { index, option ->
+            val primary = index == selectedIndex
+            NativeButton(
+                onClick = { onSelect(index) },
+                modifier = Modifier.heightIn(min = 48.dp).semantics { selected = primary },
+                cornerRadius = 14.dp,
+                colors = ButtonDefaults.buttonColors(
+                    color = if (primary) selectedFill else colors.fill,
+                    contentColor = if (primary) colors.accent else colors.label,
+                ),
+            ) {
+                AppText(
+                    option,
+                    MiuixTheme.textStyles.body2.copy(fontWeight = if (primary) FontWeight.Bold else FontWeight.Normal),
+                    color = if (primary) colors.accent else colors.label,
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
     }
-    // Native 0.9.4 adds 5 dp on every side: preserve 48 dp targets and align their
-    // visible edges with the same 16 dp content column as the search field.
-    val contourInset = 5.dp
-    val height = with(density) { maxOf(48.dp, labelStyle.fontSize.toDp() + 24.dp) } + contourInset * 2
-    TabRowWithContour(
-        tabs = options,
-        selectedTabIndex = selectedIndex,
-        onTabSelected = onSelect,
-        modifier = modifier.padding(horizontal = 16.dp - contourInset),
-        colors = TabRowDefaults.tabRowColors(
-            backgroundColor = Color.Transparent,
-            contentColor = colors.secondaryLabel,
-            selectedBackgroundColor = colors.accent.copy(alpha = if (colors.isDark) 0.18f else 0.10f)
-                .compositeOver(colors.background),
-            selectedContentColor = colors.accent,
-        ),
-        minWidth = minWidth,
-        maxWidth = maxOf(180.dp, minWidth),
-        height = height,
-        cornerRadius = 14.dp,
-        itemSpacing = 4.dp,
-    )
 }

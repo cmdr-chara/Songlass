@@ -1,6 +1,6 @@
 package dev.cmdrchara.songlass.theme.liquidglass
 
-// Preserve the existing Haze material until the custom renderer is validated on Skia/iOS.
+// The unified glass renderer is retired: nav chrome samples the shared Miuix backdrop.
 internal actual val unifiedNavigationSupported: Boolean = false
 internal actual fun createNavigationShader(): NavigationShader? = null
 

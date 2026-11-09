@@ -1,0 +1,10 @@
+<resources>
+    <string name="settings_custom_font">Font personale</string>
+    <string name="settings_import_font">Importa font…</string>
+    <string name="settings_font_default">Usa il font del tema</string>
+    <string name="settings_font_hint">Importa un file .ttf o .otf (fino a 16 MB). Si applica a tutte e tre le interfacce.</string>
+    <string name="settings_font_loading">Importazione font…</string>
+    <string name="settings_font_failed">Impossibile caricare questo file. Scegli un font .ttf o .otf valido.</string>
+    <string name="settings_fullscreen_player">Player a schermo intero</string>
+    <string name="settings_fullscreen_player_hint">Nasconde le barre di sistema nel player. Scorri da un bordo per mostrarle.</string>
+</resources>

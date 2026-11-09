@@ -1,5 +1,6 @@
 package dev.cmdrchara.songlass.ui
 
+import dev.cmdrchara.songlass.designsystem.foundation.asStable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.*
@@ -61,7 +62,7 @@ fun SmartPlaylistScreen(id: String, state: AppState, currentTrackId: String?, ba
         artwork = playlist.artwork(tracks),
         kind = stringResource(Res.string.smart_title), title = playlist.name,
         subtitle = stringResource(Res.string.smart_dynamic), onSubtitleClick = null,
-        tracks = tracks, durationMs = tracks.sumOf { it.durationMs }, context = PlayContext.SmartPlaylist(id),
+        tracks = tracks.asStable(), durationMs = tracks.sumOf { it.durationMs }, context = PlayContext.SmartPlaylist(id),
         state = state, backLabel = backLabel, contentPadding = contentPadding,
         extra = if (tracks.isEmpty()) {{ item { FeatureHint(stringResource(Res.string.smart_empty)) } }} else null,
         headerAction = {
@@ -226,7 +227,7 @@ fun SmartPlaylistEditorScreen(id: String?, state: AppState, backLabel: String, c
                     item { FormField(name, { setName(it); invalid = false }, stringResource(Res.string.playlist_name), Modifier.padding(horizontal = pageInset)) }
                     item { SectionTitle(stringResource(Res.string.smart_builder_conditions)) }
                     item { FilterChips(listOf(stringResource(Res.string.smart_match_all), stringResource(Res.string.smart_match_any)), rules.match.ordinal,
-                        { setRules(form.edit.rules.copy(match = SmartMatch.entries[it])) }, Modifier.padding(vertical = 4.dp)) }
+                        { setRules(form.edit.rules.copy(match = SmartMatch.entries[it])) }, Modifier.padding(horizontal = pageInset, vertical = 4.dp)) }
                     val included = rules.inclusionKeys()
                     if (included.isEmpty()) item { FeatureHint(stringResource(Res.string.smart_builder_all_songs)) }
                     item { SettingsGroup(Modifier.padding(horizontal = pageInset)) {
@@ -467,7 +468,7 @@ private fun statusLabel(status: SmartPlayStatus): String = stringResource(when (
 
 @Composable
 internal fun FeatureHint(text: String) = AppText(text, AppTheme.typography.footnote,
-    color = AppTheme.colors.secondaryLabel, modifier = Modifier.padding(horizontal = 24.dp, vertical = 10.dp))
+    color = AppTheme.colors.secondaryLabel, modifier = Modifier.padding(horizontal = pageInset + 4.dp, vertical = 10.dp))
 
 /** Hosted above the scaffold so transport/navigation cannot obscure the confirm action. */
 @Composable

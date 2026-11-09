@@ -1,0 +1,12 @@
+<resources>
+    <string name="cast_unavailable">Chromecast is unavailable. Check Google Play services and try again.</string>
+    <string name="cast_local_network_required">Connect this device and Chromecast to the same Wi-Fi or Ethernet network.</string>
+    <string name="cast_file_unavailable">This library file is no longer available.</string>
+    <string name="cast_cue_unsupported">Cast cannot play an individual CUE segment. Choose a complete audio file.</string>
+    <style name="Theme.Songlass.Cast" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
+</resources>

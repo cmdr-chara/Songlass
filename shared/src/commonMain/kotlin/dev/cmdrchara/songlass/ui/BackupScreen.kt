@@ -11,6 +11,7 @@ import dev.cmdrchara.songlass.AppGraph
 import dev.cmdrchara.songlass.LibrarySnapshotUnavailableException
 import dev.cmdrchara.songlass.core.backup.BackupPreview
 import dev.cmdrchara.songlass.core.backup.BackupPreviewChangedException
+import dev.cmdrchara.songlass.core.backup.PrivacySetting
 import dev.cmdrchara.songlass.core.settings.SettingsTarget
 import dev.cmdrchara.songlass.designsystem.*
 import dev.cmdrchara.songlass.designsystem.icons.AppIcons
@@ -200,6 +201,8 @@ fun BackupScreen(
                     BackupCountRow(stringResource(Res.string.lyrics_identity_backup_count), checked.counts.importedLyrics)
                     if (checked.unavailableImportedLyrics > 0) BackupCountRow(
                         stringResource(Res.string.lyrics_identity_backup_unavailable), checked.unavailableImportedLyrics)
+                    if (checked.cueSheetsRestored > 0) BackupCountRow(
+                        stringResource(Res.string.backup_cue_sheets), checked.cueSheetsRestored)
                     BackupCountRow(stringResource(Res.string.backup_matched), checked.tracks.unchanged + checked.tracks.remapped)
                     BackupCountRow(stringResource(Res.string.backup_missing), checked.tracks.missing)
                     if (checked.tracks.conflicting > 0) BackupCountRow(stringResource(Res.string.backup_conflicting), checked.tracks.conflicting)
@@ -213,10 +216,34 @@ fun BackupScreen(
             }
             if (checked.tracks.missing > 0) item { FeatureHint(stringResource(Res.string.backup_missing_hint)) }
             if (checked.tracks.conflicting > 0) item { FeatureHint(stringResource(Res.string.backup_conflict_hint)) }
+            if (checked.cueSheetsSkipped > 0) item {
+                FeatureHint(stringResource(Res.string.backup_cue_skipped, checked.cueSheetsSkipped))
+            }
+            // A hostile backup must not silently reverse a privacy opt-out: name every changed
+            // network feature before the restore button and its confirmation. One list item keeps
+            // the warning compact so it cannot push the restore action below the fold by itself.
+            if (checked.privacyRelevantChanges.isNotEmpty()) item {
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    FeatureHint(stringResource(Res.string.backup_privacy_hint))
+                    checked.privacyRelevantChanges.forEach { change ->
+                        val feature = stringResource(when (change.setting) {
+                            PrivacySetting.AmllLyrics -> Res.string.backup_privacy_amll
+                            PrivacySetting.LrclibLyrics -> Res.string.backup_privacy_lrclib
+                            PrivacySetting.OnlineArtwork -> Res.string.backup_privacy_artwork
+                            PrivacySetting.OnlineArtworkWifiOnly -> Res.string.backup_privacy_artwork_wifi_only
+                        })
+                        BackupPrivacyBullet(stringResource(
+                            if (change.restoredEnabled) Res.string.backup_privacy_enabled
+                            else Res.string.backup_privacy_disabled,
+                            feature,
+                        ))
+                    }
+                }
+            }
             if (!working && libraryReady) {
                 if (!confirming) item {
                     ActionButton(stringResource(Res.string.backup_restore), { confirming = true },
-                        Modifier.fillMaxWidth().padding(16.dp))
+                        Modifier.fillMaxWidth().padding(horizontal = pageInset, vertical = 6.dp))
                 } else {
                     item { SettingsPageSection(stringResource(Res.string.backup_confirm_title)) }
                     item { FeatureHint(stringResource(Res.string.backup_confirm_hint)) }
@@ -255,4 +282,22 @@ fun BackupScreen(
 @Composable
 private fun BackupCountRow(title: String, count: Int) {
     ListRow(title, trailing = { AppText(count.toString(), AppTheme.typography.body) })
+}
+
+/**
+ * One compact line under the privacy lead-in. The bullet is decorative, not copy, so it is
+ * excluded from semantics and keeps wrapped lines aligned with the sentence above.
+ */
+@Composable
+private fun BackupPrivacyBullet(text: String) {
+    Row(
+        Modifier.fillMaxWidth().padding(
+            start = pageInset + 4.dp, end = pageInset + 4.dp, top = 2.dp, bottom = 2.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        AppText("•", AppTheme.typography.footnote, color = AppTheme.colors.secondaryLabel,
+            modifier = Modifier.clearAndSetSemantics { })
+        AppText(text, AppTheme.typography.footnote, color = AppTheme.colors.secondaryLabel,
+            modifier = Modifier.weight(1f))
+    }
 }

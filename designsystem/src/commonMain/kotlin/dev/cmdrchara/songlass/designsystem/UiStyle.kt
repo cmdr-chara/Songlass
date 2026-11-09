@@ -13,6 +13,9 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 
+/** True while composing a settings subpage, where Android 17 drops the category badge from rows. */
+val LocalSettingsSubpage = staticCompositionLocalOf { false }
+
 /**
  * Cover art. [imageKey] identifies the real image for the platform [ArtworkImageLoader]
  * (a content URI on Android); [colors] are the placeholder gradient shown while it loads
@@ -286,8 +289,12 @@ interface UiStyle {
     @Composable
     fun LyricsViewport(modifier: Modifier, content: @Composable () -> Unit)
 
+    /**
+     * Single-line labelled text field. [secret] masks the value on screen and requests a password
+     * keyboard; callers still receive the plain value through [onValueChange].
+     */
     @Composable
-    fun FormField(value: String, onValueChange: (String) -> Unit, label: String, enabled: Boolean, modifier: Modifier)
+    fun FormField(value: String, onValueChange: (String) -> Unit, label: String, enabled: Boolean, modifier: Modifier, secret: Boolean = false)
 
     @Composable
     fun SearchField(query: String, onQueryChange: (String) -> Unit, placeholder: String, clearLabel: String, modifier: Modifier)
@@ -445,7 +452,7 @@ interface UiStyle {
         modifier: Modifier,
     )
 
-    /** One-of-many filter shown as a row of chips that scrolls sideways. */
+    /** One-of-many filter shown as chips that wrap onto as many lines as their labels need. */
     @Composable
     fun FilterChips(options: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, modifier: Modifier)
 

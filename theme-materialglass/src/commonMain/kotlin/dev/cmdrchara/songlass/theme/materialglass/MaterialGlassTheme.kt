@@ -72,13 +72,18 @@ private const val DEFAULT_HUE = 275f
 internal class SeaPalette(val hue: Float, val dark: Boolean, private val system: SystemMaterialColors? = null) {
     val usesSystemColors: Boolean get() = system != null
     private fun tone(s: Float, l: Float) = Hsl(hue, s, l).toColor()
+    private fun shifted(hueShift: Float, s: Float, l: Float) = Hsl((hue + hueShift) % 360f, s, l).toColor()
 
     val vivid: Color = system?.primary ?: tone(1f, 0.5f)
     val glow: Color = system?.primaryContainer ?: tone(1f, if (dark) 0.62f else 0.89f)
 
     val background: Color = system?.background ?: if (dark) tone(0.18f, 0.07f) else tone(0.35f, 0.975f)
     val container: Color = system?.container ?: if (dark) tone(0.2f, 0.13f) else tone(0.42f, 0.925f)
+    /** Android 17 settings cards sit one step above the page surface, lighter in light and lighter in dark. */
+    val containerLow: Color = system?.containerLow ?: if (dark) tone(0.2f, 0.16f) else tone(0.3f, 0.98f)
     val containerHigh: Color = system?.containerHigh ?: if (dark) tone(0.2f, 0.18f) else tone(0.45f, 0.885f)
+    /** A step darker than [containerHigh]; Android 17 uses it behind the subpage back arrow. */
+    val containerHighest: Color = system?.containerHighest ?: if (dark) tone(0.2f, 0.2f) else tone(0.4f, 0.94f)
     val primary: Color = system?.primary ?: if (dark) tone(0.85f, 0.78f) else tone(0.62f, 0.4f)
     val onPrimary: Color = system?.onPrimary ?: if (dark) tone(0.7f, 0.16f) else Color.White
     val primaryContainer: Color = system?.primaryContainer ?: if (dark) tone(0.45f, 0.28f) else tone(0.85f, 0.86f)
@@ -86,8 +91,30 @@ internal class SeaPalette(val hue: Float, val dark: Boolean, private val system:
     val secondary: Color = system?.secondary ?: if (dark) tone(0.24f, 0.80f) else tone(0.24f, 0.40f)
     val secondaryContainer: Color = system?.secondaryContainer ?: if (dark) tone(0.20f, 0.28f) else tone(0.28f, 0.90f)
     val onSecondaryContainer: Color = system?.onSecondaryContainer ?: if (dark) tone(0.24f, 0.92f) else tone(0.24f, 0.16f)
+    // Third tonal role, so category badges can vary like Android 17 Settings instead of one blue.
+    val tertiaryContainer: Color = system?.tertiaryContainer ?: shifted(60f, if (dark) 0.42f else 0.80f, if (dark) 0.28f else 0.88f)
+    val onTertiaryContainer: Color = system?.onTertiaryContainer ?: shifted(60f, if (dark) 0.80f else 0.62f, if (dark) 0.90f else 0.18f)
+    /** Fixed badge tones keep their pastel colour in light and dark, as Android 17 Settings does. */
+    val primaryBadge: TonalBadge = system?.primaryBadge
+        ?: TonalBadge(shifted(0f, 0.85f, if (dark) 0.72f else 0.88f), shifted(0f, 0.7f, 0.2f))
+    val secondaryBadge: TonalBadge = system?.secondaryBadge
+        ?: TonalBadge(shifted(50f, 0.80f, if (dark) 0.72f else 0.88f), shifted(50f, 0.7f, 0.2f))
+    val tertiaryBadge: TonalBadge = system?.tertiaryBadge
+        ?: TonalBadge(shifted(95f, 0.80f, if (dark) 0.72f else 0.88f), shifted(95f, 0.7f, 0.2f))
+
+    /**
+     * Android 17 Settings surfaces: the page keeps the container tone and the cards take the bright
+     * surface, so cards read one step above the page in both themes.
+     */
+    val settingsPage: Color get() = container
+    val settingsCard: Color get() = system?.surfaceBright ?: background
+
     val label: Color = system?.label ?: if (dark) tone(0.25f, 0.94f) else tone(0.3f, 0.1f)
     val secondaryLabel: Color = system?.secondaryLabel ?: if (dark) tone(0.15f, 0.74f) else tone(0.15f, 0.36f)
+
+    /** Android 17 search bar: the lowest surface with a 1 dp outline; plain white/black without system roles. */
+    val searchField: Color = system?.containerLowest ?: if (dark) Color.Black else Color.White
+    val searchFieldOutline: Color = system?.outlineVariant ?: secondaryLabel.copy(alpha = 0.45f)
 
     fun appColors(): AppColors = AppColors(
         isDark = dark,

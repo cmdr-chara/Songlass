@@ -11,14 +11,14 @@
     <string name="homecfg_move_up">Move %1$s up</string>
     <string name="homecfg_move_down">Move %1$s down</string>
 
-    <string name="homecfg_section_statistics">Listening statistics</string>
-    <string name="homecfg_section_on_this_day">On this day</string>
+    <string name="homecfg_section_statistics">Listening Statistics</string>
+    <string name="homecfg_section_on_this_day">On This Day</string>
     <string name="homecfg_section_shortcuts">Shortcuts</string>
-    <string name="homecfg_section_for_you">For you</string>
-    <string name="homecfg_section_recently_added">Recently added</string>
-    <string name="homecfg_section_change_of_pace">Change of pace</string>
-    <string name="homecfg_section_most_played">Most played</string>
-    <string name="homecfg_section_playlists">Your playlists</string>
+    <string name="homecfg_section_for_you">For You</string>
+    <string name="homecfg_section_recently_added">Recently Added</string>
+    <string name="homecfg_section_change_of_pace">Change of Pace</string>
+    <string name="homecfg_section_most_played">Most Played</string>
+    <string name="homecfg_section_playlists">Your Playlists</string>
 
     <string name="homecfg_shortcuts_title">Shortcuts</string>
     <string name="homecfg_shortcuts_hint">Pin up to %1$d albums, artists, folders, playlists or favourites at the top of the grid.</string>

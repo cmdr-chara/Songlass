@@ -51,6 +51,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -59,7 +60,9 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import dev.cmdrchara.songlass.designsystem.Artwork
 import dev.cmdrchara.songlass.designsystem.foundation.GenerativeCover
@@ -111,7 +114,7 @@ internal fun LiquidGlassListRow(
         Row(
             modifier = Modifier
                 .weight(1f)
-                .heightIn(min = if (subtitle != null) 60.dp else 44.dp)
+                .heightIn(min = if (subtitle != null) 60.dp else 48.dp)
                 .drawBehind {
                     val y = size.height - 0.5.dp.toPx() / 2
                     drawLine(colors.label.copy(alpha = if (colors.isDark) 0.14f else 0.10f), Offset(0f, y), Offset(size.width, y), strokeWidth = 0.5.dp.toPx())
@@ -238,22 +241,36 @@ internal fun LiquidGlassSegmentedControl(options: List<String>, selectedIndex: I
 @Composable
 internal fun LiquidGlassActionButton(text: String, icon: ImageVector?, onClick: () -> Unit, modifier: Modifier, enabled: Boolean) {
     val colors = AppTheme.colors
-    val foreground = if (enabled) colors.accent else colors.tertiaryLabel
+    val foreground = if (enabled) colors.accent else colors.secondaryLabel
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
+    val reduceMotion = AppTheme.accessibility.reduceMotion
     val pressedAlpha by animateFloatAsState(
         targetValue = if (enabled && pressed) 0.6f else 1f,
-        animationSpec = if (AppTheme.accessibility.reduceMotion) snap() else tween(LiquidGlassMotion.FeedbackMillis),
+        animationSpec = if (reduceMotion) snap() else tween(LiquidGlassMotion.FeedbackMillis),
         label = "actionButtonPress",
+    )
+    // Buttons must answer the press: a subtle scale on top of the opacity, transform-only.
+    val pressScale by animateFloatAsState(
+        targetValue = if (enabled && pressed && !reduceMotion) 0.97f else 1f,
+        animationSpec = if (reduceMotion) snap() else tween(
+            durationMillis = LiquidGlassMotion.FeedbackMillis,
+            easing = LiquidGlassMotion.Emphasized,
+        ),
+        label = "actionButtonScale",
     )
     Row(
         modifier = modifier
             .heightIn(min = 48.dp)
             .liquidFocusIndicator(interaction, RoundedCornerShape(percent = 50), enabled = enabled)
-            .graphicsLayer { alpha = pressedAlpha }
+            .graphicsLayer {
+                alpha = pressedAlpha
+                scaleX = pressScale
+                scaleY = pressScale
+            }
             .let { LocalGlassLook.current.controlSurface(it, RoundedCornerShape(percent = 50), colors.fill, prominent = false) }
             .clickable(interaction, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 20.dp),
+            .padding(horizontal = 20.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -261,7 +278,8 @@ internal fun LiquidGlassActionButton(text: String, icon: ImageVector?, onClick: 
             AppIcon(icon, contentDescription = null, size = 18.dp, tint = foreground)
             Spacer(Modifier.width(8.dp))
         }
-        AppText(text, AppTheme.typography.headline, color = foreground, maxLines = 1)
+        AppText(text, AppTheme.typography.headline, Modifier.weight(1f, fill = false),
+            color = foreground, textAlign = TextAlign.Center)
     }
 }
 
@@ -290,7 +308,7 @@ internal fun LiquidGlassSearchField(query: String, onQueryChange: (String) -> Un
     val colors = AppTheme.colors
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val minimumHeight = with(LocalDensity.current) { maxOf(44.dp, AppTheme.typography.body.lineHeight.toDp() + 20.dp) }
+    val minimumHeight = with(LocalDensity.current) { maxOf(48.dp, AppTheme.typography.body.lineHeight.toDp() + 20.dp) }
     BasicTextField(
         value = query,
         onValueChange = onQueryChange,
@@ -315,7 +333,7 @@ internal fun LiquidGlassSearchField(query: String, onQueryChange: (String) -> Un
                 if (query.isNotEmpty()) {
                     val clearInteraction = remember { MutableInteractionSource() }
                     Box(
-                        Modifier.size(44.dp).liquidFocusIndicator(clearInteraction, CircleShape)
+                        Modifier.size(48.dp).liquidFocusIndicator(clearInteraction, CircleShape)
                             .clickable(clearInteraction, indication = null,
                                 role = Role.Button, onClickLabel = clearLabel) { onQueryChange("") }
                             .semantics { contentDescription = clearLabel },
@@ -332,12 +350,13 @@ internal fun LiquidGlassSearchField(query: String, onQueryChange: (String) -> Un
     )
 }
 
-/** iOS back link: chevron plus the previous page's title in the accent colour, 44 dp tall. */
+/** An iOS-style back link with a 48 dp Android touch target and directional chevron. */
 @Composable
 internal fun LiquidGlassBackButton(label: String, onClick: () -> Unit, modifier: Modifier) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val reduceMotion = AppTheme.accessibility.reduceMotion
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val iconScale by animateFloatAsState(if (pressed && !reduceMotion) 0.9f else 1f,
         if (reduceMotion) snap() else spring(dampingRatio = 0.7f, stiffness = 700f), label = "backIconPress")
     val pressedColor by animateColorAsState(
@@ -348,16 +367,16 @@ internal fun LiquidGlassBackButton(label: String, onClick: () -> Unit, modifier:
     val shape = RoundedCornerShape(12.dp)
     Row(
         modifier = modifier
-            .heightIn(min = 44.dp)
+            .heightIn(min = 48.dp)
             .clip(shape)
             .background(pressedColor)
             .liquidFocusIndicator(interaction, shape)
             .clickable(interaction, indication = null, role = Role.Button, onClick = onClick)
-            .padding(start = 8.dp, end = 16.dp),
+            .padding(start = 8.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AppIcon(AppIcons.ChevronLeft, contentDescription = null, size = 26.dp, tint = AppTheme.colors.accent,
-            modifier = Modifier.graphicsLayer { scaleX = iconScale; scaleY = iconScale })
+            modifier = Modifier.graphicsLayer { scaleX = if (rtl) -iconScale else iconScale; scaleY = iconScale })
         AppText(label, AppTheme.typography.body, color = AppTheme.colors.accent, maxLines = 1)
     }
 }

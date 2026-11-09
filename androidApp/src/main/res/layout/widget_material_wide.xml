@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Material Glass, wide: Material You surface, rounded cover, Play as a primary pill between tonal buttons. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -53,7 +54,9 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
+            <!-- RemoteViews uses framework ImageView; app:tint is not applied by the launcher. -->
             <ImageView
+                tools:ignore="UseAppTint"
                 android:id="@+id/previous"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
@@ -67,7 +70,9 @@
                 android:src="@drawable/widget_previous"
                 android:tint="@color/widget_material_on_tonal" />
 
+            <!-- RemoteViews uses framework ImageView; app:tint is not applied by the launcher. -->
             <ImageView
+                tools:ignore="UseAppTint"
                 android:id="@+id/play"
                 android:layout_width="64dp"
                 android:layout_height="48dp"
@@ -82,7 +87,9 @@
                 android:src="@drawable/widget_play"
                 android:tint="@color/widget_material_on_primary" />
 
+            <!-- RemoteViews uses framework ImageView; app:tint is not applied by the launcher. -->
             <ImageView
+                tools:ignore="UseAppTint"
                 android:id="@+id/next"
                 android:layout_width="48dp"
                 android:layout_height="48dp"

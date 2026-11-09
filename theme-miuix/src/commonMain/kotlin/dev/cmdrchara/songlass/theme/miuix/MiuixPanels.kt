@@ -17,6 +17,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.cmdrchara.songlass.designsystem.*
 import dev.cmdrchara.songlass.designsystem.foundation.AppText
+import dev.cmdrchara.songlass.designsystem.foundation.AppIcon
 import dev.cmdrchara.songlass.designsystem.icons.AppIcons
 import dev.cmdrchara.songlass.designsystem.theme.AppTheme
 import top.yukonga.miuix.kmp.overlay.OverlayBottomSheet
@@ -26,7 +27,18 @@ import top.yukonga.miuix.kmp.overlay.OverlayDialog
 @Composable
 internal fun MiuixActions(visible: Boolean, title: String, subtitle: String?, artwork: Artwork?, actions: List<SheetAction>, closeLabel: String, dismiss: () -> Unit) {
     OverlayBottomSheet(show = visible, title = null, onDismissRequest = dismiss,
-        endAction = { MiuixSheetHeading(title, closeLabel, dismiss) }) {
+        endAction = {
+            if (artwork == null) MiuixSheetHeading(title, closeLabel, dismiss)
+            else Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                AlbumArt(artwork, Modifier.size(40.dp), cornerRadius = 10.dp)
+                Column(Modifier.weight(1f)) {
+                    AppText(title, AppTheme.typography.headline, maxLines = 2, modifier = Modifier.semantics { heading() })
+                    subtitle?.let { AppText(it, AppTheme.typography.footnote, color = AppTheme.colors.secondaryLabel, maxLines = 1) }
+                }
+                MiuixIconAction(AppIcons.Close, closeLabel, dismiss, false, false, Modifier.size(48.dp))
+            }
+        }) {
         // Register inside the popup, after its dismiss handler, so nested Back stays in this sheet.
         val backAction = actions.firstOrNull { it.isBackAction }
         MiuixNestedBackHandler(enabled = visible && backAction != null) {
@@ -39,15 +51,12 @@ internal fun MiuixActions(visible: Boolean, title: String, subtitle: String?, ar
         // The sheet is drawn edge to edge: keep the last row clear of the gesture bar and let long lists scroll.
         Column(Modifier.fillMaxWidth().navigationBarsPadding().heightIn(max = 480.dp).verticalScroll(scroll).padding(bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            // The sheet header already carries the title; repeat it only next to an artwork.
-            if (artwork != null) MiuixRow(title, subtitle,
-                { AlbumArt(artwork, Modifier.size(52.dp), cornerRadius = 16.dp) }, null, false, null, Modifier)
-            else if (subtitle != null) AppText(subtitle, AppTheme.typography.subheadline, color = AppTheme.colors.secondaryLabel,
-                modifier = Modifier.padding(horizontal = 4.dp))
+            if (artwork == null && subtitle != null) AppText(subtitle, AppTheme.typography.subheadline,
+                color = AppTheme.colors.secondaryLabel, modifier = Modifier.padding(horizontal = 4.dp))
             MiuixGroup({
                 actions.forEach { action ->
                     MiuixRow(action.label, null, action.icon?.let { { dev.cmdrchara.songlass.designsystem.foundation.AppIcon(it, null, size = 24.dp, tint = AppTheme.colors.accent) } },
-                        null, false, { if (visible) { if (action.dismissOnClick) dismiss(); action.onClick() } }, Modifier, fullText = true)
+                        null, false, { if (visible) { if (action.dismissOnClick) dismiss(); action.onClick() } }, Modifier.heightIn(min = 48.dp), fullText = true, compact = true)
                 }
             }, Modifier)
         }

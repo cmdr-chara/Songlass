@@ -34,14 +34,18 @@ html[data-style=material_design] .closing-footer .style-option{border-radius:10p
 html[data-style=material_design] .closing-footer .style-option:first-child{border-radius:28px 28px 10px 10px}
 html[data-style=material_design] .closing-footer .style-option:last-child{border-radius:10px 10px 28px 28px}
 html[data-style=material_design] .closing-footer .style-option.is-selected{border-radius:28px;color:var(--hero-bg)}
-html[data-style=miuix] .closing-footer{--closing-ink:#29232f;--closing-muted:#51485b;--closing-fill:#ffffffa6;--closing-selected:#eee7ff;background:#f3eff8;border-radius:28px}
-html[data-style=miuix] .closing-landscape:after{background:linear-gradient(180deg,#f5f2fbee 0%,#f5f2fbe6 46%,#f5f2fb55 76%,#f5f2fbe6 100%)} /* taste-skill-ignore: contrast scrim on the desert. */
+/* Miuix owns a light lavender closing surface; the dark tokens below reuse the page palette. */
+html[data-style=miuix] .closing-footer{--closing-bg:#f3eff8;--closing-ink:#29232f;--closing-muted:#51485b;--closing-fill:#ffffffa6;--closing-selected:#eee7ff;--closing-selected-ink:#6034c5;--closing-panel:#ffffffd9;--closing-panel-solid:#fff;--closing-scrim:linear-gradient(180deg,#f5f2fbee 0%,#f5f2fbe6 46%,#f5f2fb55 76%,#f5f2fbe6 100%);background:var(--closing-bg);border-radius:28px}
+html[data-style=miuix] .closing-landscape:after{background:var(--closing-scrim)} /* taste-skill-ignore: contrast scrim on the desert. */
 html[data-style=miuix] .closing-footer .action-primary{background:#7040dc;color:#fff}
-html[data-style=miuix] .closing-footer .style-choices{gap:0;padding:6px 10px;background:#ffffffd9;border-radius:22px}
+html[data-style=miuix] .closing-footer .style-choices{gap:0;padding:6px 10px;background:var(--closing-panel);border-radius:22px}
 html[data-style=miuix] .closing-footer .style-option{background:transparent;border-radius:14px}
-html[data-style=miuix] .closing-footer .style-option.is-selected{background:var(--closing-selected);color:#6034c5}
+html[data-style=miuix] .closing-footer .style-option.is-selected{background:var(--closing-selected);color:var(--closing-selected-ink)}
 html[data-transparency=reduced] .closing-picker .style-choices{backdrop-filter:none;-webkit-backdrop-filter:none;background:#30283e}
-html[data-style=miuix][data-transparency=reduced] .closing-picker .style-choices{background:#fff}
+html[data-style=miuix][data-transparency=reduced] .closing-picker .style-choices{background:var(--closing-panel-solid)}
 html[data-style=material_design][data-transparency=reduced] .closing-picker .style-choices{background:transparent}
+/* Dark Miuix closing footer follows the same tokens as the rest of the page. */
+html[data-style=miuix][data-theme=dark] .closing-footer{--closing-bg:var(--hero-bg);--closing-ink:var(--hero-ink);--closing-muted:var(--muted);--closing-fill:var(--surface);--closing-selected:var(--control-surface);--closing-selected-ink:var(--accent);--closing-panel:var(--surface);--closing-panel-solid:var(--surface);--closing-scrim:linear-gradient(180deg,color-mix(in srgb,var(--hero-bg) 93%,transparent) 0%,color-mix(in srgb,var(--hero-bg) 90%,transparent) 46%,color-mix(in srgb,var(--hero-bg) 33%,transparent) 76%,color-mix(in srgb,var(--hero-bg) 90%,transparent) 100%)}
+@media(prefers-color-scheme:dark){html[data-style=miuix]:not([data-theme=light]) .closing-footer{--closing-bg:var(--hero-bg);--closing-ink:var(--hero-ink);--closing-muted:var(--muted);--closing-fill:var(--surface);--closing-selected:var(--control-surface);--closing-selected-ink:var(--accent);--closing-panel:var(--surface);--closing-panel-solid:var(--surface);--closing-scrim:linear-gradient(180deg,color-mix(in srgb,var(--hero-bg) 93%,transparent) 0%,color-mix(in srgb,var(--hero-bg) 90%,transparent) 46%,color-mix(in srgb,var(--hero-bg) 33%,transparent) 76%,color-mix(in srgb,var(--hero-bg) 90%,transparent) 100%)}}
 @media(max-width:740px){.site-footer.closing-footer{min-height:auto;padding:40px 24px 24px;border-radius:26px}.closing-top{grid-template-columns:1fr;gap:30px}.closing-copy h2{font-size:clamp(38px,9vw,56px)}.closing-copy p{font-size:16px;margin:16px 0 22px}.closing-picker{max-width:none}.closing-footer .style-option{min-height:54px;padding:12px 15px}.closing-bottom{margin-top:54px;flex-direction:column;align-items:stretch;gap:24px}.closing-brand{gap:12px}.closing-brand img{width:34px;height:34px}.closing-brand span{font-size:58px}.closing-links{min-width:0;gap:0 24px}.closing-meta{flex-wrap:wrap;font-size:11px;gap:8px 16px;margin-top:24px}.closing-meta span:nth-child(2){width:100%;order:3}}
 @media(forced-colors:active){.closing-landscape{display:none}.site-footer.closing-footer{color:CanvasText;background:Canvas}}

@@ -7,6 +7,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlin.time.TimeSource
 
 private val playerClockOrigin = TimeSource.Monotonic.markNow()
+private val emptyVisualization = kotlinx.coroutines.flow.MutableStateFlow(AudioVisualization.Empty)
+private val systemOutputStatus = kotlinx.coroutines.flow.MutableStateFlow(AudioOutputStatus())
 internal fun monotonicPlayerTimeMs(): Long = playerClockOrigin.elapsedNow().inWholeMilliseconds
 
 /** An actual disconnect, stamped at the source in [AudioPlayer.monotonicTimeMs]'s clock. */
@@ -73,6 +75,15 @@ sealed interface PlayerEvent {
 interface AudioPlayer {
     val state: StateFlow<PlayerState>
     val events: Flow<PlayerEvent>
+    val visualization: StateFlow<AudioVisualization> get() = emptyVisualization
+    val supportsVisualization: Boolean get() = false
+    /** Sampling is opt-in and should follow the visible screen's lifetime. */
+    fun setVisualizationEnabled(enabled: Boolean) {}
+    val outputStatus: StateFlow<AudioOutputStatus> get() = systemOutputStatus
+    val supportsAdvancedOutput: Boolean get() = false
+    val isCasting: Boolean get() = false
+    /** Changes output for this session and leaves playback paused for explicit resumption. */
+    fun setOutputMode(mode: AudioOutputMode) {}
 
     /** Explicit loads, seeks and stops invalidate queued end/advance events from earlier intent. */
     val eventGeneration: Long get() = 0

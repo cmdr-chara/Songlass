@@ -18,18 +18,27 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.cmdrchara.songlass.designsystem.*
 import dev.cmdrchara.songlass.designsystem.foundation.AppIcon
 import dev.cmdrchara.songlass.designsystem.foundation.AppText
+import dev.cmdrchara.songlass.designsystem.foundation.SourceQualityText
+import dev.cmdrchara.songlass.designsystem.foundation.rememberSourceQualityLabel
 import dev.cmdrchara.songlass.designsystem.icons.AppIcons
 import dev.cmdrchara.songlass.designsystem.theme.AppTheme
 import dev.cmdrchara.songlass.theme.liquidglass.miniPlayerTitleMotion
@@ -66,9 +75,10 @@ internal fun MiuixAction(text: String, icon: ImageVector?, onClick: () -> Unit, 
     }
 }
 
+/** Native grouped card. Settings pass the flatter 16 dp corner; other surfaces keep the default. */
 @Composable
-internal fun MiuixGroup(content: @Composable () -> Unit, modifier: Modifier) {
-    NativeCard(modifier.fillMaxWidth(), cornerRadius = 24.dp, insideMargin = PaddingValues(0.dp),
+internal fun MiuixGroup(content: @Composable () -> Unit, modifier: Modifier, cornerRadius: Dp = 24.dp) {
+    NativeCard(modifier.fillMaxWidth(), cornerRadius = cornerRadius, insideMargin = PaddingValues(0.dp),
         colors = CardDefaults.defaultColors(color = AppTheme.colors.secondaryBackground)) { content() }
 }
 
@@ -87,12 +97,12 @@ internal fun MiuixSortOptions(options: List<String>, selectedIndex: Int, onSelec
 }
 
 @Composable
-internal fun MiuixRow(title: String, subtitle: String?, leading: (@Composable () -> Unit)?, trailing: (@Composable () -> Unit)?, highlighted: Boolean, onClick: (() -> Unit)?, modifier: Modifier, titleMaxLines: Int = 2, fullText: Boolean = false) {
+internal fun MiuixRow(title: String, subtitle: String?, leading: (@Composable () -> Unit)?, trailing: (@Composable () -> Unit)?, highlighted: Boolean, onClick: (() -> Unit)?, modifier: Modifier, titleMaxLines: Int = 2, fullText: Boolean = false, compact: Boolean = false) {
     BasicComponent(
         modifier = modifier.fillMaxWidth().then(if (highlighted) Modifier.background(AppTheme.colors.accent.copy(alpha = 0.10f)) else Modifier),
         startAction = leading?.let { { Box(Modifier.padding(end = 14.dp)) { it() } } },
         endActions = trailing?.let { { Box(Modifier.padding(start = 12.dp)) { it() } } },
-        insideMargin = PaddingValues(horizontal = 18.dp, vertical = 14.dp), onClick = onClick,
+        insideMargin = PaddingValues(horizontal = 18.dp, vertical = if (compact) 6.dp else 14.dp), onClick = onClick,
     ) {
         AppText(title, AppTheme.typography.body, color = if (highlighted) AppTheme.colors.accent else AppTheme.colors.label,
             maxLines = if (fullText) Int.MAX_VALUE else titleMaxLines)
@@ -103,21 +113,32 @@ internal fun MiuixRow(title: String, subtitle: String?, leading: (@Composable ()
 
 @Composable
 internal fun MiuixChoice(title: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
-    MiuixRow(title, null, null, { NativeRadioButton(selected = selected, onClick = null) }, false, onClick,
-        modifier.semantics { this.selected = selected; role = Role.RadioButton }, titleMaxLines = Int.MAX_VALUE)
+    BasicComponent(
+        modifier = modifier.fillMaxWidth().heightIn(min = 64.dp)
+            .semantics(mergeDescendants = true) { this.selected = selected },
+        insideMargin = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        endActions = { NativeRadioButton(selected = selected, onClick = null,
+            modifier = Modifier.clearAndSetSemantics { }) },
+        role = Role.RadioButton,
+        onClick = onClick,
+    ) {
+        AppText(title, AppTheme.typography.body.copy(fontWeight = FontWeight.Medium), color = AppTheme.colors.label)
+    }
 }
 
 @Composable
 internal fun MiuixToggle(title: String, subtitle: String?, checked: Boolean, onCheckedChange: (Boolean) -> Unit, enabled: Boolean, modifier: Modifier) {
-    BasicComponent(modifier = modifier.fillMaxWidth().semantics { role = Role.Switch; toggleableState = if (checked) androidx.compose.ui.state.ToggleableState.On else androidx.compose.ui.state.ToggleableState.Off },
+    BasicComponent(modifier = modifier.fillMaxWidth().heightIn(min = 64.dp).semantics { role = Role.Switch; toggleableState = if (checked) androidx.compose.ui.state.ToggleableState.On else androidx.compose.ui.state.ToggleableState.Off },
         enabled = enabled, onClick = if (enabled) ({ onCheckedChange(!checked) }) else null,
         // The labeled row owns the switch action; the native thumb only renders its state.
         endActions = { NativeSwitch(checked, onCheckedChange = null,
             modifier = Modifier.clearAndSetSemantics {}, enabled = enabled) },
-        insideMargin = PaddingValues(horizontal = 18.dp, vertical = 14.dp),
+        insideMargin = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
     ) {
-        AppText(title, AppTheme.typography.body, color = AppTheme.colors.label.copy(alpha = if (enabled) 1f else 0.45f))
-        subtitle?.let { AppText(it, AppTheme.typography.subheadline, color = AppTheme.colors.secondaryLabel) }
+        AppText(title, AppTheme.typography.body.copy(fontWeight = FontWeight.Medium),
+            color = AppTheme.colors.label.copy(alpha = if (enabled) 1f else 0.45f))
+        subtitle?.let { AppText(it, AppTheme.typography.subheadline, color = AppTheme.colors.secondaryLabel,
+            modifier = Modifier.padding(top = 4.dp)) }
     }
 }
 
@@ -129,10 +150,13 @@ internal fun MiuixSegments(options: List<String>, selectedIndex: Int, onSelect: 
 
 @Composable
 internal fun MiuixIconAction(icon: ImageVector, label: String, onClick: () -> Unit, selected: Boolean, filled: Boolean, modifier: Modifier) {
+    val mirror = LocalLayoutDirection.current == LayoutDirection.Rtl &&
+        (icon == AppIcons.ArrowBack || icon == AppIcons.ChevronLeft || icon == AppIcons.ChevronRight)
     NativeIconButton(onClick, modifier.semantics { contentDescription = label; if (selected) this.selected = true },
         backgroundColor = if (selected) AppTheme.colors.accent.copy(alpha = 0.16f) else if (filled) AppTheme.colors.fill else Color.Transparent,
         cornerRadius = 16.dp, minHeight = 48.dp, minWidth = 48.dp) {
-        AppIcon(icon, null, size = 24.dp, tint = if (selected) AppTheme.colors.accent else AppTheme.colors.label)
+        AppIcon(icon, null, size = 24.dp, tint = if (selected) AppTheme.colors.accent else AppTheme.colors.label,
+            modifier = Modifier.graphicsLayer { scaleX = if (mirror) -1f else 1f })
     }
 }
 
@@ -156,15 +180,21 @@ internal fun MiuixField(
     value: String, onValueChange: (String) -> Unit, label: String, enabled: Boolean, modifier: Modifier,
     keyboardOptions: androidx.compose.foundation.text.KeyboardOptions = androidx.compose.foundation.text.KeyboardOptions.Default,
     keyboardActions: androidx.compose.foundation.text.KeyboardActions = androidx.compose.foundation.text.KeyboardActions.Default,
+    secret: Boolean = false,
 ) {
     val colors = readableMiuixFieldColors(enabled)
+    val visualTransformation = remember(secret) {
+        if (secret) PasswordVisualTransformation() else VisualTransformation.None
+    }
+    val fieldKeyboardOptions = if (secret) keyboardOptions.copy(keyboardType = KeyboardType.Password) else keyboardOptions
     NativeField(value, onValueChange, modifier.fillMaxWidth().padding(vertical = 6.dp).semantics { contentDescription = label }, label = label, cornerRadius = 18.dp, singleLine = true, enabled = enabled,
-        colors = colors, keyboardOptions = keyboardOptions, keyboardActions = keyboardActions)
+        colors = colors, keyboardOptions = fieldKeyboardOptions, keyboardActions = keyboardActions,
+        visualTransformation = visualTransformation)
 }
 
 @Composable
 internal fun MiuixVolume(value: Float, onValueChange: (Float) -> Unit, label: String, modifier: Modifier) {
-    NativeSlider(value.coerceIn(0f, 1f), onValueChange, modifier.fillMaxWidth().heightIn(min = 44.dp).semantics { contentDescription = label }, height = 26.dp)
+    NativeSlider(value.coerceIn(0f, 1f), onValueChange, modifier.fillMaxWidth().heightIn(min = 48.dp).semantics { contentDescription = label }, height = 26.dp)
 }
 
 @Composable
@@ -179,7 +209,7 @@ internal fun MiuixSeek(positionMs: Long, durationMs: Long, quality: String?, onS
     val secondary = AppTheme.colors.secondaryLabel
     val density = LocalDensity.current
     val textMeasurer = rememberTextMeasurer()
-    val qualityText = quality?.takeIf { it.isNotBlank() }
+    val qualityText = rememberSourceQualityLabel(quality).value
     val elapsedText = time(shownPosition)
     val remainingText = "−" + time(duration - shownPosition)
     val textWidths = remember(elapsedText, remainingText, qualityText, timeStyle, textMeasurer, density) {
@@ -191,7 +221,7 @@ internal fun MiuixSeek(positionMs: Long, durationMs: Long, quality: String?, onS
     Column(modifier.fillMaxWidth()) {
         NativeSlider(fraction, { value ->
             if (duration > 0L && value.isFinite()) dragging = value.coerceIn(0f, 1f)
-        }, Modifier.fillMaxWidth().heightIn(min = 44.dp),
+        }, Modifier.fillMaxWidth().heightIn(min = 48.dp),
             enabled = duration > 0, onValueChangeFinished = {
                 dragging?.let { value ->
                     if (duration > 0L) currentOnSeek((value.toDouble() * duration).toLong().coerceIn(0L, duration))
@@ -206,13 +236,13 @@ internal fun MiuixSeek(positionMs: Long, durationMs: Long, quality: String?, onS
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     AppText(elapsedText, timeStyle, Modifier.width(timeWidth), color = secondary, maxLines = 1)
                     if (qualityText == null || stacked) Spacer(Modifier.weight(1f))
-                    else AppText(qualityText, timeStyle, Modifier.weight(1f).padding(horizontal = 8.dp),
-                        color = secondary, textAlign = TextAlign.Center, maxLines = 1)
+                    else SourceQualityText(qualityText, timeStyle, Modifier.weight(1f).padding(horizontal = 8.dp),
+                        color = secondary, textAlign = TextAlign.Center, maxLines = 1, pending = quality.isNullOrBlank())
                     AppText(remainingText, timeStyle, Modifier.width(timeWidth),
                         color = secondary, textAlign = TextAlign.End, maxLines = 1)
                 }
-                if (stacked) AppText(qualityText.orEmpty(), timeStyle, Modifier.fillMaxWidth().padding(top = 4.dp),
-                    color = secondary, textAlign = TextAlign.Center)
+                if (stacked) SourceQualityText(qualityText.orEmpty(), timeStyle, Modifier.fillMaxWidth().padding(top = 4.dp),
+                    color = secondary, textAlign = TextAlign.Center, pending = quality.isNullOrBlank())
             }
         }
     }

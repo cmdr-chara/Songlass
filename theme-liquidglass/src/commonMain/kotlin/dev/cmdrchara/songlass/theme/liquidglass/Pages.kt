@@ -10,7 +10,6 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -20,13 +19,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.graphics.vector.ImageVector
 import dev.cmdrchara.songlass.designsystem.foundation.AppIcon
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -76,7 +74,7 @@ internal fun LiquidGlassCollectionDetails(
             color = if (onSubtitleClick != null) colors.accent else colors.secondaryLabel,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth()
-                .then(if (onSubtitleClick != null) Modifier.heightIn(min = 44.dp)
+                .then(if (onSubtitleClick != null) Modifier.heightIn(min = 48.dp)
                     .clickable(role = Role.Button, onClick = onSubtitleClick) else Modifier)
                 .padding(vertical = 8.dp))
         if (meta.isNotBlank()) AppText(meta, AppTheme.typography.footnote, color = colors.secondaryLabel,
@@ -115,28 +113,30 @@ private fun LiquidCollectionAction(text: String, icon: ImageVector, prominent: B
 
 /**
  * Scope pills, as on Apple Music's search: the selected one carries an accent label on
- * a quiet neutral surface; a short press shrinks a pill slightly.
+ * a quiet neutral surface; a short press shrinks a pill slightly. Chips wrap instead of
+ * scrolling so every scope stays visible on narrow screens and at large text sizes.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun LiquidGlassFilterChips(options: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, modifier: Modifier) {
     val colors = AppTheme.colors
     val reduceMotion = AppTheme.accessibility.reduceMotion
-    LazyRow(
-        modifier.selectableGroup(),
-        contentPadding = PaddingValues(horizontal = LocalGlassLook.current.contentHorizontalInset),
+    FlowRow(
+        modifier.fillMaxWidth().selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        itemsIndexed(options) { index, option ->
+        options.forEachIndexed { index, option ->
             val selected = index == selectedIndex
             val interaction = remember { MutableInteractionSource() }
             val pressed by interaction.collectIsPressedAsState()
             val scale by animateFloatAsState(if (pressed && !reduceMotion) 0.95f else 1f, if (reduceMotion) snap() else spring(dampingRatio = 0.7f, stiffness = 700f), label = "chipPress")
             Box(
                 Modifier
-                    .heightIn(min = 44.dp)
-                    .graphicsLayer { scaleX = scale; scaleY = scale }
+                    .heightIn(min = 48.dp).widthIn(min = 48.dp)
                     .selectable(selected, interaction, indication = null, role = Role.Tab) { onSelect(index) }
-                    .padding(vertical = 5.dp)
+                    .padding(vertical = 7.dp)
+                    .graphicsLayer { scaleX = scale; scaleY = scale }
                     .clip(CircleShape)
                     .background(if (selected) colors.fill else colors.secondaryBackground)
                     .padding(horizontal = 16.dp, vertical = 7.dp),
@@ -146,7 +146,7 @@ internal fun LiquidGlassFilterChips(options: List<String>, selectedIndex: Int, o
                     option,
                     AppTheme.typography.subheadline.copy(fontWeight = FontWeight.SemiBold),
                     color = if (selected) colors.accent else colors.secondaryLabel,
-                    maxLines = 1,
+                    textAlign = TextAlign.Center,
                 )
             }
         }

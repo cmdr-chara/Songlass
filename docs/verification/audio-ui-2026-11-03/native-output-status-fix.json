@@ -1,0 +1,78 @@
+{
+  "verified_utc": "2026-11-04T01:37:02.592854+00:00",
+  "result": "PASS",
+  "corrected_apk_sha256": "1aef33185669eae24439585ec5d77f1d6d9128317ef51d4b4b23baa9e3a2bee4",
+  "sequence": [
+    "audio-hires",
+    "audio-usb"
+  ],
+  "hires_neutral_heading_and_singular_channel": true,
+  "unavailable_usb_omits_pcm_format": true,
+  "unchanged_ui_source_files": 24,
+  "captures": {
+    "audio-hires": {
+      "screenshot": "../../images/audio-ui-2026-11-03/after-liquid_glass-light-normal-audio-hires.png",
+      "png_sha256": "eada4e4e6c1899c3d179cbfa4f50d3fd7cf99a574f70895035c803d93326f3ca",
+      "apk_sha256": "1aef33185669eae24439585ec5d77f1d6d9128317ef51d4b4b23baa9e3a2bee4",
+      "output_status_log": [
+        "11-04 10:34:12.261  3007  3007 I VisualAudit: AUDIO_OUTPUT mode=HighResolution stage=DirectPcm pcm=OutputPcmFormat(sampleRateHz=44100, channelCount=1, encoding=Signed16) issue=null"
+      ],
+      "accessible_labels": [
+        "Home",
+        "Audio output",
+        "Standard",
+        "Hi-Res PCM",
+        "USB bit-perfect",
+        "Preserves high-resolution PCM where the decoder and output support it. Songlass effects, ReplayGain and fades are suspended. Android may still mix or convert audio.",
+        "Current status",
+        "Direct PCM path active",
+        "Output PCM format",
+        "44100 Hz \u00b7 16-bit PCM \u00b7 1 channel",
+        "Selected output",
+        "This Phone",
+        "The choice lasts for this app session. Changing mode pauses playback and preserves your sound settings. Output status comes from Android; it is not a measurement at the DAC.",
+        "Output and volume",
+        "Change",
+        "Play",
+        "Songlass Karaoke QA",
+        "Songlass Studio",
+        "Play",
+        "Next",
+        "Home",
+        "Library",
+        "Search"
+      ]
+    },
+    "audio-usb": {
+      "screenshot": "../../images/audio-ui-2026-11-03/after-liquid_glass-light-normal-audio-usb.png",
+      "png_sha256": "bfe05a77ebf92e5a2cac2b73c8430365ac0054d7a0b9915358bf03ceba28186b",
+      "apk_sha256": "1aef33185669eae24439585ec5d77f1d6d9128317ef51d4b4b23baa9e3a2bee4",
+      "output_status_log": [
+        "11-04 10:34:46.724  3007  3007 I VisualAudit: AUDIO_OUTPUT mode=UsbBitPerfect stage=Unavailable pcm=null issue=Android14Required"
+      ],
+      "accessible_labels": [
+        "Home",
+        "Audio output",
+        "Standard",
+        "Hi-Res PCM",
+        "USB bit-perfect",
+        "Requires Android 14 or later and an exact bit-perfect profile on the selected USB DAC. Songlass uses unity gain without effects, ReplayGain or fades. Set the DAC volume before playing. If the route changes or is unsupported, playback stops.",
+        "Current status",
+        "USB bit-perfect requires Android 14 or later.",
+        "Selected output",
+        "This Phone",
+        "The choice lasts for this app session. Changing mode pauses playback and preserves your sound settings. Output status comes from Android; it is not a measurement at the DAC.",
+        "Output and volume",
+        "Change",
+        "Play",
+        "Songlass Karaoke QA",
+        "Songlass Studio",
+        "Play",
+        "Next",
+        "Home",
+        "Library",
+        "Search"
+      ]
+    }
+  }
+}

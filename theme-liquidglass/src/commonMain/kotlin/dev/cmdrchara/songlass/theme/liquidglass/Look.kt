@@ -54,6 +54,19 @@ interface GlassLook {
     val compactPlaylistForm: Boolean get() = true
     /** Long shortcut categories use the look’s native menu rather than compressed tabs. */
     val homeShortcutKindMenu: Boolean get() = false
+
+    /**
+     * The look exposes the Liquid finish chooser in Appearance. The preference stays stored for
+     * every style, but only a look with a finish control offers it, so no inert row is shown.
+     */
+    val offersLiquidFinish: Boolean get() = false
+
+    /** The look can move Search out of the navigation bar, so the preference changes navigation. */
+    val offersSearchInNavigationBar: Boolean get() = false
+
+    /** Activating the Search tab opens the keyboard and focuses the search field. */
+    val searchFieldFocusesOnOpen: Boolean get() = false
+
     val lyricsPresentation: dev.cmdrchara.songlass.designsystem.LyricsPresentation
         get() = dev.cmdrchara.songlass.designsystem.LyricsPresentation()
 
@@ -68,11 +81,11 @@ interface GlassLook {
     fun HomeHighlights(items: List<HomeHighlight>, itemWidth: Dp, modifier: Modifier) = LiquidHomeHighlights(items, itemWidth, modifier)
 
     /** Styles own the backdrop source and whether the background recedes under the player. */
-    val usesHazeBackdrop: Boolean get() = true
+    val usesBackdrop: Boolean get() = true
 
     /** Dynamic materials can opt out without changing another look's capture policy. */
     @Composable
-    fun requiresHazeBackdrop(): Boolean = usesHazeBackdrop
+    fun requiresBackdrop(): Boolean = usesBackdrop
     val recedesUnderPlayer: Boolean get() = true
     val tintsNavigation: Boolean get() = true
     /** False when collection artwork is inset below a status bar on the theme canvas. */
@@ -151,8 +164,12 @@ interface GlassLook {
 
     /** Raised, refracting selection lens. Material overrides it with a tonal surface. */
     @Composable
-    fun navigationSelectionSurface(modifier: Modifier, shape: RoundedCornerShape): Modifier =
-        modifier.navigationLens(shape)
+    fun navigationSelectionSurface(modifier: Modifier, shape: RoundedCornerShape): Modifier {
+        // The pill refracts the recorded accent ink through drawBackdrop
+        // (see navigationLens); Metal adds its animated rim and ink guard on
+        // top of this surface in Navigation.kt.
+        return modifier.navigationLens(shape)
+    }
 
     /** Keep icon and label clear at larger system text sizes. */
     @Composable
@@ -273,7 +290,7 @@ interface GlassLook {
     fun SettingsToolPageTitle(title: String, backLabel: String, onBack: () -> Unit, modifier: Modifier, legacy: @Composable () -> Unit) = legacy()
 
     @Composable
-    fun SettingsToolSectionTitle(title: String, legacy: @Composable () -> Unit) = legacy()
+    fun SettingsToolSectionTitle(title: String, legacy: @Composable () -> Unit) = LiquidSettingsSectionTitle(title)
 
     @Composable
     fun SettingsPageTitle(title: String, backLabel: String, onBack: () -> Unit, modifier: Modifier) =
@@ -291,7 +308,7 @@ interface GlassLook {
     fun SettingsValueChoice(title: String, labels: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, closeLabel: String, modifier: Modifier) =
         LiquidSettingsValueChoice(title, labels, selectedIndex, onSelect, closeLabel, modifier)
 
-    /** The preference remains discoverable in every style, using that look's own choice control. */
+    /** Liquid finish picker, shown only when [offersLiquidFinish]; each look supplies its own choice control. */
     @Composable
     fun SettingsLiquidFinish(title: String, labels: List<String>, descriptions: List<String>, selectedIndex: Int,
         onSelect: (Int) -> Unit, closeLabel: String, modifier: Modifier) =
@@ -306,7 +323,7 @@ interface GlassLook {
     fun SettingsDestinationGroup(modifier: Modifier, content: @Composable () -> Unit) = SettingsPageGroup(modifier, content)
 
     @Composable
-    fun SettingsSectionTitle(title: String) = GlassPlaylistFormSection(title)
+    fun SettingsSectionTitle(title: String) = LiquidSettingsSectionTitle(title)
 
     @Composable
     fun SettingsDestination(title: String, summary: String, icon: ImageVector, summaryIsValue: Boolean, onClick: () -> Unit) =
@@ -428,8 +445,8 @@ interface GlassLook {
     fun ArtistAvatar(artwork: Artwork, modifier: Modifier) = LiquidGlassArtistAvatar(artwork, modifier)
 
     @Composable
-    fun FormField(value: String, onValueChange: (String) -> Unit, label: String, enabled: Boolean, modifier: Modifier) =
-        GlassFormField(value, onValueChange, label, enabled, material = false, modifier = modifier)
+    fun FormField(value: String, onValueChange: (String) -> Unit, label: String, enabled: Boolean, modifier: Modifier, secret: Boolean = false) =
+        GlassFormField(value, onValueChange, label, enabled, material = false, modifier = modifier, secret = secret)
 
     @Composable
     fun SearchField(query: String, onQueryChange: (String) -> Unit, placeholder: String, clearLabel: String, modifier: Modifier) =
@@ -450,6 +467,10 @@ interface GlassLook {
 
 /** Apple's iOS 26 Liquid Glass. */
 object LiquidLook : GlassLook {
+    override val offersLiquidFinish: Boolean get() = true
+    override val offersSearchInNavigationBar: Boolean get() = true
+    override val searchFieldFocusesOnOpen: Boolean get() = true
+
     @Composable
     override fun SettingsLiquidFinish(title: String, labels: List<String>, descriptions: List<String>, selectedIndex: Int,
         onSelect: (Int) -> Unit, closeLabel: String, modifier: Modifier) =

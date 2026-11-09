@@ -167,6 +167,13 @@ class AppGraph(
 
     private val _allTracks = MutableStateFlow<List<Track>>(emptyList())
     val allTracks: StateFlow<List<Track>> = _allTracks.asStateFlow()
+    val bulkTagEditor = tagEditor?.let { editor ->
+        dev.cmdrchara.songlass.core.tags.BulkTagEditor(editor, scope) { selected ->
+            source.hasAccess.value && hasCompleteLibraryScan.value && !isLibraryLoading.value &&
+                libraryRefreshFailure.value == null && !isRestoringBackup.value &&
+                dev.cmdrchara.songlass.core.tags.TagEditSelection.isCurrent(selected, allTracks.value)
+        }
+    }
     private val _cueSheets = MutableStateFlow(dev.cmdrchara.songlass.core.cue.CueCatalog(store).entries())
     val cueSheets: StateFlow<List<dev.cmdrchara.songlass.core.cue.ImportedCueSheet>> = _cueSheets.asStateFlow()
 

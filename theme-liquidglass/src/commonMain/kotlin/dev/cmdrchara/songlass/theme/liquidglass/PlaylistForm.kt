@@ -53,11 +53,14 @@ fun GlassPlaylistFormToolbar(backLabel: String, onBack: () -> Unit, action: Stri
         val interaction = remember { MutableInteractionSource() }
         val pressed by interaction.collectIsPressedAsState()
         val colors = AppTheme.colors
-        Box(Modifier.heightIn(min = 44.dp).clip(CircleShape)
-            .background(colors.accent.copy(alpha = if (pressed) .65f else 1f))
-            .clickable(interaction, indication = null, role = Role.Button, onClick = onAction)
-            .padding(horizontal = 20.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
-            AppText(action, AppTheme.typography.headline, color = if (colors.isDark) Color.Black else Color.White)
+        Box(Modifier.heightIn(min = 48.dp).widthIn(min = 48.dp)
+            .clickable(interaction, indication = null, role = Role.Button, onClick = onAction),
+            contentAlignment = Alignment.Center) {
+            Box(Modifier.heightIn(min = 44.dp).clip(CircleShape)
+                .background(colors.accent.copy(alpha = if (pressed) .65f else 1f))
+                .padding(horizontal = 20.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
+                AppText(action, AppTheme.typography.headline, color = if (colors.isDark) Color.Black else Color.White)
+            }
         }
     }
 }

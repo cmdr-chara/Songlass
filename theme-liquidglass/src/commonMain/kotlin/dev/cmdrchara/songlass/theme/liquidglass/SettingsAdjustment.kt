@@ -17,6 +17,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import dev.cmdrchara.songlass.designsystem.ActionButton
+import dev.cmdrchara.songlass.designsystem.LocalSettingsGroupContentInset
+import dev.cmdrchara.songlass.designsystem.SettingsValueText
 import dev.cmdrchara.songlass.designsystem.foundation.AppText
 import dev.cmdrchara.songlass.designsystem.theme.AppTheme
 
@@ -29,7 +31,7 @@ fun SettingsAdjustmentContent(title: String, value: String, hint: String?, enabl
 ) {
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer()
-    BoxWithConstraints(modifier.fillMaxWidth().padding(12.dp)) {
+    BoxWithConstraints(modifier.fillMaxWidth().padding(horizontal = LocalSettingsGroupContentInset, vertical = 16.dp)) {
         val widestLabel = maxOf(measurer.measure(lessLabel, AppTheme.typography.headline).size.width,
             measurer.measure(moreLabel, AppTheme.typography.headline).size.width)
         // ActionButton rounds each 20 dp inset separately. Reserve the rounded pixels and a
@@ -40,9 +42,11 @@ fun SettingsAdjustmentContent(title: String, value: String, hint: String?, enabl
         val largeText = density.fontScale > 1.3f
         val inline = !largeText && maxWidth >= buttonWidth * 2 + 16.dp + 140.dp
         val hasReset = enabled && resetLabel != null && onReset != null
-        val titleWidth = measurer.measure(title, titleStyle, softWrap = false).size.width
-        val valueWidth = measurer.measure(value, AppTheme.typography.subheadline, softWrap = false).size.width
-        val stackValue = largeText || titleWidth + valueWidth + with(density) { 12.dp.roundToPx() } > constraints.maxWidth
+        val resetWidth = with(density) {
+            measurer.measure(resetLabel.orEmpty(), AppTheme.typography.headline, softWrap = false).size.width.toDp() + 40.dp
+        }
+        val stackButtons = maxWidth < buttonWidth * 2 + 8.dp
+        val resetInButtonRow = hasReset && !largeText && maxWidth >= buttonWidth * 2 + resetWidth + 16.dp
         @Composable fun reset(modifier: Modifier) {
             if (enabled && resetLabel != null && onReset != null) {
                 ActionButton(resetLabel, onReset, modifier.semantics { contentDescription = "$title, $resetLabel" },
@@ -60,14 +64,8 @@ fun SettingsAdjustmentContent(title: String, value: String, hint: String?, enabl
                     AppText(value, AppTheme.typography.subheadline, color = AppTheme.colors.accent)
                 }
                 reset(Modifier)
-            } else if (stackValue) {
-                AppText(title, titleStyle)
-                AppText(value, AppTheme.typography.subheadline, color = AppTheme.colors.accent)
-            } else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                AppText(title, titleStyle, Modifier.weight(1f))
-                AppText(value, AppTheme.typography.subheadline, color = AppTheme.colors.accent)
-            }
+            } else SettingsValueText(title, value, titleStyle, AppTheme.typography.subheadline,
+                Modifier.fillMaxWidth(), valueColor = AppTheme.colors.accent)
             if (hint != null) AppText(hint, AppTheme.typography.footnote, color = AppTheme.colors.secondaryLabel)
             if (enabled) {
                 if (inline) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
@@ -77,12 +75,15 @@ fun SettingsAdjustmentContent(title: String, value: String, hint: String?, enabl
                     step(moreLabel, onMore, Modifier.width(buttonWidth))
                 } else {
                     slider(Modifier.fillMaxWidth())
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (stackButtons) Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        step(lessLabel, onLess, Modifier.fillMaxWidth())
+                        step(moreLabel, onMore, Modifier.fillMaxWidth())
+                    } else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         step(lessLabel, onLess, Modifier.weight(1f))
-                        if (hasReset && !largeText) reset(Modifier.weight(1.5f))
+                        if (resetInButtonRow) reset(Modifier.width(resetWidth))
                         step(moreLabel, onMore, Modifier.weight(1f))
                     }
-                    if (hasReset && largeText) reset(Modifier.fillMaxWidth())
+                    if (hasReset && !resetInButtonRow) reset(Modifier.fillMaxWidth())
                 }
             }
         }

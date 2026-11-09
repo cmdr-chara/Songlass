@@ -8,6 +8,7 @@ import dev.cmdrchara.songlass.core.lyrics.LyricsParser
 import dev.cmdrchara.songlass.core.lyrics.LyricsSource
 import dev.cmdrchara.songlass.core.lyrics.LyricsTransportPolicy
 import dev.cmdrchara.songlass.core.model.Track
+import dev.cmdrchara.songlass.core.net.JsonDepth
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.net.URL
@@ -97,7 +98,7 @@ class LrcLibLyricsSource(context: Context) : LyricsSource {
                     connection.readTimeout = 10_000
                     connection.instanceFollowRedirects = false
                     connection.setRequestProperty("Accept", "application/json")
-                    connection.setRequestProperty("User-Agent", "Songlass/0.1.0 (https://github.com/cmdr-chara)")
+                    connection.setRequestProperty("User-Agent", "Songlass/0.2.0-alpha.1 (https://github.com/cmdr-chara)")
                     val status = connection.responseCode
                     if (status in 300..399) throw IOException("Lyrics redirects are not allowed")
                     val body = if (status == 200) {
@@ -126,6 +127,8 @@ class LrcLibLyricsSource(context: Context) : LyricsSource {
         }
 
         fun decode(body: String): Lyrics? {
+            // org.json's tokenizer is recursive and a StackOverflowError is not a JSONException.
+            if (JsonDepth.exceedsLimit(body)) throw IOException("LRCLIB returned deeply nested lyrics data")
             val value = try {
                 JSONObject(body)
             } catch (error: JSONException) {

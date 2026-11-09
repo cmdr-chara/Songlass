@@ -37,7 +37,7 @@ enum class Tab { Home, Library, Search }
 
 enum class PlayerPage { Artwork, Queue, Lyrics }
 
-enum class TrackMenuPage { Main, More, Artists, UseAs, Rating }
+enum class TrackMenuPage { Main, More, Artists, UseAs, Rating, AbLoop }
 
 /** Collections the open track menu could switch to; each is null when there is no neighbour. */
 data class CategoryTargets(val previous: CategoryTarget? = null, val next: CategoryTarget? = null)
@@ -76,7 +76,6 @@ data class PlaylistRemovalRequest(
     val missingCandidateIds: List<String> = emptyList(),
     val mutationTicket: MutationTicket? = null,
 )
-data class AlphabetJumpRequest(val sections: List<AlphabetSection>, val onSelect: (Int) -> Unit)
 
 sealed interface Route {
     data object About : Route
@@ -85,7 +84,10 @@ sealed interface Route {
     data object Backup : Route
     data class Bookmarks(val track: Track? = null) : Route
     data class TagEditor(val track: Track) : Route
+    data class BulkTagEditor(val tracks: List<Track>) : Route
     data object Equalizer : Route
+    data object Visualizer : Route
+    data object AudioOutput : Route
     data object AutoEqCatalog : Route
     data class AutoEqDetail(val entry: dev.cmdrchara.songlass.core.equalizer.AutoEqEntry) : Route
     data class SmartPlaylistDetail(val id: String) : Route
@@ -120,6 +122,7 @@ data class ScreenDestination(val tab: Tab, val route: Route?, val depth: Int, va
  */
 @Stable
 class AppState(graph: AppGraph) {
+    val audioPlayer = graph.player
     val controller: PlaybackController = graph.controller
     val trackMarkers = graph.trackMarkers
     val favorites: Favorites = graph.favorites
@@ -207,12 +210,6 @@ class AppState(graph: AppGraph) {
         private set
     fun openLibraryDurationPicker() { isLibraryDurationPickerOpen = true }
     fun closeLibraryDurationPicker() { isLibraryDurationPickerOpen = false }
-    var alphabetJumpRequest by mutableStateOf<AlphabetJumpRequest?>(null)
-        private set
-    fun openAlphabetJump(sections: List<AlphabetSection>, onSelect: (Int) -> Unit) {
-        alphabetJumpRequest = AlphabetJumpRequest(sections, onSelect)
-    }
-    fun closeAlphabetJump() { alphabetJumpRequest = null }
     var restoreDefaultsArea by mutableStateOf<SettingsArea?>(null)
         private set
     fun askRestoreDefaults(area: SettingsArea) { restoreDefaultsArea = area }
@@ -243,6 +240,15 @@ class AppState(graph: AppGraph) {
         open(target.settingsRoute)
         target.settingsPane?.let { settingsPane = it }
         settingsSearch.select(target)
+        playerSettingsReturn = origin
+    }
+
+    fun openPlayerTool(route: Route) {
+        if (!restoreMutations.canMutate || !isNowPlayingOpen) return
+        val origin = PlayerSettingsReturn(tab, backStacks.getValue(tab).size, playerPage, settingsPane, settingsSearch)
+        closeSongInfo()
+        closeNowPlaying()
+        open(route)
         playerSettingsReturn = origin
     }
 
@@ -285,14 +291,19 @@ class AppState(graph: AppGraph) {
     private var defaultSoundTicket: MutationTicket? = null
     fun isDefaultSoundSourceCurrent(track: Track): Boolean = defaultSoundSourceCurrent(track) &&
         (defaultSoundRequest?.track !== track || (!defaultSoundInvalidated && restoreMutations.accepts(defaultSoundTicket)))
-    fun showTrackMenuPage(page: TrackMenuPage) { if (menuTrack != null) trackMenuPage = page }
+    private var ratingMenuOrigin = TrackMenuPage.Main
+    fun showTrackMenuPage(page: TrackMenuPage) {
+        if (menuTrack == null) return
+        if (page == TrackMenuPage.Rating) ratingMenuOrigin = trackMenuPage
+        trackMenuPage = page
+    }
     fun backTrackMenu() {
         when (trackMenuPage) {
             TrackMenuPage.Main -> closeMenu()
             TrackMenuPage.More -> trackMenuPage = TrackMenuPage.Main
             TrackMenuPage.Artists, TrackMenuPage.UseAs -> trackMenuPage = TrackMenuPage.More
-            // Rating opens from the main page (or straight from the player indicator).
-            TrackMenuPage.Rating -> trackMenuPage = TrackMenuPage.Main
+            TrackMenuPage.Rating -> trackMenuPage = ratingMenuOrigin
+            TrackMenuPage.AbLoop -> trackMenuPage = TrackMenuPage.Main
         }
     }
     fun askDefaultSound(track: Track, target: DefaultSoundTarget) {
@@ -343,7 +354,6 @@ class AppState(graph: AppGraph) {
     fun selectTab(newTab: Tab) {
         if (!restoreMutations.canMutate) return
         finishPlayerSettings()
-        closeAlphabetJump()
         if (newTab == Tab.Search) searchFocusRequest += 1
         // Tapping the current tab again returns to its root, as in iOS.
         if (newTab == tab) backStacks.getValue(tab).clear()
@@ -352,7 +362,6 @@ class AppState(graph: AppGraph) {
 
     /** Refresh route snapshots too: hidden songs must not survive in an older collection page. */
     fun updateLibrary(updated: dev.cmdrchara.songlass.core.library.MusicLibrary) {
-        if (library !== updated) closeAlphabetJump()
         library = updated
         backStacks.forEach { (stackTab, stack) ->
             for (index in stack.lastIndex downTo 0) {
@@ -378,7 +387,6 @@ class AppState(graph: AppGraph) {
 
     fun open(route: Route) {
         if (!restoreMutations.canMutate) return
-        closeAlphabetJump()
         if (route == Route.Settings) {
             settingsPane = SettingsPane.Overview
             settingsSearch = SettingsSearchSession()
@@ -390,7 +398,6 @@ class AppState(graph: AppGraph) {
         if (!restoreMutations.canMutate) return
         when {
             playlistMutationRejected -> closePlaylistMutationNotice()
-            alphabetJumpRequest != null -> closeAlphabetJump()
             playlistAdditionNotice != null -> closePlaylistAdditionNotice()
             playlistRemovalRequest != null -> closePlaylistRemoval()
             playlistInsertionRequest != null -> closePlaylistInsertion()
@@ -453,6 +460,7 @@ class AppState(graph: AppGraph) {
         private set
 
     fun openMenu(track: Track, fromPlaylist: String? = null, page: TrackMenuPage = TrackMenuPage.Main) {
+        ratingMenuOrigin = TrackMenuPage.Main
         trackMenuPage = page
         menuTrack = track
         menuPlaylistId = fromPlaylist
@@ -616,7 +624,7 @@ class AppState(graph: AppGraph) {
     fun closeDeleteSmartPlaylist() { deletingSmartPlaylistId = null }
 
     val hasOverlay: Boolean
-        get() = playlistMutationRejected || alphabetJumpRequest != null || playlistInsertionRequest != null || playlistAdditionNotice != null || playlistRemovalRequest != null ||
+        get() = playlistMutationRejected || playlistInsertionRequest != null || playlistAdditionNotice != null || playlistRemovalRequest != null ||
             deletingSmartPlaylistId != null || isLibraryDurationPickerOpen || isSleepMenuOpen || restoreDefaultsArea != null || defaultSoundRequest != null || menuTrack != null || isSongInfoVisible || addToPlaylistTracks != null ||
             playlistPrompt != null || playlistOptionsId != null
 

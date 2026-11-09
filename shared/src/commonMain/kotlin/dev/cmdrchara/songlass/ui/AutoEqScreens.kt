@@ -73,7 +73,7 @@ fun AutoEqCatalogScreen(repository: AutoEqRepository, state: AppState, contentPa
                         if (results.isEmpty()) item { FeatureHint(stringResource(Res.string.autoeq_no_results)) }
                         items(results, key = { it.id }) { entry ->
                             ListRow(entry.name, subtitle = stringResource(Res.string.autoeq_measured_by, entry.source),
-                                trailing = { AppIcon(AppIcons.ChevronRight, null, size = 16.dp, tint = AppTheme.colors.tertiaryLabel) },
+                                trailing = { SettingsNavChevron() },
                                 modifier = Modifier.padding(horizontal = pageInset),
                                 onClick = { focus.clearFocus(); state.open(Route.AutoEqDetail(entry)) })
                         }

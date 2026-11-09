@@ -1,0 +1,6 @@
+<resources>
+    <string name="cast_unavailable">Chromecast non è disponibile. Controlla Google Play Services e riprova.</string>
+    <string name="cast_local_network_required">Collega questo dispositivo e Chromecast alla stessa rete Wi-Fi o Ethernet.</string>
+    <string name="cast_file_unavailable">Questo file della libreria non è più disponibile.</string>
+    <string name="cast_cue_unsupported">Cast non può riprodurre un singolo segmento CUE. Scegli un file audio completo.</string>
+</resources>

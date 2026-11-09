@@ -24,8 +24,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(projects.designsystem)
-            implementation(libs.haze)
-            implementation(libs.haze.glass)
+            implementation(libs.miuix.blur)
         }
     }
 }

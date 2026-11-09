@@ -2,7 +2,7 @@ package dev.cmdrchara.songlass.core.settings
 
 /** Stable destinations, independent of translated labels and the UI's navigation stack. */
 enum class SettingsTarget {
-    InterfaceStyle, LiquidMaterial, Appearance, ArtworkStyle, TextScale, BlurIntensity, SearchInNavigationBar, ResumeOnReconnect, ReplayGain, Crossfade,
+    CustomFont, FullscreenPlayer, InterfaceStyle, LiquidMaterial, Appearance, ArtworkStyle, TextScale, BlurIntensity, SearchInNavigationBar, ResumeOnReconnect, ReplayGain, Crossfade,
     CrossfadeDuration, ManualCrossfadeDuration, AmllLyrics, ReduceMotion, ReduceTransparency, Equalizer,
     EqualizerPresets, OutputProfiles, HeadphoneCorrection, MinimumDuration, MinimumRating, ExcludedFolders,
     HomeCustomization, Backup, About, ResumePerTrack, LongTrackThreshold, PlayCountRule, AlbumLayout, SleepTimer,
@@ -14,6 +14,7 @@ enum class SettingsTarget {
     AudioFocus, PauseOnDisconnect, HeadsetMultiPress, LrclibLyrics, PauseFadeDuration, StopFadeDuration, SeekFadeDuration,
     OnlineArtworkEnabled, OnlineArtworkWifiOnly, LastFm,
     ResumeOverrides, ShowPlayerRating, LyricsOffset, LyricsSize, LyricsKeepScreenOn, ParametricEqualizer,
+    AudioOutput, Visualizations, Chromecast,
 }
 
 /** Localized text is supplied by the UI; current values are intentionally not cached in the index. */
@@ -37,7 +38,22 @@ class SettingsSearchIndex(documents: List<SettingsSearchDocument>) {
     }
 
     /** Only registered, available destinations are returned. Searching never changes a preference. */
-    fun search(query: String, supportsAmllLyrics: Boolean, supportsCrossfade: Boolean = true, supportsOnlineLyrics: Boolean = true, supportsTransportFades: Boolean = true, supportsReplayGainProcessing: Boolean = true, supportsAudioEffects: Boolean = true, supportsAudioFocusSettings: Boolean = true, supportsHeadphoneSettings: Boolean = true, supportsOnlineArtwork: Boolean = true, supportsScrobbling: Boolean = true): List<SettingsTarget> {
+    fun search(
+        query: String,
+        supportsAmllLyrics: Boolean,
+        supportsCrossfade: Boolean = true,
+        supportsOnlineLyrics: Boolean = true,
+        supportsTransportFades: Boolean = true,
+        supportsReplayGainProcessing: Boolean = true,
+        supportsAudioEffects: Boolean = true,
+        supportsAudioFocusSettings: Boolean = true,
+        supportsHeadphoneSettings: Boolean = true,
+        supportsOnlineArtwork: Boolean = true,
+        supportsScrobbling: Boolean = true,
+        supportsAdvancedOutput: Boolean = true,
+        supportsVisualization: Boolean = true,
+        supportsCast: Boolean = true,
+    ): List<SettingsTarget> {
         val normalized = normalizeSettingsText(query)
         if (normalized.isEmpty()) return emptyList()
         val tokens = normalized.split(' ').distinct()
@@ -52,6 +68,9 @@ class SettingsSearchIndex(documents: List<SettingsSearchDocument>) {
             if (!supportsAudioEffects && entry.target in audioEffectTargets) return@mapIndexedNotNull null
             if (!supportsOnlineArtwork && entry.target in onlineArtworkTargets) return@mapIndexedNotNull null
             if (!supportsScrobbling && entry.target in scrobblingTargets) return@mapIndexedNotNull null
+            if (entry.target == SettingsTarget.AudioOutput && !supportsAdvancedOutput) return@mapIndexedNotNull null
+            if (entry.target == SettingsTarget.Visualizations && !supportsVisualization) return@mapIndexedNotNull null
+            if (entry.target == SettingsTarget.Chromecast && !supportsCast) return@mapIndexedNotNull null
             entry.match(normalized, tokens)?.let { Match(entry.target, it.first, it.second, order) }
         }.sortedWith(compareBy<Match> { it.priority }.thenBy { it.cost }.thenBy { it.order })
             .map { it.target }
@@ -137,11 +156,17 @@ private fun terms(vararg labels: String, aliases: String) = SearchTerms(labels.t
 
 /** Both languages remain searchable regardless of the language currently displayed. */
 private fun SettingsTarget.searchTerms(): SearchTerms = when (this) {
+    SettingsTarget.AudioOutput -> terms("Audio output", "Output mode", "Uscita audio", "Modalità di uscita",
+        aliases = "hi res|hires|high resolution|alta risoluzione|usb|usb dac|dac|bit perfect|bitperfect|exclusive|esclusiva|pcm|sample rate|frequenza di campionamento")
+    SettingsTarget.Visualizations -> terms("Visualizations", "Visualisations", "Visualizzazioni", "Music visualizer", "Visualizzatore musicale",
+        aliases = "visualizer|visualiser|music visualization|visualizzazione musicale|audio visualization|spectrum|spettro|frequency spectrum|spettro frequenze|waveform|forma d'onda|animazioni musicali|bars|barre|oscilloscope|oscilloscopio")
+    SettingsTarget.Chromecast -> terms("Chromecast", "Google Cast", "Trasmetti musica",
+        aliases = "cast|casting|streaming|trasmetti|trasmissione|televisore|tv|ricevitore|receiver|rete locale|local network|wireless")
     SettingsTarget.ShowPlayerRating -> terms("Show rating", "Player rating", "Mostra valutazione", "Valutazione nel player",
         aliases = "rating visibility|nascondi valutazione|hide rating|voto player|valutazione brano")
     SettingsTarget.InterfaceStyle -> terms("Interface style", "UI style", "Stile interfaccia",
         aliases = "theme|tema|themes|temi|liquid glass|material glass|miuix|hyperos|skin")
-    SettingsTarget.LiquidMaterial -> terms("Liquid Glass finish", "Finitura Liquid Glass", "Liquid Metal",
+    SettingsTarget.LiquidMaterial -> terms("Liquid Glass finish", "Finitura Liquid Glass", "Liquid Metal", "Chrome",
         aliases = "metal|metallo|chrome|cromo|finitura|finish|riflessi|reflections|liquid metal")
     SettingsTarget.Appearance -> terms("Appearance", "Aspetto", "Color scheme",
         aliases = "dark mode|modalità scura|light mode|modalità chiara|automatic|automatico|system|sistema|colori|colours|colors")
@@ -232,6 +257,8 @@ private fun SettingsTarget.searchTerms(): SearchTerms = when (this) {
         aliases = "animation|animations|animazioni|accessibilità|accessibility")
     SettingsTarget.ReduceTransparency -> terms("Reduce transparency", "Riduci trasparenza",
         aliases = "transparency|trasparenza|blur|sfocatura|glass|vetro|leggibilità|accessibilità|accessibility")
+    SettingsTarget.CustomFont -> terms("Custom font", "Font personale", aliases = "font|typeface|ttf|otf|import font|carattere personalizzato")
+    SettingsTarget.FullscreenPlayer -> terms("Fullscreen player", "Player a schermo intero", aliases = "immersive|full screen|system bars|barre di sistema")
     SettingsTarget.TextScale -> terms("Text size", "App text size", "Dimensione del testo", "Testo dell’app",
         aliases = "font|font size|testo|scala|dimensione|carattere|large text|testo grande|ingrandisci|enlarge|dynamic type|accessibilità|accessibility|leggibilità|readability|display")
     SettingsTarget.SearchInNavigationBar -> terms("Search in the navigation bar", "Search tab in the bar", "Cerca nella barra di navigazione",

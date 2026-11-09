@@ -32,6 +32,8 @@ import dev.cmdrchara.songlass.core.sound.DefaultSoundTarget
 import dev.cmdrchara.songlass.ui.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.flow.first
 
 /** Shell-only debug navigation harness. It never applies sounds, restores data or edits audio. */
 class VisualAuditActivity : ComponentActivity() {
@@ -81,7 +83,9 @@ class VisualAuditActivity : ComponentActivity() {
                 )
             }
             key(graph, request) {
-                App(graph = graph, onRequestLibraryAccess = { /* Visual-only: never opens permission settings. */ }, artworkLoader = if (fixture == null) app.artworkLoader else null, navigationState = state, windowLayout = auditLayout)
+                dev.cmdrchara.songlass.ProvideTrackDeleter {
+                    App(graph = graph, onRequestLibraryAccess = { /* Visual-only: never opens permission settings. */ }, artworkLoader = if (fixture == null) app.artworkLoader else null, navigationState = state, windowLayout = auditLayout)
+                }
             }
             LaunchedEffect(request, fixture) {
                 val requestTag = "${request.first} generation=${request.second}"
@@ -170,6 +174,7 @@ class VisualAuditActivity : ComponentActivity() {
         state.selectTab(Tab.Home)
         state.searchQuery = ""
         if (id == "welcome") return
+        graph.player.setOutputMode(dev.cmdrchara.songlass.core.player.AudioOutputMode.Standard)
         if (id == "settings-target") {
             val target = SettingsTarget.entries.first { it.name == intent.getStringExtra("target") }
             state.open(Route.Settings)
@@ -239,10 +244,36 @@ class VisualAuditActivity : ComponentActivity() {
             "online-track-artwork" -> state.open(Route.OnlineTrackArtwork(track()))
             "bookmarks" -> { val t = track(); if (graph.trackMarkers.bookmarksFor(t).none { it.title == "QA Visual Marker" }) graph.trackMarkers.add(t, 1_000, "QA Visual Marker"); state.openBookmarks() }
             "tag" -> state.openTagEditor(track())
+            "bulk-tags" -> state.open(Route.BulkTagEditor(graph.allTracks.value))
+            "bulk-tags-review" -> {
+                val editor = checkNotNull(graph.bulkTagEditor)
+                check(editor.reset()) { "A bulk tag operation is still active" }
+                val selected = graph.allTracks.value.filterNot { it.isCueTrack }.take(3)
+                check(editor.prepare(selected))
+                withTimeout(30_000) { editor.state.first { !it.isWorking } }
+                check(editor.review(dev.cmdrchara.songlass.core.tags.BulkTagPatch(mapOf(
+                    dev.cmdrchara.songlass.core.tags.BulkTagField.AlbumArtist to "Songlass QA Ensemble"))))
+                state.open(Route.BulkTagEditor(selected))
+            }
+            "audio-visualizer" -> state.open(Route.Visualizer)
+            "audio-output-mode" -> state.open(Route.AudioOutput)
+            "audio-hires", "audio-usb" -> {
+                graph.player.setOutputMode(if (id == "audio-hires") dev.cmdrchara.songlass.core.player.AudioOutputMode.HighResolution
+                    else dev.cmdrchara.songlass.core.player.AudioOutputMode.UsbBitPerfect)
+                graph.controller.togglePlayPause()
+                val output = withTimeout(30_000) { graph.player.outputStatus.first {
+                    it.stage == dev.cmdrchara.songlass.core.player.AudioOutputStage.DirectPcm || it.issue != null ||
+                        it.stage == dev.cmdrchara.songlass.core.player.AudioOutputStage.UsbRouteConfirmed
+                } }
+                Log.i("VisualAudit", "AUDIO_OUTPUT mode=${output.mode} stage=${output.stage} pcm=${output.format} issue=${output.issue}")
+                graph.controller.pause()
+                state.open(Route.AudioOutput)
+            }
             "eq" -> state.open(Route.Equalizer)
             "autoeq" -> state.open(Route.AutoEqCatalog)
             "autoeq-detail" -> { val catalog = withContext(Dispatchers.IO) { graph.autoEq.catalog() }; state.open(Route.AutoEqDetail(catalog.entries.first())) }
             "home-customization" -> state.open(Route.HomeCustomization)
+            "duplicates-real" -> state.open(Route.PossibleDuplicates)
             "library-settings" -> state.open(Route.LibrarySettings)
             "backup" -> state.open(Route.Backup)
             "about", "licenses" -> state.open(Route.About)

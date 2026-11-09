@@ -4,18 +4,20 @@ android-compileSdk = "37"
 android-minSdk = "33"
 android-targetSdk = "36"
 androidx-activity = "1.13.0"
+androidx-fragment = "1.9.1"
 compose-multiplatform = "1.12.2"
-haze = "2.0.1"
+haze = "2.1.0"
 kotlin = "2.4.21"
 kotlinx-coroutines = "1.11.0"
 kotlinx-serialization = "1.8.1"
-ktor = "2.3.2"
+ktor = "2.3.13"
 media3 = "1.11.1"
 taglib = "1.0.6"
 miuix = "0.9.4"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
+androidx-fragment = { module = "androidx.fragment:fragment", version.ref = "androidx-fragment" }
 compose-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose-multiplatform" }
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose-multiplatform" }
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose-multiplatform" }
@@ -33,6 +35,7 @@ ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
 ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
 media3-exoplayer = { module = "androidx.media3:media3-exoplayer", version.ref = "media3" }
 media3-session = { module = "androidx.media3:media3-session", version.ref = "media3" }
+media3-cast = { module = "androidx.media3:media3-cast", version.ref = "media3" }
 
 taglib = { module = "io.github.kyant0:taglib", version.ref = "taglib" }
 

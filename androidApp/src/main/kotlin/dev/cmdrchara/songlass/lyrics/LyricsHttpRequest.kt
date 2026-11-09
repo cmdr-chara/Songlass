@@ -45,7 +45,7 @@ internal class NativeLyricsHttpRequest(
                 connection.readTimeout = 6_000
                 connection.instanceFollowRedirects = false
                 connection.setRequestProperty("Accept", "application/json")
-                connection.setRequestProperty("User-Agent", "Songlass/0.1.0 (https://github.com/cmdr-chara)")
+                connection.setRequestProperty("User-Agent", "Songlass/0.2.0-alpha.1 (https://github.com/cmdr-chara)")
                 val status = connection.responseCode
                 if (status in 300..399) throw IOException("Lyrics redirects are not allowed")
                 val body = if (status == 200) {

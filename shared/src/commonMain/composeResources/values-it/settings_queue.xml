@@ -17,7 +17,7 @@
     <string name="queue_end_section">Quando finiscono le aggiunte</string>
     <string name="queue_end_return">Continua con l’album o la playlist</string>
     <string name="queue_end_stop">Fermati</string>
-    <string name="shuffle_section">Shuffle</string>
+    <string name="shuffle_section">Riproduzione casuale</string>
     <string name="shuffle_bias_title">Casualità dello shuffle</string>
     <string name="shuffle_bias_random">Completamente casuale</string>
     <string name="shuffle_bias_least_played">Prima i meno ascoltati</string>

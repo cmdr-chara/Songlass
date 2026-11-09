@@ -53,11 +53,12 @@ class EqualizerTest {
             listOf(
                 EqFilter(FilterType.LowShelf, 105.0, 5.5, 0.7),
                 EqFilter(FilterType.Peaking, 2084.0, -3.1, 1.41),
+                EqFilter(FilterType.HighPass, 20.0, 0.0, 0.7071067811865476),
                 EqFilter(FilterType.HighShelf, 10_000.0, 1.2, 0.7),
             ),
             parsed.filters,
         )
-        assertEquals(2, parsed.skipped)
+        assertEquals(1, parsed.skipped)
         assertEquals("Sennheiser HD 600", AutoEq.nameFromFile("Sennheiser HD 600 ParametricEQ.txt"))
     }
 

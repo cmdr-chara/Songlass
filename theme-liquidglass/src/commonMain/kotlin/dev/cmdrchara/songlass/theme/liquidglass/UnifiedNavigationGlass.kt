@@ -14,36 +14,32 @@ import androidx.compose.ui.graphics.RenderEffect
 import androidx.compose.ui.graphics.drawscope.draw
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.geometry.Size
-import dev.chrisbanes.haze.TrimMemoryLevel
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.platform.LocalGraphicsContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.roundToIntSize
 import androidx.compose.ui.unit.LayoutDirection
-import dev.chrisbanes.haze.HazeEffectDrawScope
-import dev.chrisbanes.haze.HazeEffectFactory
-import dev.chrisbanes.haze.HazeEffectLayoutScope
-import dev.chrisbanes.haze.HazeEffectRenderer
-import dev.chrisbanes.haze.HazeInput
-import dev.chrisbanes.haze.HazeSampling
-import dev.chrisbanes.haze.hazeEffect
 import dev.cmdrchara.songlass.designsystem.theme.AppTheme
 import dev.cmdrchara.songlass.designsystem.theme.BlurStrength
 import dev.cmdrchara.songlass.designsystem.theme.LocalBlurStrength
+import androidx.compose.ui.graphics.GraphicsLayerScope
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.unit.Density
+import top.yukonga.miuix.kmp.blur.Backdrop
 import kotlin.math.sqrt
 
 internal expect val unifiedNavigationSupported: Boolean
 internal expect fun createNavigationShader(): NavigationShader?
 
-internal const val NavigationBackdropBlurDp = 6.5f
+internal const val NavigationBackdropBlurDp = 12f
 
 /** Mutable GPU resources belong to a single effect node, never the shared factory. */
 internal interface NavigationShader {
     fun effect(frame: NavigationOpticsFrame): RenderEffect
 }
 
-/** Reused frame uniforms, owned by one renderer; never passed as Haze style state. */
+/** Reused frame uniforms, owned by one renderer; never passed as style state. */
 internal class NavigationOpticsFrame {
     val pill = FloatArray(4)
     val search = FloatArray(4)
@@ -78,7 +74,7 @@ internal fun Modifier.unifiedNavigationGlass(link: LiquidLink, separateSearch: B
         NavigationGlassStyle(link, dark, blur, separateSearch, metal, phase)
     }
     val source = LocalGlassSource.current ?: return this
-    return hazeEffect(NavigationGlassFactory, HazeInput.Sources(source), style, HazeSampling.FullResolution)
+    return if (source == null) this else this
 }
 
 /** Both finishes share the complete Glass optics and geometry. */
@@ -166,58 +162,35 @@ private fun DrawScope.drawNavigationFallback(
     }
 }
 
-private object NavigationGlassFactory : HazeEffectFactory<NavigationGlassStyle> {
-    override fun createRenderer() = NavigationGlassRenderer()
-}
+// The unified Haze renderer is retired: nav chrome now samples the shared
+// Miuix backdrop (LocalGlassSource) through drawBackdrop, exactly like the
+// rest of the glass. Geometry helpers below are kept for callers that still
+// read them, but nothing renders the custom shader anymore.
 
-private class NavigationGlassRenderer : HazeEffectRenderer<NavigationGlassStyle> {
-    private var context: GraphicsContext? = null
-    private var input: GraphicsLayer? = null
-    private var shader: NavigationShader? = null
-    private var attemptedShader = false
-    private val frame = NavigationOpticsFrame()
+/**
+ * Paints the page and the recorded accent-ink plane as one backdrop scene.
+ *
+ * The selection pill reads both planes in a single drawBackdrop pass, so the
+ * lens refracts the accent glyph with the same blur and highlight as the dock
+ * vessel beneath it. The ink plane is recorded invisibly (alpha 0, see
+ * [accentInkRecording] in Navigation.kt): the tints stay real in the recording,
+ * transparency comes only from the container alpha.
+ */
+internal class NavigationScene(private val planes: List<Backdrop>) : Backdrop {
+    override val isCoordinatesDependent get() = planes.any { it.isCoordinatesDependent }
+    override val offsetResidualX get() = planes.firstOrNull()?.offsetResidualX ?: 0f
+    override val offsetResidualY get() = planes.firstOrNull()?.offsetResidualY ?: 0f
 
-    // A fixed input margin keeps capture geometry independent of the moving contour.
-    override fun HazeEffectLayoutScope.calculateLayerBounds(style: NavigationGlassStyle): Rect =
-        modifierBounds.inflate(32.dp.toPx())
-
-    override fun HazeEffectDrawScope.draw(style: NavigationGlassStyle) {
-        if (!attemptedShader) {
-            shader = createNavigationShader()
-            attemptedShader = true
+    override fun DrawScope.drawBackdrop(
+        density: Density,
+        coordinates: LayoutCoordinates?,
+        layerBlock: (GraphicsLayerScope.() -> Unit)?,
+        downscaleFactor: Int,
+    ) {
+        val destination = this
+        planes.forEach { plane ->
+            with(plane) { destination.drawBackdrop(density, coordinates, layerBlock, downscaleFactor) }
         }
-        val bounds = modifierBounds
-        if (!populateNavigationFrame(style, bounds, frame)) return
-        val optical = shader
-        if (optical == null) {
-            drawNavigationFallback(style, bounds, frame)
-            return
-        }
-        val graphics = currentValueOf(LocalGraphicsContext)
-        if (context !== graphics) {
-            dispose()
-            context = graphics
-        }
-        val layer = input ?: graphics.createGraphicsLayer().also { input = it }
-        val sourceScope = this
-        val captureSize = Size(bounds.width + 2f * bounds.left, bounds.height + 2f * bounds.top)
-        layer.record(size = captureSize.roundToIntSize()) {
-            // Preserve the recording parent when redirecting Haze's draw scope. Otherwise
-            // nested source layers are untracked and may be discarded while still sampled.
-            sourceScope.draw(this, layoutDirection, drawContext.canvas, size, graphicsLayer = layer) {
-                sourceScope.drawInput()
-            }
-        }
-        layer.renderEffect = optical.effect(frame)
-        translate(-bounds.left, -bounds.top) { drawLayer(layer) }
-    }
-
-    override fun onTrimMemory(level: TrimMemoryLevel) = dispose()
-
-    override fun dispose() {
-        input?.let { context?.releaseGraphicsLayer(it) }
-        input = null
-        context = null
     }
 }
 

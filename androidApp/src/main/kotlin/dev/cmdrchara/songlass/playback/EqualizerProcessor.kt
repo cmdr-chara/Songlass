@@ -30,6 +30,7 @@ import kotlin.math.pow
  */
 @UnstableApi
 class EqualizerProcessor : BaseAudioProcessor() {
+    val visualization = PcmVisualizationTap()
     @Volatile
     private var pending: EqChain = EqChain.Flat
     private var applied: EqChain? = null
@@ -119,6 +120,7 @@ class EqualizerProcessor : BaseAudioProcessor() {
         }
         inputBuffer.position(inputBuffer.limit())
         output.flip()
+        visualization.observe(output, inputAudioFormat.sampleRate, channels, floating)
         if (effectsChanged || _processingInfo.value?.effects != effects) {
             _processingInfo.value = _processingInfo.value?.copy(effects = effects)
         }
@@ -169,12 +171,14 @@ class EqualizerProcessor : BaseAudioProcessor() {
     }
 
     override fun onFlush(streamMetadata: AudioProcessor.StreamMetadata) {
+        visualization.reset()
         memory.fill(0.0)
         replayGainDsp?.reset()
         effectsDsp?.reset()
     }
 
     override fun onReset() {
+        visualization.reset()
         applied = null
         memory = DoubleArray(0)
         filterCount = 0

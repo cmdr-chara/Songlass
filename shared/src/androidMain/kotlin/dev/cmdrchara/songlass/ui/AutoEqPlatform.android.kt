@@ -21,7 +21,7 @@ internal actual suspend fun downloadAutoEqProfile(url: String): String = withCon
             connection.readTimeout = 10_000
             connection.instanceFollowRedirects = false
             connection.setRequestProperty("Accept", "text/plain")
-            connection.setRequestProperty("User-Agent", "Songlass/0.1.0 (https://github.com/cmdr-chara)")
+            connection.setRequestProperty("User-Agent", "Songlass/0.2.0-alpha.1 (https://github.com/cmdr-chara)")
             if (connection.responseCode != 200) throw IOException("AutoEQ HTTP ${connection.responseCode}")
             if (connection.contentLengthLong > AutoEqRepository.MAX_PROFILE_BYTES) throw IOException("AutoEQ profile too large")
             val body = connection.inputStream.use { input ->

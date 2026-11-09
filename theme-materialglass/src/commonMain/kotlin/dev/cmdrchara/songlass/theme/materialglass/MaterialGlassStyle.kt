@@ -29,8 +29,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -84,11 +90,50 @@ internal fun MaterialTransportControls(
     }
 }
 
+/**
+ * Android 17 grouped card: one 20 dp rounded surface with 2 dp separators drawn in the page colour,
+ * so connected rows read as one card instead of detached pills.
+ */
+@Composable
+internal fun MaterialSettingsCard(shape: Shape, modifier: Modifier, content: @Composable () -> Unit) {
+    val palette = currentPalette()
+    val page = palette.settingsPage
+    val separator = with(LocalDensity.current) { 2.dp.roundToPx() }
+    val separatorTops = remember { ArrayList<Int>() }
+    Layout(
+        content = content,
+        modifier = modifier.fillMaxWidth()
+            .clip(shape)
+            .drawBehind {
+                drawRect(palette.settingsCard)
+                val thickness = separator.toFloat()
+                separatorTops.forEach { top ->
+                    drawRect(page, topLeft = Offset(0f, top.toFloat()), size = Size(size.width, thickness))
+                }
+            },
+    ) { measurables, constraints ->
+        val placeables = measurables.map { it.measure(constraints) }
+        val height = placeables.sumOf { it.height } +
+            separator * (placeables.size - 1).coerceAtLeast(0)
+        layout(constraints.maxWidth, height) {
+            separatorTops.clear()
+            var y = 0
+            placeables.forEachIndexed { index, placeable ->
+                placeable.place(0, y)
+                y += placeable.height
+                if (index != placeables.lastIndex) {
+                    separatorTops.add(y)
+                    y += separator
+                }
+            }
+        }
+    }
+}
+
 @Composable
 internal fun MaterialSettingsGroup(content: @Composable () -> Unit, modifier: Modifier) {
     CompositionLocalProvider(LocalInsideGroup provides true) {
-        Column(modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
-            .background(currentPalette().container).padding(vertical = 4.dp)) { content() }
+        MaterialSettingsCard(RoundedCornerShape(20.dp), modifier) { content() }
     }
 }
 
@@ -98,11 +143,10 @@ internal fun MaterialSettingsGroupFragment(position: SettingsGroupPosition, modi
     val first = position == SettingsGroupPosition.Single || position == SettingsGroupPosition.First
     val last = position == SettingsGroupPosition.Single || position == SettingsGroupPosition.Last
     CompositionLocalProvider(LocalInsideGroup provides true) {
-        Column(modifier.fillMaxWidth().clip(RoundedCornerShape(
-            topStart = if (first) 24.dp else 0.dp, topEnd = if (first) 24.dp else 0.dp,
-            bottomStart = if (last) 24.dp else 0.dp, bottomEnd = if (last) 24.dp else 0.dp,
-        )).background(currentPalette().container)
-            .padding(top = if (first) 4.dp else 0.dp, bottom = if (last) 4.dp else 0.dp)) { content() }
+        MaterialSettingsCard(RoundedCornerShape(
+            topStart = if (first) 20.dp else 0.dp, topEnd = if (first) 20.dp else 0.dp,
+            bottomStart = if (last) 20.dp else 0.dp, bottomEnd = if (last) 20.dp else 0.dp,
+        ), modifier) { content() }
     }
 }
 
@@ -119,7 +163,7 @@ internal fun MaterialListRow(
 ) = MaterialContentRow(title, subtitle, leading, trailing, highlighted, onClick, modifier, LocalInsideGroup.current, fullText)
 
 /** True inside a grouped surface, where rows must not become cards. */
-private val LocalInsideGroup = staticCompositionLocalOf { false }
+internal val LocalInsideGroup = staticCompositionLocalOf { false }
 
 /** The current [SeaPalette], as the Material look sees it where this is drawn. */
 @Composable

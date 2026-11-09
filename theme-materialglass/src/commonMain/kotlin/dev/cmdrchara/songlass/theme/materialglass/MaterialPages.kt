@@ -17,7 +17,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -30,9 +31,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -53,9 +52,11 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.cmdrchara.songlass.designsystem.AlbumArt
 import dev.cmdrchara.songlass.designsystem.Artwork
 import dev.cmdrchara.songlass.designsystem.foundation.AppIcon
@@ -236,13 +237,18 @@ internal fun MaterialSortOptions(options: List<String>, selectedIndex: Int, onSe
     }
 }
 
-/** Material filter chips: compact tonal surfaces inside full-height selectable targets. */
+/** Material filter chips: compact tonal surfaces inside full-height selectable targets that wrap. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun MaterialFilterChips(options: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, modifier: Modifier) {
     val palette = currentPalette()
     val reduceMotion = AppTheme.accessibility.reduceMotion
-    LazyRow(modifier.selectableGroup(), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        itemsIndexed(options) { index, option ->
+    FlowRow(
+        modifier.fillMaxWidth().selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        options.forEachIndexed { index, option ->
             val selected = index == selectedIndex
             val interaction = remember { MutableInteractionSource() }
             val fill by animateColorAsState(if (selected) palette.primaryContainer else palette.container,
@@ -268,7 +274,7 @@ internal fun MaterialFilterChips(options: List<String>, selectedIndex: Int, onSe
                         Spacer(Modifier.width(8.dp))
                     }
                     AppText(option, AppTheme.typography.subheadline.copy(fontWeight = FontWeight.SemiBold),
-                        color = if (selected) palette.onPrimaryContainer else palette.label, maxLines = 1)
+                        color = if (selected) palette.onPrimaryContainer else palette.label, textAlign = TextAlign.Center)
                 }
             }
         }
@@ -283,7 +289,7 @@ internal fun MaterialArtistAvatar(artwork: Artwork, modifier: Modifier) {
     }
 }
 
-/** Tonal outlined search field; its minimum height leaves room for larger text. */
+/** Android 17 settings search: a surface-container-lowest pill, 1 dp outline and a 20 sp placeholder. */
 @Composable
 internal fun MaterialSearchField(query: String, onQueryChange: (String) -> Unit, placeholder: String, clearLabel: String, modifier: Modifier) {
     val palette = currentPalette()
@@ -291,29 +297,31 @@ internal fun MaterialSearchField(query: String, onQueryChange: (String) -> Unit,
     val reduceMotion = AppTheme.accessibility.reduceMotion
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val outline by animateColorAsState(if (focused) palette.primary else palette.secondaryLabel.copy(alpha = 0.4f),
+    val outline by animateColorAsState(if (focused) palette.primary else palette.searchFieldOutline,
         if (reduceMotion) snap() else MaterialMotion.effects(), label = "searchOutline")
-    val shape = RoundedCornerShape(MaterialShapes.LargeIncreased)
+    // Android 17 Settings: 72 dp tall, 24 dp inner inset, icon then 8 dp before the text.
+    val shape = CircleShape
+    val textStyle = AppTheme.typography.body.copy(fontSize = 20.sp, lineHeight = 28.sp)
     Row(
-        modifier.fillMaxWidth().heightIn(min = 56.dp).clip(shape).background(palette.containerHigh)
-            .border(if (focused) 2.dp else 1.dp, outline, shape)
-            .padding(horizontal = 16.dp, vertical = 4.dp),
+        modifier.fillMaxWidth().heightIn(min = 72.dp).clip(shape).background(palette.searchField)
+            .border(1.dp, outline, shape)
+            .padding(horizontal = 24.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AppIcon(AppIcons.Search, contentDescription = null, size = 24.dp, tint = if (focused) palette.primary else colors.secondaryLabel)
-        Spacer(Modifier.width(16.dp))
+        Spacer(Modifier.width(8.dp))
         BasicTextField(
             value = query,
             onValueChange = onQueryChange,
             singleLine = true,
-            textStyle = AppTheme.typography.body.copy(color = colors.label),
+            textStyle = textStyle.copy(color = colors.label),
             cursorBrush = SolidColor(palette.primary),
             interactionSource = interaction,
             modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                 .semantics { contentDescription = placeholder },
             decorationBox = { innerTextField ->
                 Box(Modifier.fillMaxWidth().heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) {
-                    if (query.isEmpty()) AppText(placeholder, AppTheme.typography.body,
+                    if (query.isEmpty()) AppText(placeholder, textStyle,
                         color = colors.secondaryLabel, maxLines = 1,
                         modifier = Modifier.clearAndSetSemantics { })
                     innerTextField()

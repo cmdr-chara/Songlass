@@ -1,5 +1,6 @@
 package dev.cmdrchara.songlass.ui
 
+import dev.cmdrchara.songlass.designsystem.foundation.StableList
 import dev.cmdrchara.songlass.designsystem.foundation.prefetchArtworkOnPress
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -129,7 +130,7 @@ fun AlbumTile(album: Album, onClick: () -> Unit, modifier: Modifier = Modifier) 
 
 /** Two-column album grid row. */
 @Composable
-fun AlbumGridRow(albums: List<Album>, onOpen: (Album) -> Unit) {
+fun AlbumGridRow(albums: StableList<Album>, onOpen: (Album) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = pageInset, vertical = 8.dp)) {
         albums.forEachIndexed { index, album ->
             if (index > 0) Spacer(Modifier.width(16.dp))

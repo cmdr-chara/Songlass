@@ -1,0 +1,1029 @@
+{
+  "baseline_commit": "2a4500e70157ec05e517e80745be027d9fc64316",
+  "viewport_px": [
+    720,
+    1600
+  ],
+  "density_dpi": 320,
+  "android_api": 33,
+  "locale": "en",
+  "appearance": "light",
+  "builds": {
+    "before": {
+      "apk": "androidApp-debug.apk",
+      "sha256": "931367479cc969edc835c9fa6dde614d08dc4aaa5d07c8b0c9f12aaf44775667",
+      "baseline_ref": "2a4500e70157ec05e517e80745be027d9fc64316"
+    },
+    "after-ui": {
+      "apk": "androidApp-debug.apk",
+      "sha256": "49663aec0ddf46b84f79252ccd973ada4c761f82ec29fb2ca289de79b52a5815",
+      "baseline_ref": null,
+      "archived_apk": "androidApp-debug.apk"
+    },
+    "after": {
+      "apk": "androidApp-debug.apk",
+      "sha256": "1aef33185669eae24439585ec5d77f1d6d9128317ef51d4b4b23baa9e3a2bee4",
+      "baseline_ref": null
+    }
+  },
+  "copied_log_normalization": [
+    "workspace paths replaced by $WORKSPACE",
+    "trailing spaces/tabs removed without deleting messages"
+  ],
+  "captures": [
+    {
+      "phase": "after",
+      "profile": "liquid_glass-light-large-font",
+      "case": "appearance",
+      "screenshot": "../../images/audio-ui-2026-11-03/after-liquid_glass-light-large-font-appearance.png",
+      "sha256": "1c5ab2b92f4c50603b10bd7b1ce5242959df63d882591fc6caea4f577c6e28af",
+      "accessible_labels": [
+        "Appearance",
+        "Settings",
+        "UI Style",
+        "Theme",
+        "Finish",
+        "Artwork",
+        "App icon",
+        "Text and background",
+        "Text size",
+        "Background blur",
+        "Songlass Karaoke QA",
+        "Songlass Studio",
+        "Play",
+        "Next",
+        "Home",
+        "Library",
+        "Search"
+      ],
+      "apk_sha256": "49663aec0ddf46b84f79252ccd973ada4c761f82ec29fb2ca289de79b52a5815",
+      "profile_metadata": {
+        "style": "liquid_glass",
+        "appearance": "light",
+        "variant": "large-font",
+        "cases": [
+          "appearance"
+        ],
+        "font_scale": "2.0",
+        "system_animation_scale": "1",
+        "preferences": {
+          "settings.appearance": "light",
+          "settings.interface_style": "liquid_glass",
+          "settings.reduce_motion": "false",
+          "settings.reduce_transparency": "false",
+          "settings.artwork_style": "full_bleed",
+          "settings.amll_enabled": "false",
+          "settings.lrclib_enabled": "false"
+        }
+      },
+      "gates": [
+        "real library and route READY",
+        "three identical native frames",
+        "expected accessible route labels",
+        "resumed native activity",
+        "application and shader error check"
+      ],
+      "build_revision": "after-ui"
+    },
+    {
+      "phase": "after",
+      "profile": "liquid_glass-light-normal",
+      "case": "appearance",
+      "screenshot": "../../images/audio-ui-2026-11-03/after-liquid_glass-light-normal-appearance.png",
+      "sha256": "1892d55d930b2b1cdbca4ec3672a63f230ad636c8bebaaa87b81105c00fa9176",
+      "accessible_labels": [
+        "Appearance",
+        "Settings",
+        "UI Style",
+        "Theme",
+        "Finish",
+        "Artwork",
+        "App icon",
+        "Text and background",
+        "Text size",
+        "Background blur",
+        "Navigation",
+        "Search in the navigation bar",
+        "Accessibility",
+        "Reduce Motion",
+        "Simpler transitions, still artwork.",
+        "Reduce Transparency",
+        "Songlass Karaoke QA",
+        "Songlass Studio",
+        "Play",
+        "Next",
+        "Home",
+        "Library",
+        "Search"
+      ],
+      "apk_sha256": "49663aec0ddf46b84f79252ccd973ada4c761f82ec29fb2ca289de79b52a5815",
+      "profile_metadata": {
+        "style": "liquid_glass",
+        "appearance": "light",
+        "variant": "normal",
+        "cases": [
+          "appearance"
+        ],
+        "font_scale": "1.0",
+        "system_animation_scale": "1",
+        "preferences": {
+          "settings.appearance": "light",
+          "settings.interface_style": "liquid_glass",
+          "settings.reduce_motion": "false",
+          "settings.reduce_transparency": "false",
+          "settings.artwork_style": "full_bleed",
+          "settings.amll_enabled": "false",
+          "settings.lrclib_enabled": "false"
+        }
+      },
+      "gates": [
+        "real library and route READY",
+        "three identical native frames",
+        "expected accessible route labels",
+        "resumed native activity",
+        "application and shader error check"
+      ],
+      "build_revision": "after-ui"
+    },
+    {
+      "phase": "after",
+      "profile": "liquid_glass-light-normal",
+      "case": "audio-hires",
+      "screenshot": "../../images/audio-ui-2026-11-03/after-liquid_glass-light-normal-audio-hires.png",
+      "sha256": "eada4e4e6c1899c3d179cbfa4f50d3fd7cf99a574f70895035c803d93326f3ca",
+      "accessible_labels": [
+        "Home",
+        "Audio output",
+        "Standard",
+        "Hi-Res PCM",
+        "USB bit-perfect",
+        "Preserves high-resolution PCM where the decoder and output support it. Songlass effects, ReplayGain and fades are suspended. Android may still mix or convert audio.",
+        "Current status",
+        "Direct PCM path active",
+        "Output PCM format",
+        "44100 Hz \u00b7 16-bit PCM \u00b7 1 channel",
+        "Selected output",
+        "This Phone",
+        "The choice lasts for this app session. Changing mode pauses playback and preserves your sound settings. Output status comes from Android; it is not a measurement at the DAC.",
+        "Output and volume",
+        "Change",
+        "Play",
+        "Songlass Karaoke QA",
+        "Songlass Studio",
+        "Play",
+        "Next",
+        "Home",
+        "Library",
+        "Search"
+      ],
+      "apk_sha256": "1aef33185669eae24439585ec5d77f1d6d9128317ef51d4b4b23baa9e3a2bee4",
+      "profile_metadata": {
+        "style": "liquid_glass",
+        "appearance": "light",
+        "variant": "normal",
+        "cases": [
+          "audio-hires",
+          "audio-usb"
+        ],
+        "font_scale": "1.0",
+        "system_animation_scale": "1",
+        "preferences": {
+          "settings.appearance": "light",
+          "settings.interface_style": "liquid_glass",
+          "settings.reduce_motion": "false",
+          "settings.reduce_transparency": "false",
+          "settings.artwork_style": "full_bleed",
+          "settings.amll_enabled": "false",
+          "settings.lrclib_enabled": "false"
+        }
+      },
+      "gates": [
+        "real library and route READY",
+        "three identical native frames",
+        "expected accessible route labels",
+        "resumed native activity",
+        "application and shader error check"
+      ],
+      "build_revision": "after"
+    },
+    {
+      "phase": "after",
+      "profile": "liquid_glass-light-normal",
+      "case": "audio-output-mode",
+      "screenshot": "../../images/audio-ui-2026-11-03/after-liquid_glass-light-normal-audio-output-mode.png",
+      "sha256": "d0ca8907eafef202778905fe4f1f1404a243f85c1c391f2b710af2048a5fce5e",
+      "accessible_labels": [
+        "Home",
+        "Audio output",
+        "Standard",
+        "Hi-Res PCM",
+        "USB bit-perfect",
+        "Uses the system output with equalizer, ReplayGain, effects and transitions.",
+        "Current status",
+        "System-managed output",
+        "Selected output",
+        "This Phone",
+        "The choice lasts for this app session. Changing mode pauses playback and preserves your sound settings. Output status comes from Android; it is not a measurement at the DAC.",
+        "Output and volume",
+        "Songlass Karaoke QA",
+        "Songlass Studio",
+        "Play",
+        "Next",
+        "Home",
+        "Library",
+        "Search"
+      ],
+      "apk_sha256": "49663aec0ddf46b84f79252ccd973ada4c761f82ec29fb2ca289de79b52a5815",
+      "profile_metadata": {
+        "style": "liquid_glass",
+        "appearance": "light",
+        "variant": "normal",
+        "cases": [
+          "audio-output-mode",
+          "audio-visualizer",
+          "bulk-tags-review",
+          "audio-hires",
+          "audio-usb"
+        ],
+        "font_scale": "1.0",
+        "system_animation_scale": "1",
+        "preferences": {
+          "settings.appearance": "light",
+          "settings.interface_style": "liquid_glass",
+          "settings.reduce_motion": "false",
+          "settings.reduce_transparency": "false",
+          "settings.artwork_style": "full_bleed",
+          "settings.amll_enabled": "false",
+          "settings.lrclib_enabled": "false"
+        }
+      },
+      "gates": [
+        "real library and route READY",
+        "three identical native frames",
+        "expected accessible route labels",
+        "resumed native activity",
+        "application and shader error check"
+      ],
+      "build_revision": "after-ui"
+    },
+    {
+      "phase": "after",
+      "profile": "liquid_glass-light-normal",
+      "case": "audio-usb",
+      "screenshot": "../../images/audio-ui-2026-11-03/after-liquid_glass-light-normal-audio-usb.png",
+      "sha256": "bfe05a77ebf92e5a2cac2b73c8430365ac0054d7a0b9915358bf03ceba28186b",
+      "accessible_labels": [
+        "Home",
+        "Audio output",
+        "Standard",
+        "Hi-Res PCM",
+        "USB bit-perfect",
+        "Requires Android 14 or later and an exact bit-perfect profile on the selected USB DAC. Songlass uses unity gain without effects, ReplayGain or fades. Set the DAC volume before playing. If the route changes or is unsupported, playback stops.",
+        "Current status",
+        "USB bit-perfect requires Android 14 or later.",
+        "Selected output",
+        "This Phone",
+        "The choice lasts for this app session. Changing mode pauses playback and preserves your sound settings. Output status comes from Android; it is not a measurement at the DAC.",
+        "Output and volume",
+        "Change",
+        "Play",
+        "Songlass Karaoke QA",
+        "Songlass Studio",
+        "Play",
+        "Next",
+        "Home",
+        "Library",
+        "Search"
+      ],
+      "apk_sha256": "1aef33185669eae24439585ec5d77f1d6d9128317ef51d4b4b23baa9e3a2bee4",
+      "profile_metadata": {
+        "style": "liquid_glass",
+        "appearance": "light",
+        "variant": "normal",
+        "cases": [
+          "audio-hires",
+          "audio-usb"
+        ],
+        "font_scale": "1.0",
+        "system_animation_scale": "1",
+        "preferences": {
+          "settings.appearance": "light",
+          "settings.interface_style": "liquid_glass",
+          "settings.reduce_motion": "false",
+          "settings.reduce_transparency": "false",
+          "settings.artwork_style": "full_bleed",
+          "settings.amll_enabled": "false",
+          "settings.lrclib_enabled": "false"
+        }
+      },
+      "gates": [
+        "real library and route READY",
+        "three identical native frames",
+        "expected accessible route labels",
+        "resumed native activity",
+        "application and shader error check"
+      ],
+      "build_revision": "after"
+    },
+    {
+      "phase": "after",
+      "profile": "liquid_glass-light-normal",
+      "case": "audio-visualizer",
+      "screenshot": "../../images/audio-ui-2026-11-03/after-liquid_glass-light-normal-audio-visualizer.png",
+      "sha256": "8ca73a5f736224e893915dc49bfed1d48f4026b12c5beeb4c22e4d4efa8302a7",
+      "accessible_labels": [
+        "Home",
+        "Visualizations",
+        "Songlass Karaoke QA",
+        "Songlass Studio",
+        "Spectrum",
+        "Waveform",
+        "Play a song to see its audio signal.",
+        "Play a song to see its audio signal.",
+        "Analyzes Songlass audio after effects. No microphone access. Sampling stops when you leave this page.",
+        "Songlass Karaoke QA",
+        "Songlass Studio",
+        "Play",
+        "Next",
+        "Home",
+        "Library",
+        "Search"
+      ],
+      "apk_sha256": "49663aec0ddf46b84f79252ccd973ada4c761f82ec29fb2ca289de79b52a5815",
+      "profile_metadata": {
+        "style": "liquid_glass",
+        "appearance": "light",
+        "variant": "normal",
+        "cases": [
+          "audio-output-mode",
+          "audio-visualizer",
+          "bulk-tags-review",
+          "audio-hires",
+          "audio-usb"
+        ],
+        "font_scale": "1.0",
+        "system_animation_scale": "1",
+        "preferences": {
+          "settings.appearance": "light",
+          "settings.interface_style": "liquid_glass",
+          "settings.reduce_motion": "false",
+          "settings.reduce_transparency": "false",
+          "settings.artwork_style": "full_bleed",
+          "settings.amll_enabled": "false",
+          "settings.lrclib_enabled": "false"
+        }
+      },
+      "gates": [
+        "real library and route READY",
+        "three identical native frames",
+        "expected accessible route labels",
+        "resumed native activity",
+        "application and shader error check"
+      ],
+      "build_revision": "after-ui"
+    },
+    {
+      "phase": "after",
+      "profile": "liquid_glass-light-normal",
+      "case": "bulk-tags-review",
+      "screenshot": "../../images/audio-ui-2026-11-03/after-liquid_glass-light-normal-bulk-tags-review.png",
+      "sha256": "16b12cf791f45c8e4184c6d0b840d3980ffc5c9b27f0bcf7ab07c95e922f9f08",
+      "accessible_labels": [
+        "Home",
+        "Edit tags in bulk",
+        "Review changes",
+        "Review the exact changes below. Each file is saved separately. Files that cannot be read remain unchanged.",
+        "Will change: 3 \u00b7 Already match: 0 \u00b7 Unavailable or invalid: 0",
+        "Save 3 files",
+        "Edit selected fields",
+        "Songlass Karaoke QA",
+        "Music/SonglassPlatformAudit/songlass-01.flac\nReady to save\nAlbum artist: Songlass Studio \u2192 Songlass QA Ensemble",
+        "Music/SonglassPlatformAudit/songlass-02.flac\nReady to save\nAlbum artist: Songlass Studio \u2192 Songlass QA Ensemble",
+        "Songlass \u2014 Una strada lunga verso il mare",
+        "Songlass Karaoke QA",
+        "Songlass Studio",
+        "Play",
+        "Next",
+        "Home",
+        "Library",
+        "Search"
+      ],
+      "apk_sha256": "49663aec0ddf46b84f79252ccd973ada4c761f82ec29fb2ca289de79b52a5815",
+      "profile_metadata": {
+        "style": "liquid_glass",
+        "appearance": "light",
+        "variant": "normal",
+        "cases": [
+          "audio-output-mode",
+          "audio-visualizer",
+          "bulk-tags-review",
+          "audio-hires",
+          "audio-usb"
+        ],
+        "font_scale": "1.0",
+        "system_animation_scale": "1",
+        "preferences": {
+          "settings.appearance": "light",
+          "settings.interface_style": "liquid_glass",
+          "settings.reduce_motion": "false",
+          "settings.reduce_transparency": "false",
+          "settings.artwork_style": "full_bleed",
+          "settings.amll_enabled": "false",
+          "settings.lrclib_enabled": "false"
+        }
+      },
+      "gates": [
+        "real library and route READY",
+        "three identical native frames",
+        "expected accessible route labels",
+        "resumed native activity",
+        "application and shader error check"
+      ],
+      "build_revision": "after-ui"
+    },
+    {
+      "phase": "after",
+      "profile": "material_glass-light-large-font",
+      "case": "appearance",
+      "screenshot": "../../images/audio-ui-2026-11-03/after-material_glass-light-large-font-appearance.png",
+      "sha256": "9967b9a3000243cc1b1a076b5b3317b4368d89e6b32a19ad4392c1f3d0de76d4",
+      "accessible_labels": [
+        "Settings",
+        "Appearance",
+        "UI Style",
+        "Theme",
+        "Artwork",
+        "App icon",
+        "Text and background",
+        "Text size",
+        "Background blur",
+        "Songlass Karaoke QA",
+        "Songlass Studio",
+        "Play",
+        "Next",
+        "Home",
+        "Library",
+        "Search"
+      ],
+      "apk_sha256": "49663aec0ddf46b84f79252ccd973ada4c761f82ec29fb2ca289de79b52a5815",
+      "profile_metadata": {
+        "style": "material_glass",
+        "appearance": "light",
+        "variant": "large-font",
+        "cases": [
+          "appearance"
+        ],
+        "font_scale": "2.0",
+        "system_animation_scale": "1",
+        "preferences": {
+          "settings.appearance": "light",
+          "settings.interface_style": "material_glass",
+          "settings.reduce_motion": "false",
+          "settings.reduce_transparency": "false",
+          "settings.artwork_style": "full_bleed",
+          "settings.amll_enabled": "false",
+          "settings.lrclib_enabled": "false"
+        }
+      },
+      "gates": [
+        "real library and route READY",
+        "three identical native frames",
+        "expected accessible route labels",
+        "resumed native activity",
+        "application and shader error check"
+      ],
+      "build_revision": "after-ui"
+    },
+    {
+      "phase": "after",
+      "profile": "material_glass-light-normal",
+      "case": "appearance",
+      "screenshot": "../../images/audio-ui-2026-11-03/after-material_glass-light-normal-appearance.png",
+      "sha256": "c248adb6888f717601c716e2e1fbe048ed4692abc64cc44eaa0cd60ba1db3a7a",
+      "accessible_labels": [
+        "Settings",
+        "Appearance",
+        "UI Style",
+        "Theme",
+        "Artwork",
+        "App icon",
+        "Text and background",
+        "Text size",
+        "Background blur",
+        "Navigation",
+        "Move Search into the navigation bar.",
+        "Accessibility",
+        "Reduce Motion",
+        "Songlass Karaoke QA",
+        "Songlass Studio",
+        "Play",
+        "Next",
+        "Home",
+        "Library",
+        "Search"
+      ],
+      "apk_sha256": "49663aec0ddf46b84f79252ccd973ada4c761f82ec29fb2ca289de79b52a5815",
+      "profile_metadata": {
+        "style": "material_glass",
+        "appearance": "light",
+        "variant": "normal",
+        "cases": [
+          "appearance"
+        ],
+        "font_scale": "1.0",
+        "system_animation_scale": "1",
+        "preferences": {
+          "settings.appearance": "light",
+          "settings.interface_style": "material_glass",
+          "settings.reduce_motion": "false",
+          "settings.reduce_transparency": "false",
+          "settings.artwork_style": "full_bleed",
+          "settings.amll_enabled": "false",
+          "settings.lrclib_enabled": "false"
+        }
+      },
+      "gates": [
+        "real library and route READY",
+        "three identical native frames",
+        "expected accessible route labels",
+        "resumed native activity",
+        "application and shader error check"
+      ],
+      "build_revision": "after-ui"
+    },
+    {
+      "phase": "after",
+      "profile": "miuix-light-large-font",
+      "case": "appearance",
+      "screenshot": "../../images/audio-ui-2026-11-03/after-miuix-light-large-font-appearance.png",
+      "sha256": "2f4ea1cf4fa99f19fdb0c70e664806e057da1e2f68fee88cf4a86bd12a559353",
+      "accessible_labels": [
+        "Settings",
+        "Appearance",
+        "UI Style",
+        "Miuix",
+        "Theme",
+        "Light",
+        "Artwork",
+        "Edge to Edge",
+        "App icon",
+        "Violet",
+        "Text and background",
+        "Text size",
+        "Default \u00b7 100%",
+        "Default",
+        "Navigation",
+        "Search in the navigation bar",
+        "Songlass Karaoke QA",
+        "Songlass Studio",
+        "Play",
+        "Next",
+        "Home",
+        "Library",
+        "Search"
+      ],
+      "apk_sha256": "49663aec0ddf46b84f79252ccd973ada4c761f82ec29fb2ca289de79b52a5815",
+      "profile_metadata": {
+        "style": "miuix",
+        "appearance": "light",
+        "variant": "large-font",
+        "cases": [
+          "appearance"
+        ],
+        "font_scale": "2.0",
+        "system_animation_scale": "1",
+        "preferences": {
+          "settings.appearance": "light",
+          "settings.interface_style": "miuix",
+          "settings.reduce_motion": "false",
+          "settings.reduce_transparency": "false",
+          "settings.artwork_style": "full_bleed",
+          "settings.amll_enabled": "false",
+          "settings.lrclib_enabled": "false"
+        }
+      },
+      "gates": [
+        "real library and route READY",
+        "three identical native frames",
+        "expected accessible route labels",
+        "resumed native activity",
+        "application and shader error check"
+      ],
+      "build_revision": "after-ui"
+    },
+    {
+      "phase": "after",
+      "profile": "miuix-light-normal",
+      "case": "appearance",
+      "screenshot": "../../images/audio-ui-2026-11-03/after-miuix-light-normal-appearance.png",
+      "sha256": "f80decff9b6a7174a6b593ce33144710a450a4dafde3699fc117bd1644f5c5fe",
+      "accessible_labels": [
+        "Settings",
+        "Appearance",
+        "UI Style",
+        "Miuix",
+        "Theme",
+        "Light",
+        "Artwork",
+        "Edge to Edge",
+        "App icon",
+        "Violet",
+        "Text and background",
+        "Text size",
+        "Default \u00b7 100%",
+        "Background blur",
+        "Default",
+        "Navigation",
+        "Search in the navigation bar",
+        "Accessibility",
+        "Simpler transitions, still artwork.",
+        "Reduce Transparency",
+        "Solid surfaces, clearer text.",
+        "Songlass Karaoke QA",
+        "Songlass Studio",
+        "Play",
+        "Next",
+        "Home",
+        "Library",
+        "Search"
+      ],
+      "apk_sha256": "49663aec0ddf46b84f79252ccd973ada4c761f82ec29fb2ca289de79b52a5815",
+      "profile_metadata": {
+        "style": "miuix",
+        "appearance": "light",
+        "variant": "normal",
+        "cases": [
+          "appearance"
+        ],
+        "font_scale": "1.0",
+        "system_animation_scale": "1",
+        "preferences": {
+          "settings.appearance": "light",
+          "settings.interface_style": "miuix",
+          "settings.reduce_motion": "false",
+          "settings.reduce_transparency": "false",
+          "settings.artwork_style": "full_bleed",
+          "settings.amll_enabled": "false",
+          "settings.lrclib_enabled": "false"
+        }
+      },
+      "gates": [
+        "real library and route READY",
+        "three identical native frames",
+        "expected accessible route labels",
+        "resumed native activity",
+        "application and shader error check"
+      ],
+      "build_revision": "after-ui"
+    },
+    {
+      "phase": "before",
+      "profile": "liquid_glass-light-large-font",
+      "case": "appearance",
+      "screenshot": "../../images/audio-ui-2026-11-03/before-liquid_glass-light-large-font-appearance.png",
+      "sha256": "212f7eb117eed3dd1c03f4f67b1441ded75faaaaf3a37e2be1d18a2585d7d689",
+      "accessible_labels": [
+        "Appearance",
+        "Settings",
+        "UI Style",
+        "Theme",
+        "Finish",
+        "Artwork",
+        "App icon",
+        "Text and background",
+        "Text size",
+        "Background blur",
+        "Songlass Karaoke QA",
+        "Songlass Studio",
+        "Play",
+        "Next",
+        "Home",
+        "Library",
+        "Search"
+      ],
+      "apk_sha256": "931367479cc969edc835c9fa6dde614d08dc4aaa5d07c8b0c9f12aaf44775667",
+      "profile_metadata": {
+        "style": "liquid_glass",
+        "appearance": "light",
+        "variant": "large-font",
+        "cases": [
+          "appearance"
+        ],
+        "font_scale": "2.0",
+        "system_animation_scale": "1",
+        "preferences": {
+          "settings.appearance": "light",
+          "settings.interface_style": "liquid_glass",
+          "settings.reduce_motion": "false",
+          "settings.reduce_transparency": "false",
+          "settings.artwork_style": "full_bleed",
+          "settings.amll_enabled": "false",
+          "settings.lrclib_enabled": "false"
+        }
+      },
+      "gates": [
+        "real library and route READY",
+        "three identical native frames",
+        "expected accessible route labels",
+        "resumed native activity",
+        "application and shader error check"
+      ],
+      "build_revision": "before"
+    },
+    {
+      "phase": "before",
+      "profile": "liquid_glass-light-normal",
+      "case": "appearance",
+      "screenshot": "../../images/audio-ui-2026-11-03/before-liquid_glass-light-normal-appearance.png",
+      "sha256": "cf6b983028d478f2466999ae1d923c85ef912ac7dc8488fd12c842609da9c331",
+      "accessible_labels": [
+        "Appearance",
+        "Settings",
+        "UI Style",
+        "Theme",
+        "Finish",
+        "Artwork",
+        "App icon",
+        "Text and background",
+        "Text size",
+        "Background blur",
+        "Navigation",
+        "Move Search into the navigation bar.",
+        "Accessibility",
+        "Reduce Motion",
+        "Simpler transitions, still artwork.",
+        "Songlass Karaoke QA",
+        "Songlass Studio",
+        "Play",
+        "Next",
+        "Home",
+        "Library",
+        "Search"
+      ],
+      "apk_sha256": "931367479cc969edc835c9fa6dde614d08dc4aaa5d07c8b0c9f12aaf44775667",
+      "profile_metadata": {
+        "style": "liquid_glass",
+        "appearance": "light",
+        "variant": "normal",
+        "cases": [
+          "appearance"
+        ],
+        "font_scale": "1.0",
+        "system_animation_scale": "1",
+        "preferences": {
+          "settings.appearance": "light",
+          "settings.interface_style": "liquid_glass",
+          "settings.reduce_motion": "false",
+          "settings.reduce_transparency": "false",
+          "settings.artwork_style": "full_bleed",
+          "settings.amll_enabled": "false",
+          "settings.lrclib_enabled": "false"
+        }
+      },
+      "gates": [
+        "real library and route READY",
+        "three identical native frames",
+        "expected accessible route labels",
+        "resumed native activity",
+        "application and shader error check"
+      ],
+      "build_revision": "before"
+    },
+    {
+      "phase": "before",
+      "profile": "material_glass-light-large-font",
+      "case": "appearance",
+      "screenshot": "../../images/audio-ui-2026-11-03/before-material_glass-light-large-font-appearance.png",
+      "sha256": "a7b829fbdbf7d1e98a01ea03ef95658e4eba7b1d5d35b0f57c934e1e3d13ad72",
+      "accessible_labels": [
+        "Settings",
+        "Appearance",
+        "UI Style",
+        "Theme",
+        "Artwork",
+        "App icon",
+        "Text and background",
+        "Text size",
+        "Background blur",
+        "Navigation",
+        "Songlass Karaoke QA",
+        "Songlass Studio",
+        "Play",
+        "Next",
+        "Home",
+        "Library",
+        "Search"
+      ],
+      "apk_sha256": "931367479cc969edc835c9fa6dde614d08dc4aaa5d07c8b0c9f12aaf44775667",
+      "profile_metadata": {
+        "style": "material_glass",
+        "appearance": "light",
+        "variant": "large-font",
+        "cases": [
+          "appearance"
+        ],
+        "font_scale": "2.0",
+        "system_animation_scale": "1",
+        "preferences": {
+          "settings.appearance": "light",
+          "settings.interface_style": "material_glass",
+          "settings.reduce_motion": "false",
+          "settings.reduce_transparency": "false",
+          "settings.artwork_style": "full_bleed",
+          "settings.amll_enabled": "false",
+          "settings.lrclib_enabled": "false"
+        }
+      },
+      "gates": [
+        "real library and route READY",
+        "three identical native frames",
+        "expected accessible route labels",
+        "resumed native activity",
+        "application and shader error check"
+      ],
+      "build_revision": "before"
+    },
+    {
+      "phase": "before",
+      "profile": "material_glass-light-normal",
+      "case": "appearance",
+      "screenshot": "../../images/audio-ui-2026-11-03/before-material_glass-light-normal-appearance.png",
+      "sha256": "03eb0cc0b8c7eecbd1f05cd52f9a6832eef3334a69a5d9c295bd41c65a44746d",
+      "accessible_labels": [
+        "Settings",
+        "Appearance",
+        "UI Style",
+        "Theme",
+        "Artwork",
+        "App icon",
+        "Text and background",
+        "Text size",
+        "Background blur",
+        "Navigation",
+        "Move Search into the navigation bar.",
+        "Accessibility",
+        "Reduce Motion",
+        "Songlass Karaoke QA",
+        "Songlass Studio",
+        "Play",
+        "Next",
+        "Home",
+        "Library",
+        "Search"
+      ],
+      "apk_sha256": "931367479cc969edc835c9fa6dde614d08dc4aaa5d07c8b0c9f12aaf44775667",
+      "profile_metadata": {
+        "style": "material_glass",
+        "appearance": "light",
+        "variant": "normal",
+        "cases": [
+          "appearance"
+        ],
+        "font_scale": "1.0",
+        "system_animation_scale": "1",
+        "preferences": {
+          "settings.appearance": "light",
+          "settings.interface_style": "material_glass",
+          "settings.reduce_motion": "false",
+          "settings.reduce_transparency": "false",
+          "settings.artwork_style": "full_bleed",
+          "settings.amll_enabled": "false",
+          "settings.lrclib_enabled": "false"
+        }
+      },
+      "gates": [
+        "real library and route READY",
+        "three identical native frames",
+        "expected accessible route labels",
+        "resumed native activity",
+        "application and shader error check"
+      ],
+      "build_revision": "before"
+    },
+    {
+      "phase": "before",
+      "profile": "miuix-light-large-font",
+      "case": "appearance",
+      "screenshot": "../../images/audio-ui-2026-11-03/before-miuix-light-large-font-appearance.png",
+      "sha256": "4f4c3b0be7c2da8f9a2fcb34c141b8e80a8cb23f6098147574244158e64239ee",
+      "accessible_labels": [
+        "Settings",
+        "Appearance",
+        "UI Style",
+        "Miuix",
+        "Theme",
+        "Light",
+        "Artwork",
+        "Edge to Edge",
+        "App icon",
+        "Violet",
+        "Text and background",
+        "Text size",
+        "Default \u00b7 100%",
+        "Default",
+        "Navigation",
+        "Search in the navigation bar",
+        "Songlass Karaoke QA",
+        "Songlass Studio",
+        "Play",
+        "Next",
+        "Home",
+        "Library",
+        "Search"
+      ],
+      "apk_sha256": "931367479cc969edc835c9fa6dde614d08dc4aaa5d07c8b0c9f12aaf44775667",
+      "profile_metadata": {
+        "style": "miuix",
+        "appearance": "light",
+        "variant": "large-font",
+        "cases": [
+          "appearance"
+        ],
+        "font_scale": "2.0",
+        "system_animation_scale": "1",
+        "preferences": {
+          "settings.appearance": "light",
+          "settings.interface_style": "miuix",
+          "settings.reduce_motion": "false",
+          "settings.reduce_transparency": "false",
+          "settings.artwork_style": "full_bleed",
+          "settings.amll_enabled": "false",
+          "settings.lrclib_enabled": "false"
+        }
+      },
+      "gates": [
+        "real library and route READY",
+        "three identical native frames",
+        "expected accessible route labels",
+        "resumed native activity",
+        "application and shader error check"
+      ],
+      "build_revision": "before"
+    },
+    {
+      "phase": "before",
+      "profile": "miuix-light-normal",
+      "case": "appearance",
+      "screenshot": "../../images/audio-ui-2026-11-03/before-miuix-light-normal-appearance.png",
+      "sha256": "a92df0152393cf2dcc4fdcc49fffd0791590d01474f71f3de9f6373fb0c56986",
+      "accessible_labels": [
+        "Settings",
+        "Appearance",
+        "UI Style",
+        "Miuix",
+        "Theme",
+        "Light",
+        "Artwork",
+        "Edge to Edge",
+        "App icon",
+        "Violet",
+        "Text and background",
+        "Text size",
+        "Default \u00b7 100%",
+        "Background blur",
+        "Default",
+        "Navigation",
+        "Search in the navigation bar",
+        "Move Search into the navigation bar.",
+        "Accessibility",
+        "Reduce Transparency",
+        "Solid surfaces, clearer text.",
+        "Songlass Karaoke QA",
+        "Songlass Studio",
+        "Play",
+        "Next",
+        "Home",
+        "Library",
+        "Search"
+      ],
+      "apk_sha256": "931367479cc969edc835c9fa6dde614d08dc4aaa5d07c8b0c9f12aaf44775667",
+      "profile_metadata": {
+        "style": "miuix",
+        "appearance": "light",
+        "variant": "normal",
+        "cases": [
+          "appearance"
+        ],
+        "font_scale": "1.0",
+        "system_animation_scale": "1",
+        "preferences": {
+          "settings.appearance": "light",
+          "settings.interface_style": "miuix",
+          "settings.reduce_motion": "false",
+          "settings.reduce_transparency": "false",
+          "settings.artwork_style": "full_bleed",
+          "settings.amll_enabled": "false",
+          "settings.lrclib_enabled": "false"
+        }
+      },
+      "gates": [
+        "real library and route READY",
+        "three identical native frames",
+        "expected accessible route labels",
+        "resumed native activity",
+        "application and shader error check"
+      ],
+      "build_revision": "before"
+    }
+  ]
+}

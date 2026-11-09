@@ -48,6 +48,8 @@ class AppSettings(
         liquidMaterial = LiquidMaterial.fromStorageKey(store.getString(LIQUID_MATERIAL_KEY)),
         searchInNavigationBar = store.getString(SEARCH_IN_NAV_KEY)?.toBooleanStrictOrNull() ?: false,
         textScale = readTextScale(store),
+        customFont = store.getString(CUSTOM_FONT_KEY)?.takeIf { it.matches(Regex("[a-f0-9]{64}")) },
+        fullscreenPlayer = store.getString(FULLSCREEN_PLAYER_KEY)?.toBooleanStrictOrNull() ?: false,
         blurIntensity = BlurIntensity.fromStorageKey(store.getString(BLUR_INTENSITY_KEY)),
         replayGain = when (store.getString(REPLAY_GAIN_KEY)) {
             "track" -> ReplayGainMode.Track
@@ -113,8 +115,16 @@ class AppSettings(
         lastFmApiKey = store.getString(LASTFM_API_KEY).orEmpty(),
         lastFmApiSecret = store.getString(LASTFM_API_SECRET).orEmpty(),
         libraryFilter = LibraryFilter(
-            excludedFolders = store.getStringList(EXCLUDED_FOLDERS_KEY).map { it.trim('/') }
-                .filter { it.isNotBlank() }.toSet(),
+            excludedFolders = run {
+                val raw = store.getString(EXCLUDED_FOLDERS_KEY)
+                val parsed = store.getStringList(EXCLUDED_FOLDERS_KEY).map { it.trim('/') }
+                    .filter { it.isNotBlank() }.toSet()
+                // A missing key means "never set": fresh installs hide voice notes and system
+                // sounds. A stored empty string is an explicit "show everything". Anything else
+                // that parses to nothing (e.g. "/") is corrupt, so the defaults return.
+                if (raw == null || (parsed.isEmpty() && raw.isNotEmpty())) LibraryFilter.defaultExclusions
+                else parsed
+            },
             minimumDurationMs = store.getString(MIN_DURATION_KEY)?.toLongOrNull()
                 ?.takeIf { it in LibraryFilter.durationChoicesMs } ?: 0,
             minimumRating = store.getString(MIN_RATING_KEY)?.toIntOrNull()
@@ -261,6 +271,20 @@ class AppSettings(
         if (!mutations.canMutate) return
         store.putString(SEARCH_IN_NAV_KEY, enabled.toString())
         _state.update { it.copy(searchInNavigationBar = enabled) }
+    }
+
+    fun setCustomFont(id: String?) {
+        if (!mutations.canMutate) return
+        require(id == null || id.matches(Regex("[a-f0-9]{64}")))
+        if (id == null) store.updateStrings(removing = setOf(CUSTOM_FONT_KEY), writing = emptyMap())
+        else store.putString(CUSTOM_FONT_KEY, id)
+        _state.update { it.copy(customFont = id) }
+    }
+
+    fun setFullscreenPlayer(enabled: Boolean) {
+        if (!mutations.canMutate) return
+        store.putString(FULLSCREEN_PLAYER_KEY, enabled.toString())
+        _state.update { it.copy(fullscreenPlayer = enabled) }
     }
 
     fun setTextScale(scale: Float) {
@@ -562,11 +586,11 @@ class AppSettings(
         if (!mutations.canMutate) return
         val keys = when (area) {
             SettingsArea.Appearance -> setOf(INTERFACE_STYLE_KEY, LIQUID_MATERIAL_KEY, SEARCH_IN_NAV_KEY, APPEARANCE_KEY, ARTWORK_STYLE_KEY, APP_ICON_KEY, REDUCE_MOTION_KEY, REDUCE_TRANSPARENCY_KEY,
-                TEXT_SCALE_KEY, BLUR_INTENSITY_KEY, ONLINE_ARTWORK_KEY, ONLINE_ARTWORK_WIFI_KEY)
+                TEXT_SCALE_KEY, CUSTOM_FONT_KEY, BLUR_INTENSITY_KEY, ONLINE_ARTWORK_KEY, ONLINE_ARTWORK_WIFI_KEY)
             SettingsArea.Sound -> setOf(REPLAY_GAIN_KEY, CROSSFADE_KEY, MANUAL_CROSSFADE_KEY, AUDIO_FOCUS_KEY, PAUSE_FADE_KEY, STOP_FADE_KEY, SEEK_FADE_KEY, RG_PROCESSING_KEY, RG_PREAMP_KEY, RG_MISSING_PREAMP_KEY, RG_LIMITER_KEY, BALANCE_KEY, STEREO_EXPAND_KEY, TEMPO_KEY, REVERB_KEY,
                 dev.cmdrchara.songlass.core.equalizer.EqualizerTuning.BASS_KEY, dev.cmdrchara.songlass.core.equalizer.EqualizerTuning.TREBLE_KEY,
                 dev.cmdrchara.songlass.core.equalizer.EqualizerTuning.LAYOUT_KEY, EQUALIZER_LOCKED_KEY) + AudioFocusSettings.keys
-            SettingsArea.Player -> setOf(SHOW_PLAYER_RATING_KEY, RESUME_KEY, PAUSE_DISCONNECT_KEY, MULTI_PRESS_KEY, PER_TRACK_KEY, LONG_THRESHOLD_KEY, AMLL_KEY, LRCLIB_KEY, LYRICS_OFFSET_KEY, LYRICS_TEXT_SIZE_KEY, LYRICS_KEEP_SCREEN_ON_KEY) + HeadphoneSettings.keys
+            SettingsArea.Player -> setOf(FULLSCREEN_PLAYER_KEY, SHOW_PLAYER_RATING_KEY, RESUME_KEY, PAUSE_DISCONNECT_KEY, MULTI_PRESS_KEY, PER_TRACK_KEY, LONG_THRESHOLD_KEY, AMLL_KEY, LRCLIB_KEY, LYRICS_OFFSET_KEY, LYRICS_TEXT_SIZE_KEY, LYRICS_KEEP_SCREEN_ON_KEY) + HeadphoneSettings.keys
             SettingsArea.Queue -> setOf(TRACK_CLICK_KEY, QUEUE_START_KEY, QUEUE_END_KEY, QUEUE_ORDER_KEY, QUEUE_REPLACES_KEY, SHUFFLE_BIAS_KEY, KEEP_SHUFFLE_KEY)
             SettingsArea.Library -> setOf(EXCLUDED_FOLDERS_KEY, MIN_DURATION_KEY, MIN_RATING_KEY, PLAY_COUNT_RULE_KEY, ALBUM_LAYOUT_KEY)
         }
@@ -578,14 +602,14 @@ class AppSettings(
                     searchInNavigationBar = defaults.searchInNavigationBar, liquidMaterial = defaults.liquidMaterial,
                     appearance = defaults.appearance, artworkStyle = defaults.artworkStyle, appIcon = defaults.appIcon,
                     reduceMotion = defaults.reduceMotion, reduceTransparency = defaults.reduceTransparency,
-                    textScale = defaults.textScale, blurIntensity = defaults.blurIntensity,
+                    textScale = defaults.textScale, customFont = defaults.customFont, blurIntensity = defaults.blurIntensity,
                     onlineArtworkEnabled = defaults.onlineArtworkEnabled,
                     onlineArtworkWifiOnly = defaults.onlineArtworkWifiOnly)
                 SettingsArea.Sound -> current.copy(replayGain = defaults.replayGain, replayGainSettings = defaults.replayGainSettings, audioEffects = defaults.audioEffects, equalizerTuning = defaults.equalizerTuning,
                     equalizerLocked = defaults.equalizerLocked,
                     crossfadeDurationMs = defaults.crossfadeDurationMs, manualCrossfadeDurationMs = defaults.manualCrossfadeDurationMs,
                     handleAudioFocus = defaults.handleAudioFocus, audioFocus = defaults.audioFocus, transportFades = defaults.transportFades)
-                SettingsArea.Player -> current.copy(showPlayerRating = defaults.showPlayerRating, headphones = defaults.headphones,
+                SettingsArea.Player -> current.copy(fullscreenPlayer = defaults.fullscreenPlayer, showPlayerRating = defaults.showPlayerRating, headphones = defaults.headphones,
                     pauseOnDisconnect = defaults.pauseOnDisconnect, headsetMultiPress = defaults.headsetMultiPress,
                     resumePerTrack = defaults.resumePerTrack, longTrackThresholdMs = defaults.longTrackThresholdMs,
                     amllEnabled = defaults.amllEnabled, lrclibEnabled = defaults.lrclibEnabled,
@@ -605,6 +629,8 @@ class AppSettings(
         if (folder.isBlank()) return
         val current = state.value.libraryFilter
         val folders = if (excluded) current.excludedFolders + folder else current.excludedFolders - folder
+        // An empty set is a real choice ("show everything"), distinct from "never set":
+        // putStringList writes the key even when empty, so a fresh install still gets defaults.
         store.putStringList(EXCLUDED_FOLDERS_KEY, folders.sorted())
         _state.update { it.copy(libraryFilter = it.libraryFilter.copy(excludedFolders = folders)) }
     }
@@ -663,6 +689,8 @@ class AppSettings(
         const val SHUFFLE_BIAS_KEY = "settings.shuffle_bias"
         const val KEEP_SHUFFLE_KEY = "settings.keep_shuffle"
         const val APP_ICON_KEY = "settings.app_icon"
+        const val CUSTOM_FONT_KEY = "settings.custom_font"
+        const val FULLSCREEN_PLAYER_KEY = "settings.fullscreen_player"
         const val TEXT_SCALE_KEY = "settings.text_scale"
         const val BLUR_INTENSITY_KEY = "settings.blur_intensity"
         const val EQUALIZER_LOCKED_KEY = "settings.equalizer_locked"

@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
@@ -52,6 +53,7 @@ internal fun MaterialSettingsChoiceOptions(
     closeLabel: String,
     modifier: Modifier,
     inlineTitle: Boolean = false,
+    singleLineValue: Boolean = false,
     description: String? = null,
     leadingIcon: ImageVector? = null,
     emphasized: Boolean = false,
@@ -72,9 +74,8 @@ internal fun MaterialSettingsChoiceOptions(
         .clickable(remember { MutableInteractionSource() }, MaterialRipple,
             enabled = labels.isNotEmpty(), role = Role.Button, onClick = { expanded = true })
         .heightIn(min = if (emphasized) 80.dp else 64.dp)
-        .padding(horizontal = contentInset ?: if (inlineTitle) 14.dp else 16.dp,
-            vertical = if (inlineTitle) 10.dp else 16.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (inlineTitle) 14.dp else 16.dp)) {
+        .padding(horizontal = contentInset ?: 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         leadingIcon?.let { icon ->
             Box(Modifier.size(if (emphasized) 48.dp else 40.dp)
                 .clip(if (emphasized) ExpressiveShapes.Cookie else RoundedCornerShape(MaterialShapes.Medium))
@@ -84,20 +85,38 @@ internal fun MaterialSettingsChoiceOptions(
                     tint = if (emphasized) palette.onPrimary else palette.onPrimaryContainer)
             }
         }
-        Column(Modifier.weight(1f).clearAndSetSemantics { }, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            if (inlineTitle) AppText(title,
-                AppTheme.typography.body.copy(fontSize = if (emphasized) 12.sp else 16.sp,
-                    lineHeight = if (emphasized) 16.sp else 22.sp, fontWeight = FontWeight.Medium),
-                color = if (emphasized) palette.onPrimaryContainer else palette.label)
-            AppText(value, when {
-                emphasized -> AppTheme.typography.title2.copy(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold)
-                inlineTitle -> AppTheme.typography.subheadline
-                else -> AppTheme.typography.body.copy(fontWeight = FontWeight.Medium)
-            }, color = when {
-                emphasized -> palette.onPrimaryContainer
-                inlineTitle -> palette.primary
-                else -> palette.label
-            })
+        if (singleLineValue && inlineTitle) {
+            // A preference row keeps its current value on the same line, trailing the label, as in
+            // the platform settings apps; the stacked label/value pair stays for the expressive
+            // visual-choice tiles that opt out of this flag. Capping the value leaves room for the
+            // label, so long translations ellipsize on both sides instead of hiding the title.
+            BoxWithConstraints(Modifier.weight(1f).clearAndSetSemantics { }) {
+                val valueMaxWidth = maxWidth * 0.55f
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    AppText(title, AppTheme.typography.body.copy(fontSize = 16.sp, lineHeight = 22.sp,
+                        fontWeight = FontWeight.Medium), color = palette.label, maxLines = 1,
+                        modifier = Modifier.weight(1f))
+                    AppText(value, AppTheme.typography.body, color = palette.primary, maxLines = 1,
+                        textAlign = TextAlign.End, modifier = Modifier.widthIn(max = valueMaxWidth))
+                }
+            }
+        } else {
+            Column(Modifier.weight(1f).clearAndSetSemantics { }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (inlineTitle) AppText(title,
+                    AppTheme.typography.body.copy(fontSize = if (emphasized) 12.sp else 16.sp,
+                        lineHeight = if (emphasized) 16.sp else 22.sp, fontWeight = FontWeight.Medium),
+                    color = if (emphasized) palette.onPrimaryContainer else palette.label)
+                AppText(value, when {
+                    emphasized -> AppTheme.typography.title2.copy(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold)
+                    inlineTitle -> AppTheme.typography.subheadline
+                    else -> AppTheme.typography.body.copy(fontWeight = FontWeight.Medium)
+                }, color = when {
+                    emphasized -> palette.onPrimaryContainer
+                    inlineTitle -> palette.primary
+                    else -> palette.label
+                })
+            }
         }
         AppIcon(AppIcons.ChevronDown, null, size = 20.dp,
             tint = if (emphasized) palette.onPrimaryContainer else palette.secondaryLabel)

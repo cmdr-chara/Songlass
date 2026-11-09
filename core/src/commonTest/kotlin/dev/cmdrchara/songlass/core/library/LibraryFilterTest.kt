@@ -30,11 +30,14 @@ class LibraryFilterTest {
         val store = InMemoryKeyValueStore()
         val settings = AppSettings(store)
         settings.setMinimumDuration(30_000)
-        settings.setFolderExcluded("/Music/Voice/", true)
+        settings.setFolderExcluded("Music/Voice", true)
         val restarted = AppSettings(store)
-        assertEquals(LibraryFilter(setOf("Music/Voice"), 30_000), restarted.state.value.libraryFilter)
+        assertEquals(LibraryFilter.defaultExclusions + "Music/Voice", restarted.state.value.libraryFilter.excludedFolders)
+        assertEquals(30_000, restarted.state.value.libraryFilter.minimumDurationMs)
         restarted.setFolderExcluded("Music/Voice", false)
-        assertEquals(listOf(b, c), restarted.state.value.libraryFilter.apply(listOf(a, b, c)))
+        assertEquals(LibraryFilter.defaultExclusions, restarted.state.value.libraryFilter.excludedFolders)
+        val subset = LibraryFilter(excludedFolders = setOf("Music/Voice")).apply(listOf(a, b, c))
+        assertEquals(listOf(c), subset)
     }
     @Test fun folderPickerKeepsHierarchyCountsAndUnavailableExclusions() {
         val roots = LibraryFilter.folderTree(listOf(a, b, c), setOf("Other/Missing"))
@@ -51,6 +54,24 @@ class LibraryFilterTest {
         store.putString("library.excluded_folders", "/")
         val settings = AppSettings(store)
         settings.setFolderExcluded("/", true)
+        // A malformed stored list is dropped, so the fresh-install defaults return.
         assertEquals(LibraryFilter(), settings.state.value.libraryFilter)
+    }
+
+    @Test fun freshInstallHidesVoiceNotesAndAnEmptyChoiceShowsEverything() {
+        val fresh = AppSettings(InMemoryKeyValueStore())
+        val voice = track("v").copy(folder = "WhatsApp/Media/WhatsApp Voice Notes")
+        val tone = track("r").copy(folder = "Ringtones")
+        val music = track("m").copy(folder = "Music")
+        assertEquals(LibraryFilter.defaultExclusions, fresh.state.value.libraryFilter.excludedFolders)
+        assertEquals(listOf(music), fresh.state.value.libraryFilter.apply(listOf(voice, tone, music)))
+        fresh.setFolderExcluded("WhatsApp/Media/WhatsApp Voice Notes", false)
+        assertEquals(listOf(voice, music), fresh.state.value.libraryFilter.apply(listOf(voice, tone, music)))
+        val store = InMemoryKeyValueStore()
+        val setup = AppSettings(store)
+        LibraryFilter.defaultExclusions.forEach { setup.setFolderExcluded(it, false) }
+        // Every default explicitly removed: the choice is stored as a real (empty) value.
+        assertEquals("", store.getString(AppSettings.EXCLUDED_FOLDERS_KEY))
+        assertEquals(emptySet(), AppSettings(store).state.value.libraryFilter.excludedFolders)
     }
 }

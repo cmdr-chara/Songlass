@@ -1,0 +1,93 @@
+--------- beginning of system
+11-04 10:11:44.091   571   587 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=dev.cmdrchara.songlass/.debug.VisualAuditActivity (has extras)} from uid 2000
+--------- beginning of main
+11-04 10:11:44.141  9139  9139 I VisualAudit: REQUEST onNewIntent case=bulk-tags-review generation=3
+--------- beginning of kernel
+11-04 10:11:44.744     0     0 I logd    : logdr: UID=2000 GID=2000 PID=9473 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+11-04 10:11:45.038  9139  9139 W GooglePlayServicesUtil: dev.cmdrchara.songlass requires the Google Play Store, but it is missing.
+11-04 10:11:45.306  2303  2303 I ProvidersCache: Updating roots due to change on user 0at content://com.android.providers.media.documents/root
+11-04 10:11:45.634  9139  9146 I rchara.songlass: Background young concurrent copying GC freed 203230(4752KB) AllocSpace objects, 2(40KB) LOS objects, 28% free, 12MB/17MB, paused 1.450ms,1.633ms total 459.589ms
+11-04 10:11:46.302     0     0 I logd    : logdr: UID=2000 GID=2000 PID=9481 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+11-04 10:11:47.874     0     0 I logd    : logdr: UID=2000 GID=2000 PID=9484 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+11-04 10:11:48.689  9139  9162 D EGL_emulation: app_time_stats: avg=5819.20ms min=65.95ms max=28178.93ms count=5
+11-04 10:11:48.735  9139  9208 I OpenGLRenderer: Davey! duration=4543ms; Flags=0, FrameTimelineVsyncId=196144, IntendedVsync=3653902621342, Vsync=3653935954674, InputEventId=0, HandleInputStart=3653946352442, AnimationStart=3653946362397, PerformTraversalsStart=3654581519651, DrawStart=3657766547988, FrameDeadline=3653919288008, FrameInterval=3653946307976, FrameStartTime=16666666, SyncQueued=3658342589703, SyncStart=3658343424491, IssueDrawCommandsStart=3658359508806, SwapBuffers=3658412506444, FrameCompleted=3658446719534, DequeueBufferDuration=96272, QueueBufferDuration=18269013, GpuCompleted=3658444122997, SwapBuffersCompleted=3658446719534, DisplayPresentTime=72057628414509881, CommandSubmissionCompleted=3658412506444,
+11-04 10:11:48.753  9139  9139 I VisualAudit: STAGE bulk-tags-review generation=3 frame-await
+11-04 10:11:49.157  9139  9139 I Choreographer: Skipped 31 frames!  The application may be doing too much work on its main thread.
+11-04 10:11:49.340   369   369 E android.hardware.power.stats@1.0-service-mock: Failed to getEnergyData
+11-04 10:11:49.528     0     0 I logd    : logdr: UID=2000 GID=2000 PID=9488 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+11-04 10:11:49.720  9139  9139 I VisualAudit: STAGE bulk-tags-review generation=3 frame-ready
+11-04 10:11:49.721  9139  9139 I VisualAudit: STAGE bulk-tags-review generation=3 library-await
+11-04 10:11:49.746  9139  9208 I OpenGLRenderer: Davey! duration=1072ms; Flags=0, FrameTimelineVsyncId=196167, IntendedVsync=3658385954496, Vsync=3658902621142, InputEventId=0, HandleInputStart=3658914085974, AnimationStart=3658914121937, PerformTraversalsStart=3659362197248, DrawStart=3659362759672, FrameDeadline=3658469287826, FrameInterval=3658911837652, FrameStartTime=16666666, SyncQueued=3659425478886, SyncStart=3659426187576, IssueDrawCommandsStart=3659431035190, SwapBuffers=3659435524102, FrameCompleted=3659459544423, DequeueBufferDuration=41972, QueueBufferDuration=1636966, GpuCompleted=3659459544423, SwapBuffersCompleted=3659442468393, DisplayPresentTime=0, CommandSubmissionCompleted=3659435524102,
+11-04 10:11:49.805  9139  9139 I VisualAudit: STAGE bulk-tags-review generation=3 library-joined access=true complete=true loading=false failure=null
+11-04 10:11:49.881  9139  9139 I Choreographer: Skipped 41 frames!  The application may be doing too much work on its main thread.
+11-04 10:11:50.302  9139  9162 D EGL_emulation: app_time_stats: avg=805.15ms min=614.64ms max=995.65ms count=2
+11-04 10:11:50.350  9139  9208 I OpenGLRenderer: Davey! duration=1138ms; Flags=0, FrameTimelineVsyncId=196175, IntendedVsync=3658935954474, Vsync=3659619287780, InputEventId=0, HandleInputStart=3659636793045, AnimationStart=3659636805603, PerformTraversalsStart=3659766639746, DrawStart=3659767198494, FrameDeadline=3659485954452, FrameInterval=3659634702086, FrameStartTime=16666666, SyncQueued=3659805508996, SyncStart=3659806025101, IssueDrawCommandsStart=3659806742825, SwapBuffers=3659984905866, FrameCompleted=3660075241896, DequeueBufferDuration=50965, QueueBufferDuration=4948053, GpuCompleted=3660075241896, SwapBuffersCompleted=3660058438245, DisplayPresentTime=72902040460066817, CommandSubmissionCompleted=3659984905866,
+11-04 10:11:50.471  1462  1477 I MediaProvider: Open with lower FS for /storage/emulated/0/Music/SonglassPlatformAudit/songlass-01.flac. Uid: 10126
+11-04 10:11:50.777  1462  1477 I MediaProvider: Open with lower FS for /storage/emulated/0/Music/SonglassPlatformAudit/songlass-01.flac. Uid: 10126
+11-04 10:11:51.328  1462  1471 I FuseDaemon: Background young concurrent copying GC freed 35237(2325KB) AllocSpace objects, 0(0B) LOS objects, 47% free, 2690KB/5134KB, paused 23.366ms,897us total 555.412ms
+11-04 10:11:51.610     0     0 I logd    : logdr: UID=2000 GID=2000 PID=9491 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+11-04 10:11:51.810  1462  3502 I MediaProvider: Open with lower FS for /storage/emulated/0/Music/SonglassPlatformAudit/songlass-01.flac. Uid: 10126
+11-04 10:11:51.961  1462  3502 I MediaProvider: Open with lower FS for /storage/emulated/0/Music/SonglassPlatformAudit/songlass-02.flac. Uid: 10126
+11-04 10:11:52.138  1462  3502 I MediaProvider: Open with lower FS for /storage/emulated/0/Music/SonglassPlatformAudit/songlass-02.flac. Uid: 10126
+11-04 10:11:52.263  1462  1477 I MediaProvider: Open with lower FS for /storage/emulated/0/Music/SonglassPlatformAudit/songlass-02.flac. Uid: 10126
+11-04 10:11:52.370  1462  1477 I MediaProvider: Open with lower FS for /storage/emulated/0/Music/SonglassPlatformAudit/songlass-03.flac. Uid: 10126
+11-04 10:11:52.493  1462  1477 I MediaProvider: Open with lower FS for /storage/emulated/0/Music/SonglassPlatformAudit/songlass-03.flac. Uid: 10126
+11-04 10:11:52.605  1462  1477 I MediaProvider: Open with lower FS for /storage/emulated/0/Music/SonglassPlatformAudit/songlass-03.flac. Uid: 10126
+11-04 10:11:53.104     0     0 I logd    : logdr: UID=2000 GID=2000 PID=9495 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+11-04 10:11:53.141  9139  9139 W OnBackInvokedCallback: OnBackInvokedCallback is not enabled for the application.
+11-04 10:11:53.141  9139  9139 W OnBackInvokedCallback: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+11-04 10:11:54.064  9139  9139 I Choreographer: Skipped 83 frames!  The application may be doing too much work on its main thread.
+11-04 10:11:54.377  9139  9162 D EGL_emulation: app_time_stats: avg=1998.02ms min=55.85ms max=3940.20ms count=2
+11-04 10:11:54.423  9139  9139 I VisualAudit: READY bulk-tags-review tracks=6 albums=3
+11-04 10:11:54.701  9139  9493 I OpenGLRenderer: Davey! duration=1729ms; Flags=0, FrameTimelineVsyncId=196242, IntendedVsync=3662402626513, Vsync=3662402626513, InputEventId=0, HandleInputStart=3662417478537, AnimationStart=3662417488351, PerformTraversalsStart=3662927248860, DrawStart=3662927981586, FrameDeadline=3662419293179, FrameInterval=3662417445127, FrameStartTime=16666665, SyncQueued=3663715831577, SyncStart=3663716966109, IssueDrawCommandsStart=3663722839262, SwapBuffers=3663912574262, FrameCompleted=3664133546403, DequeueBufferDuration=495304, QueueBufferDuration=83727406, GpuCompleted=3664054113991, SwapBuffersCompleted=3664133546403, DisplayPresentTime=0, CommandSubmissionCompleted=3663912574262,
+11-04 10:11:54.751  9139  9150 I OpenGLRenderer: Davey! duration=1820ms; Flags=0, FrameTimelineVsyncId=196249, IntendedVsync=3662419293178, Vsync=3663802626373, InputEventId=0, HandleInputStart=3663819851475, AnimationStart=3663819869542, PerformTraversalsStart=3663890008712, DrawStart=3663890474192, FrameDeadline=3664085959679, FrameInterval=3663814623899, FrameStartTime=16666665, SyncQueued=3663966369862, SyncStart=3664134768664, IssueDrawCommandsStart=3664135800072, SwapBuffers=3664159801821, FrameCompleted=3664408288736, DequeueBufferDuration=185120331, QueueBufferDuration=22961897, GpuCompleted=3664222675504, SwapBuffersCompleted=3664408288736, DisplayPresentTime=144115222452437896, CommandSubmissionCompleted=3664159801821,
+11-04 10:11:54.868     0     0 I logd    : logdr: UID=2000 GID=2000 PID=9498 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+11-04 10:11:55.122  9139  9493 I OpenGLRenderer: Davey! duration=989ms; Flags=0, FrameTimelineVsyncId=196255, IntendedVsync=3663835954278, Vsync=3664169287598, InputEventId=0, HandleInputStart=3664180281139, AnimationStart=3664180290954, PerformTraversalsStart=3664551694019, DrawStart=3664555795387, FrameDeadline=3664252626329, FrameInterval=3664180222703, FrameStartTime=16666666, SyncQueued=3664578727290, SyncStart=3664579233810, IssueDrawCommandsStart=3664591943465, SwapBuffers=3664780031915, FrameCompleted=3664826220051, DequeueBufferDuration=61651, QueueBufferDuration=9965118, GpuCompleted=3664824914727, SwapBuffersCompleted=3664826220051, DisplayPresentTime=0, CommandSubmissionCompleted=3664780031915,
+11-04 10:11:55.475  2723  2723 W DemoModeController: Error running demo command, intent=Intent { act=com.android.systemui.demo flg=0x400010 (has extras) } java.lang.NullPointerException
+11-04 10:11:55.705   571   612 W ProcessCpuTracker: Failed to stat(/proc/9501): android.system.ErrnoException: stat failed: ENOENT (No such file or directory)
+11-04 10:11:55.706   571   612 W ProcessCpuTracker: Skipping unknown process pid 9501
+11-04 10:11:55.712   571   612 W ProcessCpuTracker: Failed to stat(/proc/9503): android.system.ErrnoException: stat failed: ENOENT (No such file or directory)
+11-04 10:11:55.713   571   612 W ProcessCpuTracker: Skipping unknown process pid 9503
+11-04 10:11:56.217  2723  2771 D EGL_emulation: app_time_stats: avg=16819.12ms min=354.90ms max=33283.32ms count=2
+11-04 10:11:59.106  9523  9523 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+11-04 10:11:59.229   207   207 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+11-04 10:11:59.235  9523  9524 I Gralloc4: mapper 4.x is not supported
+11-04 10:11:59.379  9523  9524 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_native_sync_v3 ANDROID_EMU_native_sync_v4 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_YUV_Cache ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_sync_buffer_data ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1
+11-04 10:11:59.967   457   491 D AudioAnalytics: expiring previous audio state after 3600 seconds.
+11-04 10:12:00.187   571   571 W Looper  : Slow dispatch took 176ms main h=com.android.server.alarm.AlarmManagerService$AlarmHandler c=com.android.server.alarm.AlarmManagerService$3$$ExternalSyntheticLambda0@f542920 m=0
+11-04 10:12:02.952  9528  9528 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+11-04 10:12:03.016   207   207 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+11-04 10:12:03.019  9528  9529 I Gralloc4: mapper 4.x is not supported
+11-04 10:12:03.141  9528  9529 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_native_sync_v3 ANDROID_EMU_native_sync_v4 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_YUV_Cache ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_sync_buffer_data ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1
+11-04 10:12:07.507  9533  9533 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+11-04 10:12:07.577   207   207 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+11-04 10:12:07.585  9533  9534 I Gralloc4: mapper 4.x is not supported
+11-04 10:12:07.839  9533  9534 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_native_sync_v3 ANDROID_EMU_native_sync_v4 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_YUV_Cache ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_sync_buffer_data ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1
+11-04 10:12:11.728  1462  1561 I MediaProvider: Deleted 0 0 0 0 0 0 1 items on external_primary due to com.android.shell
+11-04 10:12:14.499  9538  9538 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-04 10:12:14.622  9538  9538 I AndroidRuntime: Using default boot image
+11-04 10:12:14.623  9538  9538 I AndroidRuntime: Leaving lock profiling enabled
+11-04 10:12:14.793  9538  9538 I app_process: Core platform API reporting enabled, enforcing=false
+11-04 10:12:16.305  9538  9538 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+11-04 10:12:16.306  9538  9538 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt70l.dat
+11-04 10:12:16.435  9538  9538 W app_process: Unexpected CPU variant for x86: x86_64.
+11-04 10:12:16.435  9538  9538 W app_process: Known variants: atom, sandybridge, silvermont, kabylake, default
+11-04 10:12:16.501  9538  9538 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[] | PCL[/system/framework/android.test.runner.jar*2256426886])
+11-04 10:12:16.802  9538  9538 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+11-04 10:12:16.993   571   571 W Looper  : Slow dispatch took 112ms main h=com.android.server.accessibility.AccessibilityManagerService$MainHandler c=com.android.server.accessibility.UiAutomationManager$UiAutomationService$$ExternalSyntheticLambda0@58bb7f m=0
+11-04 10:12:17.091  9538  9552 V UiAutomation: Init UiAutomation@2bcd035[id=20, flags=0]
+11-04 10:12:17.190   571   571 W Looper  : Slow delivery took 203ms main h=com.android.server.accessibility.AccessibilityManagerService$MainHandler c=com.android.server.accessibility.AccessibilityManagerService$$ExternalSyntheticLambda35@d696395 m=0
+11-04 10:12:17.239   571   571 D BatterySaverPolicy: accessibility changed to true, updating policy.
+11-04 10:12:18.218  1462  1561 W MediaProvider: isAppCloneUserPair for user 0: false
+11-04 10:12:18.245  1462  1561 V MediaProvider: Inserted id:1000000025 less than next row id backup:1000001000.
+11-04 10:12:19.073  9538  9538 W AccessibilityNodeInfoDumper: Fetch time: 917ms
+11-04 10:12:19.099   571   571 W Looper  : Drained
+11-04 10:12:19.127   571   571 D BatterySaverPolicy: accessibility changed to false, updating policy.
+11-04 10:12:19.182   393   498 W TransactionTracing: Could not find layer handle 0x7a9bb0ebf9b0
+11-04 10:12:19.291  9538  9538 D AndroidRuntime: Shutting down VM
+11-04 10:12:19.319   393   498 W TransactionTracing: Could not find layer id -1
+11-04 10:12:19.337   393   498 W TransactionTracing: Could not find layer id -1
+11-04 10:12:20.968   571   695 E WifiScoringParams: Invalid frequency(-1), using 5G as default rssi array
+11-04 10:12:21.326     0     0 I logd    : logdr: UID=2000 GID=2000 PID=9559 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+11-04 10:12:21.834  2303  2303 I ProvidersCache: Updating roots due to change on user 0at content://com.android.providers.media.documents/root
+11-04 10:12:21.920     0     0 I logd    : logdr: UID=2000 GID=2000 PID=9565 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns

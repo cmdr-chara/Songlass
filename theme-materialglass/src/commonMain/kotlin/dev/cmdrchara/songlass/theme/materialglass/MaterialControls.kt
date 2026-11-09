@@ -48,6 +48,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -251,6 +252,7 @@ private class RippleNode(
 @Composable
 internal fun MaterialBackButton(label: String, onClick: () -> Unit, modifier: Modifier) {
     val palette = currentPalette()
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val reduceMotion = AppTheme.accessibility.reduceMotion
@@ -270,7 +272,8 @@ internal fun MaterialBackButton(label: String, onClick: () -> Unit, modifier: Mo
                 .indication(interaction, MaterialCenteredRipple),
             contentAlignment = Alignment.Center,
         ) {
-            AppIcon(AppIcons.ArrowBack, contentDescription = null, size = 24.dp, tint = AppTheme.colors.label)
+            AppIcon(AppIcons.ArrowBack, contentDescription = null, size = 24.dp, tint = AppTheme.colors.label,
+                modifier = Modifier.graphicsLayer { scaleX = if (rtl) -1f else 1f })
         }
     }
 }
@@ -295,7 +298,7 @@ internal fun MaterialSettingsChoiceRow(title: String, selected: Boolean, onClick
     ) {
         leading?.let { preview ->
             Box(Modifier.size(36.dp).clearAndSetSemantics { }) { preview() }
-            Spacer(Modifier.width(14.dp))
+            Spacer(Modifier.width(16.dp))
         }
         AppText(title, AppTheme.typography.body, color = palette.label, modifier = Modifier.weight(1f))
         Spacer(Modifier.width(16.dp))
@@ -331,7 +334,7 @@ internal fun MaterialSettingsToggleRow(
     val thumb = animatedThumb.coerceIn(16.dp, 28.dp)
     val animatedOffset by animateDpAsState(if (checked) 24.dp else 4.dp, motion, label = "switchOffset")
     val offset = animatedOffset.coerceIn(4.dp, 24.dp)
-    val track by animateColorAsState(if (checked) palette.primary else palette.containerHigh, if (reduceMotion) snap() else MaterialMotion.effects(), label = "switchTrack")
+    val track by animateColorAsState(if (checked) palette.primary else palette.containerHighest, if (reduceMotion) snap() else MaterialMotion.effects(), label = "switchTrack")
     val outline = palette.secondaryLabel
     Row(
         modifier
@@ -339,7 +342,7 @@ internal fun MaterialSettingsToggleRow(
             .heightIn(min = if (subtitle == null) 64.dp else 72.dp)
             .toggleable(checked, interaction, indication = MaterialRipple, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
             .graphicsLayer { alpha = if (enabled) 1f else 0.5f }
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -364,7 +367,14 @@ internal fun MaterialSettingsToggleRow(
                     .background(if (checked) palette.onPrimary else outline),
                 contentAlignment = Alignment.Center,
             ) {
-                if (checked) AppIcon(AppIcons.Checkmark, contentDescription = null, size = 16.dp, tint = palette.primary)
+                if (checked) {
+                    AppIcon(AppIcons.Checkmark, contentDescription = null, size = 16.dp, tint = palette.primary)
+                } else {
+                    // M3 Expressive switch: the small off thumb carries a cross, mirroring the check.
+                    AppIcon(AppIcons.Close, contentDescription = null,
+                        size = (thumb * 0.55f).coerceIn(8.dp, 12.dp),
+                        tint = if (AppTheme.colors.isDark) palette.container else palette.label)
+                }
             }
         }
     }

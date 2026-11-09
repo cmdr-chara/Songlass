@@ -64,6 +64,9 @@ interface FileTagEditor {
     suspend fun read(track: Track): TagEditSnapshot
     suspend fun save(request: TagEditRequest)
 
+    /** Platform classification only; the caller still needs explicit native write consent. */
+    fun isWritePermissionFailure(failure: Throwable): Boolean = false
+
     /** An interrupted edit can be handled independently of a now-missing library track. */
     suspend fun recoveryInfo(): TagRecoveryInfo? = null
 

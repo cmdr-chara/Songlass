@@ -36,7 +36,7 @@ import dev.cmdrchara.songlass.theme.liquidglass.LocalGlassLook
 @Composable
 internal fun MaterialPlaybackTools(visible: Boolean, title: String, subtitle: String?, groups: List<PlaybackToolGroup>, closeLabel: String, backLabel: String?, onBack: (() -> Unit)?, dismiss: () -> Unit, palette: SeaPalette) {
     val lineHeight = AppTheme.typography.subheadline.lineHeight
-    val badgeSize = if (lineHeight.isSp) with(LocalDensity.current) { lineHeight.toDp() + 8.dp }.coerceAtLeast(28.dp) else 28.dp
+    val badgeSize = if (lineHeight.isSp) with(LocalDensity.current) { lineHeight.toDp() + 4.dp }.coerceAtLeast(24.dp) else 24.dp
     CompositionLocalProvider(LocalSheetTint provides null) {
         MaterialSheetHost(
             visible = visible,
@@ -48,12 +48,12 @@ internal fun MaterialPlaybackTools(visible: Boolean, title: String, subtitle: St
             backLabel = backLabel,
             onBack = onBack,
         ) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp)) {
+            Column(Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 groups.forEach { group ->
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         group.title?.let { AppText(it, AppTheme.typography.subheadline.copy(fontWeight = FontWeight.SemiBold),
-                            color = palette.primary, modifier = Modifier.padding(bottom = 8.dp).semantics { heading() }) }
+                            color = palette.primary, modifier = Modifier.padding(bottom = 4.dp).semantics { heading() }) }
                         group.rows.forEachIndexed { index, row ->
                             val onClick = row.onClick
                             if (row.prominent && onClick != null) {
@@ -82,11 +82,11 @@ internal fun MaterialPlaybackTools(visible: Boolean, title: String, subtitle: St
                                 topStart = if (firstAction) 20.dp else 4.dp, topEnd = if (firstAction) 20.dp else 4.dp,
                                 bottomStart = if (lastAction) 20.dp else 4.dp, bottomEnd = if (lastAction) 20.dp else 4.dp,
                             )
-                            val surface = if (actionable) Modifier.heightIn(min = 56.dp).clip(shape)
+                            val surface = if (actionable) Modifier.heightIn(min = 48.dp).clip(shape)
                                 .background(palette.primaryContainer)
                                 .clickable(remember { MutableInteractionSource() }, MaterialRipple, enabled = visible,
                                     role = Role.Button, onClick = { if (visible) onClick() })
-                                .padding(horizontal = 16.dp, vertical = 12.dp)
+                                .padding(horizontal = 16.dp, vertical = 6.dp)
                             else Modifier.padding(vertical = 8.dp)
                             Row(Modifier.fillMaxWidth().then(surface), verticalAlignment = if (actionable) Alignment.CenterVertically else Alignment.Top) {
                                 if (group.ordered) {
@@ -130,7 +130,7 @@ internal fun MaterialPlayerUtilities(actions: List<PlayerUtilityAction>, modifie
             topStart = if (index == 0) 22.dp else 6.dp, bottomStart = if (index == 0) 22.dp else 6.dp,
             topEnd = if (index == rowSize - 1) 22.dp else 6.dp, bottomEnd = if (index == rowSize - 1) 22.dp else 6.dp,
         )
-        val foreground = if (action.selected) palette.onPrimaryContainer else palette.secondaryLabel
+        val foreground = if (action.selected) palette.onPrimaryContainer else palette.onSecondaryContainer
         Box(Modifier.weight(action.layoutWeight).heightIn(min = 48.dp).clip(shape)
             .background(if (action.selected) palette.primaryContainer else palette.containerHigh)
             .clickable(remember { MutableInteractionSource() }, look.pressIndication(), role = Role.Button, onClick = action.onClick)

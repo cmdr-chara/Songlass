@@ -94,7 +94,7 @@ fun HomeCustomizationScreen(state: AppState, backLabel: String, onBack: () -> Un
                                     trailing = { AppIcon(AppIcons.ChevronDown, null, tint = AppTheme.colors.tertiaryLabel) },
                                     onClick = { kindsVisible = true })
                             }
-                        } else FilterChips(kindLabels, kindIndex, { kindIndex = it }, Modifier.padding(vertical = 4.dp))
+                        } else FilterChips(kindLabels, kindIndex, { kindIndex = it }, Modifier.padding(horizontal = pageInset, vertical = 4.dp))
                         Spacer(Modifier.height(8.dp))
                     }
                     if (showFavorites) item(key = "favorites") {

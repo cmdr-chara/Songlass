@@ -17,6 +17,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import dev.cmdrchara.songlass.designsystem.FolderChoice
+import dev.cmdrchara.songlass.designsystem.LocalSettingsGroupsFlat
 import dev.cmdrchara.songlass.designsystem.foundation.AppIcon
 import dev.cmdrchara.songlass.designsystem.foundation.AppText
 import dev.cmdrchara.songlass.designsystem.icons.AppIcons
@@ -29,9 +30,11 @@ fun GlassFolderChoiceRow(choice: FolderChoice, onExpand: () -> Unit, onExcludedC
     val indication = LocalGlassLook.current.pressIndication()
     val disclosureInteraction = remember { MutableInteractionSource() }
     val exclusionInteraction = remember { MutableInteractionSource() }
+    // Flat settings lists align the folder icon with the other rows and own no separators.
+    val flat = LocalSettingsGroupsFlat.current
     Row(modifier.fillMaxWidth().heightIn(min = 64.dp).drawBehind {
-        drawLine(colors.separator, Offset(44.dp.toPx(), size.height), Offset(size.width, size.height), 0.5.dp.toPx())
-    }.padding(start = 12.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (!flat) drawLine(colors.separator, Offset(44.dp.toPx(), size.height), Offset(size.width, size.height), 0.5.dp.toPx())
+    }.padding(start = if (flat) 0.dp else 12.dp, end = if (flat) 0.dp else 8.dp), verticalAlignment = Alignment.CenterVertically) {
         val disclosure = if (choice.expanded != null) Modifier.clickable(disclosureInteraction, indication, role = Role.Button, onClick = onExpand)
             .semantics { contentDescription = choice.expandLabel; stateDescription = choice.subtitle } else Modifier
         Row(Modifier.weight(1f).then(disclosure).heightIn(min = 64.dp).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {

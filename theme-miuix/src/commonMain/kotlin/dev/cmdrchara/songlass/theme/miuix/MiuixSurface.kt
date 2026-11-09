@@ -33,7 +33,7 @@ internal fun miuixSurface(modifier: Modifier, shape: RoundedCornerShape, selecte
         return base.background(fill)
             .border(0.75.dp, if (colors.isDark) Color.White.copy(alpha = 0.10f) else Color.White.copy(alpha = 0.75f), shape)
     }
-    val fillAlpha = if (selected) 0.84f else if (colors.isDark) 0.80f else 0.72f
+    val fillAlpha = if (selected) 0.78f else if (colors.isDark) 0.73f else 0.65f
     val rim = when {
         selected && colors.isDark -> Highlight.GlassStrokeSmallDark
         selected -> Highlight.GlassStrokeSmallLight
@@ -46,7 +46,7 @@ internal fun miuixSurface(modifier: Modifier, shape: RoundedCornerShape, selecte
         shape = { shape },
         effects = {
             blur(blurStrength.scale(if (selected) 12.dp else 24.dp).toPx())
-            colorControls(saturation = if (colors.isDark) 1.08f else 1.12f)
+            colorControls(saturation = if (colors.isDark) 1.04f else 1.06f)
         },
         // Tint belongs after filtering. Chaining it into the backdrop effect produced
         // a sharp horizontal band on the Android renderer instead of a continuous surface.

@@ -80,8 +80,8 @@ internal fun MaterialSettingsDurationField(
 @Composable
 internal fun MaterialActionButton(text: String, icon: ImageVector?, onClick: () -> Unit, modifier: Modifier, enabled: Boolean) {
     val palette = currentPalette()
-    val background = if (enabled) palette.secondaryContainer else palette.label.copy(alpha = 0.12f)
-    val foreground = if (enabled) palette.onSecondaryContainer else palette.label.copy(alpha = 0.38f)
+    val background = if (enabled) palette.secondaryContainer else palette.label.copy(alpha = 0.08f)
+    val foreground = if (enabled) palette.onSecondaryContainer else palette.secondaryLabel
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val reduceMotion = AppTheme.accessibility.reduceMotion

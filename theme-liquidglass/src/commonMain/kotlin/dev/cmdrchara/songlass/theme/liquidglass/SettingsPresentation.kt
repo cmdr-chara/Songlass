@@ -18,15 +18,18 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import dev.cmdrchara.songlass.designsystem.SettingsContentFrame
+import dev.cmdrchara.songlass.designsystem.SettingsValueText
 import dev.cmdrchara.songlass.designsystem.foundation.AppIcon
 import dev.cmdrchara.songlass.designsystem.foundation.AppText
 import dev.cmdrchara.songlass.designsystem.icons.AppIcons
@@ -42,34 +45,60 @@ internal fun LiquidSettingsPage(content: @Composable () -> Unit) {
         secondaryBackground = if (base.isDark) base.secondaryBackground else base.background,
     ) }
     CompositionLocalProvider(LocalAppColors provides colors) {
-        Box(Modifier.fillMaxSize().background(colors.background)) { content() }
+        Box(Modifier.fillMaxSize().background(colors.background)) { SettingsContentFrame(content) }
     }
 }
 
 @Composable
 internal fun LiquidSettingsPageTitle(title: String, backLabel: String, onBack: () -> Unit, modifier: Modifier) {
     val colors = AppTheme.colors
-    Box(modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 20.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
-        AppText(title, AppTheme.typography.headline, modifier = Modifier.padding(horizontal = 52.dp).semantics { heading() },
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val interaction = remember { MutableInteractionSource() }
+    val pressed = liquidSettingsPressedColor(interaction)
+    Box(modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 20.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
+        AppText(title, AppTheme.typography.headline, modifier = Modifier.padding(horizontal = 60.dp).semantics { heading() },
             color = colors.label, textAlign = TextAlign.Center)
-        Box(Modifier.align(Alignment.CenterStart).size(44.dp).clip(CircleShape)
-            .background(colors.secondaryBackground).border(.5.dp, colors.separator.copy(alpha = .35f), CircleShape)
-            .clickable(role = Role.Button, onClick = onBack), contentAlignment = Alignment.Center) {
-            AppIcon(AppIcons.ChevronLeft, backLabel, tint = colors.label, size = 22.dp)
+        Box(Modifier.align(Alignment.CenterStart).size(48.dp).clip(CircleShape)
+            .background(colors.secondaryBackground).background(pressed)
+            .border(.5.dp, colors.separator.copy(alpha = .35f), CircleShape)
+            .liquidFocusIndicator(interaction, CircleShape)
+            .clickable(interaction, indication = null, role = Role.Button, onClick = onBack), contentAlignment = Alignment.Center) {
+            AppIcon(AppIcons.ChevronLeft, backLabel, tint = colors.label, size = 22.dp,
+                modifier = Modifier.graphicsLayer { scaleX = if (rtl) -1f else 1f })
         }
     }
 }
 
+/**
+ * iOS grouped header: an uppercase footnote in the secondary label, aligned with the leading edge
+ * of the inset group below it. Settings forms use this instead of the playlist-form heading.
+ */
+@Composable
+internal fun LiquidSettingsSectionTitle(title: String) {
+    AppText(
+        text = title.uppercase(),
+        style = AppTheme.typography.footnote.copy(letterSpacing = 0.6.sp),
+        modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 32.dp, bottom = 8.dp)
+            .semantics { heading() },
+        color = AppTheme.colors.secondaryLabel,
+    )
+}
+
+/** Light and dark variants of the iOS system colors used by the category badges. */
+private fun systemColor(isDark: Boolean, light: Long, dark: Long): Color = Color(if (isDark) dark else light)
+
+/** Badge keeps its Liquid rounded square; only the palette moves to the iOS system colors. */
 @Composable
 internal fun LiquidSettingsCategoryIcon(icon: ImageVector, modifier: Modifier) {
+    val dark = AppTheme.colors.isDark
     val tint = when (icon) {
-        AppIcons.Home -> Color(0xFFE98225)
-        AppIcons.Equalizer -> Color(0xFFD74677)
-        AppIcons.Library -> Color(0xFFE35759)
-        AppIcons.Lyrics -> Color(0xFF7464CE)
-        AppIcons.Person -> Color(0xFF357CCC)
-        AppIcons.ImportFile -> Color(0xFF26998E)
-        AppIcons.InfoCircle -> Color(0xFF777783)
+        AppIcons.Home -> systemColor(dark, 0xFFFF9500, 0xFFFF9F0A) // orange
+        AppIcons.Equalizer -> systemColor(dark, 0xFF34C759, 0xFF30D158) // green
+        AppIcons.Library -> systemColor(dark, 0xFFFF3B30, 0xFFFF453A) // red
+        AppIcons.Lyrics -> systemColor(dark, 0xFFAF52DE, 0xFFBF5AF2) // purple
+        AppIcons.Person -> systemColor(dark, 0xFF007AFF, 0xFF0A84FF) // blue
+        AppIcons.ImportFile -> systemColor(dark, 0xFF30B0C7, 0xFF40C8E0) // teal
+        AppIcons.InfoCircle -> Color(0xFF8E8E93) // grey
         else -> AppTheme.colors.accent
     }
     Box(modifier.size(28.dp).clip(RoundedCornerShape(6.dp)).background(tint), contentAlignment = Alignment.Center) {
@@ -81,58 +110,50 @@ internal fun LiquidSettingsCategoryIcon(icon: ImageVector, modifier: Modifier) {
 @Composable
 internal fun LiquidSettingsPageGroup(modifier: Modifier, content: @Composable () -> Unit) {
     val surface = AppTheme.colors.secondaryBackground
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(surface).drawWithContent {
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(surface).drawWithContent {
         drawContent()
         val edge = 1.dp.toPx()
         drawRect(surface, Offset(0f, size.height - edge), Size(size.width, edge))
     }) { content() }
 }
 
-/** Quiet single-line destinations; a current preference is a trailing value, not a second description. */
+/** Compact destinations reflow their current value when the real label/value pair cannot fit. */
 @Composable
 internal fun LiquidSettingsDestination(title: String, summary: String, icon: ImageVector, summaryIsValue: Boolean, onClick: () -> Unit) {
     val colors = AppTheme.colors
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val density = LocalDensity.current
-    val measurer = rememberTextMeasurer()
-    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp)
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    // Title-only rows stay a 48 dp target; a subtitle or description keeps the taller two-line cell.
+    val rowHeight = if (summary.isBlank()) 48.dp else 56.dp
+    Row(Modifier.fillMaxWidth().heightIn(min = rowHeight)
         .background(if (pressed) colors.fill else Color.Transparent)
         .liquidFocusIndicator(interaction)
         .clickable(interaction, indication = null, role = Role.Button, onClick = onClick)
         .padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         LiquidSettingsCategoryIcon(icon, Modifier)
         Spacer(Modifier.width(12.dp))
-        // Box places children at the top by default: the row content must be centred in the
-        // 52 dp row, otherwise the text sits above the vertically centred category icon.
-        BoxWithConstraints(Modifier.weight(1f).heightIn(min = 52.dp).drawBehind {
+        Row(Modifier.weight(1f).heightIn(min = rowHeight).drawBehind {
             val stroke = .5.dp.toPx()
             drawLine(colors.separator.copy(alpha = .6f), Offset(0f, size.height - stroke / 2), Offset(size.width, size.height - stroke / 2), stroke)
-        }.padding(end = 16.dp, top = 12.dp, bottom = 12.dp), contentAlignment = Alignment.Center) {
-            // The value shares the title's style, as in iOS Settings: one size keeps the two
-            // cap heights identical, so a shared baseline also centres them optically.
-            val valueStyle = AppTheme.typography.body
-            val inlineWidth = if (summaryIsValue) {
-                measurer.measure(AnnotatedString(title), AppTheme.typography.body, softWrap = false).size.width +
-                    measurer.measure(AnnotatedString(summary), valueStyle, softWrap = false).size.width +
-                    with(density) { (13.dp + 16.dp).roundToPx() }
-            } else 0
-            val stackValue = summaryIsValue && (density.fontScale > 1.3f || inlineWidth > constraints.maxWidth)
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (stackValue) Column(Modifier.weight(1f)) {
+        }.padding(end = 16.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (summaryIsValue) {
+                SettingsValueText(title, summary, AppTheme.typography.body,
+                    AppTheme.typography.subheadline, Modifier.weight(1f), titleColor = colors.label,
+                    valueColor = colors.secondaryLabel, stackedValueStyle = AppTheme.typography.subheadline)
+            } else {
+                // A description is supporting copy, not a right-aligned value: it sits under the title
+                // with the same subtitle voice as the other list rows and wraps to two lines at most.
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     AppText(title, AppTheme.typography.body, color = colors.label)
-                    AppText(summary, AppTheme.typography.subheadline, color = colors.secondaryLabel)
-                } else {
-                    // Share one baseline: centring two different text styles leaves the smaller
-                    // trailing value visibly lower than the title on the Settings overview.
-                    AppText(title, AppTheme.typography.body, modifier = Modifier.weight(1f).alignByBaseline(), color = colors.label)
-                    // The measured pair fits; preserve the trailing value without squeezing the title.
-                    if (summaryIsValue) AppText(summary, valueStyle,
-                        modifier = Modifier.widthIn(max = 200.dp).alignByBaseline(), color = colors.secondaryLabel, maxLines = 1, textAlign = TextAlign.End)
+                    if (summary.isNotBlank()) {
+                        AppText(summary, AppTheme.typography.subheadline, color = colors.secondaryLabel, maxLines = 2)
+                    }
                 }
-                AppIcon(AppIcons.ChevronRight, null, size = 13.dp, tint = colors.tertiaryLabel)
             }
+            AppIcon(AppIcons.ChevronRight, null, size = 13.dp, tint = colors.tertiaryLabel,
+                modifier = Modifier.graphicsLayer { scaleX = if (rtl) -1f else 1f })
         }
     }
 }
@@ -142,6 +163,7 @@ internal fun LiquidSettingsSearchResult(title: String, path: String, value: Stri
     val colors = AppTheme.colors
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     LiquidSettingsPageGroup(modifier) {
         Row(Modifier.fillMaxWidth().heightIn(min = 64.dp)
             .background(if (pressed) colors.fill else Color.Transparent)
@@ -155,7 +177,8 @@ internal fun LiquidSettingsSearchResult(title: String, path: String, value: Stri
                 AppText(path, AppTheme.typography.footnote, color = colors.secondaryLabel)
                 value?.let { AppText(it, AppTheme.typography.subheadline, color = colors.accent) }
             }
-            AppIcon(AppIcons.ChevronRight, null, size = 13.dp, tint = colors.tertiaryLabel)
+            AppIcon(AppIcons.ChevronRight, null, size = 13.dp, tint = colors.tertiaryLabel,
+                modifier = Modifier.graphicsLayer { scaleX = if (rtl) -1f else 1f })
         }
     }
 }
@@ -179,7 +202,7 @@ internal fun LiquidSettingsPreviewChoice(title: String, selected: Boolean, onCli
         .padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.width(54.dp), contentAlignment = Alignment.Center) { preview() }
         Box(Modifier.fillMaxWidth().heightIn(min = 36.dp), contentAlignment = Alignment.Center) {
-            AppText(title, AppTheme.typography.footnote, color = colors.label, maxLines = 2, textAlign = TextAlign.Center)
+            AppText(title, AppTheme.typography.footnote, color = colors.label, textAlign = TextAlign.Center)
         }
         Box(Modifier.size(20.dp).clip(CircleShape)
             .background(if (selected) colors.accent else Color.Transparent)

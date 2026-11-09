@@ -51,10 +51,10 @@ internal fun MiuixPlaybackTools(visible: Boolean, title: String, subtitle: Strin
         },
     ) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().heightIn(max = 520.dp)
-            .verticalScroll(scroll).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+            .verticalScroll(scroll).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             subtitle?.let { AppText(it, AppTheme.typography.subheadline, color = AppTheme.colors.secondaryLabel) }
             groups.forEach { group ->
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     group.title?.let { AppText(it, AppTheme.typography.footnote, color = AppTheme.colors.secondaryLabel,
                         modifier = Modifier.padding(start = 18.dp).semantics { heading() }) }
                     MiuixGroup({
@@ -78,7 +78,7 @@ internal fun MiuixPlaybackTools(visible: Boolean, title: String, subtitle: Strin
                                 return@rowLoop
                             }
                             BasicComponent(
-                                modifier = Modifier.fillMaxWidth(), insideMargin = PaddingValues(horizontal = 18.dp, vertical = 14.dp),
+                                modifier = Modifier.fillMaxWidth(), insideMargin = PaddingValues(horizontal = 18.dp, vertical = 6.dp),
                                 startAction = row.icon?.let { icon -> { Box(Modifier.padding(end = 14.dp)) { AppIcon(icon, null, size = 24.dp, tint = AppTheme.colors.accent) } } },
                                 endActions = if (row.onClick != null) ({ AppIcon(AppIcons.ChevronRight, null, size = 18.dp, tint = AppTheme.colors.secondaryLabel) }) else null,
                                 onClick = row.onClick?.let { callback -> { if (visible) callback() } },

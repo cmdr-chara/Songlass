@@ -67,7 +67,7 @@ object MiuixLook : GlassLook {
     override fun navigationBarHeight(): Dp = with(LocalDensity.current) { maxOf(64.dp, 42.dp + 15.sp.toDp()) }
 
     override val minimizesOnScroll = false
-    override val usesHazeBackdrop = false
+    override val usesBackdrop = false
     override val recedesUnderPlayer = false
     override val tintsNavigation = false
     override val artworkHeaderCoversStatusBar = false
@@ -144,7 +144,7 @@ object MiuixLook : GlassLook {
     override val settingsRootHorizontalInset = 12.dp
 
     @Composable
-    override fun SettingsPage(content: @Composable () -> Unit) = content()
+    override fun SettingsPage(content: @Composable () -> Unit) = SettingsContentFrame(content)
 
     @Composable
     override fun SettingsRootChrome(enabled: Boolean, title: String, listState: LazyListState, content: @Composable () -> Unit) =
@@ -152,7 +152,7 @@ object MiuixLook : GlassLook {
 
     @Composable
     override fun SettingsRootTitle(title: String, backLabel: String, onBack: () -> Unit, modifier: Modifier) =
-        MiuixSettingsRootTitle(title, modifier)
+        MiuixSettingsRootTitle(title, backLabel, onBack, modifier)
 
     @Composable
     override fun SettingsPageTitle(title: String, backLabel: String, onBack: () -> Unit, modifier: Modifier) =
@@ -212,8 +212,9 @@ object MiuixLook : GlassLook {
     override fun SettingsPreviewChoice(title: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier, preview: @Composable () -> Unit) =
         MiuixSettingsPreviewChoice(title, selected, onClick, modifier, preview)
 
+    /** Grouped settings cards keep the native card but use the flatter 16 dp settings corner. */
     @Composable
-    override fun SettingsGroup(content: @Composable () -> Unit, modifier: Modifier) = MiuixGroup(content, modifier)
+    override fun SettingsGroup(content: @Composable () -> Unit, modifier: Modifier) = MiuixGroup(content, modifier, cornerRadius = 16.dp)
     @Composable
     override fun ListRow(title: String, subtitle: String?, leading: (@Composable () -> Unit)?, trailing: (@Composable () -> Unit)?, highlighted: Boolean, onClick: (() -> Unit)?, modifier: Modifier, fullText: Boolean) =
         MiuixRow(title, subtitle, leading, trailing, highlighted, onClick, modifier, fullText = fullText)
@@ -228,7 +229,7 @@ object MiuixLook : GlassLook {
     @Composable
     override fun BackButton(label: String, onClick: () -> Unit, modifier: Modifier) = MiuixBack(label, onClick, modifier)
     @Composable
-    override fun FormField(value: String, onValueChange: (String) -> Unit, label: String, enabled: Boolean, modifier: Modifier) = MiuixField(value, onValueChange, label, enabled, modifier)
+    override fun FormField(value: String, onValueChange: (String) -> Unit, label: String, enabled: Boolean, modifier: Modifier, secret: Boolean) = MiuixField(value, onValueChange, label, enabled, modifier, secret = secret)
     @Composable
     override fun SearchField(query: String, onQueryChange: (String) -> Unit, placeholder: String, clearLabel: String, modifier: Modifier) = MiuixSearch(query, onQueryChange, placeholder, clearLabel, modifier)
     @Composable

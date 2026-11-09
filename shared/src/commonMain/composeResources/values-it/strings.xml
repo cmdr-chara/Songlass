@@ -9,7 +9,7 @@
     <string name="library_artists">Artisti</string>
     <string name="library_empty">La tua libreria è vuota</string>
     <string name="library_albums_empty">Nessun album da mostrare</string>
-    <string name="library_albums_empty_hint">Per visualizzare un album servono almeno %1$d brani visibili con gli stessi dati dell'album. I singoli restano disponibili in Brani.</string>
+    <string name="library_albums_empty_hint">Per visualizzare un album servono almeno %1$d brani visibili con gli stessi dati dell’album. I singoli restano disponibili in Brani.</string>
 
     <string name="unknown_artist">Artista sconosciuto</string>
     <string name="unknown_album">Album sconosciuto</string>
@@ -37,7 +37,7 @@
     <string name="playback_queue">In coda</string>
     <string name="playback_close">Chiudi In riproduzione</string>
     <string name="up_next">In coda</string>
-    <string name="up_next_empty">Nient'altro in coda</string>
+    <string name="up_next_empty">Nient’altro in coda</string>
 
     <string name="library_favorites">Preferiti</string>
     <string name="favorites_empty">Tocca ☆ su un brano per aggiungerlo qui</string>
@@ -46,8 +46,8 @@
     <string name="action_add_to_queue">Aggiungi in coda</string>
     <string name="action_favorite">Aggiungi ai preferiti</string>
     <string name="action_unfavorite">Rimuovi dai preferiti</string>
-    <string name="action_go_to_album">Vai all'album</string>
-    <string name="action_go_to_artist">Vai all'artista</string>
+    <string name="action_go_to_album">Vai all’album</string>
+    <string name="action_go_to_artist">Vai all’artista</string>
     <string name="action_cancel">Annulla</string>
     <string name="action_reorder">Riordina</string>
     <string name="library_empty_hint">Aggiungi file musicali al telefono, ad esempio nella cartella Music.</string>
@@ -216,7 +216,9 @@
     <string name="library_all_durations">Mostra tutti i brani</string>
     <string name="library_duration_seconds">Almeno %1$d secondi</string>
     <string name="library_excluded_folders">Cartelle escluse</string>
-    <string name="library_exclusions_hint">Include le sottocartelle.</string>
+    <string name="library_exclusions_hint">Include le sottocartelle. Vocali, suonerie e registrazioni sono nascosti di default.</string>
+    <string name="library_advanced">Avanzate</string>
+    <string name="library_advanced_hint">Durata minima, valutazioni, conteggio ascolti, vista album e regole di ripresa.</string>
     <string name="library_parent_excluded">Nascosta dalla cartella superiore esclusa</string>
     <string name="library_no_folders">Nessuna cartella musicale trovata.</string>
     <string name="stats_title">Il tuo ascolto</string>
@@ -314,7 +316,7 @@
     <string name="about_title">Informazioni su Songlass</string>
     <string name="about_tagline">Il tuo lettore di musica locale.</string>
     <string name="about_privacy_title">La tua musica, sul tuo dispositivo</string>
-    <string name="about_privacy_body">Libreria, playlist, preferiti e cronologia restano sul dispositivo e, su Android, fuori dai backup automatici. Nessun file audio viene mai inviato. I backup manuali non sono cifrati e vanno dove scegli tu, anche su un servizio cloud.</string>
+    <string name="about_privacy_body">Libreria, playlist, preferiti e cronologia sono salvati sul dispositivo e, su Android, esclusi dai backup automatici. Se scegli Chromecast, i file audio in coda e i metadati vengono inviati al ricevitore tramite una connessione locale non cifrata, con accesso temporaneo per quella sessione. I backup manuali non sono cifrati e vanno dove scegli tu, anche su un servizio cloud.</string>
     <string name="about_lyrics_title">Testi online</string>
     <string name="about_lyrics_body">Aprendo Testo senza testi locali, Songlass invia titolo, artista e album ad AMLL (se attivo) e a LRCLIB, che riceve anche la durata. I servizi vedono il tuo indirizzo IP, mai l’audio. Puoi disattivare AMLL in Impostazioni → Testi.</string>
     <string name="about_lyrics_source">AMLL TTML Database</string>
@@ -366,4 +368,8 @@
     <string name="default_sound_source_changed">La sorgente non è più disponibile. Chiudi e seleziona di nuovo il brano.</string>
     <string name="default_sound_failed">Non è stato possibile aggiornare il suono di sistema. Controlla l’accesso e riprova.</string>
     <string name="default_sound_notice">Suono di sistema</string>
+    <string name="duplicates_delete">Elimina file</string>
+    <string name="duplicates_delete_title">Eliminare il file?</string>
+    <string name="duplicates_delete_hint">Il file audio viene rimosso dal dispositivo. L'operazione non può essere annullata.</string>
+    <string name="duplicates_delete_failed">Impossibile eliminare il file.</string>
 </resources>

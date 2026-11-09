@@ -1,0 +1,11 @@
+<resources>
+    <string name="visualizer_title">Visualizations</string>
+    <string name="visualizer_spectrum">Spectrum</string>
+    <string name="visualizer_waveform">Waveform</string>
+    <string name="visualizer_live">Live audio signal</string>
+    <string name="visualizer_paused">Play a song to see its audio signal.</string>
+    <string name="visualizer_waiting">Waiting for decoded audio. Direct output and Cast may not expose a signal.</string>
+    <string name="visualizer_unavailable">Visualizations are unavailable on this output.</string>
+    <string name="visualizer_silence">Silence</string>
+    <string name="visualizer_note">Analyzes Songlass audio after effects. No microphone access. Sampling stops when you leave this page.</string>
+</resources>

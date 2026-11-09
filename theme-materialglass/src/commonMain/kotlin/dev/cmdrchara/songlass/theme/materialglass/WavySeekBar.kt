@@ -47,6 +47,8 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.cmdrchara.songlass.designsystem.foundation.AppText
+import dev.cmdrchara.songlass.designsystem.foundation.SourceQualityText
+import dev.cmdrchara.songlass.designsystem.foundation.rememberSourceQualityLabel
 import dev.cmdrchara.songlass.designsystem.foundation.formatDuration
 import dev.cmdrchara.songlass.designsystem.theme.AppTheme
 import dev.cmdrchara.songlass.designsystem.theme.LocalContentColor
@@ -102,7 +104,7 @@ internal fun WavySeekBar(
     val secondary = content.copy(alpha = 0.72f)
     val textMeasurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    val quality = qualityLabel?.takeIf { it.isNotBlank() }
+    val quality = rememberSourceQualityLabel(qualityLabel).value
     val elapsedText = formatDuration(shownPosition)
     val remainingText = "-" + formatDuration(duration - shownPosition)
     val textWidths = remember(elapsedText, remainingText, quality, timeStyle, textMeasurer, density) {
@@ -114,7 +116,7 @@ internal fun WavySeekBar(
 
     Column(modifier.fillMaxWidth()) {
         Canvas(
-            modifier = Modifier.fillMaxWidth().height(44.dp)
+            modifier = Modifier.fillMaxWidth().height(48.dp)
                 .semantics {
                     progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f)
                     if (duration == 0L) disabled() else setProgress { value -> seek(value) }
@@ -175,13 +177,13 @@ internal fun WavySeekBar(
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     AppText(elapsedText, timeStyle, Modifier.width(timeWidth), color = secondary, maxLines = 1)
                     if (quality == null || stacked) Spacer(Modifier.weight(1f))
-                    else AppText(quality, timeStyle, Modifier.weight(1f).padding(horizontal = 8.dp),
-                        color = secondary, textAlign = TextAlign.Center, maxLines = 1)
+                    else SourceQualityText(quality, timeStyle, Modifier.weight(1f).padding(horizontal = 8.dp),
+                        color = secondary, textAlign = TextAlign.Center, maxLines = 1, pending = qualityLabel.isNullOrBlank())
                     AppText(remainingText, timeStyle, Modifier.width(timeWidth),
                         color = secondary, textAlign = TextAlign.End, maxLines = 1)
                 }
-                if (stacked) AppText(quality.orEmpty(), timeStyle, Modifier.fillMaxWidth().padding(top = 4.dp),
-                    color = secondary, textAlign = TextAlign.Center)
+                if (stacked) SourceQualityText(quality.orEmpty(), timeStyle, Modifier.fillMaxWidth().padding(top = 4.dp),
+                    color = secondary, textAlign = TextAlign.Center, pending = qualityLabel.isNullOrBlank())
             }
         }
     }

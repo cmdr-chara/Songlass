@@ -51,12 +51,12 @@ fun GlassPlaybackToolsHost(
 internal fun LiquidPlaybackTools(visible: Boolean, title: String, subtitle: String?, groups: List<PlaybackToolGroup>, closeLabel: String, backLabel: String?, onBack: (() -> Unit)?, dismiss: () -> Unit) {
     GlassPlaybackToolsHost(visible, title, subtitle, closeLabel, dismiss, onBackPress = onBack) {
         val colors = AppTheme.colors
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (onBack != null && backLabel != null) {
                 LocalGlassLook.current.BackButton(backLabel, { if (visible) onBack() }, Modifier)
             }
             groups.forEach { group ->
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     group.title?.let { AppText(it, AppTheme.typography.footnote, color = colors.secondaryLabel,
                         modifier = Modifier.padding(start = 12.dp).semantics { heading() }) }
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.background)) {
@@ -81,19 +81,19 @@ internal fun LiquidPlaybackTools(visible: Boolean, title: String, subtitle: Stri
                             }
                             if (index > 0) Box(Modifier.fillMaxWidth().padding(start = if (row.icon != null) 54.dp else 14.dp)
                                 .height(0.5.dp).background(colors.separator))
-                            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
                                 .then(if (onClick != null) Modifier.clickable(
                                     interactionSource = remember { MutableInteractionSource() }, indication = LocalGlassLook.current.pressIndication(),
                                     enabled = visible, role = Role.Button, onClick = onClick,
                                 ) else Modifier)
-                                .padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                .padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                                 row.icon?.let {
                                     Box(Modifier.size(30.dp).clip(RoundedCornerShape(8.dp)).background(colors.fill), contentAlignment = Alignment.Center) {
                                         AppIcon(it, null, size = 19.dp, tint = colors.accent)
                                     }
                                     Spacer(Modifier.width(10.dp))
                                 }
-                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                                     AppText(row.title, AppTheme.typography.body, color = colors.label)
                                     AppText(row.value, AppTheme.typography.footnote, color = colors.secondaryLabel)
                                 }
