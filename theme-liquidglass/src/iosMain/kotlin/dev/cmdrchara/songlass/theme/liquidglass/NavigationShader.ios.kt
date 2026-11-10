@@ -1,7 +1,4 @@
 package dev.cmdrchara.songlass.theme.liquidglass
 
-// The unified glass renderer is retired: nav chrome samples the shared Miuix backdrop.
-internal actual val unifiedNavigationSupported: Boolean = false
-internal actual fun createNavigationShader(): NavigationShader? = null
-
+// Ink shader unavailable on iOS; the clipped-scene fallback covers it.
 internal actual fun createNavigationInkShader(): NavigationInkShader? = null

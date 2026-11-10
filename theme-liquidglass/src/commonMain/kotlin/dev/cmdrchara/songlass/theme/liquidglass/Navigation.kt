@@ -6,9 +6,9 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -28,7 +28,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import dev.cmdrchara.songlass.designsystem.foundation.SpringFollower
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import androidx.compose.animation.SizeTransform
@@ -91,8 +90,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.layout.boundsInWindow
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.IntRect
@@ -107,6 +104,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -126,24 +124,41 @@ import dev.cmdrchara.songlass.designsystem.theme.LocalNavigationTint
 import dev.cmdrchara.songlass.designsystem.theme.LocalSearchInNavigationBar
 import dev.cmdrchara.songlass.designsystem.theme.LocalContentColor
 import dev.cmdrchara.songlass.designsystem.theme.LocalBlurStrength
+import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.ui.semantics.onClick
+import top.yukonga.miuix.kmp.blur.blur as backdropBlur
+import top.yukonga.miuix.kmp.blur.colorControls
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
+import top.yukonga.miuix.kmp.blur.drawBackdrop
 
 private val Capsule = RoundedCornerShape(percent = 50)
 private val BarHorizontalMargin = 16.dp
 private val BarSpacing = 8.dp
+private val TabAccessoryGap = 10.dp
+private val PillInset = 4.dp
 private val MinimizedHeight = 56.dp
 private val MiniArtInset = 4.dp
 private val MinimizeScrollThreshold = 24.dp
 
-/** How long the opaque chrome fallback outlives the last scroll event, drag or fling. */
+/** Fallback hold time after the last scroll event. */
 private const val ScrollFallbackMillis = 400L
 private const val FlingFallbackMillis = 1_200L
 
 /**
- * Content fills the screen and is the glass source; the navigation layer floats above it at
- * the bottom. Liquid keeps search in its own bubble and folds the mini player inline on
- * scroll; Material uses its unified navigation bar and keeps the mini player above it.
+ * Content is the glass source; the nav layer floats over it. Liquid folds the
+ * mini player inline on scroll; Material keeps it above the bar.
  */
 @Composable
 internal fun LiquidGlassScaffold(
@@ -200,9 +215,6 @@ internal fun LiquidGlassScaffold(
         !look.requiresBackdrop()) {
         null
     } else rememberLayerBackdrop()
-    // Accent ink recorded on the same backdrop plane, read by the selection pill's backdrop.
-    // Invisible by alpha, visible through the pill lens.
-    val accentBackdrop = if (glassBackdrop != null) rememberLayerBackdrop() else null
     val density = LocalDensity.current
     val windowLayout = LocalWindowLayout.current
     val hasReservedContent = windowLayout.specified && windowLayout.regions.any {
@@ -317,7 +329,6 @@ internal fun LiquidGlassScaffold(
         val metalVisible by remember(morph) { derivedStateOf { morph.recede < 0.999f } }
         CompositionLocalProvider(
             LocalGlassSource provides glassBackdrop,
-            LocalAccentBackdrop provides accentBackdrop,
             LocalMetalMotionVisible provides metalVisible,
         ) {
             NavigationTintScope(navigationTint) {
@@ -452,7 +463,7 @@ private fun NavigationTintScope(tint: ArtworkTint?, content: @Composable () -> U
     if (tint == null) content() else ProvideArtworkTint(animateArtworkTint(tint), content)
 }
 
-/** Directional hysteresis: down minimizes, up expands without requiring the list's top. */
+/** Scroll down minimizes, scroll up expands without requiring the list's top. */
 private class MinimizeOnScroll(
     private val thresholdPx: Float,
     private val onMinimizedChange: (Boolean) -> Unit,
@@ -539,10 +550,24 @@ private fun NavigationLayer(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     val current = tabs[selectedTab]
-                    GlassCircleButton(current.icon, current.label, selected = true, size = MinimizedHeight, onClick = onExpand)
+                    GlassCircleButton(
+                        icon = current.icon,
+                        unselectedIcon = current.unselectedIcon,
+                        label = current.label,
+                        selected = true,
+                        size = MinimizedHeight,
+                        onClick = onExpand,
+                    )
                     Box(Modifier.weight(1f)) { accessory?.invoke() }
                     if (searchIndex >= 0 && searchIndex != selectedTab) {
-                        GlassCircleButton(AppIcons.Search, tabs[searchIndex].label, selected = false, size = MinimizedHeight) {
+                        val search = tabs[searchIndex]
+                        GlassCircleButton(
+                            icon = search.icon,
+                            unselectedIcon = search.unselectedIcon,
+                            label = search.label,
+                            selected = false,
+                            size = MinimizedHeight,
+                        ) {
                             onTabSelected(searchIndex)
                         }
                     }
@@ -562,7 +587,7 @@ private fun NavigationLayer(
     }
 }
 
-/** iOS 26 tab bar: the tab pill and, beside it, the search circle, merging when pressed together. */
+/** Floating Liquid Glass tab bar with optional detached trailing Search button. */
 @Composable
 internal fun LiquidNavigationBar(tabs: List<TabItem>, selectedTab: Int, onTabSelected: (Int) -> Unit, modifier: Modifier) {
     val searchInBar = LocalSearchInNavigationBar.current
@@ -570,32 +595,52 @@ internal fun LiquidNavigationBar(tabs: List<TabItem>, selectedTab: Int, onTabSel
     val separateSearch = searchIndex >= 0 && !searchInBar
     val barHeight = LocalGlassLook.current.navigationBarHeight()
     val link = remember { LiquidLink() }
-    // One preview owner for the pill and separate Search, on every rendering backend.
     val tabTouching = remember { mutableStateOf(false) }
-    // Capsule and pill are two drawBackdrop surfaces over the same recorded page, so the
-    // pill lens refracts the page directly. The accent ink behind it is recorded into the
-    // pill's own backdrop, never into the page plane.
-    val sharedSurface = false
-    val preferredWidth = with(LocalDensity.current) { maxOf(232.dp, 166.dp + 66.sp.toDp()) }
-    // One traveling spring pill over a static capsule: the Gesteur pattern (dock
-    // pursuit state) that lets the bubble chase the finger frame by frame and
-    // never recompose the bar while moving.
-    val pillMotion = rememberDockPillMotion(selectedTab, tabs.size, reduceMotion = AppTheme.accessibility.reduceMotion)
+    val preferredWidth = with(LocalDensity.current) {
+        if (separateSearch) maxOf(276.dp, 194.dp + 68.sp.toDp())
+        else maxOf(292.dp, 202.dp + 86.sp.toDp())
+    }
+    val pillMotion = rememberTabPillMotion(
+        tabs = tabs,
+        selectedTab = selectedTab,
+        includeSearch = searchInBar,
+        reduceMotion = AppTheme.accessibility.reduceMotion,
+    )
     Box(
-        modifier.fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = preferredWidth).fillMaxWidth(),
+        modifier
+            .fillMaxWidth()
+            .wrapContentWidth(Alignment.CenterHorizontally)
+            .widthIn(max = preferredWidth)
+            .fillMaxWidth(),
         contentAlignment = Alignment.CenterEnd,
     ) {
-        if (sharedSurface) {
-            Box(Modifier.matchParentSize().unifiedNavigationGlass(link, separateSearch))
-        } else if (separateSearch) LiquidBridge(link)
-        Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(BarSpacing), verticalAlignment = Alignment.CenterVertically) {
-            TabPill(tabs, selectedTab, onTabSelected, Modifier.weight(1f), link, sharedSurface,
-                includeSearch = searchInBar, touchingState = tabTouching, pillMotion = pillMotion)
+        if (separateSearch) LiquidBridge(link, gap = TabAccessoryGap)
+        Row(
+            Modifier.selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(TabAccessoryGap),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TabPill(
+                tabs = tabs,
+                selectedTab = selectedTab,
+                onTabSelected = onTabSelected,
+                modifier = Modifier.weight(1f),
+                link = link,
+                includeSearch = searchInBar,
+                touchingState = tabTouching,
+                pillMotion = pillMotion,
+            )
             if (separateSearch) {
                 val search = tabs[searchIndex]
-                GlassCircleButton(search.icon, search.label, selected = selectedTab == searchIndex,
-                    size = barHeight, link = link, sharedSurface = sharedSurface,
-                    highlighted = selectedTab == searchIndex && !tabTouching.value) {
+                GlassCircleButton(
+                    icon = search.icon,
+                    unselectedIcon = search.unselectedIcon,
+                    label = search.label,
+                    selected = selectedTab == searchIndex,
+                    size = barHeight,
+                    link = link,
+                    highlighted = selectedTab == searchIndex && !tabTouching.value,
+                ) {
                     onTabSelected(searchIndex)
                 }
             }
@@ -604,344 +649,429 @@ internal fun LiquidNavigationBar(tabs: List<TabItem>, selectedTab: Int, onTabSel
 }
 
 /**
- * The tab capsule. The selection is a single bubble that slides between tabs; as in iOS 26 it
- * can be grabbed and dragged along the bar, lifting while it follows the finger, and selects the
- * tab it is dropped on. Taps still select directly.
+ * Capsule tab bar: resting inset indicator transforms into a lifted dispersive Liquid Glass
+ * droplet on interaction, refracting the frosted dock and accent-tinted glyphs across slots.
  */
 @Composable
-private fun TabPill(tabs: List<TabItem>, selectedTab: Int, onTabSelected: (Int) -> Unit, modifier: Modifier, link: LiquidLink? = null, sharedSurface: Boolean = false, includeSearch: Boolean = false, touchingState: MutableState<Boolean>, pillMotion: DockPillMotion? = null) {
-    val slots = remember(tabs, includeSearch) { if (includeSearch) tabs.indices.toList() else tabs.indices.filterNot { tabs[it].isSearch } }
+private fun TabPill(
+    tabs: List<TabItem>,
+    selectedTab: Int,
+    onTabSelected: (Int) -> Unit,
+    modifier: Modifier,
+    link: LiquidLink? = null,
+    includeSearch: Boolean = false,
+    touchingState: MutableState<Boolean>,
+    pillMotion: DockPillMotion,
+) {
+    val slots = remember(tabs, includeSearch) {
+        if (includeSearch) tabs.indices.toList() else tabs.indices.filterNot { tabs[it].isSearch }
+    }
+    if (slots.isEmpty()) return
+    val colors = AppTheme.colors
+    val isDark = colors.isDark
     val barHeight = LocalGlassLook.current.navigationBarHeight()
     val selectedSlot = slots.indexOf(selectedTab)
+    val settledSlot = selectedSlot.coerceAtLeast(0)
     val reduceMotion = AppTheme.accessibility.reduceMotion
-    // Both finishes use the same Glass refraction of the foreground.
-    val refractedInk = sharedSurface
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
-    var slotWidth by remember { mutableFloatStateOf(0f) }
-    var placed by remember { mutableStateOf(false) }
+    var barWidthPx by remember { mutableFloatStateOf(0f) }
+    val insetPx = with(density) { PillInset.toPx() }
+    val rubberBandPx = with(density) { 3.5.dp.toPx() }
+    val slotWidth = if (barWidthPx <= 0f) 0f else ((barWidthPx - insetPx * 2f) / slots.size).coerceAtLeast(1f)
     var dragging by remember { mutableStateOf(false) }
     var touching by touchingState
     DisposableEffect(touchingState) {
         onDispose { touchingState.value = false }
     }
-    val gestureVersion = remember { intArrayOf(0) }
-    val driven = pillMotion != null
-    // Gesteur pattern: when a shared dock motion is supplied, the pill is a frame-by-frame
-    // pursuit follower that never recomposes the bar while moving. Without it, the local
-    // spring pair below drives the bubble as before.
-    val bubbleX = if (driven) null else remember { Animatable(0f) }
-    // 0 at rest, 1 while the bubble is held and lifted off the bar.
-    val lift = remember { Animatable(0f) }
-    val travelLift = remember { Animatable(0f) }
     val currentSelected by rememberUpdatedState(selectedTab)
     val currentOnSelected by rememberUpdatedState(onTabSelected)
+    var handledSelection by remember { mutableStateOf(selectedTab) }
 
-    fun pillLocation(): Float = pillMotion?.location ?: (bubbleX?.value ?: 0f)
-    fun pillVelocity(): Float = pillMotion?.velocity ?: (bubbleX?.velocity ?: 0f)
-
-    fun slotAt(x: Float): Int = if (slotWidth <= 0f) 0 else ((x + slotWidth / 2f) / slotWidth).toInt().coerceIn(slots.indices)
-
-    LaunchedEffect(selectedSlot, slotWidth, reduceMotion) {
-        // A quick switch to Search can interrupt the previous hop midway.
-        travelLift.snapTo(0f)
-        if (reduceMotion) lift.snapTo(0f)
-        if (slotWidth <= 0f || selectedSlot < 0 || touching || dragging) return@LaunchedEffect
-        // Shared pursuit follower takes the travel: keep the state persistent
-        // across the whole gesture chain instead of re-animating targets.
-        if (driven) {
-            // The follower keeps the velocity born with the tap: a strong swipe
-            // to the right launches straight right instead of first swinging
-            // left on a fresh press. No retarget hop at the start of the jump.
-            pillMotion.moveTo(selectedSlot, keepVelocity = true)
-            placed = true
-            return@LaunchedEffect
-        }
-        val target = selectedSlot * slotWidth
-        if (!placed || reduceMotion) {
-            bubbleX?.snapTo(target)
-            travelLift.snapTo(0f)
-        } else if (abs(target - (bubbleX?.value ?: 0f)) > 1f) {
-            launch {
-                travelLift.animateTo(0.3f, tween(80))
-                travelLift.animateTo(0f, spring(dampingRatio = 0.72f, stiffness = 500f))
-            }
-            bubbleX?.animateTo(target, spring(dampingRatio = 0.76f, stiffness = 480f))
-        }
-        placed = true
+    LaunchedEffect(selectedSlot, selectedTab) {
+        if (selectedTab == handledSelection) return@LaunchedEffect
+        handledSelection = selectedTab
+        if (slots.getOrNull(settledSlot) != selectedTab) return@LaunchedEffect
+        pillMotion.press()
+        pillMotion.moveTo(settledSlot)
+        pillMotion.releaseAfterTravel()
     }
-    // Search owns the separate circle, so hide this lens while that destination is selected.
+
+    fun slotAt(x: Float): Int =
+        if (slotWidth <= 0f) 0 else ((x + slotWidth / 2f) / slotWidth).toInt().coerceIn(slots.indices)
+
     val bubbleAlphaState = animateFloatAsState(
         targetValue = if (selectedSlot >= 0 || touching || dragging) 1f else 0f,
         animationSpec = if (reduceMotion) snap() else tween(LiquidGlassMotion.FeedbackMillis),
         label = "tabBubbleAlpha",
     )
     val bubbleAlpha by bubbleAlphaState
-    val shownSlot by remember(slots, selectedSlot) {
-        derivedStateOf { if (dragging || touching) slotAt(pillLocation()) else selectedSlot }
+
+    val pageSource = LocalGlassSource.current
+    val blur = LocalBlurStrength.current
+    val glassActive = !AppTheme.accessibility.reduceTransparency &&
+        blur.blurred &&
+        pageSource != null &&
+        LocalGlassLook.current.navigationPillUsesGlass()
+    val tabsBackdrop = if (glassActive) rememberLayerBackdrop() else null
+    val pillScene = remember(pageSource, tabsBackdrop) {
+        if (pageSource != null && tabsBackdrop != null) NavigationScene(listOf(pageSource, tabsBackdrop)) else null
     }
-    val inset = 4.dp
-    val opticalLens = remember(link, density, reduceMotion, rtl, barHeight) {
-        LiquidLens(bounds = {
-            with(density) {
-                val l = if (reduceMotion) 0f else maxOf(lift.value, travelLift.value).coerceIn(0f, 1f)
-                val bodyWidth = link?.bodies?.get(LinkSide.Start)?.widthPx
-                    ?: (slotWidth * slots.size + inset.toPx() * 2f)
-                val logicalCenter = inset.toPx() + pillLocation() * slotWidth + slotWidth / 2f
-                val cx = if (rtl) bodyWidth - logicalCenter else logicalCenter
-                val cy = barHeight.toPx() / 2f
-                // Centred expansion: the bubble grows equally in every direction from
-                // its centre, so in press it stays glued to its slot instead of
-                // drifting sideways or lifting off the capsule.
-                val speed = if (reduceMotion || slotWidth <= 0f) 0f else (pillVelocity() / (slotWidth * 18f)).coerceIn(-0.09f, 0.09f)
-                val halfWidth = slotWidth * (1f + 0.20f * l + abs(speed)) / 2f
-                val halfHeight = (barHeight - inset * 2).toPx() * (1f + 0.20f * l - abs(speed) * 0.4f) / 2f
-                Rect(cx-halfWidth, cy-halfHeight, cx+halfWidth, cy+halfHeight)
-            }
-        }, opacity = { bubbleAlphaState.value }, pressure = { if (reduceMotion) 0f else maxOf(lift.value, travelLift.value) })
-    }
-    DisposableEffect(link, sharedSurface, opticalLens) {
-        if (sharedSurface && link != null) link.lenses[LinkSide.Start] = opticalLens
-        onDispose {
-            if (link?.lenses?.get(LinkSide.Start) === opticalLens) link.lenses.remove(LinkSide.Start)
+    val metalRim = metalFinishSelected()
+    val genericInkProtection = if (metalRim) false else LocalMetalInkProtection.current
+    val plateDrift: () -> Float = { pillMotion.plateOffsetPx(barWidthPx, rubberBandPx) }
+
+    val pressGlow = Modifier.drawWithContent {
+        val lift = pillMotion.pressProgress
+        if (lift > 0.005f && slotWidth > 0f) {
+            drawRect(Color.White.copy(alpha = 0.04f * lift), blendMode = BlendMode.Plus)
+            val logicalCenter = insetPx + (pillMotion.location + 0.5f) * slotWidth
+            val cx = (if (rtl) size.width - logicalCenter else logicalCenter).coerceIn(0f, size.width)
+            val spot = Color.White.copy(alpha = 0.09f * lift)
+            drawRect(
+                brush = Brush.radialGradient(
+                    0f to spot,
+                    0.5f to spot,
+                    1f to Color.Transparent,
+                    center = Offset(cx, size.height / 2f),
+                    radius = (size.minDimension * 1.15f).coerceAtLeast(1f),
+                ),
+                blendMode = BlendMode.Plus,
+            )
         }
+        drawContent()
     }
 
-    val sceneBounds: () -> Rect? = {
-        if (slotWidth <= 0f) null else opticalLens.bounds().translate(Offset(-with(density) { inset.toPx() }, -with(density) { inset.toPx() }))
-    }
-    // Accent ink recorded for the pill's drawBackdrop: an invisible copy of
-    // the row (alpha 0, real accent tints) recorded into the accent plane.
-    // Geometry matches the interactive row, so the moving bubble refracts the
-    // glyph it is over even before it settles on the committed tab.
-    val accentBackdrop = LocalAccentBackdrop.current
-    val genericInkProtection = if (metalFinishSelected()) false else LocalMetalInkProtection.current
     CompositionLocalProvider(LocalMetalInkProtection provides genericInkProtection) {
-    Box(
-        modifier = modifier
-            .height(barHeight)
-            .liquidPress(grow = 0.015f, reach = 2.dp, link = link, side = LinkSide.Start)
-            .pointerInput(slots, reduceMotion, rtl) {
-                val insetPx = inset.toPx()
-                fun dragTargetAt(x: Float): Float {
-                    val logicalX = if (rtl) size.width - x else x
-                    return (logicalX - insetPx - slotWidth / 2f).coerceIn(0f, slotWidth * (slots.size - 1))
-                }
-                awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                    val version = ++gestureVersion[0]
-                    touching = true
-                    var dragged = false
-                    var released = false
-                    var lastDragX = dragTargetAt(down.position.x)
-                    val pursuit = SpringFollower()
-                    var pursuitGoal = pillLocation() * slotWidth
-                    var pursuing: Job? = null
-                    // Preview the touched destination immediately, without navigating until release.
-                    // With the shared follower the preview is a retarget, never a restart.
-                    val previewTarget = slotAt(lastDragX) * slotWidth
-                    val preview = scope.launch {
-                        val target = previewTarget
-                        if (driven) {
-                            pillMotion.moveTo(slotAt(target / slotWidth.coerceAtLeast(1f)))
-                        } else if (reduceMotion) {
-                            bubbleX?.snapTo(target)
-                        } else {
-                            bubbleX?.animateTo(target, spring(dampingRatio = 0.86f, stiffness = 620f))
-                        }
+        Box(
+            modifier = modifier
+                .height(barHeight)
+                .onSizeChanged { barWidthPx = it.width.toFloat() }
+                .liquidPress(grow = 0.02f, reach = 2.dp, link = link, side = LinkSide.Start)
+                .pointerInput(slots, reduceMotion, rtl) {
+                    val padPx = PillInset.toPx()
+                    fun currentSlotWidth(): Float = ((size.width - padPx * 2f) / slots.size).coerceAtLeast(1f)
+                    fun dragTargetAt(x: Float): Float {
+                        val sw = currentSlotWidth()
+                        val logicalX = if (rtl) size.width - x else x
+                        return (logicalX - padPx - sw / 2f).coerceIn(0f, sw * (slots.size - 1))
                     }
-                    if (!reduceMotion) scope.launch { lift.animateTo(1f, spring(dampingRatio = 0.86f, stiffness = 740f)) }
-                    try {
-                        while (true) {
-                            val event = awaitPointerEvent(PointerEventPass.Initial)
-                            val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                            if (!change.pressed) {
-                                released = true
-                                if (dragged) {
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                        down.consume()
+                        touching = true
+                        var dragged = false
+                        var released = false
+                        var previousX = down.position.x
+                        var lastDragX = dragTargetAt(down.position.x)
+                        val sw0 = currentSlotWidth()
+                        val previewTarget = ((lastDragX + sw0 / 2f) / sw0).toInt().coerceIn(slots.indices)
+                        pillMotion.press()
+                        pillMotion.moveTo(previewTarget, keepVelocity = true)
+                        try {
+                            while (true) {
+                                val event = awaitPointerEvent(PointerEventPass.Initial)
+                                val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                if (!change.pressed) {
+                                    val slop = viewConfiguration.touchSlop
+                                    released = dragged || (
+                                        change.position.x in -slop..(size.width + slop) &&
+                                            change.position.y in -slop..(size.height + slop)
+                                        )
                                     lastDragX = dragTargetAt(change.position.x)
                                     change.consume()
+                                    break
                                 }
-                                break
+                                val dx = change.position.x - previousX
+                                previousX = change.position.x
+                                if (!dragged && abs(change.position.x - down.position.x) > viewConfiguration.touchSlop) {
+                                    dragged = true
+                                    dragging = true
+                                }
+                                if (dragged) {
+                                    change.consume()
+                                    val sw = currentSlotWidth()
+                                    lastDragX = dragTargetAt(change.position.x)
+                                    pillMotion.dragTo(lastDragX / sw)
+                                    pillMotion.dragPlate(dx)
+                                }
                             }
-                            if (!dragged && abs(change.position.x - down.position.x) > viewConfiguration.touchSlop) {
-                                preview.cancel()
-                                dragged = true
-                                dragging = true
+                        } finally {
+                            touching = false
+                            dragging = false
+                            val sw = currentSlotWidth()
+                            val destination = if (released) {
+                                ((lastDragX + sw / 2f) / sw).toInt().coerceIn(slots.indices)
+                            } else {
+                                slots.indexOf(currentSelected).coerceAtLeast(0)
                             }
-                            if (dragged) {
-                                change.consume()
-                                lastDragX = dragTargetAt(change.position.x)
-                                pursuitGoal = lastDragX
-                                if (driven) {
-                                    // Continuous pursuit: destination follows the finger
-                                    // slot by slot without restart.
-                                    pillMotion.dragTo(lastDragX / slotWidth.coerceAtLeast(1f))
-                                } else if (reduceMotion) {
-                                    scope.launch { bubbleX?.snapTo(lastDragX) }
-                                } else if (pursuing?.isActive != true) {
-                                    pursuit.snapTo(pillVelocity() * slotWidth, pillVelocity())
-                                    pursuing = scope.launch {
-                                        pursuit.follow({ pursuitGoal }, dampingRatio = 0.85f, stiffness = 2200f, threshold = 0.5f) { bubbleX?.snapTo(it) }
+                            if (released && slots.getOrNull(destination) != null) {
+                                handledSelection = slots[destination]
+                                currentOnSelected(slots[destination])
+                            }
+                            pillMotion.attachToDestination(destination)
+                            pillMotion.settlePlate()
+                            pillMotion.releaseAfterTravel()
+                        }
+                    }
+                },
+        ) {
+            val unselectedTint = colors.label.copy(alpha = if (isDark) 0.88f else 0.84f)
+            // Layer 1: frosted vessel with neutral unselected slots and accessibility targets.
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .graphicsLayer { translationX = plateDrift() }
+                    .then(navigationContainerSurface(Capsule))
+                    .then(pressGlow)
+                    .padding(PillInset),
+            ) {
+                Row(Modifier.fillMaxSize()) {
+                    slots.forEach { index ->
+                        val tab = tabs[index]
+                        val selected = index == selectedTab
+                        LiquidTabSlot(
+                            tab = tab,
+                            icon = if (tab.isSearch) tab.unselectedIcon else tab.icon,
+                            tint = unselectedTint,
+                            fontWeight = FontWeight.Medium,
+                            scale = { 1f },
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .semantics(mergeDescendants = true) {
+                                    this.selected = selected
+                                    role = Role.Tab
+                                    onClick {
+                                        onTabSelected(index)
+                                        true
                                     }
                                 }
-                            }
-                        }
-                    } finally {
-                        preview.cancel()
-                        val releaseVelocity = if (pursuing != null) pursuit.velocity else pillVelocity()
-                        pursuing?.cancel()
-                        touching = false
-                        dragging = false
-                        // A missing/cancelled pointer restores the committed tab, never a preview.
-                        val destination = if (released && dragged) slotAt(lastDragX) else slots.indexOf(currentSelected).coerceAtLeast(0)
-                        // A plain tap activates immediately; only a drag previews first.
-                        if (released && !dragged && slots[destination] != currentSelected) currentOnSelected(slots[destination])
-                        scope.launch {
-                            try {
-                                if (driven) {
-                                    // Release attaches directly to the destination: skip the
-                                    // intermediate retarget spring entirely. The pure
-                                    // critically-damped follower (damping 1.0, stiffness 1000)
-                                    // settles without swinging back left first.
-                                    pillMotion.attachToDestination(destination)
-                                    pillMotion.releaseAfterTravel()
-                                } else if (reduceMotion) {
-                                    bubbleX?.snapTo(destination * slotWidth)
-                                } else {
-                                    bubbleX?.animateTo(destination * slotWidth, spring(dampingRatio = 0.86f, stiffness = 620f), initialVelocity = releaseVelocity)
+                                .onKeyEvent { event ->
+                                    val activates = event.key == Key.Enter ||
+                                        event.key == Key.NumPadEnter ||
+                                        event.key == Key.Spacebar
+                                    if (activates) {
+                                        if (event.type == KeyEventType.KeyUp) onTabSelected(index)
+                                        true
+                                    } else {
+                                        false
+                                    }
                                 }
-                            } finally {
-                                // Position animation may be superseded by a newer selection.
-                                // Shape relaxation must still complete, unless a new gesture owns it.
-                                scope.launch {
-                                    if (gestureVersion[0] == version) lift.animateTo(0f, if (reduceMotion) snap() else spring(dampingRatio = 0.86f, stiffness = 560f))
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-    ) {
-        // Separate siblings: the bar never clips or filters the lens that lifts above it.
-        if (!sharedSurface) Box(Modifier.matchParentSize().then(navigationContainerSurface(Capsule)))
-        Box(Modifier.fillMaxSize().padding(inset).onSizeChanged {
-            slotWidth = it.width / slots.size.coerceAtLeast(1).toFloat()
-        }) {
-            if (!sharedSurface) Box(
-                Modifier
-                    .offset { IntOffset((pillLocation() * slotWidth).roundToInt(), 0) }
-                    .width(with(density) { slotWidth.toDp() })
-                    .fillMaxHeight()
-                    .graphicsLayer {
-                        val l = if (reduceMotion) 0f else maxOf(lift.value, travelLift.value).coerceIn(0f, 1f)
-                        alpha = bubbleAlpha
-                        // Centred expansion: the layer scales around the slot centre,
-                        // so the bubble stays glued to its slot instead of drifting
-                        // sideways or lifting off the capsule.
-                        scaleX = 1f + 0.10f * l
-                        scaleY = 1f + 0.30f * l
-                    }
-                    .then(if (bubbleAlpha > 0f) fallbackNavigationSelectionSurface() else Modifier),
-            )
-            if (refractedInk) {
-                // Only the decorative icons are split across the lens boundary. Keep their
-                // normal ink outside and the refracted accent ink inside, with matching layout.
-                Row(Modifier.fillMaxSize().clearAndSetSemantics {}
-                    .navigationInkCutout(sceneBounds, opticalLens.opacity)) {
-                    slots.forEach { index ->
-                        Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterVertically)) {
-                            TabLabel(tabs[index], opticalScene = true, drawLabel = false) { false }
-                        }
-                    }
-                }
-                Row(Modifier.fillMaxSize().clearAndSetSemantics {}
-                    .navigationInkScene(sceneBounds, opticalLens.pressure, opticalLens.opacity)) {
-                    slots.forEach { index ->
-                        Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterVertically)) {
-                            TabLabel(tabs[index], opticalScene = true, drawLabel = false) { true }
-                        }
+                                .focusable(),
+                        )
                     }
                 }
             }
-            // Invisible accent-ink recording for the pill lens (see accentBackdrop
-            // above). Fully transparent alpha, still recorded: the pill samples
-            // this plane together with the page, so the accent glyph shows
-            // through the bubble rather than a paint-tinted capsule.
-            if (accentBackdrop != null && !refractedInk) {
-                CompositionLocalProvider(LocalAccentRecording provides true) {
-                    Row(
-                        Modifier.fillMaxSize().clearAndSetSemantics {}
-                            .graphicsLayer { alpha = 0f }
-                            .layerBackdrop(accentBackdrop),
-                    ) {
-                        slots.forEach { index ->
-                            val tab = tabs[index]
-                            Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterVertically)) {
-                                TabLabel(tab, opticalScene = true) { index == selectedTab }
-                            }
+
+            // Layer 2: invisible frosted accent plane sampled by the lens at native resolution.
+            if (pageSource != null && tabsBackdrop != null) {
+                val barBlurPx = with(density) { blur.scale(NavigationBackdropBlurDp.dp).toPx() }
+                val barTintColor = if (isDark) {
+                    lerp(Color(0xFF343438), colors.secondaryBackground, 0.45f)
+                } else {
+                    lerp(Color(0xFFFAFAFC), colors.secondaryBackground, 0.45f)
+                }
+                val barTintAlpha = if (isDark) 0.40f else 0.50f
+                Row(
+                    Modifier
+                        .fillMaxSize()
+                        .clearAndSetSemantics {}
+                        .graphicsLayer {
+                            alpha = 0f
+                            translationX = plateDrift()
                         }
+                        .layerBackdrop(tabsBackdrop)
+                        .drawBackdrop(
+                            backdrop = pageSource,
+                            shape = { Capsule },
+                            effects = {
+                                padding = maxOf(padding, 28.dp.toPx())
+                                backdropBlur(barBlurPx)
+                                liquidLens(
+                                    refractionHeight = 16.dp.toPx(),
+                                    refractionAmount = 15.dp.toPx(),
+                                )
+                                colorControls(saturation = if (isDark) 1.28f else 1.38f)
+                            },
+                            onDrawSurface = { drawRect(barTintColor.copy(alpha = barTintAlpha)) },
+                        )
+                        .then(pressGlow)
+                        .padding(PillInset),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    slots.forEach { index ->
+                        val tab = tabs[index]
+                        LiquidTabSlot(
+                            tab = tab,
+                            icon = tab.icon,
+                            tint = colors.accent,
+                            fontWeight = FontWeight.SemiBold,
+                            scale = { 1f + 0.08f * pillMotion.pressProgress },
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                        )
                     }
                 }
             }
-            // The interactive row paints the label once, above the optical material. Its
-            // ink remains whole even while the lens edge crosses the middle of a word.
-            // The accent follows the bubble's slot while dragged; at rest it marks
-            // the committed selection.
-            Row(Modifier.fillMaxSize()) {
-                slots.forEachIndexed { slot, index ->
-                    val tab = tabs[index]
-                    val selected = index == selectedTab
-                    val accentWeight = when {
-                        // The bubble drags the tint with itself: accent follows the pill cross
-                        // between the previous and next slots, not the committed selection.
-                        !sharedSurface && dragging || !sharedSurface && touching -> slotAt(pillLocation()).let { current ->
-                            if (slot == current) 1f else 0f
-                        }
-                        else -> if (selected) 1f else 0f
-                    }
-                    Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
+
+            // Layer 3: selection indicator — calm inset at rest, elevated refractive lens on interaction.
+            if (slotWidth > 0f && bubbleAlpha > 0.001f) {
+                val slotWidthDp = with(density) { slotWidth.toDp() }
+                val innerWidthDp = with(density) { (slotWidth * slots.size).toDp() }
+                val pillHeight = (barHeight - PillInset * 2).coerceAtLeast(1.dp)
+                if (pillScene != null) {
+                    Box(
+                        Modifier
+                            .offset(y = PillInset)
                             .graphicsLayer {
-                                val magnification = if (!sharedSurface && slot == shownSlot && !reduceMotion) {
-                                    1f + 0.035f * maxOf(lift.value, travelLift.value).coerceIn(0f, 1f)
-                                } else 1f
-                                scaleX = magnification
-                                scaleY = magnification
+                                val travel = pillMotion.location * slotWidth
+                                translationX = (if (rtl) barWidthPx - insetPx - slotWidth - travel else insetPx + travel) + plateDrift()
+                                alpha = bubbleAlpha
                             }
-                            .selectable(selected, interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Tab) { onTabSelected(index) },
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterVertically),
+                            .dropShadow(
+                                shape = Capsule,
+                                shadow = Shadow(
+                                    radius = 10.dp,
+                                    color = Color.Black,
+                                    alpha = (if (isDark) 0.28f else 0.14f) * pillMotion.pressProgress * bubbleAlpha,
+                                    offset = DpOffset(0.dp, 3.dp),
+                                ),
+                            )
+                            .drawBackdrop(
+                                backdrop = pillScene,
+                                shape = { Capsule },
+                                effects = {
+                                    val lift = pillMotion.pressProgress
+                                    liquidLens(
+                                        refractionHeight = 14.dp.toPx() * lift,
+                                        refractionAmount = 20.dp.toPx() * lift,
+                                        depthEffect = true,
+                                        chromaticAberration = 0.42f * lift,
+                                    )
+                                },
+                                layerBlock = {
+                                    scaleX = pillMotion.stretchedScaleX()
+                                    scaleY = pillMotion.stretchedScaleY()
+                                },
+                                onDrawSurface = {
+                                    val lift = pillMotion.pressProgress
+                                    drawRect(
+                                        color = if (isDark) Color.White.copy(alpha = 0.115f)
+                                        else Color.Black.copy(alpha = 0.08f),
+                                        alpha = 1f - lift,
+                                    )
+                                    drawRect(Color.White.copy(alpha = (if (isDark) 0.05f else 0.12f) * lift))
+                                },
+                            )
+                            .drawWithContent {
+                                drawContent()
+                                val lift = pillMotion.pressProgress
+                                if (lift > 0.01f) {
+                                    val outline = Capsule.createOutline(size, layoutDirection, this)
+                                    drawOutline(
+                                        outline = outline,
+                                        brush = liquidLensRim(isDark, lift),
+                                        style = Stroke(0.85.dp.toPx()),
+                                    )
+                                }
+                            }
+                            .then(if (metalRim) Modifier.liquidMetalRim(Capsule) else Modifier)
+                            .height(pillHeight)
+                            .width(slotWidthDp),
+                    )
+                } else {
+                    val fallbackPillFill = lerp(colors.secondaryBackground, colors.accent, if (isDark) 0.22f else 0.14f)
+                    Box(
+                        Modifier
+                            .offset(y = PillInset)
+                            .width(slotWidthDp)
+                            .height(pillHeight)
+                            .graphicsLayer {
+                                val travel = pillMotion.location * slotWidth
+                                translationX = (if (rtl) barWidthPx - insetPx - slotWidth - travel else insetPx + travel) + plateDrift()
+                                alpha = bubbleAlpha
+                                scaleX = pillMotion.stretchedScaleX()
+                                scaleY = pillMotion.stretchedScaleY()
+                            }
+                            .clip(Capsule)
+                            .background(fallbackPillFill, Capsule)
+                            .then(if (metalRim) Modifier.liquidMetalRim(Capsule) else Modifier),
+                        contentAlignment = Alignment.CenterStart,
                     ) {
-                        TabLabel(tab, opticalScene = sharedSurface, drawIcon = !refractedInk, accentWeight = accentWeight) { slot == shownSlot }
+                        Row(
+                            Modifier
+                                .clearAndSetSemantics {}
+                                .requiredWidth(innerWidthDp)
+                                .height(pillHeight)
+                                .graphicsLayer {
+                                    val travel = pillMotion.location * slotWidth
+                                    translationX = if (rtl) travel else -travel
+                                },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            slots.forEach { index ->
+                                val tab = tabs[index]
+                                LiquidTabSlot(
+                                    tab = tab,
+                                    icon = tab.icon,
+                                    tint = colors.accent,
+                                    fontWeight = FontWeight.SemiBold,
+                                    scale = { 1f },
+                                    modifier = Modifier.width(slotWidthDp).fillMaxHeight(),
+                                )
+                            }
+                        }
                     }
                 }
             }
         }
-    }
     }
 }
 
-/**
- * Glass bridge that joins the end of the tab pill and the search circle while they merge, like
- * neighbouring shapes in a Liquid Glass container. It sits beneath them and fills only the space
- * in between with the bare material (no rim light or lens), continuing their rims along the waist.
- */
 @Composable
-private fun LiquidBridge(link: LiquidLink) {
+private fun LiquidTabSlot(
+    tab: TabItem,
+    icon: ImageVector,
+    tint: Color,
+    fontWeight: FontWeight,
+    scale: () -> Float,
+    modifier: Modifier,
+) {
+    Column(
+        modifier = modifier.graphicsLayer {
+            val s = scale()
+            scaleX = s
+            scaleY = s
+        },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
+    ) {
+        AppIcon(icon = icon, contentDescription = null, size = 23.dp, tint = tint)
+        AppText(
+            text = tab.label,
+            style = AppTheme.typography.caption2.copy(
+                fontSize = 11.sp,
+                lineHeight = 13.sp,
+                fontWeight = fontWeight,
+            ),
+            color = tint,
+            maxLines = 1,
+        )
+    }
+}
+
+/** Metaball waist joining the tab capsule and detached Search circle during press. */
+@Composable
+private fun LiquidBridge(link: LiquidLink, gap: Dp = BarSpacing) {
     val merging by remember(link) { derivedStateOf { link.merge() > 0.02f } }
     if (!merging) return
     val density = LocalDensity.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val dark = AppTheme.colors.isDark
     val barHeight = LocalGlassLook.current.navigationBarHeight()
-    val width = barHeight / 2 + BarSpacing + barHeight + 8.dp
-    val neck by remember(link, density, width, barHeight, rtl) {
+    val width = barHeight / 2 + gap + barHeight + 8.dp
+    val neck by remember(link, density, width, barHeight, gap, rtl) {
         derivedStateOf {
             with(density) {
                 val start = link.bodies[LinkSide.Start] ?: return@derivedStateOf null
@@ -949,13 +1079,11 @@ private fun LiquidBridge(link: LiquidLink) {
                 val w = width.toPx()
                 val h = barHeight.toPx()
                 val r = h / 2f
-                // The pill scales around its own centre, which moves its end cap outwards.
                 val s1 = start.scale()
                 val o1 = start.offset(link, LinkSide.Start)
-                val capX = w - h - BarSpacing.toPx() - r + (start.widthPx / 2f - r) * (s1 - 1f)
+                val capX = w - h - gap.toPx() - r + (start.widthPx / 2f - r) * (s1 - 1f)
                 val s2 = end.scale()
                 val o2 = end.offset(link, LinkSide.End)
-                // Mirror the resting/scaled geometry; body offsets are already physical.
                 metaballNeck(
                     c1 = Offset((if (rtl) w - capX else capX) + o1.x, r + o1.y),
                     r1 = r * s1,
@@ -967,9 +1095,6 @@ private fun LiquidBridge(link: LiquidLink) {
             }
         }
     }
-    // Keep a fixed capture around the gap: changing its size/position with the path would
-    // invalidate the retained blur on every move, even over a stationary page. The slot
-    // and vertical gradient stay unchanged; the backdrop still samples its normal blur margins.
     val viewport by remember(link, density, width, barHeight, rtl) {
         derivedStateOf {
             val bounds = neck?.fill?.getBounds()
@@ -979,14 +1104,11 @@ private fun LiquidBridge(link: LiquidLink) {
             val end = fullWidth - height / 2
             val left = if (rtl) fullWidth - end else inset
             val right = if (rtl) fullWidth - inset else end
-            // Keep an AA pixel of padding. Unusual geometry always gets the complete slot.
             if (bounds != null && bounds.left >= left + 1 && bounds.right <= right - 1) {
                 IntRect(left, 0, right, height)
             } else IntRect(0, 0, fullWidth, height)
         }
     }
-    // Use the capsule's lighting across the complete slot. A separate white fill
-    // would brighten only the waist and reveal the join over colourful content.
     val rim = remember(dark) { liquidNavigationRim(dark) }
     Box(
         Modifier
@@ -1008,78 +1130,41 @@ private fun LiquidBridge(link: LiquidLink) {
                 drawContent()
                 val n = neck ?: return@drawWithContent
                 translate(left = -viewport.left.toFloat()) {
-                    // Continue the rim of the two shapes along the waist.
-                    drawPath(n.top, rim, style = Stroke(1.dp.toPx()))
-                    drawPath(n.bottom, rim, style = Stroke(1.dp.toPx()))
+                    drawPath(n.top, rim, style = Stroke(0.75.dp.toPx()))
+                    drawPath(n.bottom, rim, style = Stroke(0.75.dp.toPx()))
                 }
             },
     )
-}
-
-/**
- * Icon and label of one tab. Its own scope: the tint animation after the bubble crosses a slot
- * recomposes only this item, never the capsule with its glass modifiers.
- */
-@Composable
-private fun TabLabel(
-    tab: TabItem,
-    opticalScene: Boolean = false,
-    drawIcon: Boolean = true,
-    drawLabel: Boolean = true,
-    accentWeight: Float? = null,
-    highlighted: () -> Boolean,
-) {
-    val selected = highlighted()
-    // accentWeight 0..1 blends accent over the neutral tint on the narrow slots the
-    // traveling bubble is between: the tint follows the bubble continuously.
-    val tint = when {
-        accentWeight != null -> androidx.compose.ui.graphics.lerp(AppTheme.colors.label, AppTheme.colors.accent, accentWeight)
-        else -> if (selected) AppTheme.colors.accent else AppTheme.colors.label
-    }
-    @Composable fun ink() {
-        if (drawIcon) AppIcon(tab.icon, contentDescription = null, size = 24.dp, tint = tint)
-        else Spacer(Modifier.size(24.dp))
-        AppText(
-            text = tab.label,
-            style = AppTheme.typography.caption2.copy(fontSize = 11.sp, lineHeight = 14.sp, fontWeight = if (opticalScene) FontWeight.Normal else if (selected) FontWeight.Medium else FontWeight.Normal),
-            // Keep the real label's measured height, including scaled text, in icon-only layers.
-            modifier = if (drawLabel) Modifier else Modifier.drawWithContent {},
-            color = tint,
-            maxLines = 1,
-        )
-    }
-    ink()
 }
 
 @Composable
 private fun metalFinishSelected(): Boolean =
     LocalGlassLook.current === LiquidLook && LocalLiquidFinish.current == LiquidFinish.Metal
 
-/** Original Glass surface; Metal adds only its transparent rim. */
 @Composable
 private fun navigationContainerSurface(
     shape: RoundedCornerShape,
     interaction: InteractionSource? = null,
     edges: Boolean = true,
-): Modifier = Modifier.navigationBarGlass(shape,interaction,edges)
+): Modifier = Modifier.navigationBarGlass(shape, interaction, edges)
 
-/** Platforms without the unified shader use the same active-ring treatment. */
 @Composable
 private fun fallbackNavigationSelectionSurface(): Modifier {
     val glass = LocalGlassLook.current.navigationSelectionSurface(Modifier, Capsule)
     if (!metalFinishSelected()) return glass
-    // Metal: animated rim over the glass lens, with ink protection between
-    // the lens surface and the glyph above it.
-    return Modifier.liquidMetalRim(Capsule).then(glass).metalInkGuard(Capsule)
+    return Modifier.liquidMetalRim(Capsule).then(glass)
 }
 
-/** The search icon, in its own scope for the same reason as [TabLabel]. */
 @Composable
-private fun TabIcon(icon: ImageVector, selected: Boolean) {
-    AppIcon(icon, contentDescription = null, size = 26.dp, tint = tabTint(selected))
+private fun TabIcon(icon: ImageVector, unselectedIcon: ImageVector, selected: Boolean) {
+    AppIcon(
+        icon = if (selected) icon else unselectedIcon,
+        contentDescription = null,
+        size = 24.dp,
+        tint = tabTint(selected),
+    )
 }
 
-/** Selected tabs use the accent; others the label colour, full strength for legibility on glass. */
 @Composable
 private fun tabTint(selected: Boolean): Color {
     val tint by animateColorAsState(
@@ -1091,51 +1176,66 @@ private fun tabTint(selected: Boolean): Color {
 }
 
 @Composable
-private fun GlassCircleButton(icon: ImageVector, label: String, selected: Boolean, size: Dp, link: LiquidLink? = null, sharedSurface: Boolean = false, highlighted: Boolean = selected, onClick: () -> Unit) {
+private fun GlassCircleButton(
+    icon: ImageVector,
+    unselectedIcon: ImageVector = icon,
+    label: String,
+    selected: Boolean,
+    size: Dp,
+    link: LiquidLink? = null,
+    highlighted: Boolean = selected,
+    onClick: () -> Unit,
+) {
     val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val reduceMotion = AppTheme.accessibility.reduceMotion
+    val pressLift by animateFloatAsState(
+        targetValue = if (pressed && !reduceMotion) 1f else 0f,
+        animationSpec = if (reduceMotion) snap() else spring(dampingRatio = 0.86f, stiffness = 800f),
+        label = "circlePressLift",
+    )
     val selectionAlphaState = animateFloatAsState(
-        if (highlighted) 1f else 0f,
-        if (AppTheme.accessibility.reduceMotion) snap() else tween(LiquidGlassMotion.FeedbackMillis),
+        if (highlighted || pressed) 1f else 0f,
+        if (reduceMotion) snap() else tween(LiquidGlassMotion.FeedbackMillis),
         label = "circleSelection",
     )
     val selectionAlpha by selectionAlphaState
-    // A fully transparent lens still costs a glass pass every frame the circle moves.
     val lensShown by remember { derivedStateOf { selectionAlphaState.value > 0f } }
-    val density = LocalDensity.current
-    val opticalLens = remember(size, density) {
-        LiquidLens(bounds = {
-            with(density) { Rect(4.dp.toPx(), 4.dp.toPx(), (size-4.dp).toPx(), (size-4.dp).toPx()) }
-        }, opacity = { selectionAlphaState.value })
-    }
-    DisposableEffect(link, sharedSurface, opticalLens) {
-        if (sharedSurface && link != null) link.lenses[LinkSide.End] = opticalLens
-        onDispose {
-            if (link?.lenses?.get(LinkSide.End) === opticalLens) link.lenses.remove(LinkSide.End)
-        }
-    }
+    val isDark = AppTheme.colors.isDark
     val genericInkProtection = if (metalFinishSelected()) false else LocalMetalInkProtection.current
     CompositionLocalProvider(LocalMetalInkProtection provides genericInkProtection) {
-    Box(
-        modifier = Modifier
-            .size(size)
-            .liquidPress(grow = 0.05f, reach = 3.dp, link = link, side = LinkSide.End)
-            .then(if (sharedSurface) Modifier else navigationContainerSurface(Capsule, interaction))
-            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
-            .semantics {
-                role = Role.Tab
-                this.selected = selected
-                contentDescription = label
-            },
-        contentAlignment = Alignment.Center,
-    ) {
-        if (lensShown && !sharedSurface) {
-            Box(
-                Modifier.matchParentSize().padding(4.dp).graphicsLayer { alpha = selectionAlpha }
-                    .then(fallbackNavigationSelectionSurface()),
-            )
+        Box(
+            modifier = Modifier
+                .size(size)
+                .liquidPress(grow = 0.08f, reach = 4.dp, link = link, side = LinkSide.End)
+                .then(navigationContainerSurface(Capsule, interaction))
+                .drawWithContent {
+                    drawContent()
+                    if (pressLift > 0.01f) {
+                        drawCircle(Color.White.copy(alpha = 0.08f * pressLift), blendMode = BlendMode.Plus)
+                        val outline = Capsule.createOutline(this.size, layoutDirection, this)
+                        drawOutline(outline, liquidLensRim(isDark, pressLift), style = Stroke(0.85.dp.toPx()))
+                    }
+                }
+                .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+                .semantics {
+                    role = Role.Tab
+                    this.selected = selected
+                    contentDescription = label
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            if (lensShown) {
+                Box(
+                    Modifier
+                        .matchParentSize()
+                        .padding(PillInset)
+                        .graphicsLayer { alpha = selectionAlpha * (1f - 0.35f * pressLift) }
+                        .then(fallbackNavigationSelectionSurface()),
+                )
+            }
+            TabIcon(icon, unselectedIcon, highlighted)
         }
-        TabIcon(icon, highlighted)
-    }
     }
 }
 

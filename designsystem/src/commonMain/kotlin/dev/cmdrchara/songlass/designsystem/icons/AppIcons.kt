@@ -100,6 +100,29 @@ object AppIcons {
         }
     }
 
+    val HomeOutlined: ImageVector by lazy {
+        icon("HomeOutlined") {
+            stroke(width = 2f) {
+                moveTo(5.2f, 10.2f)
+                lineTo(5.2f, 18.4f)
+                quadTo(5.2f, 20.5f, 7.3f, 20.5f)
+                lineTo(16.7f, 20.5f)
+                quadTo(18.8f, 20.5f, 18.8f, 18.4f)
+                lineTo(18.8f, 10.2f)
+                moveTo(3.4f, 11.2f)
+                lineTo(11.1f, 4.1f)
+                quadTo(12f, 3.3f, 12.9f, 4.1f)
+                lineTo(20.6f, 11.2f)
+                moveTo(10f, 20.5f)
+                lineTo(10f, 15.4f)
+                quadTo(10f, 14.4f, 11f, 14.4f)
+                lineTo(13f, 14.4f)
+                quadTo(14f, 14.4f, 14f, 15.4f)
+                lineTo(14f, 20.5f)
+            }
+        }
+    }
+
     val Library: ImageVector by lazy {
         // Path from Material Icons "music_note" (Apache-2.0), used as-is instead of a hand-drawn
         // approximation: the conventional single note reads immediately at tab size.
@@ -116,6 +139,19 @@ object AppIcons {
                 verticalLineTo(3f)
                 horizontalLineTo(12f)
                 close()
+            }
+        }
+    }
+
+    val LibraryOutlined: ImageVector by lazy {
+        icon("LibraryOutlined") {
+            stroke(width = 2f) {
+                circle(9.5f, 17.2f, 3.2f)
+                moveTo(12.7f, 17.2f)
+                lineTo(12.7f, 4.2f)
+                lineTo(18.2f, 5.4f)
+                lineTo(18.2f, 8.4f)
+                lineTo(12.7f, 7.2f)
             }
         }
     }
@@ -139,6 +175,17 @@ object AppIcons {
                 arcToRelative(6.5f, 6.5f, 0f, true, true, 13f, 0f)
                 arcToRelative(6.5f, 6.5f, 0f, true, true, -13f, 0f)
                 moveTo(15.5f, 15.5f); lineTo(20.5f, 20.5f)
+            }
+        }
+    }
+
+    val SearchSelected: ImageVector by lazy {
+        icon("SearchSelected") {
+            stroke(width = 2.6f) {
+                moveTo(4.2f, 10.5f)
+                arcToRelative(6.3f, 6.3f, 0f, true, true, 12.6f, 0f)
+                arcToRelative(6.3f, 6.3f, 0f, true, true, -12.6f, 0f)
+                moveTo(15.3f, 15.3f); lineTo(20.3f, 20.3f)
             }
         }
     }

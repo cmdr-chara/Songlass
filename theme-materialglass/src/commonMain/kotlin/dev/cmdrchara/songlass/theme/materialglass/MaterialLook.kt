@@ -23,10 +23,15 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import top.yukonga.miuix.kmp.blur.blur
@@ -159,7 +164,8 @@ internal class MaterialLook(private val base: SeaPalette) : GlassLook {
     @Composable
     override fun navigationSelectionSurface(modifier: Modifier, shape: RoundedCornerShape): Modifier {
         val palette = palette()
-        return modifier.clip(shape).background(palette.secondaryContainer)
+        val fill = lerp(palette.primaryContainer, palette.primary, if (palette.dark) 0.06f else 0.10f)
+        return modifier.clip(shape).background(fill)
     }
 
     @Composable
@@ -170,37 +176,58 @@ internal class MaterialLook(private val base: SeaPalette) : GlassLook {
         edges: Boolean,
         navigationBar: Boolean,
     ): Modifier {
-        val colors = AppTheme.colors
         val palette = palette()
         val accessibility = AppTheme.accessibility
         val source = LocalGlassSource.current
-        // Mini player retains its protective tonal material for title and artist legibility.
-        // The navigation bar lets more of the same backdrop through, without a second blur.
-        val outline = if (edges) Modifier.border(0.75.dp, palette.secondaryLabel.copy(alpha = 0.12f), shape) else Modifier
+        val surfaceTone = if (navigationBar) {
+            if (palette.dark) palette.container else palette.containerLow
+        } else {
+            palette.containerHigh
+        }
+        val shadowModifier = if (edges && navigationBar) {
+            Modifier.dropShadow(
+                shape = shape,
+                shadow = Shadow(
+                    radius = 12.dp,
+                    color = Color.Black,
+                    alpha = if (palette.dark) 0.28f else 0.08f,
+                    offset = DpOffset(0.dp, 3.dp),
+                ),
+            )
+        } else {
+            Modifier
+        }
+        val outline = if (edges) {
+            Modifier.border(
+                width = 0.75.dp,
+                color = palette.secondaryLabel.copy(alpha = if (palette.dark) 0.16f else 0.12f),
+                shape = shape,
+            )
+        } else {
+            Modifier
+        }
         val blur = LocalBlurStrength.current
         if (accessibility.reduceTransparency || !blur.blurred || source == null) {
-            return modifier.clip(shape).background(palette.containerHigh).then(outline)
+            return modifier.then(shadowModifier).clip(shape).background(surfaceTone).then(outline)
         }
         val tintAlpha = if (navigationBar) {
-            if (palette.dark) 0.62f else 0.68f
+            if (palette.dark) 0.76f else 0.82f
         } else {
             if (palette.dark) 0.80f else 0.86f
         }
         val rim = if (palette.dark) Highlight.GlassStrokeMiddleDark else Highlight.GlassStrokeMiddleLight
-        // The dock vessel uses the same 6.5 dp backdrop blur as the Liquid dock;
-        // the mini player keeps its denser, more opaque 20 dp recipe.
         val materialDensity = LocalDensity.current
         val backdropBlur = with(materialDensity) {
-            if (navigationBar) blur.scale(6.5.dp).toPx() else blur.scale(20.dp).toPx()
+            if (navigationBar) blur.scale(14.dp).toPx() else blur.scale(20.dp).toPx()
         }
-        return modifier.drawBackdrop(
-            backdrop = requireNotNull(source),
+        return modifier.then(shadowModifier).drawBackdrop(
+            backdrop = source,
             shape = { shape },
             effects = {
                 blur(backdropBlur)
-                colorControls(saturation = 1.05f)
+                colorControls(saturation = 1.08f)
             },
-            onDrawSurface = { drawRect(palette.containerHigh.copy(alpha = tintAlpha)) },
+            onDrawSurface = { drawRect(surfaceTone.copy(alpha = tintAlpha)) },
             highlight = { rim },
         ).then(outline)
     }

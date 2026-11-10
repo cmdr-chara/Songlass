@@ -1,6 +1,7 @@
 package dev.cmdrchara.songlass.theme.miuix
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -53,6 +54,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -68,26 +70,12 @@ import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
-private val DockHeight = 64.dp
 private val DockInset = 4.dp
-private val SlotWidth = 76.dp
-private val SelectionHeight = 56.dp
+private val OuterMargin = 20.dp
 
-/** Scale applied to the accent ink while the pill is held; 1 at rest, 1.2 at full press. */
 private val LocalAccentInkScale = staticCompositionLocalOf<() -> Float> { { 1f } }
 
-/**
- * SukiSU Ultra's Miuix floating bar, rebuilt against Songlass navigation.
- *
- * Geometry from the reference: a content-hugging capsule of 76 dp per tab plus 4 dp on each
- * side, 64 dp tall, with a 56 dp selection pill one slot wide. The dock glass is one blurred,
- * refracted and saturated sample of the page with a 40% surface container and a dual-light rim.
- * The selected tab is drawn as accent ink recorded into the same layer the pill samples, so the
- * pill carries the selected glyph rather than painting a tinted capsule behind it.
- *
- * Content differences are deliberate: Songlass has three tabs (Home, Library, Search), no badge
- * data and its own icons. The reference's fourth tab and badges are out of scope.
- */
+/** HyperOS floating glass dock with SukiSU Ultra dispersive lens pill and tilt-reactive specular rims. */
 @Composable
 internal fun MiuixNavigation(
     tabs: List<TabItem>,
@@ -101,18 +89,22 @@ internal fun MiuixNavigation(
     val reducedMotion = AppTheme.accessibility.reduceMotion
     val selected = selectedTab.coerceIn(tabs.indices)
     val contentColor = MiuixTheme.colorScheme.onSurface
+    val unselectedColor = contentColor.copy(alpha = if (dark) 0.68f else 0.60f)
     val accentColor = colors.accent
+    val barHeight = MiuixLook.navigationBarHeight()
+    val selectionHeight = (barHeight - DockInset * 2).coerceAtLeast(1.dp)
 
-    // The page backdrop is the same recorded source used by every Songlass glass surface.
-    // When blur or transparency is unavailable the bar falls back to the reference's solid
-    // surface and accent-tinted capsule.
     val blurStrength = LocalBlurStrength.current
     val pageBackdrop = LocalMiuixBackdrop.current.takeIf {
         !AppTheme.accessibility.reduceTransparency && blurStrength.blurred
     }
     val blurred = pageBackdrop != null
     val surfaceContainer = MiuixTheme.colorScheme.surfaceContainer
-    val containerColor = if (blurred) surfaceContainer.copy(alpha = 0.40f) else surfaceContainer
+    val containerColor = if (blurred) {
+        surfaceContainer.copy(alpha = if (dark) 0.44f else 0.46f)
+    } else {
+        surfaceContainer
+    }
 
     val scope = rememberCoroutineScope()
     val motion = rememberDockMotion(selected, tabs.size, reducedMotion)
@@ -122,10 +114,6 @@ internal fun MiuixNavigation(
 
     val barSpecular = rememberTiltedSpecular(extraDegrees = -45f)
     val pillSpecular = rememberTiltedSpecular(extraDegrees = 90f)
-    // The selection pill samples the page plus an invisible accent-ink copy of the row.
-    // That copy gives the lens an accent refraction while the sharp row above stays legible.
-    // Invisible means fully transparent alpha (still recorded), not a missing layer: a null
-    // alpha layer would sample nothing and the pill would show plain page glass.
     val accentLayer = if (blurred) rememberLayerBackdrop() else null
     val pillBackdrop = remember(pageBackdrop, accentLayer) {
         if (pageBackdrop != null && accentLayer != null) {
@@ -135,8 +123,6 @@ internal fun MiuixNavigation(
         }
     }
 
-    // A selection coming from outside the bar (deep link, restoration, back stack) travels the
-    // same spring; tapping the current tab still reaches the callback for Search refocus.
     LaunchedEffect(selected, motion) {
         if (selected != currentIndex) {
             currentIndex = selected
@@ -150,29 +136,29 @@ internal fun MiuixNavigation(
         val target = index.coerceIn(tabs.indices)
         currentIndex = target
         motion.moveTo(target)
-        // Repeated activation of the current tab is meaningful in Songlass Search.
         latestActivate(target)
         motion.settlePlate()
         motion.releaseAfterTravel()
     }
 
     BoxWithConstraints(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        val requestedWidth = SlotWidth * tabs.size + DockInset * 2
-        val barWidth = minOf(requestedWidth, maxWidth)
+        val density = LocalDensity.current
+        val availableWidth = (maxWidth - OuterMargin * 2).coerceAtLeast(maxWidth * 0.80f)
+        val preferredSlotWidth = with(density) { maxOf(84.dp, 54.dp + 11.sp.toDp() * 3) }
+        val requestedWidth = preferredSlotWidth * tabs.size + DockInset * 2
+        val barWidth = minOf(requestedWidth, availableWidth)
         val slotWidth = ((barWidth - DockInset * 2) / tabs.size).coerceAtLeast(1.dp)
         val contentWidth = slotWidth * tabs.size
-        val density = LocalDensity.current
         val barWidthPx = with(density) { barWidth.toPx() }
         val slotWidthPx = with(density) { slotWidth.toPx() }
         val insetPx = with(density) { DockInset.toPx() }
         val rubberBandPx = with(density) { 4.dp.toPx() }
-        val inkTopPx = with(density) { ((DockHeight - SelectionHeight) / 2).toPx() }
         val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
 
         Box(
             Modifier
                 .width(barWidth)
-                .height(DockHeight)
+                .height(barHeight)
                 .pointerInput(tabs.size, slotWidthPx, barWidthPx, insetPx, isLtr) {
                     detectDockGestures(
                         tabCount = tabs.size,
@@ -180,14 +166,15 @@ internal fun MiuixNavigation(
                         barWidthPx = barWidthPx,
                         insetPx = insetPx,
                         isLtr = isLtr,
-                        onPress = { index, position ->
+                        onPress = { index ->
                             motion.press()
                             motion.moveTo(index)
-                            highlight.start(position - Offset(0f, inkTopPx))
+                            highlight.start()
                         },
-                        onMove = { deltaX, position ->
-                            highlight.track(position - Offset(0f, inkTopPx))
-                            motion.dragBySlots(deltaX / slotWidthPx * (if (isLtr) 1f else -1f))
+                        onMove = { deltaX, insideBar ->
+                            if (insideBar) {
+                                motion.dragBySlots(deltaX / slotWidthPx * (if (isLtr) 1f else -1f))
+                            }
                             motion.dragPlate(deltaX)
                         },
                         onRelease = {
@@ -204,37 +191,43 @@ internal fun MiuixNavigation(
                 },
         ) {
             val plateDrift: () -> Float = { motion.plateOffsetPx(barWidthPx, rubberBandPx) }
+            val spotX: (Float) -> Float = { width ->
+                val logical = insetPx + (motion.location + 0.5f) * slotWidthPx
+                if (isLtr) logical else width - logical
+            }
+            val blurRadiusPx = with(density) { blurStrength.scale(8.dp).toPx() }
 
+            // Layer 1: frosted HyperOS dock with unselected slots and accessibility semantics.
             Row(
                 Modifier
                     .fillMaxSize()
+                    .selectableGroup()
                     .graphicsLayer { translationX = plateDrift() }
                     .dropShadow(
                         shape = CircleShape,
                         shadow = Shadow(
-                            radius = 10.dp,
+                            radius = 12.dp,
                             color = Color.Black,
-                            alpha = if (dark) 0.2f else 0.1f,
+                            alpha = if (dark) 0.24f else 0.10f,
+                            offset = DpOffset(0.dp, 3.dp),
                         ),
                     )
                     .then(
                         if (pageBackdrop != null) {
                             Modifier.drawBackdrop(
-                                backdrop = requireNotNull(pageBackdrop),
+                                backdrop = pageBackdrop,
                                 shape = { CircleShape },
                                 effects = {
                                     padding = maxOf(padding, 40.dp.toPx())
                                     liquidVibrancy()
-                                    blur(blurStrength.scale(4.dp).toPx(), blurStrength.scale(4.dp).toPx())
+                                    blur(blurRadiusPx, blurRadiusPx)
                                     liquidLens(
-                                        refractionHeight = 20.dp.toPx(),
-                                        refractionAmount = 18.dp.toPx(),
+                                        refractionHeight = 24.dp.toPx(),
+                                        refractionAmount = 24.dp.toPx(),
                                     )
                                 },
-                                highlight = { barSpecular.value.copy(alpha = 0.6f) },
+                                highlight = { barSpecular.value.copy(alpha = 0.75f) },
                                 layerBlock = {
-                                    // The dock grows by exactly 16 dp across the press; nothing
-                                    // else on screen moves. The crisp row scales with the glass.
                                     if (!reducedMotion) {
                                         val growth = lerp(
                                             1f,
@@ -246,51 +239,92 @@ internal fun MiuixNavigation(
                                     }
                                 },
                                 onDrawSurface = { drawRect(containerColor) },
-                            ).then(highlight.drawModifier(0f))
+                            ).then(highlight.drawModifier(spotX))
                         } else {
-                            Modifier.background(containerColor, CircleShape)
+                            Modifier
+                                .background(containerColor, CircleShape)
+                                .border(
+                                    0.75.dp,
+                                    if (dark) Color.White.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.06f),
+                                    CircleShape,
+                                )
                         },
                     )
                     .padding(DockInset),
                 verticalAlignment = Alignment.CenterVertically,
-            ) {}
-
-            // Invisible accent-ink copy of the row: recorded into accentLayer so the pill
-            // samples it, drawn fully transparent so it never shows on screen itself.
-            // The tints stay real (selected in accent): transparency comes only from the
-            // container alpha, so the recorded layer still carries the accent glyph.
-            if (accentLayer != null) {
+            ) {
                 NavigationRow(
                     tabs = tabs,
                     selected = selected,
-                    tint = contentColor,
-                    selectedTint = accentColor,
+                    tint = unselectedColor,
+                    fontWeight = FontWeight.Medium,
+                    useActiveIcon = false,
                     slotWidth = slotWidth,
-                    interactive = false,
-                    onActivate = {},
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = DockInset)
-                        .graphicsLayer { alpha = 0f }
-                        .layerBackdrop(requireNotNull(accentLayer))
-                        .clearAndSetSemantics {},
+                    interactive = true,
+                    onActivate = ::activate,
+                    modifier = Modifier.fillMaxSize(),
                 )
             }
 
+            // Layer 2: invisible frosted accent dock sampled by the dispersive pill lens.
+            if (pageBackdrop != null && accentLayer != null) {
+                CompositionLocalProvider(
+                    LocalAccentInkScale provides {
+                        if (reducedMotion) 1f else lerp(1f, 1.18f, motion.pressProgress)
+                    },
+                ) {
+                    Row(
+                        Modifier
+                            .fillMaxSize()
+                            .clearAndSetSemantics {}
+                            .graphicsLayer {
+                                alpha = 0f
+                                translationX = plateDrift()
+                            }
+                            .layerBackdrop(accentLayer)
+                            .drawBackdrop(
+                                backdrop = pageBackdrop,
+                                shape = { CircleShape },
+                                effects = {
+                                    liquidVibrancy()
+                                    blur(blurRadiusPx, blurRadiusPx)
+                                    liquidLens(
+                                        refractionHeight = 24.dp.toPx(),
+                                        refractionAmount = 24.dp.toPx(),
+                                    )
+                                },
+                                onDrawSurface = { drawRect(containerColor) },
+                            )
+                            .then(highlight.drawModifier(spotX))
+                            .padding(DockInset),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        NavigationRow(
+                            tabs = tabs,
+                            selected = selected,
+                            tint = accentColor,
+                            fontWeight = FontWeight.SemiBold,
+                            useActiveIcon = true,
+                            slotWidth = slotWidth,
+                            interactive = false,
+                            onActivate = {},
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+            }
+
+            // Layer 3: selection pill — calm tinted inset at rest, dispersive liquid lens on press.
             if (pillBackdrop != null) {
-                // The pill is exactly one slot wide and sits on the dock inset: its screen
-                // x is inset + travel, so it stays glued to its slot on every tab, including
-                // the last one. Only the y offset is a layout offset; x travels in the layer
-                // so the spring never recomposes the bar.
                 Box(
                     Modifier
-                        .offset(y = (DockHeight - SelectionHeight) / 2)
+                        .offset(y = DockInset)
                         .graphicsLayer {
                             val travel = motion.location * slotWidthPx
                             translationX = (if (isLtr) insetPx + travel else barWidthPx - insetPx - slotWidthPx - travel) + plateDrift()
                         }
                         .drawBackdrop(
-                            backdrop = requireNotNull(pillBackdrop),
+                            backdrop = pillBackdrop,
                             shape = { CircleShape },
                             effects = {
                                 val press = motion.pressProgress
@@ -301,21 +335,16 @@ internal fun MiuixNavigation(
                                     chromaticAberration = 0.5f,
                                 )
                             },
-                            highlight = { pillSpecular.value.copy(alpha = motion.pressProgress * 0.8f) },
+                            highlight = { pillSpecular.value.copy(alpha = 0.30f + 0.70f * motion.pressProgress) },
                             layerBlock = {
-                                // Held pill thickness plus the trailing stretch that reads the
-                                // spring velocity; scale is centred on the slot.
                                 scaleX = motion.stretchedScaleX()
                                 scaleY = motion.stretchedScaleY()
                             },
                             onDrawSurface = {
                                 val press = motion.pressProgress
-                                // Rest: opaque surface so the page below cannot form a dark band.
-                                // Press: fades back so the glass lens reads the page.
-                                drawRect(surfaceContainer.copy(alpha = 1f - 0.55f * press))
                                 drawRect(
-                                    color = if (dark) Color.White.copy(alpha = 0.08f)
-                                    else Color.Black.copy(alpha = 0.08f),
+                                    color = if (dark) Color.White.copy(alpha = 0.10f)
+                                    else Color.Black.copy(alpha = 0.09f),
                                     alpha = 1f - press,
                                 )
                                 drawRect(Color.Black.copy(alpha = 0.03f * press))
@@ -329,42 +358,43 @@ internal fun MiuixNavigation(
                             color = Color.Black.copy(alpha = 0.15f)
                             alpha = press
                         }
-                        .height(SelectionHeight)
+                        .height(selectionHeight)
                         .width(slotWidth),
                 )
             } else {
-                // No recorded backdrop: the reference's plain accent capsule with the accent
-                // row translated inside it. No blur, rim or lens is invented for this path.
                 Box(
                     Modifier
-                        .offset(y = (DockHeight - SelectionHeight) / 2)
+                        .offset(y = DockInset)
                         .graphicsLayer {
                             val travel = motion.location * slotWidthPx
                             translationX = (if (isLtr) insetPx + travel else barWidthPx - insetPx - slotWidthPx - travel) + plateDrift()
+                            scaleX = motion.stretchedScaleX()
+                            scaleY = motion.stretchedScaleY()
                         }
                         .clip(CircleShape)
                         .background(accentColor.copy(alpha = 0.15f), CircleShape)
-                        .height(SelectionHeight)
+                        .height(selectionHeight)
                         .width(slotWidth),
                     contentAlignment = Alignment.CenterStart,
                 ) {
                     CompositionLocalProvider(
                         LocalAccentInkScale provides {
-                            if (reducedMotion) 1f else lerp(1f, 1.2f, motion.pressProgress)
+                            if (reducedMotion) 1f else lerp(1f, 1.15f, motion.pressProgress)
                         },
                     ) {
                         NavigationRow(
                             tabs = tabs,
                             selected = selected,
                             tint = accentColor,
-                            selectedTint = accentColor,
+                            fontWeight = FontWeight.SemiBold,
+                            useActiveIcon = true,
                             slotWidth = slotWidth,
                             interactive = false,
                             onActivate = {},
                             modifier = Modifier
                                 .clearAndSetSemantics {}
                                 .requiredWidth(contentWidth)
-                                .height(SelectionHeight)
+                                .height(selectionHeight)
                                 .graphicsLayer {
                                     val travel = motion.location * slotWidthPx
                                     translationX = if (isLtr) -travel else travel
@@ -373,20 +403,6 @@ internal fun MiuixNavigation(
                     }
                 }
             }
-            // One row only, always above the capsule: the glass can never duplicate it.
-            NavigationRow(
-                tabs = tabs,
-                selected = selected,
-                tint = contentColor,
-                selectedTint = accentColor,
-                slotWidth = slotWidth,
-                interactive = true,
-                onActivate = ::activate,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = DockInset)
-                    .selectableGroup(),
-            )
         }
     }
 }
@@ -396,17 +412,17 @@ private fun NavigationRow(
     tabs: List<TabItem>,
     selected: Int,
     tint: Color,
-    selectedTint: Color,
+    fontWeight: FontWeight,
+    useActiveIcon: Boolean,
     slotWidth: Dp,
     interactive: Boolean,
     onActivate: (Int) -> Unit,
     modifier: Modifier,
 ) {
-    // Reference metrics: 24 dp icons, 11 sp labels with a 14 sp line, one dp between them.
     val labelStyle = AppTheme.typography.caption1.copy(
         fontSize = 11.sp,
         lineHeight = 14.sp,
-        fontWeight = FontWeight.Normal,
+        fontWeight = fontWeight,
     )
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         tabs.forEachIndexed { index, tab ->
@@ -415,7 +431,7 @@ private fun NavigationRow(
                 tab = tab,
                 isSelected = index == selected,
                 tint = tint,
-                selectedTint = selectedTint,
+                useActiveIcon = useActiveIcon,
                 slotWidth = slotWidth,
                 labelStyle = labelStyle,
                 interactive = interactive,
@@ -431,14 +447,14 @@ private fun NavigationSlot(
     tab: TabItem,
     isSelected: Boolean,
     tint: Color,
-    selectedTint: Color,
+    useActiveIcon: Boolean,
     slotWidth: Dp,
     labelStyle: TextStyle,
     interactive: Boolean,
     onActivate: (Int) -> Unit,
 ) {
     val inkScale = LocalAccentInkScale.current
-    val effectiveTint = if (isSelected) selectedTint else tint
+    val icon = if (!useActiveIcon && tab.isSearch) tab.unselectedIcon else tab.icon
     val activation = if (interactive) {
         Modifier
             .semantics(mergeDescendants = true) {
@@ -474,10 +490,10 @@ private fun NavigationSlot(
                 scaleX = scale
                 scaleY = scale
             },
-        verticalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        AppIcon(tab.icon, contentDescription = null, size = 24.dp, tint = effectiveTint)
-        AppText(tab.label, labelStyle, color = effectiveTint, maxLines = 1)
+        AppIcon(icon, contentDescription = null, size = 24.dp, tint = tint)
+        AppText(tab.label, labelStyle, color = tint, maxLines = 1)
     }
 }

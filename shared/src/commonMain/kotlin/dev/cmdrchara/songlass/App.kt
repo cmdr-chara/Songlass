@@ -282,9 +282,9 @@ private fun AppContent(graph: AppGraph, onRequestLibraryAccess: (() -> Unit)?, p
             Box(Modifier.fillMaxSize().then(if (nowPlayingVisible || state.hasOverlay) Modifier.clearAndSetSemantics {} else Modifier)) {
                 AppScaffold(
                     tabs = listOf(
-                        TabItem(tabTitles.getValue(Tab.Home), AppIcons.Home),
-                        TabItem(tabTitles.getValue(Tab.Library), AppIcons.Library),
-                        TabItem(tabTitles.getValue(Tab.Search), AppIcons.Search, isSearch = true),
+                        TabItem(tabTitles.getValue(Tab.Home), AppIcons.Home, unselectedIcon = AppIcons.HomeOutlined),
+                        TabItem(tabTitles.getValue(Tab.Library), AppIcons.Library, unselectedIcon = AppIcons.LibraryOutlined),
+                        TabItem(tabTitles.getValue(Tab.Search), AppIcons.SearchSelected, isSearch = true, unselectedIcon = AppIcons.Search),
                     ),
                     selectedTab = state.tab.ordinal,
                     onTabSelected = { state.selectTab(Tab.entries[it]) },

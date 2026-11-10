@@ -41,7 +41,12 @@ data class Artwork(
  * (iOS 26 shows it as a separate button at the trailing end of the tab bar).
  */
 @Immutable
-data class TabItem(val label: String, val icon: ImageVector, val isSearch: Boolean = false)
+data class TabItem(
+    val label: String,
+    val icon: ImageVector,
+    val isSearch: Boolean = false,
+    val unselectedIcon: ImageVector = icon,
+)
 
 @Immutable
 data class MiniPlayerState(

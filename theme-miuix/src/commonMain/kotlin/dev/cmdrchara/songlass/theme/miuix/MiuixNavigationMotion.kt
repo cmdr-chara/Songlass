@@ -26,30 +26,18 @@ import androidx.compose.ui.input.pointer.PointerInputScope
 import dev.cmdrchara.songlass.designsystem.foundation.SpringFollower
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sign
 
-/** The reference lifts the selection to 78/56 while it is held. */
 private const val PressedPillScale = 78f / 56f
-
-/** Fraction of the pill radius the trailing glass grows by at full speed. */
 private const val PillStretchX = 0.75f
 private const val PillStretchY = 0.25f
 private const val StretchLimit = 0.2f
 
-/**
- * The dock's pursuit state.
- *
- * The pill position is a frame-by-frame spring follower rather than a retargeted animation: a
- * finger that updates the destination every frame must not restart the spring from rest. Press
- * depth, the pill's two-axis scale and the rubber-band drift are ordinary [Animatable]s, because
- * they only change at gesture boundaries. All values are read from draw or graphics-layer
- * callbacks, so pointer movement does not recompose the bar.
- */
+/** Continuous spring follower and press deformation for the Miuix floating dock. */
 @Stable
 internal class DockMotion(
     private val scope: CoroutineScope,
@@ -77,11 +65,10 @@ internal class DockMotion(
     val lastIndex: Int get() = (tabCount - 1).coerceAtLeast(0)
     val location: Float get() = pill.value
     val velocity: Float get() = pill.velocity
-    val pressProgress: Float get() = pressAnimation.value
+    val pressProgress: Float get() = if (reducedMotion) 0f else pressAnimation.value
     val driftPx: Float get() = driftAnimation.value
     val settledDestination: Int get() = destination.roundToInt().coerceIn(0, lastIndex)
 
-    /** Damped travel of the glass plate. A held finger leaves the plate shifted by up to 4 dp. */
     fun plateOffsetPx(barWidthPx: Float, rubberBandPx: Float): Float {
         if (reducedMotion || barWidthPx <= 0f) return 0f
         val fraction = (driftAnimation.value / barWidthPx).coerceIn(-1f, 1f)
@@ -92,7 +79,6 @@ internal class DockMotion(
         destination = index.toFloat().coerceIn(0f, lastIndex.toFloat())
     }
 
-    /** Jumps the pill to an index without a spring, used by the reduced-motion path. */
     fun snapTo(index: Float) {
         pill.snapTo(index)
     }
@@ -101,18 +87,16 @@ internal class DockMotion(
         destination = (destination + delta).coerceIn(0f, lastIndex.toFloat())
     }
 
-    /** Horizontal scale including the speed-based lateral stretch applied to the pill. */
     fun stretchedScaleX(): Float {
         if (reducedMotion) return 1f
         val stretch = (normalizedVelocity() * PillStretchX).coerceIn(-StretchLimit, StretchLimit)
-        return scaleXAnimation.value / (1f - stretch)
+        return scaleXAnimation.value / (1f - abs(stretch))
     }
 
-    /** Vertical scale including the speed-based squash applied to the pill. */
     fun stretchedScaleY(): Float {
         if (reducedMotion) return 1f
         val stretch = (normalizedVelocity() * PillStretchY).coerceIn(-StretchLimit, StretchLimit)
-        return scaleYAnimation.value * (1f - stretch)
+        return scaleYAnimation.value * (1f - abs(stretch))
     }
 
     fun dragPlate(deltaPx: Float) {
@@ -126,13 +110,12 @@ internal class DockMotion(
         }
     }
 
-    /** Deepens the press while the finger is down. */
     fun press() {
         pressJob?.cancel()
         releaseJob?.cancel()
         pressJob = scope.launch {
             if (reducedMotion) {
-                pressAnimation.snapTo(1f)
+                pressAnimation.snapTo(0f)
             } else {
                 launch { pressAnimation.animateTo(1f, pressSpring) }
                 launch { scaleXAnimation.animateTo(PressedPillScale, scaleXSpring) }
@@ -141,10 +124,6 @@ internal class DockMotion(
         }
     }
 
-    /**
-     * Releases the press after the pill has essentially arrived. The pill therefore travels
-     * inflated and deflates where it lands, instead of shrinking while still in flight.
-     */
     fun releaseAfterTravel() {
         releaseJob?.cancel()
         releaseJob = scope.launch {
@@ -187,14 +166,13 @@ internal fun rememberDockMotion(selected: Int, tabCount: Int, reducedMotion: Boo
     val motion = remember(tabCount, reducedMotion) {
         DockMotion(
             scope = scope,
-            initialIndex = selected.coerceIn(0, tabCount - 1),
+            initialIndex = selected.coerceIn(0, (tabCount - 1).coerceAtLeast(0)),
             tabCount = tabCount,
             reducedMotion = reducedMotion,
         )
     }
     LaunchedEffect(motion) {
         if (motion.reducedMotion) {
-            // Reduced motion still updates position and selection, just without a travel.
             snapshotFlow { motion.destination }.collect { motion.snapTo(it) }
             return@LaunchedEffect
         }
@@ -207,12 +185,7 @@ internal fun rememberDockMotion(selected: Int, tabCount: Int, reducedMotion: Boo
     return motion
 }
 
-/**
- * Additive light under the finger, recorded into the accent layer and seen through the pill.
- *
- * The flat wash is the reference's 6% lift; the radial spot peaks at 12% and fades to zero at
- * 1.2 times the bar's short side, with additive blending so it can only brighten the glass.
- */
+/** Additive spotlight under the travelling pill while the dock is held. */
 @Stable
 internal class DockHighlight(
     private val scope: CoroutineScope,
@@ -220,20 +193,11 @@ internal class DockHighlight(
 ) {
     private val glow = Animatable(0f, 0.001f)
     private val glowSpring = spring<Float>(0.5f, 300f, 0.001f)
-    private var fingerX by mutableFloatStateOf(0f)
-    private var fingerY by mutableFloatStateOf(0f)
 
-    fun start(at: Offset) {
-        fingerX = at.x
-        fingerY = at.y
+    fun start() {
         scope.launch {
-            if (reducedMotion) glow.snapTo(1f) else glow.animateTo(1f, glowSpring)
+            if (reducedMotion) glow.snapTo(0f) else glow.animateTo(1f, glowSpring)
         }
-    }
-
-    fun track(at: Offset) {
-        fingerX = at.x
-        fingerY = at.y
     }
 
     fun stop() {
@@ -242,26 +206,17 @@ internal class DockHighlight(
         }
     }
 
-    /**
-     * Additive glow for a node whose top edge sits [yOffsetPx] below the dock's top edge.
-     * Two copies are drawn from the same state: one on the visible dock and one in the
-     * recorded accent layer, which is what the selection pill samples.
-     */
-    fun drawModifier(yOffsetPx: Float): Modifier = Modifier.drawWithContent {
+    fun drawModifier(spotX: (width: Float) -> Float): Modifier = Modifier.drawWithContent {
         val strength = glow.value
         if (strength > 0.001f) {
             drawRect(Color.White.copy(alpha = 0.06f * strength), blendMode = BlendMode.Plus)
-            val center = Offset(
-                fingerX.coerceIn(0f, size.width),
-                (fingerY + yOffsetPx).coerceIn(0f, size.height),
-            )
             val spot = Color.White.copy(alpha = 0.12f * strength)
             drawRect(
                 brush = Brush.radialGradient(
                     0f to spot,
                     0.5f to spot,
                     1f to Color.Transparent,
-                    center = center,
+                    center = Offset(spotX(size.width).coerceIn(0f, size.width), size.height / 2f),
                     radius = (size.minDimension * 1.2f).coerceAtLeast(1f),
                 ),
                 blendMode = BlendMode.Plus,
@@ -271,20 +226,14 @@ internal class DockHighlight(
     }
 }
 
-/**
- * Press-and-drag across the dock. A tap is a press and release without travel; a drag retargets
- * the pill one slot at a time as the finger crosses the dock. The pointer is tracked from the
- * initial pass and consumed here, because tabs expose activation through semantics rather than a
- * clickable child.
- */
 internal suspend fun PointerInputScope.detectDockGestures(
     tabCount: Int,
     slotWidthPx: Float,
     barWidthPx: Float,
     insetPx: Float,
     isLtr: Boolean,
-    onPress: (index: Int, position: Offset) -> Unit,
-    onMove: (deltaX: Float, position: Offset) -> Unit,
+    onPress: (index: Int) -> Unit,
+    onMove: (deltaX: Float, insideBar: Boolean) -> Unit,
     onRelease: () -> Unit,
     onCancel: () -> Unit,
 ) {
@@ -298,10 +247,12 @@ internal suspend fun PointerInputScope.detectDockGestures(
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
         down.consume()
-        onPress(indexAt(down.position.x), down.position)
+        onPress(indexAt(down.position.x))
         var pointer = down.id
         var previousX = down.position.x
+        var totalDx = 0f
         var released = false
+        var cancelled = false
         while (true) {
             val event = awaitPointerEvent(PointerEventPass.Initial)
             val change = event.changes.firstOrNull { it.id == pointer } ?: break
@@ -309,8 +260,15 @@ internal suspend fun PointerInputScope.detectDockGestures(
                 val continuation = event.changes.firstOrNull { it.pressed && it.id != pointer }
                 if (continuation == null) {
                     change.consume()
-                    released = true
-                    onRelease()
+                    val slop = viewConfiguration.touchSlop
+                    val inVerticalBounds = change.position.y in -slop..(size.height + slop)
+                    if (abs(totalDx) > slop || inVerticalBounds) {
+                        released = true
+                        onRelease()
+                    } else {
+                        cancelled = true
+                        onCancel()
+                    }
                     break
                 }
                 change.consume()
@@ -320,13 +278,14 @@ internal suspend fun PointerInputScope.detectDockGestures(
             }
             val x = change.position.x
             change.consume()
-            if (x != previousX) {
-                if (x in 0f..barWidthPx && previousX in 0f..barWidthPx) {
-                    onMove(x - previousX, change.position)
-                }
+            val dx = x - previousX
+            if (dx != 0f) {
+                totalDx += dx
+                val inside = x in 0f..barWidthPx && previousX in 0f..barWidthPx
+                onMove(dx, inside)
                 previousX = x
             }
         }
-        if (!released) onCancel()
+        if (!released && !cancelled) onCancel()
     }
 }
