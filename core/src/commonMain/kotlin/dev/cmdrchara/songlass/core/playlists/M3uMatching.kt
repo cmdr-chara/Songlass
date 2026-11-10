@@ -178,7 +178,6 @@ private class CandidateBucket {
         .also { unknownDurationCache = it }
 }
 
-/** First index whose duration is not below [durationMs]. */
 private fun lowerBound(known: List<IndexedTrack>, durationMs: Long): Int {
     var low = 0
     var high = known.size
@@ -189,7 +188,6 @@ private fun lowerBound(known: List<IndexedTrack>, durationMs: Long): Int {
     return low
 }
 
-/** First index whose duration is above [durationMs]. */
 private fun upperBound(known: List<IndexedTrack>, durationMs: Long): Int {
     var low = 0
     var high = known.size

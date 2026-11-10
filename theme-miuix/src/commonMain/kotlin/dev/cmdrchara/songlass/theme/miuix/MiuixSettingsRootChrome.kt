@@ -15,14 +15,7 @@ import dev.cmdrchara.songlass.designsystem.theme.LocalAppColors
 /** Only the Settings index adopts the native root card surface. */
 internal val LocalMiuixSettingsRoot = staticCompositionLocalOf { false }
 
-/**
- * Root styling for the Settings index: the index cards sit on a slightly stronger surface than
- * subpage cards. The title is drawn by [MiuixSettingsRootTitle] inside the page content, so the
- * index keeps the same scrolling header behaviour as every other screen.
- *
- * [title] and [listState] are part of the shared `GlassLook.SettingsRootChrome` contract; the
- * index header no longer needs them because it is composed in the list like subpage headers.
- */
+/** Root styling: index cards sit on a stronger surface than subpage cards. */
 @Composable
 internal fun MiuixSettingsRootChrome(
     enabled: Boolean,
@@ -45,12 +38,7 @@ internal fun MiuixSettingsRootChrome(
     }
 }
 
-/**
- * The Settings index uses the same header as every Miuix settings subpage: one row with the back
- * control and the large title. The previous expanded-title recipe reserved a 72 dp band above the
- * title and swapped in a compact centred overlay while scrolling, which made the index look unlike
- * the rest of the app and left the space above the title empty.
- */
+/** Same header row as every settings subpage. */
 @Composable
 internal fun MiuixSettingsRootTitle(title: String, backLabel: String, onBack: () -> Unit, modifier: Modifier) =
     MiuixHeading(title, backLabel, onBack, modifier = modifier, maxTitleLines = Int.MAX_VALUE)

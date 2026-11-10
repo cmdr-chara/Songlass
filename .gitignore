@@ -28,8 +28,10 @@ iosApp/Pods/
 *.log
 /artifacts/
 /qa-artifacts/
+/references/
 
 # Local environment and signing credentials
+agents_private.md
 .env
 .env.*
 !.env.example

@@ -99,13 +99,7 @@ internal interface MetalInkShader {
 }
 internal expect fun createMetalInkShader(): MetalInkShader?
 
-/**
- * Ink protection for Metal: a static near-opaque feather (MetalInkProgram)
- * behind the measured foreground, so the animated rim never washes the glyph
- * contrast. Zones that measure their own bounds opt out via
- * [LocalMetalInkProtection]. Drawn onDrawBehind of an innermost modifier, so
- * it lands after the glass surface but before the content above it.
- */
+/** Opaque feather behind measured foreground: keeps glyph contrast under the animated rim. */
 @Composable
 internal fun Modifier.metalInkGuard(shape: RoundedCornerShape): Modifier {
     if (LocalLiquidFinish.current != LiquidFinish.Metal || !LocalMetalInkProtection.current) return this
@@ -126,15 +120,14 @@ internal fun Modifier.metalInkGuard(shape: RoundedCornerShape): Modifier {
         val fallbackBrush = Brush.horizontalGradient(listOf(fallbackColor, fallbackColor))
         onDrawBehind {
             val material = shader.brush(width, height, density, dark)
-            // MetalInkProgram is a static feather; the solid fallback covers a
-            // shader failure without changing the measured glyph zone.
+            // Fallback covers shader failure without changing the glyph zone.
             clipPath(fallbackClip) { drawRect(material ?: fallbackBrush) }
         }
     }
 }
 
 
-/** Glass keeps its original optics and shadow; metal decorates only its perimeter. */
+/** Transparent overlay on the glass perimeter; base surface, shadow and ink untouched. */
 @Composable
 internal fun Modifier.liquidMetal(
     shape: RoundedCornerShape,
@@ -143,10 +136,7 @@ internal fun Modifier.liquidMetal(
     navigationBar: Boolean = false,
 ): Modifier {
     if (!edges) return appleGlass(shape, interactionSource, edges, navigationBar, forceGlass = true)
-    // The capsule stacks the static Fresnel/caustic bevel under the animated
-    // metal rim; other surfaces carry the animated rim alone. Ink protection
-    // is the innermost modifier: it paints after the glass surface and before
-    // the foreground content.
+    // Capsule stacks the bevel under the rim; ink guard is innermost.
     return (if (navigationBar) navigationMetalBevel(shape).then(liquidMetalRim(shape)) else liquidMetalRim(shape))
         .appleGlass(shape, interactionSource, edges, navigationBar, forceGlass = true)
         .metalInkGuard(shape)
@@ -216,13 +206,11 @@ internal val MetalSurfaceProgram = """
                     * (1.0 - smoothstep(ring - 0.5, ring + 0.5, depth));
         if (alpha <= 0.0) return half4(0.0);
         float3 reflected = navigationMetal(point, halfSize, max(halfSize.x, halfSize.y), phase);
-        // Fresnel lift: the rim brightens toward grazing angles so the ring
-        // reads as a raised edge, not a flat band.
+        // Brighten the rim toward grazing angles.
         float2 normal = (local + sign(local) * max(abs(q) - radius, 0.0)) / max(length(local), 0.001);
         float fresnel = pow(clamp(1.0 - abs(normal.y), 0.0, 1.0), 2.0);
         reflected += fresnel * 0.06;
-        // Caustic: one thin refracted line just inside the crest splits the
-        // rim from the bevel, like the unified shader's caustic.
+        // Thin refracted line just inside the crest.
         float caustic = exp(-pow((depth / px - 1.7) / 0.8, 2.0));
         float directional = pow(max(dot(normal, normalize(float2(-0.45, -1.0))), 0.0), 3.0);
         reflected += caustic * directional * 0.035;
@@ -231,7 +219,7 @@ internal val MetalSurfaceProgram = """
 """.trimIndent()
 
 
-/** One continuous premultiplied mask, avoiding joins between separate edge/corner fills. */
+/** Single premultiplied mask for the ink feather. */
 internal val MetalInkProgram = """
     uniform float2 size;
     uniform float px;

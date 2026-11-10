@@ -276,7 +276,6 @@ private fun CarouselItem(item: ShelfItem, largePx: Float, scroll: () -> Float) {
     }
 }
 
-/** Where an item sits ([x]) and how wide its mask is, for a position along the strip. */
 private class Slot(val x: Float, val width: Float)
 
 /**

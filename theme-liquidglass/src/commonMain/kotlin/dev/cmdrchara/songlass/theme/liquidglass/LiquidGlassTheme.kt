@@ -18,8 +18,7 @@ import dev.cmdrchara.songlass.designsystem.theme.LocalContentColor
 import dev.cmdrchara.songlass.designsystem.theme.LocalUiAccessibility
 import dev.cmdrchara.songlass.designsystem.theme.UiAccessibility
 
-// Neutral colors follow the iOS system palette. The accent is a placeholder brand color:
-// deliberately not Apple Music red, to be replaced when the app identity is defined.
+// iOS system neutrals; accent is a placeholder brand color.
 private val Accent = Color(0xFF6644E0)
 private val AccentDark = Color(0xFF9F87FF)
 
@@ -47,10 +46,7 @@ internal val DarkColors = AppColors(
     accent = AccentDark,
 )
 
-/**
- * HIG "Large (default)" Dynamic Type sizes and leading. The font is the platform default
- * (SF Pro is not redistributable on Android; a free alternative is still to be chosen).
- */
+/** HIG "Large" default sizes; platform default font. */
 private fun style(size: Int, lineHeight: Int, weight: FontWeight = FontWeight.Normal) =
     TextStyle(fontFamily = FontFamily.Default, fontSize = size.sp, lineHeight = lineHeight.sp, fontWeight = weight)
 

@@ -197,7 +197,6 @@ enum class ArtworkPresentation { FullBleed, Square }
 
 val LocalArtworkPresentation = staticCompositionLocalOf { ArtworkPresentation.FullBleed }
 
-/** Header chrome follows the visible cover; playback controls keep the selected appearance. */
 @Composable
 fun rememberArtworkHeaderIsDark(artwork: Artwork?, fallbackDark: Boolean): Boolean {
     val image = artwork?.let { rememberArtworkImage(it, SMALL_ARTWORK_PX) }

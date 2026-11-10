@@ -85,7 +85,7 @@ internal fun rememberPlayerArtworkSurface(colors: List<Color>): Color {
     return surface
 }
 
-/** Edge-to-edge cover with a tactile, finger-driven tilt; layout and controls stay fixed. */
+/** Full-bleed cover with finger-driven tilt. */
 @Composable
 internal fun PlayerArtworkHero(
     artwork: Artwork,

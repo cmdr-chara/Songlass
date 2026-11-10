@@ -544,7 +544,7 @@ internal fun LiquidGlassNowPlayingSheet(
             val lightIcons = when {
                 sheetCoversStatus -> if (fullBleed && artworkVisible && !artworkExpanded) true else darkAppearance
                 !reduceMotion && pageTop > statusBarHeight * 0.5f -> true
-                else -> null // The uncovered route owns its system chrome again.
+                else -> null // Uncovered: this route owns system chrome.
             }
             t to lightIcons
         }.collect { (t, lightIcons) ->

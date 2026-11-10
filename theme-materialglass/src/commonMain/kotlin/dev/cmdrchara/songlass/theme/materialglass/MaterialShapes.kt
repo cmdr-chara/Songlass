@@ -44,7 +44,6 @@ internal class PolarShape(
 }
 
 internal object ExpressiveShapes {
-    /** Nine soft scallops. */
     val Cookie: Shape = PolarShape(lobes = 9, depth = 0.1f)
 
     /** Four round leaves. */

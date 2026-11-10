@@ -229,5 +229,4 @@ internal data class Hsl(val h: Float, val s: Float, val l: Float) {
     }
 }
 
-/** Artwork-led pages can move their header into an inset card and keep neutral system chrome. */
 val LocalArtworkPageUsesTint = staticCompositionLocalOf { true }
