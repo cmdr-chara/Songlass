@@ -53,6 +53,9 @@ fun TrackMenu(state: AppState, favoriteIds: StableList<String>) {
     }
     val categories = state.categoryTargets
     val back = stringResource(Res.string.back)
+    val trackFolder = track.folder?.trim('/')?.takeIf { it.isNotEmpty() }
+    val trackArtists = state.library.artistsOf(track)
+    val primaryArtist = state.library.artistOf(track)
     fun navigate(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, destination: TrackMenuPage) =
         SheetAction(label, icon, onClick = { state.showTrackMenuPage(destination) }, dismissOnClick = false)
     val actions = when (page) {
@@ -62,18 +65,23 @@ fun TrackMenu(state: AppState, favoriteIds: StableList<String>) {
             add(SheetAction(stringResource(Res.string.playlist_add_to), AppIcons.Library) { state.openAddToPlaylist(listOf(track)) })
             add(SheetAction(stringResource(if (isFavorite) Res.string.action_unfavorite else Res.string.action_favorite),
                 if (isFavorite) AppIcons.StarFilled else AppIcons.Star) { state.favorites.toggle(track.id) })
-            // Category commands only appear when the adjacent collection exists: no dead rows.
-            categories.next?.let { target ->
-                val label = target.title?.let { stringResource(Res.string.category_next_named, it) }
-                    ?: stringResource(Res.string.category_next)
-                add(SheetAction(label, AppIcons.Next) { state.switchCategory(forward = true) })
+            if (state.library.albumOf(track) != null) {
+                add(SheetAction(stringResource(Res.string.action_go_to_album), AppIcons.Library) { state.showAlbumOf(track) })
             }
-            categories.previous?.let { target ->
-                val label = target.title?.let { stringResource(Res.string.category_previous_named, it) }
-                    ?: stringResource(Res.string.category_previous)
-                add(SheetAction(label, AppIcons.Previous) { state.switchCategory(forward = false) })
+            if (trackArtists.size > 1) {
+                add(navigate(stringResource(Res.string.track_menu_artists), AppIcons.Person, TrackMenuPage.Artists))
+            } else if (primaryArtist != null) {
+                add(SheetAction(stringResource(Res.string.action_go_to_artist), AppIcons.Person) { state.showArtistOf(track) })
             }
-            if (loopReady) add(navigate(loopTitle, AppIcons.Repeat, TrackMenuPage.AbLoop))
+            if (playlistId != null) {
+                add(SheetAction(stringResource(Res.string.playlist_remove_song), AppIcons.Close) { state.userPlaylists.remove(playlistId, track.id) })
+            }
+            if (trackFolder != null) {
+                val folderName = trackFolder.substringAfterLast('/')
+                add(SheetAction(stringResource(Res.string.action_hide_folder, folderName), AppIcons.Folder) {
+                    state.settings.setFolderExcluded(trackFolder, true)
+                })
+            }
             add(navigate(stringResource(Res.string.action_more), AppIcons.More, TrackMenuPage.More))
         }
         TrackMenuPage.AbLoop -> buildList {
@@ -105,18 +113,35 @@ fun TrackMenu(state: AppState, favoriteIds: StableList<String>) {
             }
             add(SheetAction(stringResource(Res.string.rating_none), AppIcons.Close) { state.ratings.set(track.id, 0) })
         }
-        TrackMenuPage.More -> listOfNotNull(
-            SheetAction(back, AppIcons.ChevronLeft, onClick = state::backTrackMenu, dismissOnClick = false, isBackAction = true),
-            navigate(stringResource(Res.string.rating_title), if (rating > 0) AppIcons.StarFilled else AppIcons.Star, TrackMenuPage.Rating),
-            if (LocalOnlineArtwork.current != null) SheetAction(stringResource(Res.string.feedback_find_cover), AppIcons.Search) { state.openArtworkSearch(track) } else null,
-            SheetAction(stringResource(Res.string.bookmark_from_start), AppIcons.Previous) { state.controller.playFromBeginning(track) },
-            SheetAction(stringResource(Res.string.bookmark_open), AppIcons.Bookmark) { state.openBookmarks(track) },
-            if (state.library.albumOf(track) != null) SheetAction(stringResource(Res.string.action_go_to_album), AppIcons.Library) { state.showAlbumOf(track) } else null,
-            navigate(stringResource(Res.string.track_menu_artists), AppIcons.Person, TrackMenuPage.Artists),
-            if (state.tagEditor != null && !track.isCueTrack) SheetAction(stringResource(Res.string.tags_edit), AppIcons.Lyrics) { state.openTagEditor(track) } else null,
-            playlistId?.let { id -> SheetAction(stringResource(Res.string.playlist_remove_song), AppIcons.Close) { state.userPlaylists.remove(id, track.id) } },
-            if (supportsDefaultSounds) navigate(stringResource(Res.string.track_menu_use_as), AppIcons.MusicNote, TrackMenuPage.UseAs) else null,
-        )
+        TrackMenuPage.More -> buildList {
+            add(SheetAction(back, AppIcons.ChevronLeft, onClick = state::backTrackMenu, dismissOnClick = false, isBackAction = true))
+            if (LocalOnlineArtwork.current != null) {
+                add(SheetAction(stringResource(Res.string.feedback_find_cover), AppIcons.Search) { state.openArtworkSearch(track) })
+            }
+            if (trackFolder != null && state.library.folder(trackFolder) != null) {
+                add(SheetAction(stringResource(Res.string.action_go_to_folder), AppIcons.Folder) { state.showFolderOf(track) })
+            }
+            add(navigate(stringResource(Res.string.rating_title), if (rating > 0) AppIcons.StarFilled else AppIcons.Star, TrackMenuPage.Rating))
+            add(SheetAction(stringResource(Res.string.bookmark_open), AppIcons.Bookmark) { state.openBookmarks(track) })
+            add(SheetAction(stringResource(Res.string.bookmark_from_start), AppIcons.Previous) { state.controller.playFromBeginning(track) })
+            if (loopReady) add(navigate(loopTitle, AppIcons.Repeat, TrackMenuPage.AbLoop))
+            categories.next?.let { target ->
+                val label = target.title?.let { stringResource(Res.string.category_next_named, it) }
+                    ?: stringResource(Res.string.category_next)
+                add(SheetAction(label, AppIcons.Next) { state.switchCategory(forward = true) })
+            }
+            categories.previous?.let { target ->
+                val label = target.title?.let { stringResource(Res.string.category_previous_named, it) }
+                    ?: stringResource(Res.string.category_previous)
+                add(SheetAction(label, AppIcons.Previous) { state.switchCategory(forward = false) })
+            }
+            if (state.tagEditor != null && !track.isCueTrack) {
+                add(SheetAction(stringResource(Res.string.tags_edit), AppIcons.Lyrics) { state.openTagEditor(track) })
+            }
+            if (supportsDefaultSounds) {
+                add(navigate(stringResource(Res.string.track_menu_use_as), AppIcons.MusicNote, TrackMenuPage.UseAs))
+            }
+        }
         TrackMenuPage.Artists -> listOf(
             SheetAction(back, AppIcons.ChevronLeft, onClick = state::backTrackMenu, dismissOnClick = false, isBackAction = true),
             SheetAction(stringResource(Res.string.action_go_to_artist), AppIcons.MusicNote) { state.showArtistOf(track) },

@@ -10,30 +10,30 @@ import kotlin.test.assertTrue
 
 class PlayerRatingSettingsTest {
     @Test
-    fun ratingVisibilityDefaultsOnAndPersistsWithoutChangingRatings() {
+    fun ratingVisibilityDefaultsOffAndPersistsWithoutChangingRatings() {
         val store = InMemoryKeyValueStore().apply { putString("ratings", "preserve saved ratings") }
         val original = store.snapshot()
         val settings = AppSettings(store)
-        assertTrue(settings.state.value.showPlayerRating)
+        assertFalse(settings.state.value.showPlayerRating)
         assertEquals(original, store.snapshot(), "Reading a new preference must not migrate user data")
-        settings.setShowPlayerRating(false)
-        assertFalse(AppSettings(store).state.value.showPlayerRating)
+        settings.setShowPlayerRating(true)
+        assertTrue(AppSettings(store).state.value.showPlayerRating)
         assertEquals("preserve saved ratings", store.getString("ratings"))
         store.putString(AppSettings.SHOW_PLAYER_RATING_KEY, "unrecognised")
         settings.reload()
-        assertTrue(settings.state.value.showPlayerRating)
+        assertFalse(settings.state.value.showPlayerRating)
         assertEquals("unrecognised", store.getString(AppSettings.SHOW_PLAYER_RATING_KEY))
     }
 
     @Test
-    fun onlyPlayerResetRestoresVisibleRating() {
+    fun onlyPlayerResetRestoresHiddenRatingDefault() {
         val store = InMemoryKeyValueStore()
         val settings = AppSettings(store)
-        settings.setShowPlayerRating(false)
+        settings.setShowPlayerRating(true)
         settings.resetToDefaults(SettingsArea.Appearance)
-        assertFalse(settings.state.value.showPlayerRating)
-        settings.resetToDefaults(SettingsArea.Player)
         assertTrue(settings.state.value.showPlayerRating)
+        settings.resetToDefaults(SettingsArea.Player)
+        assertFalse(settings.state.value.showPlayerRating)
         assertEquals(null, store.getString(AppSettings.SHOW_PLAYER_RATING_KEY))
     }
 
@@ -41,16 +41,16 @@ class PlayerRatingSettingsTest {
     fun backupCarriesVisibilityWithoutChangingTheDestinationUntilApplied() {
         val tracks = listOf(Track("track", "Title", "content://media/1"))
         val source = InMemoryKeyValueStore()
-        AppSettings(source).setShowPlayerRating(false)
+        AppSettings(source).setShowPlayerRating(true)
         val destination = InMemoryKeyValueStore()
         val settings = AppSettings(destination)
         val backup = DataBackup(destination) { 1_000L }
         val preview = backup.preview(DataBackup(source) { 1_000L }.export(tracks).text, tracks)
-        assertTrue(settings.state.value.showPlayerRating)
+        assertFalse(settings.state.value.showPlayerRating)
         assertTrue(destination.snapshot().isEmpty())
         backup.apply(preview)
         settings.reload()
-        assertFalse(settings.state.value.showPlayerRating)
+        assertTrue(settings.state.value.showPlayerRating)
     }
 
     @Test

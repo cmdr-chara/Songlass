@@ -2,4 +2,10 @@
     <string name="playlist_action_new">New</string>
     <string name="playlist_action_smart">Smart</string>
     <string name="playlist_action_import">Import</string>
+    <string name="action_hide_folder">Hide folder “%1$s”</string>
+    <string name="action_hide_this_folder">Hide this folder</string>
+    <string name="action_go_to_folder">Go to folder</string>
+    <string name="library_manage_folders">Manage folders</string>
+    <string name="library_more_tools">More &amp; library tools</string>
+    <string name="library_more_tools_hint">Bookmarks, ratings, album artists, years, tags and duplicates</string>
 </resources>

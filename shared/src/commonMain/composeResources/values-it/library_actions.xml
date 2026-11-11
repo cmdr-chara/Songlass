@@ -2,4 +2,10 @@
     <string name="playlist_action_new">Nuova</string>
     <string name="playlist_action_smart">Intelligente</string>
     <string name="playlist_action_import">Importa</string>
+    <string name="action_hide_folder">Nascondi cartella «%1$s»</string>
+    <string name="action_hide_this_folder">Nascondi questa cartella</string>
+    <string name="action_go_to_folder">Vai alla cartella</string>
+    <string name="library_manage_folders">Gestisci cartelle</string>
+    <string name="library_more_tools">Altro e strumenti libreria</string>
+    <string name="library_more_tools_hint">Segnalibri, valutazioni, artisti album, anni, tag e duplicati</string>
 </resources>

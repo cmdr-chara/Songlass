@@ -4,7 +4,11 @@
     <string name="settings_sound_summary">Volume, transizioni e chiamate</string>
     <string name="settings_headset">Cuffie e Bluetooth</string>
     <string name="settings_headset_summary">Ricollegamento e tasti</string>
-    <string name="settings_player_summary">Cuffie, ripresa e testi</string>
+    <string name="settings_player_summary">Cuffie, testi e coda</string>
+    <string name="settings_appearance_advanced_hint">Finitura, icona app, testo, sfocatura, font, barra e movimento</string>
+    <string name="settings_sound_advanced_hint">Visualizzatore, effetti, preamp, dissolvenze manuali e interruzioni</string>
+    <string name="settings_player_advanced_hint">Aspetto player, ripresa automatica, filtro Bluetooth, tempi testi e coda</string>
+    <string name="settings_player_display">Aspetto del player</string>
     <string name="settings_interruptions">Interruzioni</string>
     <string name="settings_audio_focus">Cedi a chiamate e altre app</string>
     <string name="settings_audio_focus_hint">Consenti alle altre app di interrompere o abbassare la musica.</string>

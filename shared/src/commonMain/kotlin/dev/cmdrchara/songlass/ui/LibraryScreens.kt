@@ -95,9 +95,22 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import dev.cmdrchara.songlass.designsystem.ActionSheet
+import dev.cmdrchara.songlass.designsystem.SheetAction
+import dev.cmdrchara.songlass.shared.resources.action_cancel
+import dev.cmdrchara.songlass.shared.resources.action_hide_folder
+import dev.cmdrchara.songlass.shared.resources.action_hide_this_folder
+import dev.cmdrchara.songlass.shared.resources.action_more
+import dev.cmdrchara.songlass.shared.resources.library_manage_folders
+import dev.cmdrchara.songlass.shared.resources.library_more_tools
+import dev.cmdrchara.songlass.shared.resources.library_more_tools_hint
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -180,6 +193,8 @@ fun LibraryScreen(
     val preferences by state.settings.state.collectAsState()
     val folderSort = preferences.folderSort
     val sortedFolders = remember(library, folderSort, history) { folderSort.sort(library.folders, history.playCounts) }
+    var toolsOpen by rememberSaveable { mutableStateOf(false) }
+    var menuFolder by remember { mutableStateOf<Folder?>(null) }
     LazyColumn(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars), contentPadding = contentPadding) {
         item {
             ScreenTitle(stringResource(Res.string.tab_library)) {
@@ -191,15 +206,6 @@ fun LibraryScreen(
                 )
             }
         }
-        item {
-            val saved by state.trackMarkers.state.collectAsState()
-            ListRow(stringResource(Res.string.bookmark_open),
-                subtitle = stringResource(Res.string.bookmark_library_hint),
-                fullText = true,
-                leading = { AppIcon(AppIcons.Bookmark, null, size = 24.dp, tint = AppTheme.colors.accent) },
-                trailing = { AppText(saved.bookmarks.size.toString(), AppTheme.typography.body, color = AppTheme.colors.secondaryLabel) },
-                onClick = { state.openBookmarks() })
-        }
         if (hasAccess && refreshFailure != null) item(key = "library.scan-error") {
             val loading by state.isLibraryLoading.collectAsState()
             LibraryRefreshNotice(refreshFailure, loading, state.requestLibraryRefresh)
@@ -208,18 +214,24 @@ fun LibraryScreen(
             // Playlist management remains reachable when filters hide every song or access is absent.
             item { SectionTitle(stringResource(Res.string.library_playlists)) }
             item { UserPlaylistRow(state, onImportPlaylist) }
-        if (onImportCue != null) item {
-            ListRow(stringResource(Res.string.cue_import_title),
-                leading = { AppIcon(AppIcons.ImportFile, null, size = 24.dp, tint = AppTheme.colors.accent) },
-                onClick = onImportCue)
-        }
+            if (onImportCue != null) item {
+                ListRow(stringResource(Res.string.cue_import_title),
+                    leading = { AppIcon(AppIcons.ImportFile, null, size = 24.dp, tint = AppTheme.colors.accent) },
+                    onClick = onImportCue)
+            }
             if (hasAccess && refreshFailure != null) return@LazyColumn
             item {
-                    val loading by state.isLibraryLoading.collectAsState()
-                    val preferences by state.settings.state.collectAsState()
-                    LibraryEmptyState(hasAccess, onRequestAccess, loading,
-                        preferences.libraryFilter != dev.cmdrchara.songlass.core.library.LibraryFilter())
-                }
+                val loading by state.isLibraryLoading.collectAsState()
+                val currentPrefs by state.settings.state.collectAsState()
+                LibraryEmptyState(
+                    hasAccess = hasAccess,
+                    onRequestAccess = onRequestAccess,
+                    loading = loading,
+                    filtered = currentPrefs.libraryFilter != LibraryFilter(),
+                    onOpenSettings = { state.open(Route.LibrarySettings) },
+                    onRescan = state.requestLibraryRefresh,
+                )
+            }
             return@LazyColumn
         }
         val pinned = pinnedItems
@@ -228,41 +240,17 @@ fun LibraryScreen(
             item { PinnedRow(pinned.asStable(), state) }
         }
         item { CategoryGrid(library, favoriteTracks.asStable(), state) }
-        item {
-            val storedRatings by state.ratings.values.collectAsState()
-            val ratedCount = remember(storedRatings, library) { state.ratings.ratedTracks(library).size }
-            ListRow(stringResource(Res.string.ratings_library_title),
-                leading = { AppIcon(AppIcons.StarFilled, null, size = 24.dp, tint = AppTheme.colors.accent) },
-                trailing = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        AppText(ratedCount.toString(), AppTheme.typography.body, color = AppTheme.colors.secondaryLabel)
-                        Spacer(Modifier.width(12.dp))
-                        AppIcon(AppIcons.ChevronRight, null, size = 14.dp, tint = AppTheme.colors.tertiaryLabel)
-                    }
-                }, onClick = { state.openRatings() })
-        }
-        item(key = "library.duplicates") {
-            ListRow(stringResource(Res.string.duplicates_title),
-                subtitle = stringResource(Res.string.duplicates_open_hint), fullText = true,
-                leading = { AppIcon(AppIcons.Search, null, size = 24.dp, tint = AppTheme.colors.accent) },
-                onClick = { state.open(Route.PossibleDuplicates) })
-        }
-        if (state.tagEditor != null) item(key = "library.bulk-tags") {
-            ListRow(stringResource(Res.string.bulk_tags_title), subtitle = stringResource(Res.string.bulk_tags_open_hint),
-                fullText = true, leading = { AppIcon(AppIcons.Lyrics, null, size = 24.dp, tint = AppTheme.colors.accent) },
-                onClick = { state.open(Route.BulkTagEditor(library.tracks)) })
-        }
-        item { SectionTitle(stringResource(Res.string.library_metadata)) }
-        item { LibraryFacetCategories(state) }
         item { SectionTitle(stringResource(Res.string.library_playlists)) }
         item { UserPlaylistRow(state, onImportPlaylist) }
-        if (onImportCue != null) item {
-            ListRow(stringResource(Res.string.cue_import_title),
-                leading = { AppIcon(AppIcons.ImportFile, null, size = 24.dp, tint = AppTheme.colors.accent) },
-                onClick = onImportCue)
-        }
         if (library.folders.isNotEmpty()) {
-            item { SectionTitle(stringResource(Res.string.library_folders)) }
+            item {
+                SectionTitle(stringResource(Res.string.library_folders)) {
+                    ActionButton(
+                        text = stringResource(Res.string.library_manage_folders),
+                        onClick = { state.open(Route.LibrarySettings) },
+                    )
+                }
+            }
             item {
                 SortOptions(
                     options = FolderSort.entries.map { stringResource(it.label) },
@@ -271,9 +259,87 @@ fun LibraryScreen(
                     modifier = Modifier.padding(horizontal = pageInset, vertical = 4.dp),
                 )
             }
-            items(sortedFolders.chunked(2)) { pair -> FolderGridRow(pair.asStable(), state) }
+            items(sortedFolders.chunked(2)) { pair ->
+                FolderGridRow(pair.asStable(), state, onLongClickFolder = { menuFolder = it })
+            }
+        }
+        item(key = "library.more-tools-toggle") {
+            Spacer(Modifier.height(12.dp))
+            SettingsGroup(Modifier.padding(horizontal = pageInset)) {
+                ListRow(
+                    title = stringResource(Res.string.library_more_tools),
+                    subtitle = if (toolsOpen) null else stringResource(Res.string.library_more_tools_hint),
+                    fullText = true,
+                    leading = { AppIcon(AppIcons.More, null, size = 24.dp, tint = AppTheme.colors.accent) },
+                    trailing = {
+                        AppIcon(
+                            if (toolsOpen) AppIcons.ChevronDown else AppIcons.ChevronRight,
+                            null,
+                            size = 14.dp,
+                            tint = AppTheme.colors.tertiaryLabel,
+                        )
+                    },
+                    onClick = { toolsOpen = !toolsOpen },
+                )
+            }
+        }
+        if (toolsOpen) {
+            item(key = "library.tools-group") {
+                val saved by state.trackMarkers.state.collectAsState()
+                val storedRatings by state.ratings.values.collectAsState()
+                val ratedCount = remember(storedRatings, library) { state.ratings.ratedTracks(library).size }
+                Spacer(Modifier.height(8.dp))
+                SettingsGroup(Modifier.padding(horizontal = pageInset)) {
+                    ListRow(
+                        stringResource(Res.string.bookmark_open),
+                        subtitle = stringResource(Res.string.bookmark_library_hint),
+                        fullText = true,
+                        leading = { AppIcon(AppIcons.Bookmark, null, size = 24.dp, tint = AppTheme.colors.accent) },
+                        trailing = { AppText(saved.bookmarks.size.toString(), AppTheme.typography.body, color = AppTheme.colors.secondaryLabel) },
+                        onClick = { state.openBookmarks() },
+                    )
+                    ListRow(
+                        stringResource(Res.string.ratings_library_title),
+                        leading = { AppIcon(AppIcons.StarFilled, null, size = 24.dp, tint = AppTheme.colors.accent) },
+                        trailing = {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                AppText(ratedCount.toString(), AppTheme.typography.body, color = AppTheme.colors.secondaryLabel)
+                                Spacer(Modifier.width(12.dp))
+                                AppIcon(AppIcons.ChevronRight, null, size = 14.dp, tint = AppTheme.colors.tertiaryLabel)
+                            }
+                        },
+                        onClick = { state.openRatings() },
+                    )
+                    ListRow(
+                        stringResource(Res.string.duplicates_title),
+                        subtitle = stringResource(Res.string.duplicates_open_hint),
+                        fullText = true,
+                        leading = { AppIcon(AppIcons.Search, null, size = 24.dp, tint = AppTheme.colors.accent) },
+                        onClick = { state.open(Route.PossibleDuplicates) },
+                    )
+                    if (state.tagEditor != null) {
+                        ListRow(
+                            stringResource(Res.string.bulk_tags_title),
+                            subtitle = stringResource(Res.string.bulk_tags_open_hint),
+                            fullText = true,
+                            leading = { AppIcon(AppIcons.Lyrics, null, size = 24.dp, tint = AppTheme.colors.accent) },
+                            onClick = { state.open(Route.BulkTagEditor(library.tracks)) },
+                        )
+                    }
+                    if (onImportCue != null) {
+                        ListRow(
+                            stringResource(Res.string.cue_import_title),
+                            leading = { AppIcon(AppIcons.ImportFile, null, size = 24.dp, tint = AppTheme.colors.accent) },
+                            onClick = onImportCue,
+                        )
+                    }
+                }
+            }
+            item { SectionTitle(stringResource(Res.string.library_metadata)) }
+            item { LibraryFacetCategories(state) }
         }
     }
+    FolderActionSheet(folder = menuFolder, state = state, onDismiss = { menuFolder = null })
 }
 
 /** Artists, Albums, Songs and Favorites as tiles with a fan of their covers. */
@@ -577,26 +643,79 @@ internal fun PlayShuffleRow(tracks: StableList<Track>, context: PlayContext?, st
 
 /** Two folders per row, as cover tiles. */
 @Composable
-internal fun FolderGridRow(folders: StableList<Folder>, state: AppState) {
+internal fun FolderGridRow(
+    folders: StableList<Folder>,
+    state: AppState,
+    onLongClickFolder: ((Folder) -> Unit)? = null,
+) {
     Row(Modifier.fillMaxWidth().padding(horizontal = pageInset, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        folders.forEach { folder -> FolderTile(folder, Modifier.weight(1f)) { state.open(Route.FolderDetail(folder)) } }
+        folders.forEach { folder ->
+            FolderTile(
+                folder = folder,
+                modifier = Modifier.weight(1f),
+                onLongClick = onLongClickFolder?.let { { it(folder) } },
+            ) { state.open(Route.FolderDetail(folder)) }
+        }
         if (folders.size == 1) Spacer(Modifier.weight(1f))
     }
 }
 
 @Composable
-private fun FolderTile(folder: Folder, modifier: Modifier, onClick: () -> Unit) {
+private fun FolderTile(
+    folder: Folder,
+    modifier: Modifier,
+    onLongClick: (() -> Unit)? = null,
+    onClick: () -> Unit,
+) {
     val interaction = remember { MutableInteractionSource() }
     Column(
         modifier.prefetchArtworkOnPress(folder.artwork())
             .artworkTileFeedback(interaction, RoundedCornerShape(10.dp))
-            .clickable(interaction, indication = null, role = Role.Button, onClick = onClick),
+            .combinedClickable(
+                interactionSource = interaction,
+                indication = null,
+                role = Role.Button,
+                onClick = onClick,
+                onLongClick = onLongClick,
+            ),
     ) {
         FolderCover(folder, Modifier.fillMaxWidth().aspectRatio(1f))
         Spacer(Modifier.height(6.dp))
         AppText(folder.name, AppTheme.typography.subheadline.copy(fontWeight = FontWeight.Medium), maxLines = 2)
         AppText(folderSummary(folder), AppTheme.typography.footnote, color = AppTheme.colors.secondaryLabel, maxLines = 1)
     }
+}
+
+@Composable
+private fun FolderActionSheet(folder: Folder?, state: AppState, onDismiss: () -> Unit, leavePageOnHide: Boolean = false) {
+    var lastShown by remember { mutableStateOf<Folder?>(null) }
+    if (folder != null) lastShown = folder
+    val active = folder ?: lastShown ?: return
+    val context = PlayContext.Playlist(active.id)
+    ActionSheet(
+        visible = folder != null,
+        title = active.name,
+        subtitle = folderSummary(active),
+        actions = buildList {
+            add(SheetAction(stringResource(Res.string.action_play), AppIcons.Play) {
+                state.controller.playTracks(active.allTracks, context = context)
+            })
+            add(SheetAction(stringResource(Res.string.action_shuffle), AppIcons.Shuffle) {
+                state.controller.shuffleTracks(active.allTracks, context)
+            })
+            if (state.tagEditor != null && active.allTracks.any { !it.isCueTrack }) {
+                add(SheetAction(stringResource(Res.string.bulk_tags_title), AppIcons.Lyrics) {
+                    state.open(Route.BulkTagEditor(active.allTracks))
+                })
+            }
+            add(SheetAction(stringResource(Res.string.action_hide_this_folder), AppIcons.Folder) {
+                state.settings.setFolderExcluded(active.id, true)
+                if (leavePageOnHide) state.goBack()
+            })
+        },
+        cancelLabel = stringResource(Res.string.action_cancel),
+        onDismiss = onDismiss,
+    )
 }
 
 /** "3 folders · 120 songs", or just the songs when there are no sub-folders. */
@@ -843,6 +962,8 @@ fun AlbumScreen(album: Album, state: AppState, currentTrackId: String?, backLabe
 @Composable
 fun FolderScreen(folder: Folder, state: AppState, currentTrackId: String?, backLabel: String, contentPadding: PaddingValues) {
     val context = PlayContext.Playlist(folder.id)
+    var showFolderMenu by remember { mutableStateOf(false) }
+    var childMenuFolder by remember { mutableStateOf<Folder?>(null) }
     ArtworkCollectionPage(
         artwork = folder.artwork(),
         kind = stringResource(Res.string.tag_folder),
@@ -860,12 +981,20 @@ fun FolderScreen(folder: Folder, state: AppState, currentTrackId: String?, backL
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ResumeOverrideButton(state, context)
                 PinButton(context, state)
+                IconButton(
+                    icon = AppIcons.More,
+                    contentDescription = stringResource(Res.string.action_hide_folder, folder.name),
+                    onClick = { showFolderMenu = true },
+                    modifier = Modifier.size(48.dp),
+                )
             }
         },
         extra = if (folder.children.isEmpty()) null else {
             {
                 item { SectionTitle(stringResource(Res.string.library_folders)) }
-                items(folder.children.chunked(2)) { pair -> FolderGridRow(pair.asStable(), state) }
+                items(folder.children.chunked(2)) { pair ->
+                    FolderGridRow(pair.asStable(), state, onLongClickFolder = { childMenuFolder = it })
+                }
                 if (folder.tracks.isNotEmpty()) item { SectionTitle(stringResource(Res.string.library_songs)) }
             }
         },
@@ -875,6 +1004,17 @@ fun FolderScreen(folder: Folder, state: AppState, currentTrackId: String?, backL
             state.tapTrack(folder.allTracks, index, context)
         }
     }
+    FolderActionSheet(
+        folder = folder.takeIf { showFolderMenu },
+        state = state,
+        onDismiss = { showFolderMenu = false },
+        leavePageOnHide = true,
+    )
+    FolderActionSheet(
+        folder = childMenuFolder,
+        state = state,
+        onDismiss = { childMenuFolder = null },
+    )
 }
 
 /** Shared layout of album and playlist pages; [row] draws each track. */
@@ -949,12 +1089,20 @@ internal fun ArtworkCollectionPage(
                     shuffleLabel = stringResource(Res.string.action_shuffle),
                     onPlay = { state.controller.playTracks(tracks, context = context) },
                     onShuffle = { state.controller.shuffleTracks(tracks, context) },
-                    action = headerAction,
+                    action = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            headerAction()
+                            if (state.tagEditor != null && tracks.any { !it.isCueTrack }) {
+                                IconButton(
+                                    icon = AppIcons.Lyrics,
+                                    contentDescription = stringResource(Res.string.bulk_tags_title),
+                                    onClick = { state.open(Route.BulkTagEditor(tracks)) },
+                                    modifier = Modifier.size(48.dp),
+                                )
+                            }
+                        }
+                    },
                 )
-            }
-            if (state.tagEditor != null && tracks.any { !it.isCueTrack }) item {
-                ActionButton(stringResource(Res.string.bulk_tags_title), { state.open(Route.BulkTagEditor(tracks)) },
-                    Modifier.fillMaxWidth().padding(horizontal = pageInset, vertical = 8.dp), icon = AppIcons.Lyrics)
             }
             extra?.invoke(this)
             itemsIndexed(rows, key = { _, t -> t.id }) { index, track -> row(index, track) }

@@ -144,7 +144,7 @@ data class AppPreferences(
     /** Per-track progress is distinct from Android session resumption; opt in explicitly. */
     val resumePerTrack: Boolean = false,
     /** Show the optional rating action beside the open player metadata. */
-    val showPlayerRating: Boolean = true,
+    val showPlayerRating: Boolean = false,
     /** Long tracks offer ±10 s and (when enabled) independent resume points. */
     val longTrackThresholdMs: Long = 10 * 60_000L,
     val folderSort: FolderSort = FolderSort.Name,

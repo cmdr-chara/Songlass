@@ -61,12 +61,15 @@ class LibraryFilterTest {
     @Test fun freshInstallHidesVoiceNotesAndAnEmptyChoiceShowsEverything() {
         val fresh = AppSettings(InMemoryKeyValueStore())
         val voice = track("v").copy(folder = "WhatsApp/Media/WhatsApp Voice Notes")
+        val scopedVoice = track("sv").copy(folder = "Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Voice Notes/202645")
+        val businessVoice = track("bv").copy(folder = "Android/media/com.whatsapp.w4b/WhatsApp Business/Media/WhatsApp Business Voice Notes")
+        val recorder = track("rec").copy(folder = "Recordings/Voice Recorder")
         val tone = track("r").copy(folder = "Ringtones")
         val music = track("m").copy(folder = "Music")
         assertEquals(LibraryFilter.defaultExclusions, fresh.state.value.libraryFilter.excludedFolders)
-        assertEquals(listOf(music), fresh.state.value.libraryFilter.apply(listOf(voice, tone, music)))
+        assertEquals(listOf(music), fresh.state.value.libraryFilter.apply(listOf(voice, scopedVoice, businessVoice, recorder, tone, music)))
         fresh.setFolderExcluded("WhatsApp/Media/WhatsApp Voice Notes", false)
-        assertEquals(listOf(voice, music), fresh.state.value.libraryFilter.apply(listOf(voice, tone, music)))
+        assertEquals(listOf(voice, music), fresh.state.value.libraryFilter.apply(listOf(voice, scopedVoice, tone, music)))
         val store = InMemoryKeyValueStore()
         val setup = AppSettings(store)
         LibraryFilter.defaultExclusions.forEach { setup.setFolderExcluded(it, false) }

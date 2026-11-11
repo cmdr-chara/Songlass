@@ -35,7 +35,9 @@ fun LibrarySettingsScreen(graph: AppGraph, onBack: () -> Unit, onPickDuration: (
     val tracks by graph.allTracks.collectAsState()
     val library by graph.library.collectAsState()
     val filter = preferences.libraryFilter
-    val folders = remember(tracks, filter.excludedFolders) { LibraryFilter.folderTree(tracks, filter.excludedFolders) }
+    val folders = remember(tracks, filter.excludedFolders) {
+        LibraryFilter.folderTree(tracks, filter.excludedFolders - LibraryFilter.defaultExclusions)
+    }
     var expanded by remember(tracks) { mutableStateOf(folders.map { it.path }.toSet()) }
     // Advanced stays collapsed until the user opens it or a settings search lands inside it.
     var advancedOpen by remember { mutableStateOf(false) }

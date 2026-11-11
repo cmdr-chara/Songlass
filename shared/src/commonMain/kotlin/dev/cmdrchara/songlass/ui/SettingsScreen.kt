@@ -162,6 +162,11 @@ fun SettingsScreen(
             val searching = page == SettingsPane.Overview && search.query.isNotBlank()
             val scroll = if (searching) search.resultsScroll else search.paneScroll.getValue(page)
             val request = search.focus?.takeIf { isActive && page == pane && it.target.settingsPane == page }
+            var manualAdvanced by remember(page) { mutableStateOf(false) }
+            if (request != null && request.target in advancedTargetsFor(page) && !manualAdvanced) {
+                manualAdvanced = true
+            }
+            val advancedOpen = manualAdvanced
             val positions = remember(page) { SettingsItemPositions() }
             val reveal = SettingsSearchScroll(request, scroll, positions)
             val look = LocalGlassLook.current
@@ -213,14 +218,16 @@ fun SettingsScreen(
                         }
                         SettingsPane.Appearance -> {
                             items.appearanceSettings(settings, preferences, request, supportsAppIconChoice, systemAccessibility,
-                                offersLiquidFinish, offersSearchInNavigationBar)
-                            if (supportsOnlineArtwork) items.onlineArtworkSettings(settings, preferences, request)
+                                offersLiquidFinish, offersSearchInNavigationBar, supportsOnlineArtwork,
+                                advancedOpen) { manualAdvanced = !manualAdvanced }
                         }
                         SettingsPane.Sound -> items.soundSettings(settings, preferences, equalizer, sleepTimer, onOpenSleepTimer,
                             { closeDurationEditor(); onOpenEqualizer() }, request, supportsCrossfade, supportsTransportFades, supportsReplayGainProcessing, supportsAudioEffects, supportsAudioFocusSettings,
                             search.durationDraft, ::openDurationEditor, ::closeDurationEditor,
-                            onOpenAudioOutput, onOpenVisualizer, castPicker)
-                        SettingsPane.Player -> items.playerSettings(settings, preferences, request, supportsAmllLyrics, supportsOnlineLyrics, supportsHeadphoneSettings)
+                            onOpenAudioOutput, onOpenVisualizer, castPicker,
+                            advancedOpen) { manualAdvanced = !manualAdvanced }
+                        SettingsPane.Player -> items.playerSettings(settings, preferences, request, supportsAmllLyrics, supportsOnlineLyrics, supportsHeadphoneSettings,
+                            advancedOpen) { manualAdvanced = !manualAdvanced }
                         SettingsPane.Queue -> items.queueSettings(settings, preferences, request)
                     }
                     val restoreArea = when (page) {
@@ -239,6 +246,88 @@ fun SettingsScreen(
     }
 }
 
+private val appearanceAdvancedTargets = setOf(
+    SettingsTarget.LiquidMaterial,
+    SettingsTarget.AppIcon,
+    SettingsTarget.TextScale,
+    SettingsTarget.BlurIntensity,
+    SettingsTarget.CustomFont,
+    SettingsTarget.SearchInNavigationBar,
+    SettingsTarget.ReduceMotion,
+    SettingsTarget.ReduceTransparency,
+)
+
+private val soundAdvancedTargets = setOf(
+    SettingsTarget.Balance,
+    SettingsTarget.StereoExpand,
+    SettingsTarget.Tempo,
+    SettingsTarget.Reverb,
+    SettingsTarget.ReplayGainProcessing,
+    SettingsTarget.ReplayGainPreamp,
+    SettingsTarget.ReplayGainMissingPreamp,
+    SettingsTarget.ReplayGainLimiter,
+    SettingsTarget.ManualCrossfadeDuration,
+    SettingsTarget.PauseFadeDuration,
+    SettingsTarget.StopFadeDuration,
+    SettingsTarget.SeekFadeDuration,
+    SettingsTarget.AudioFocus,
+    SettingsTarget.FocusDucking,
+    SettingsTarget.ResumeOnFocusGain,
+    SettingsTarget.ResumeAfterCall,
+)
+
+private val playerAdvancedTargets = setOf(
+    SettingsTarget.FullscreenPlayer,
+    SettingsTarget.ShowPlayerRating,
+    SettingsTarget.ResumeOnReconnect,
+    SettingsTarget.ResumeBluetooth,
+    SettingsTarget.BluetoothCommandDelay,
+    SettingsTarget.LyricsOffset,
+    SettingsTarget.LyricsSize,
+    SettingsTarget.TrackClickAction,
+    SettingsTarget.QueueStart,
+    SettingsTarget.QueueAddOrder,
+    SettingsTarget.QueueReplaces,
+    SettingsTarget.QueueEnd,
+    SettingsTarget.ShuffleBias,
+    SettingsTarget.KeepShuffle,
+)
+
+private fun advancedTargetsFor(page: SettingsPane): Set<SettingsTarget> = when (page) {
+    SettingsPane.Appearance -> appearanceAdvancedTargets
+    SettingsPane.Sound -> soundAdvancedTargets
+    SettingsPane.Player -> playerAdvancedTargets
+    else -> emptySet()
+}
+
+private fun SettingsItems.advancedDisclosureRow(
+    key: String,
+    open: Boolean,
+    hintRes: org.jetbrains.compose.resources.StringResource,
+    onToggle: () -> Unit,
+) {
+    item(key = key) {
+        Spacer(Modifier.height(12.dp))
+        LocalGlassLook.current.SettingsGroupFragment(SettingsGroupPosition.Single, Modifier.padding(horizontal = pageInset)) {
+            ListRow(
+                title = stringResource(Res.string.library_advanced),
+                subtitle = if (open) null else stringResource(hintRes),
+                fullText = true,
+                leading = { AppIcon(AppIcons.More, contentDescription = null, size = 24.dp, tint = AppTheme.colors.accent) },
+                trailing = {
+                    AppIcon(
+                        if (open) AppIcons.ChevronDown else AppIcons.ChevronRight,
+                        contentDescription = null,
+                        size = 14.dp,
+                        tint = AppTheme.colors.tertiaryLabel,
+                    )
+                },
+                onClick = onToggle,
+            )
+        }
+    }
+}
+
 private fun SettingsItems.overviewSettings(
     preferences: AppPreferences,
     eq: dev.cmdrchara.songlass.core.equalizer.EqualizerState,
@@ -252,15 +341,13 @@ private fun SettingsItems.overviewSettings(
     lastFmSummary: String,
     onLastFm: () -> Unit,
 ) {
-    item { SettingsSection(stringResource(Res.string.settings_personalization)) }
+    item { SettingsSection(stringResource(Res.string.settings_music_section)) }
     item {
         SettingsDestinations(Modifier.padding(horizontal = LocalGlassLook.current.settingsRootHorizontalInset)) {
-            SettingsLink(stringResource(Res.string.settings_appearance),
-                "${styleName(preferences.interfaceStyle)} · ${appearanceName(preferences.appearance)}", AppIcons.Settings, summaryIsValue = true) {
-                open(SettingsPane.Appearance)
-            }
-            SettingsLink(stringResource(Res.string.settings_home_customization),
-                stringResource(Res.string.settings_home_summary), AppIcons.Home, onClick = onHome)
+            SettingsLink(stringResource(Res.string.library_settings),
+                stringResource(Res.string.settings_library_summary), AppIcons.Library, onClick = onLibrary)
+            SettingsLink(stringResource(Res.string.settings_playback),
+                stringResource(Res.string.settings_player_summary), AppIcons.Headphones) { open(SettingsPane.Player) }
         }
     }
     item { SettingsSection(stringResource(Res.string.settings_audio_section)) }
@@ -273,15 +360,15 @@ private fun SettingsItems.overviewSettings(
                 AppIcons.Equalizer, summaryIsValue = true, onClick = onEqualizer)
         }
     }
-    item { SettingsSection(stringResource(Res.string.settings_music_section)) }
+    item { SettingsSection(stringResource(Res.string.settings_personalization)) }
     item {
         SettingsDestinations(Modifier.padding(horizontal = LocalGlassLook.current.settingsRootHorizontalInset)) {
-            SettingsLink(stringResource(Res.string.settings_playback),
-                stringResource(Res.string.settings_player_summary), AppIcons.Headphones) { open(SettingsPane.Player) }
-            SettingsLink(stringResource(Res.string.settings_queue),
-                stringResource(Res.string.settings_queue_summary), AppIcons.Queue) { open(SettingsPane.Queue) }
-            SettingsLink(stringResource(Res.string.library_settings),
-                stringResource(Res.string.settings_library_summary), AppIcons.Library, onClick = onLibrary)
+            SettingsLink(stringResource(Res.string.settings_appearance),
+                "${styleName(preferences.interfaceStyle)} · ${appearanceName(preferences.appearance)}", AppIcons.Settings, summaryIsValue = true) {
+                open(SettingsPane.Appearance)
+            }
+            SettingsLink(stringResource(Res.string.settings_home_customization),
+                stringResource(Res.string.settings_home_summary), AppIcons.Home, onClick = onHome)
         }
     }
     item { SettingsSection(stringResource(Res.string.settings_app_section)) }
@@ -321,6 +408,9 @@ private fun SettingsItems.appearanceSettings(
     system: UiAccessibility,
     offersLiquidFinish: Boolean,
     offersSearchInNavigationBar: Boolean,
+    supportsOnlineArtwork: Boolean,
+    advancedOpen: Boolean,
+    onToggleAdvanced: () -> Unit,
 ) {
     item { LocalGlassLook.current.SettingsAppearanceSectionTitle(stringResource(Res.string.settings_ui_style)) }
     mark(SettingsTarget.InterfaceStyle)
@@ -345,20 +435,6 @@ private fun SettingsItems.appearanceSettings(
                 labels, preferences.appearance.ordinal, onSelect, stringResource(Res.string.action_cancel),
                 Modifier.padding(horizontal = pageInset)) {
                 SettingsOptions(labels.asStable(), preferences.appearance.ordinal, onSelect = onSelect)
-            }
-        }
-    }
-    if (offersLiquidFinish) {
-        mark(SettingsTarget.LiquidMaterial)
-        item {
-            SettingsSearchAnchor(SettingsTarget.LiquidMaterial, request) {
-                val finishes = LiquidMaterial.entries
-                LocalGlassLook.current.SettingsLiquidFinish(stringResource(Res.string.settings_liquid_finish),
-                    finishes.map { liquidMaterialLabel(it) },
-                    listOf(stringResource(Res.string.settings_liquid_glass_detail), stringResource(Res.string.settings_liquid_metal_detail)),
-                    finishes.indexOf(preferences.liquidMaterial),
-                    { index -> finishes.getOrNull(index)?.let(settings::setLiquidMaterial) },
-                    stringResource(Res.string.action_cancel), Modifier.padding(horizontal = pageInset))
             }
         }
     }
@@ -399,7 +475,7 @@ private fun SettingsItems.appearanceSettings(
                 choices,
                 stringResource(Res.string.action_cancel),
                 stringResource(Res.string.settings_artist_page_hint),
-                lastInGroup = !supportsAppIconChoice,
+                lastInGroup = !advancedOpen,
                 modifier = Modifier.padding(horizontal = pageInset),
             )
         }
@@ -408,97 +484,118 @@ private fun SettingsItems.appearanceSettings(
         val hint = stringResource(Res.string.settings_artist_page_hint)
         LocalGlassLook.current.SettingsAppearanceHint(hint) { SettingsHint(hint) }
     }
-    if (supportsAppIconChoice) {
-        item { LocalGlassLook.current.SettingsAppearanceSectionTitle(stringResource(Res.string.settings_app_icon)) }
-        mark(SettingsTarget.AppIcon)
-        item {
-            SettingsSearchAnchor(SettingsTarget.AppIcon, request) {
-                val dark = AppTheme.colors.isDark
-                val choices = listOf(AppIconChoice.Automatic, AppIconChoice.LiquidGlass, AppIconChoice.MaterialGlass,
-                    AppIconChoice.Miuix, AppIconChoice.Violet, AppIconChoice.Night).map { icon ->
-                    SettingsVisualChoice(appIconName(icon), preferences.appIcon == icon,
-                        { settings.setAppIcon(icon) }) { AppIconPreview(icon.resolve(preferences.interfaceStyle, dark)) }
+    if (supportsOnlineArtwork) onlineArtworkSettings(settings, preferences, request)
+
+    advancedDisclosureRow(
+        key = "appearance-advanced",
+        open = advancedOpen,
+        hintRes = Res.string.settings_appearance_advanced_hint,
+        onToggle = onToggleAdvanced,
+    )
+    if (advancedOpen) {
+        if (offersLiquidFinish) {
+            mark(SettingsTarget.LiquidMaterial)
+            item {
+                Spacer(Modifier.height(8.dp))
+                SettingsSearchAnchor(SettingsTarget.LiquidMaterial, request) {
+                    val finishes = LiquidMaterial.entries
+                    LocalGlassLook.current.SettingsLiquidFinish(stringResource(Res.string.settings_liquid_finish),
+                        finishes.map { liquidMaterialLabel(it) },
+                        listOf(stringResource(Res.string.settings_liquid_glass_detail), stringResource(Res.string.settings_liquid_metal_detail)),
+                        finishes.indexOf(preferences.liquidMaterial),
+                        { index -> finishes.getOrNull(index)?.let(settings::setLiquidMaterial) },
+                        stringResource(Res.string.action_cancel), Modifier.padding(horizontal = pageInset))
                 }
-                LocalGlassLook.current.SettingsVisualChoices(SettingsVisualChoiceKind.AppIcon,
-                    stringResource(Res.string.settings_app_icon), choices, stringResource(Res.string.action_cancel),
-                    launcherIconHint(), lastInGroup = true,
-                    modifier = Modifier.padding(horizontal = pageInset))
             }
         }
-        item {
-            val hint = launcherIconHint()
-            LocalGlassLook.current.SettingsAppearanceHint(hint) { SettingsHint(hint) }
+        if (supportsAppIconChoice) {
+            item { LocalGlassLook.current.SettingsAppearanceSectionTitle(stringResource(Res.string.settings_app_icon)) }
+            mark(SettingsTarget.AppIcon)
+            item {
+                SettingsSearchAnchor(SettingsTarget.AppIcon, request) {
+                    val dark = AppTheme.colors.isDark
+                    val choices = listOf(AppIconChoice.Automatic, AppIconChoice.LiquidGlass, AppIconChoice.MaterialGlass,
+                        AppIconChoice.Miuix, AppIconChoice.Violet, AppIconChoice.Night).map { icon ->
+                        SettingsVisualChoice(appIconName(icon), preferences.appIcon == icon,
+                            { settings.setAppIcon(icon) }) { AppIconPreview(icon.resolve(preferences.interfaceStyle, dark)) }
+                    }
+                    LocalGlassLook.current.SettingsVisualChoices(SettingsVisualChoiceKind.AppIcon,
+                        stringResource(Res.string.settings_app_icon), choices, stringResource(Res.string.action_cancel),
+                        launcherIconHint(), lastInGroup = true,
+                        modifier = Modifier.padding(horizontal = pageInset))
+                }
+            }
+            item {
+                val hint = launcherIconHint()
+                LocalGlassLook.current.SettingsAppearanceHint(hint) { SettingsHint(hint) }
+            }
         }
-    }
-    item { SettingsSection(stringResource(Res.string.settings_text_and_background)) }
-    mark(SettingsTarget.TextScale, SettingsTarget.BlurIntensity, SettingsTarget.CustomFont)
-    item {
-        val font = LocalPersonalFont.current
-        // One card per section: the font control belongs to the same "Text and background" group
-        // as size and blur, instead of a detached single-row card right below it.
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        item { SettingsSection(stringResource(Res.string.settings_text_and_background)) }
+        mark(SettingsTarget.TextScale, SettingsTarget.BlurIntensity, SettingsTarget.CustomFont)
+        item {
+            val font = LocalPersonalFont.current
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
+                    SettingsSearchAnchor(SettingsTarget.TextScale, request) {
+                        val choices = AppSettings.TEXT_SCALE_CHOICES
+                        LocalGlassLook.current.SettingsValueChoice(stringResource(Res.string.settings_text_scale),
+                            choices.map { textScaleLabel(it) }, choices.indexOf(preferences.textScale),
+                            { index -> choices.getOrNull(index)?.let(settings::setTextScale) },
+                            stringResource(Res.string.action_cancel), Modifier)
+                    }
+                    SettingsSearchAnchor(SettingsTarget.BlurIntensity, request) {
+                        val choices = BlurIntensity.entries
+                        LocalGlassLook.current.SettingsValueChoice(stringResource(Res.string.settings_blur_intensity),
+                            choices.map { blurIntensityLabel(it) }, choices.indexOf(preferences.blurIntensity),
+                            { index -> choices.getOrNull(index)?.let(settings::setBlurIntensity) },
+                            stringResource(Res.string.action_cancel), Modifier)
+                    }
+                    if (font != null) SettingsSearchAnchor(SettingsTarget.CustomFont, request) {
+                        val hint = stringResource(if (font.failed) Res.string.settings_font_failed
+                            else Res.string.settings_font_hint)
+                        ListRow(title = stringResource(Res.string.settings_custom_font),
+                            subtitle = when {
+                                font.busy -> stringResource(Res.string.settings_font_loading)
+                                font.failed -> hint
+                                else -> font.name ?: hint
+                            },
+                            fullText = true,
+                            onClick = if (font.busy) null else font.import)
+                    }
+                    if (font != null && preferences.customFont != null) {
+                        ListRow(title = stringResource(Res.string.settings_font_default),
+                            onClick = { settings.setCustomFont(null) })
+                    }
+                }
+            }
+        }
+        if (offersSearchInNavigationBar) {
+            item { SettingsSection(stringResource(Res.string.settings_navigation)) }
+            mark(SettingsTarget.SearchInNavigationBar)
+            item {
+                SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
+                    SettingsSearchAnchor(SettingsTarget.SearchInNavigationBar, request) {
+                        SettingsToggleRow(stringResource(Res.string.settings_search_in_bar), preferences.searchInNavigationBar,
+                            settings::setSearchInNavigationBar,
+                            subtitle = stringResource(Res.string.settings_search_in_bar_hint))
+                    }
+                }
+            }
+        }
+        item { SettingsSection(stringResource(Res.string.settings_accessibility)) }
+        mark(SettingsTarget.ReduceMotion, SettingsTarget.ReduceTransparency)
+        item {
             SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
-                SettingsSearchAnchor(SettingsTarget.TextScale, request) {
-                    val choices = AppSettings.TEXT_SCALE_CHOICES
-                    LocalGlassLook.current.SettingsValueChoice(stringResource(Res.string.settings_text_scale),
-                        choices.map { textScaleLabel(it) }, choices.indexOf(preferences.textScale),
-                        { index -> choices.getOrNull(index)?.let(settings::setTextScale) },
-                        stringResource(Res.string.action_cancel), Modifier)
+                SettingsSearchAnchor(SettingsTarget.ReduceMotion, request) {
+                    SettingsToggleRow(stringResource(Res.string.settings_reduce_motion), preferences.reduceMotion || system.reduceMotion,
+                        settings::setReduceMotion, enabled = !system.reduceMotion,
+                        subtitle = stringResource(if (system.reduceMotion) Res.string.settings_device_enabled else Res.string.settings_reduce_motion_hint))
                 }
-                SettingsSearchAnchor(SettingsTarget.BlurIntensity, request) {
-                    val choices = BlurIntensity.entries
-                    LocalGlassLook.current.SettingsValueChoice(stringResource(Res.string.settings_blur_intensity),
-                        choices.map { blurIntensityLabel(it) }, choices.indexOf(preferences.blurIntensity),
-                        { index -> choices.getOrNull(index)?.let(settings::setBlurIntensity) },
-                        stringResource(Res.string.action_cancel), Modifier)
+                SettingsSearchAnchor(SettingsTarget.ReduceTransparency, request) {
+                    SettingsToggleRow(stringResource(Res.string.settings_reduce_transparency), preferences.reduceTransparency || system.reduceTransparency,
+                        settings::setReduceTransparency, enabled = !system.reduceTransparency,
+                        subtitle = stringResource(if (system.reduceTransparency) Res.string.settings_device_enabled else Res.string.settings_reduce_transparency_hint))
                 }
-                if (font != null) SettingsSearchAnchor(SettingsTarget.CustomFont, request) {
-                    val hint = stringResource(if (font.failed) Res.string.settings_font_failed
-                        else Res.string.settings_font_hint)
-                    // The guidance is the row's supporting text, as the platform settings do, so the
-                    // note never floats alone under the group.
-                    ListRow(title = stringResource(Res.string.settings_custom_font),
-                        subtitle = when {
-                            font.busy -> stringResource(Res.string.settings_font_loading)
-                            font.failed -> hint
-                            else -> font.name ?: hint
-                        },
-                        fullText = true,
-                        onClick = if (font.busy) null else font.import)
-                }
-                if (font != null && preferences.customFont != null) {
-                    ListRow(title = stringResource(Res.string.settings_font_default),
-                        onClick = { settings.setCustomFont(null) })
-                }
-            }
-        }
-    }
-    if (offersSearchInNavigationBar) {
-        item { SettingsSection(stringResource(Res.string.settings_navigation)) }
-        mark(SettingsTarget.SearchInNavigationBar)
-        item {
-            SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
-                SettingsSearchAnchor(SettingsTarget.SearchInNavigationBar, request) {
-                    SettingsToggleRow(stringResource(Res.string.settings_search_in_bar), preferences.searchInNavigationBar,
-                        settings::setSearchInNavigationBar,
-                        subtitle = stringResource(Res.string.settings_search_in_bar_hint))
-                }
-            }
-        }
-    }
-    item { SettingsSection(stringResource(Res.string.settings_accessibility)) }
-    mark(SettingsTarget.ReduceMotion, SettingsTarget.ReduceTransparency)
-    item {
-        SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
-            SettingsSearchAnchor(SettingsTarget.ReduceMotion, request) {
-                SettingsToggleRow(stringResource(Res.string.settings_reduce_motion), preferences.reduceMotion || system.reduceMotion,
-                    settings::setReduceMotion, enabled = !system.reduceMotion,
-                    subtitle = stringResource(if (system.reduceMotion) Res.string.settings_device_enabled else Res.string.settings_reduce_motion_hint))
-            }
-            SettingsSearchAnchor(SettingsTarget.ReduceTransparency, request) {
-                SettingsToggleRow(stringResource(Res.string.settings_reduce_transparency), preferences.reduceTransparency || system.reduceTransparency,
-                    settings::setReduceTransparency, enabled = !system.reduceTransparency,
-                    subtitle = stringResource(if (system.reduceTransparency) Res.string.settings_device_enabled else Res.string.settings_reduce_transparency_hint))
             }
         }
     }
@@ -799,6 +896,8 @@ private fun SettingsItems.soundSettings(
     openAudioOutput: (() -> Unit)?,
     openVisualizer: (() -> Unit)?,
     openCast: (() -> Unit)?,
+    advancedOpen: Boolean,
+    onToggleAdvanced: () -> Unit,
 ) {
     item { SettingsSection(stringResource(Res.string.settings_sound_tools)) }
     mark(SettingsTarget.SleepTimer)
@@ -811,9 +910,6 @@ private fun SettingsItems.soundSettings(
             }
             openCast?.let { open ->
                 SettingsLink(stringResource(Res.string.cast_title), stringResource(Res.string.cast_hint), AppIcons.AudioOutput, onClick = open)
-            }
-            openVisualizer?.let { open ->
-                SettingsLink(stringResource(Res.string.visualizer_title), stringResource(Res.string.visualizer_spectrum), AppIcons.ChartBars, onClick = open)
             }
             SettingsLink(stringResource(Res.string.eq_title),
                 if (!eq.enabled) stringResource(Res.string.eq_off) else listOfNotNull(stringResource(Res.string.eq_on), eq.profile?.name).joinToString(" · "),
@@ -828,70 +924,9 @@ private fun SettingsItems.soundSettings(
             }
         }
     }
-    item(key = "audio-effects-title") { SettingsSection(stringResource(Res.string.settings_effects)) }
-    // One card per section: every effect slider belongs to the same "Effects" group.
-    audioEffectControls.forEach { (target, _) -> mark(target) }
-    item(key = "audio-effects") {
-        SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
-            audioEffectControls.forEach { (target, effect) ->
-                SettingsSearchAnchor(target, request) {
-                    AudioEffectControl(target, effect, effect.value(preferences.audioEffects), supportsAudioEffects) {
-                        settings.setAudioEffect(effect, it)
-                    }
-                }
-            }
-            if (!supportsAudioEffects) SettingsGroupHint(stringResource(Res.string.settings_crossfade_unsupported))
-        }
-    }
-    item { SettingsSection(stringResource(Res.string.settings_replay_gain)) }
-    mark(SettingsTarget.ReplayGain, SettingsTarget.ReplayGainProcessing, SettingsTarget.ReplayGainPreamp,
-        SettingsTarget.ReplayGainMissingPreamp, SettingsTarget.ReplayGainLimiter)
-    item(key = "replay-gain") {
-        val labels = ReplayGainMode.entries.map { mode ->
-            stringResource(when (mode) {
-                ReplayGainMode.Off -> Res.string.settings_replay_gain_off
-                ReplayGainMode.Track -> Res.string.settings_replay_gain_track
-                ReplayGainMode.Album -> Res.string.settings_replay_gain_album
-            })
-        }
-        // The segmented control must fit three fixed segments; the full "Off" wording pushed
-        // the third one outside the control and made the whole row scrollable.
-        val shortLabels = listOf(stringResource(Res.string.settings_replay_gain_off_short),
-            stringResource(Res.string.settings_replay_gain_track_short), stringResource(Res.string.settings_replay_gain_album_short))
-        // One card per section: mode, processing, preamps and limiter are one "Volume Normalization" group.
-        SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
-            SettingsSearchAnchor(SettingsTarget.ReplayGain, request) {
-                SettingsOptionRows(shortLabels.asStable(), preferences.replayGain.ordinal, labels.asStable()) {
-                    settings.setReplayGain(ReplayGainMode.entries[it])
-                }
-            }
-            SettingsGroupHint(stringResource(if (preferences.replayGainSettings.enabled)
-                Res.string.settings_rg_fallback_hint else Res.string.settings_replay_gain_hint))
-            SettingsSearchAnchor(SettingsTarget.ReplayGainProcessing, request) {
-                SettingsToggleRow(stringResource(Res.string.settings_rg_processing), preferences.replayGainSettings.enabled,
-                    settings::setReplayGainProcessing, enabled = supportsReplayGainProcessing,
-                    subtitle = stringResource(Res.string.settings_rg_processing_hint))
-            }
-            SettingsSearchAnchor(SettingsTarget.ReplayGainPreamp, request) {
-                ReplayGainPreampControl(stringResource(Res.string.settings_rg_preamp), preferences.replayGainSettings.preampDb,
-                    supportsReplayGainProcessing, settings::setReplayGainPreamp)
-            }
-            SettingsSearchAnchor(SettingsTarget.ReplayGainMissingPreamp, request) {
-                ReplayGainPreampControl(stringResource(Res.string.settings_rg_missing_preamp), preferences.replayGainSettings.missingPreampDb,
-                    supportsReplayGainProcessing, settings::setReplayGainMissingPreamp)
-            }
-            SettingsSearchAnchor(SettingsTarget.ReplayGainLimiter, request) {
-                SettingsToggleRow(stringResource(Res.string.settings_rg_limiter), preferences.replayGainSettings.limiter,
-                    settings::setReplayGainLimiter, enabled = supportsReplayGainProcessing,
-                    subtitle = stringResource(Res.string.settings_rg_limiter_hint))
-            }
-            if (!supportsReplayGainProcessing) SettingsGroupHint(stringResource(Res.string.settings_crossfade_unsupported))
-        }
-    }
     item(key = "crossfade-title") { SettingsSection(stringResource(Res.string.settings_crossfade)) }
-    mark(SettingsTarget.Crossfade, SettingsTarget.CrossfadeDuration, SettingsTarget.ManualCrossfadeDuration)
+    mark(SettingsTarget.Crossfade, SettingsTarget.CrossfadeDuration)
     item(key = "crossfade-controls") {
-        // One card per section: automatic and manual durations share the crossfade group.
         SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
             SettingsSearchAnchor(SettingsTarget.Crossfade, request) {
                 SettingsSearchAnchor(SettingsTarget.CrossfadeDuration, request) {
@@ -903,91 +938,176 @@ private fun SettingsItems.soundSettings(
                     }
                 }
             }
-            SettingsSearchAnchor(SettingsTarget.ManualCrossfadeDuration, request) {
-                CrossfadeDurationControl(CrossfadeKind.Manual, preferences.manualCrossfadeDurationMs,
-                    supportsCrossfade, draft?.takeIf { it.target == SettingsTarget.ManualCrossfadeDuration },
-                    { openDuration(SettingsTarget.ManualCrossfadeDuration) }, closeDuration) { duration ->
-                    settings.setManualCrossfadeDuration(duration)
-                    closeDuration()
-                }
-            }
-            SettingsGroupHint(stringResource(Res.string.settings_crossfade_manual_hint))
             if (!supportsCrossfade) SettingsGroupHint(stringResource(Res.string.settings_crossfade_unsupported))
         }
     }
-    item(key = "transport-fades-title") { SettingsSection(stringResource(Res.string.settings_transport_fades)) }
-    transportFadeTargets.forEachIndexed { index, target ->
-        mark(target)
-        item(key = "transport-fade-${target.name}") {
-            val value = when (target) {
-                SettingsTarget.PauseFadeDuration -> preferences.transportFades.pauseMs
-                SettingsTarget.StopFadeDuration -> preferences.transportFades.stopMs
-                else -> preferences.transportFades.seekMs
-            }
-            SettingsSearchAnchor(target, request) {
-                val position = when (index) {
-                    0 -> SettingsGroupPosition.First
-                    transportFadeTargets.size - 1 -> SettingsGroupPosition.Last
-                    else -> SettingsGroupPosition.Middle
+    item { SettingsSection(stringResource(Res.string.settings_replay_gain)) }
+    mark(SettingsTarget.ReplayGain)
+    item(key = "replay-gain") {
+        val replayLabels = ReplayGainMode.entries.map { mode ->
+            stringResource(when (mode) {
+                ReplayGainMode.Off -> Res.string.settings_replay_gain_off
+                ReplayGainMode.Track -> Res.string.settings_replay_gain_track
+                ReplayGainMode.Album -> Res.string.settings_replay_gain_album
+            })
+        }
+        val replayShortLabels = listOf(stringResource(Res.string.settings_replay_gain_off_short),
+            stringResource(Res.string.settings_replay_gain_track_short), stringResource(Res.string.settings_replay_gain_album_short))
+        SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
+            SettingsSearchAnchor(SettingsTarget.ReplayGain, request) {
+                SettingsOptionRows(replayShortLabels.asStable(), preferences.replayGain.ordinal, replayLabels.asStable()) {
+                    settings.setReplayGain(ReplayGainMode.entries[it])
                 }
-                LocalGlassLook.current.SettingsGroupFragment(position, Modifier.padding(horizontal = pageInset)) {
-                    if (supportsTransportFades) SettingsLink(settingsTargetTitle(target), crossfadeDurationValue(value), AppIcons.Pause,
-                        summaryIsValue = true, onClick = { if (draft?.target == target) closeDuration() else openDuration(target) })
-                    else ListRow(settingsTargetTitle(target), subtitle = crossfadeDurationValue(value))
-                    if (!supportsTransportFades && index == transportFadeTargets.size - 1) {
-                        SettingsGroupHint(stringResource(Res.string.settings_crossfade_unsupported))
-                    }
-                    if (supportsTransportFades && draft?.target == target) CrossfadeDurationEditor(draft, { duration ->
-                        when (target) {
-                            SettingsTarget.PauseFadeDuration -> settings.setPauseFadeDuration(duration)
-                            SettingsTarget.StopFadeDuration -> settings.setStopFadeDuration(duration)
-                            else -> settings.setSeekFadeDuration(duration)
+            }
+            SettingsGroupHint(stringResource(if (preferences.replayGainSettings.enabled)
+                Res.string.settings_rg_fallback_hint else Res.string.settings_replay_gain_hint))
+        }
+    }
+
+    advancedDisclosureRow(
+        key = "sound-advanced",
+        open = advancedOpen,
+        hintRes = Res.string.settings_sound_advanced_hint,
+        onToggle = onToggleAdvanced,
+    )
+    if (advancedOpen) {
+        if (openVisualizer != null) {
+            item(key = "sound-visualizer") {
+                Spacer(Modifier.height(8.dp))
+                SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
+                    SettingsLink(stringResource(Res.string.visualizer_title), stringResource(Res.string.visualizer_spectrum),
+                        AppIcons.ChartBars, onClick = openVisualizer)
+                }
+            }
+        }
+        item(key = "audio-effects-title") { SettingsSection(stringResource(Res.string.settings_effects)) }
+        audioEffectControls.forEach { (target, _) -> mark(target) }
+        item(key = "audio-effects") {
+            SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
+                audioEffectControls.forEach { (target, effect) ->
+                    SettingsSearchAnchor(target, request) {
+                        AudioEffectControl(target, effect, effect.value(preferences.audioEffects), supportsAudioEffects) {
+                            settings.setAudioEffect(effect, it)
                         }
+                    }
+                }
+                if (!supportsAudioEffects) SettingsGroupHint(stringResource(Res.string.settings_crossfade_unsupported))
+            }
+        }
+        item(key = "replay-gain-advanced-title") { SettingsSection(stringResource(Res.string.settings_replay_gain)) }
+        mark(SettingsTarget.ReplayGainProcessing, SettingsTarget.ReplayGainPreamp,
+            SettingsTarget.ReplayGainMissingPreamp, SettingsTarget.ReplayGainLimiter)
+        item(key = "replay-gain-advanced") {
+            SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
+                SettingsSearchAnchor(SettingsTarget.ReplayGainProcessing, request) {
+                    SettingsToggleRow(stringResource(Res.string.settings_rg_processing), preferences.replayGainSettings.enabled,
+                        settings::setReplayGainProcessing, enabled = supportsReplayGainProcessing,
+                        subtitle = stringResource(Res.string.settings_rg_processing_hint))
+                }
+                SettingsSearchAnchor(SettingsTarget.ReplayGainPreamp, request) {
+                    ReplayGainPreampControl(stringResource(Res.string.settings_rg_preamp), preferences.replayGainSettings.preampDb,
+                        supportsReplayGainProcessing, settings::setReplayGainPreamp)
+                }
+                SettingsSearchAnchor(SettingsTarget.ReplayGainMissingPreamp, request) {
+                    ReplayGainPreampControl(stringResource(Res.string.settings_rg_missing_preamp), preferences.replayGainSettings.missingPreampDb,
+                        supportsReplayGainProcessing, settings::setReplayGainMissingPreamp)
+                }
+                SettingsSearchAnchor(SettingsTarget.ReplayGainLimiter, request) {
+                    SettingsToggleRow(stringResource(Res.string.settings_rg_limiter), preferences.replayGainSettings.limiter,
+                        settings::setReplayGainLimiter, enabled = supportsReplayGainProcessing,
+                        subtitle = stringResource(Res.string.settings_rg_limiter_hint))
+                }
+                if (!supportsReplayGainProcessing) SettingsGroupHint(stringResource(Res.string.settings_crossfade_unsupported))
+            }
+        }
+        item(key = "manual-crossfade-title") { SettingsSection(stringResource(Res.string.settings_transport_fades)) }
+        mark(SettingsTarget.ManualCrossfadeDuration)
+        item(key = "manual-crossfade-control") {
+            SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
+                SettingsSearchAnchor(SettingsTarget.ManualCrossfadeDuration, request) {
+                    CrossfadeDurationControl(CrossfadeKind.Manual, preferences.manualCrossfadeDurationMs,
+                        supportsCrossfade, draft?.takeIf { it.target == SettingsTarget.ManualCrossfadeDuration },
+                        { openDuration(SettingsTarget.ManualCrossfadeDuration) }, closeDuration) { duration ->
+                        settings.setManualCrossfadeDuration(duration)
                         closeDuration()
-                    }, closeDuration)
+                    }
+                }
+                SettingsGroupHint(stringResource(Res.string.settings_crossfade_manual_hint))
+            }
+        }
+        transportFadeTargets.forEachIndexed { index, target ->
+            mark(target)
+            item(key = "transport-fade-${target.name}") {
+                val value = when (target) {
+                    SettingsTarget.PauseFadeDuration -> preferences.transportFades.pauseMs
+                    SettingsTarget.StopFadeDuration -> preferences.transportFades.stopMs
+                    else -> preferences.transportFades.seekMs
+                }
+                SettingsSearchAnchor(target, request) {
+                    val position = when (index) {
+                        0 -> SettingsGroupPosition.First
+                        transportFadeTargets.size - 1 -> SettingsGroupPosition.Last
+                        else -> SettingsGroupPosition.Middle
+                    }
+                    LocalGlassLook.current.SettingsGroupFragment(position, Modifier.padding(horizontal = pageInset)) {
+                        if (supportsTransportFades) SettingsLink(settingsTargetTitle(target), crossfadeDurationValue(value), AppIcons.Pause,
+                            summaryIsValue = true, onClick = { if (draft?.target == target) closeDuration() else openDuration(target) })
+                        else ListRow(settingsTargetTitle(target), subtitle = crossfadeDurationValue(value))
+                        if (!supportsTransportFades && index == transportFadeTargets.size - 1) {
+                            SettingsGroupHint(stringResource(Res.string.settings_crossfade_unsupported))
+                        }
+                        if (supportsTransportFades && draft?.target == target) CrossfadeDurationEditor(draft, { duration ->
+                            when (target) {
+                                SettingsTarget.PauseFadeDuration -> settings.setPauseFadeDuration(duration)
+                                SettingsTarget.StopFadeDuration -> settings.setStopFadeDuration(duration)
+                                else -> settings.setSeekFadeDuration(duration)
+                            }
+                            closeDuration()
+                        }, closeDuration)
+                    }
                 }
             }
         }
-    }
-    item { SettingsSection(stringResource(Res.string.settings_interruptions)) }
-    mark(SettingsTarget.AudioFocus)
-    item {
-        LocalGlassLook.current.SettingsGroupFragment(SettingsGroupPosition.First, Modifier.padding(horizontal = pageInset)) {
-            SettingsSearchAnchor(SettingsTarget.AudioFocus, request) {
-                SettingsToggleRow(stringResource(Res.string.settings_audio_focus), preferences.handleAudioFocus,
-                    settings::setHandleAudioFocus, subtitle = stringResource(Res.string.settings_audio_focus_hint))
+        item { SettingsSection(stringResource(Res.string.settings_interruptions)) }
+        mark(SettingsTarget.AudioFocus)
+        item {
+            LocalGlassLook.current.SettingsGroupFragment(SettingsGroupPosition.First, Modifier.padding(horizontal = pageInset)) {
+                SettingsSearchAnchor(SettingsTarget.AudioFocus, request) {
+                    SettingsToggleRow(stringResource(Res.string.settings_audio_focus), preferences.handleAudioFocus,
+                        settings::setHandleAudioFocus, subtitle = stringResource(Res.string.settings_audio_focus_hint))
+                }
             }
         }
-    }
-    mark(SettingsTarget.FocusDucking)
-    item(key = "focus-ducking") {
-        SettingsSearchAnchor(SettingsTarget.FocusDucking, request) {
-            LocalGlassLook.current.SettingsGroupFragment(SettingsGroupPosition.Middle, Modifier.padding(horizontal = pageInset)) {
-                val title = stringResource(Res.string.settings_focus_ducking)
-                if (supportsAudioFocusSettings && preferences.handleAudioFocus) {
-                    val choices = FocusDucking.entries
-                    LocalGlassLook.current.SettingsValueChoice(title, choices.map { focusDuckingLabel(it) },
-                        choices.indexOf(preferences.audioFocus.ducking),
-                        { index -> choices.getOrNull(index)?.let(settings::setFocusDucking) },
-                        stringResource(Res.string.action_cancel), Modifier)
-                } else ListRow(title, subtitle = focusDuckingLabel(preferences.audioFocus.ducking))
+        mark(SettingsTarget.FocusDucking)
+        item(key = "focus-ducking") {
+            SettingsSearchAnchor(SettingsTarget.FocusDucking, request) {
+                LocalGlassLook.current.SettingsGroupFragment(SettingsGroupPosition.Middle, Modifier.padding(horizontal = pageInset)) {
+                    val title = stringResource(Res.string.settings_focus_ducking)
+                    if (supportsAudioFocusSettings && preferences.handleAudioFocus) {
+                        val choices = FocusDucking.entries
+                        LocalGlassLook.current.SettingsValueChoice(title, choices.map { focusDuckingLabel(it) },
+                            choices.indexOf(preferences.audioFocus.ducking),
+                            { index -> choices.getOrNull(index)?.let(settings::setFocusDucking) },
+                            stringResource(Res.string.action_cancel), Modifier)
+                    } else ListRow(title, subtitle = focusDuckingLabel(preferences.audioFocus.ducking))
+                }
             }
         }
-    }
-    listOf(SettingsTarget.ResumeOnFocusGain, SettingsTarget.ResumeAfterCall).forEach { target ->
-        mark(target)
-        item(key = "focus-${target.name}") {
-            SettingsSearchAnchor(target, request) {
-                LocalGlassLook.current.SettingsGroupFragment(
-                    if (target == SettingsTarget.ResumeAfterCall) SettingsGroupPosition.Last else SettingsGroupPosition.Middle,
-                    Modifier.padding(horizontal = pageInset)) {
-                    val value = if (target == SettingsTarget.ResumeAfterCall) preferences.audioFocus.resumeAfterCall else preferences.audioFocus.resumeOnFocusGain
-                    if (supportsAudioFocusSettings && preferences.handleAudioFocus) SettingsToggleRow(settingsTargetTitle(target), value,
-                        { if (target == SettingsTarget.ResumeAfterCall) settings.setResumeAfterCall(it) else settings.setResumeOnFocusGain(it) })
-                    else ListRow(settingsTargetTitle(target), subtitle = stringResource(if (value) Res.string.eq_on else Res.string.eq_off))
-                    if (target == SettingsTarget.ResumeAfterCall) {
-                        SettingsGroupHint(stringResource(Res.string.settings_focus_policy_hint))
-                        if (!supportsAudioFocusSettings) SettingsGroupHint(stringResource(Res.string.settings_crossfade_unsupported))
+        listOf(SettingsTarget.ResumeOnFocusGain, SettingsTarget.ResumeAfterCall).forEach { target ->
+            mark(target)
+            item(key = "focus-${target.name}") {
+                SettingsSearchAnchor(target, request) {
+                    LocalGlassLook.current.SettingsGroupFragment(
+                        if (target == SettingsTarget.ResumeAfterCall) SettingsGroupPosition.Last else SettingsGroupPosition.Middle,
+                        Modifier.padding(horizontal = pageInset)) {
+                        val value = if (target == SettingsTarget.ResumeAfterCall) preferences.audioFocus.resumeAfterCall else preferences.audioFocus.resumeOnFocusGain
+                        if (supportsAudioFocusSettings && preferences.handleAudioFocus) SettingsToggleRow(settingsTargetTitle(target), value,
+                            { if (target == SettingsTarget.ResumeAfterCall) settings.setResumeAfterCall(it) else settings.setResumeOnFocusGain(it) })
+                        else ListRow(settingsTargetTitle(target), subtitle = stringResource(if (value) Res.string.eq_on else Res.string.eq_off))
+                        if (target == SettingsTarget.ResumeAfterCall) {
+                            SettingsGroupHint(stringResource(Res.string.settings_focus_policy_hint))
+                            if (!supportsAudioFocusSettings) SettingsGroupHint(stringResource(Res.string.settings_crossfade_unsupported))
+                        }
                     }
                 }
             }
@@ -1011,39 +1131,13 @@ private fun SettingsItems.playerSettings(
     supportsAmll: Boolean,
     supportsOnline: Boolean,
     supportsHeadphones: Boolean,
+    advancedOpen: Boolean,
+    onToggleAdvanced: () -> Unit,
 ) {
-    // Player display preferences share one card: the headerless rows at the top of the page are
-    // one group, not two detached single-row cards.
-    if (supportsPlayerImmersiveMode) mark(SettingsTarget.FullscreenPlayer)
-    mark(SettingsTarget.ShowPlayerRating)
-    item(key = "player-display") {
-        SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
-            if (supportsPlayerImmersiveMode) SettingsSearchAnchor(SettingsTarget.FullscreenPlayer, request) {
-                SettingsToggleRow(stringResource(Res.string.settings_fullscreen_player), preferences.fullscreenPlayer,
-                    settings::setFullscreenPlayer, subtitle = stringResource(Res.string.settings_fullscreen_player_hint))
-            }
-            SettingsSearchAnchor(SettingsTarget.ShowPlayerRating, request) {
-                SettingsToggleRow(stringResource(Res.string.settings_show_player_rating), preferences.showPlayerRating,
-                    settings::setShowPlayerRating)
-            }
-        }
-    }
     item { SettingsSection(stringResource(Res.string.settings_headset)) }
-    mark(SettingsTarget.ResumeOnReconnect, SettingsTarget.ResumeBluetooth, SettingsTarget.PauseOnDisconnect,
-        SettingsTarget.HeadsetMultiPress, SettingsTarget.BluetoothCommandDelay)
-    item(key = "headset") {
-        // One card per section: the Bluetooth command delay is another headset preference.
+    mark(SettingsTarget.PauseOnDisconnect, SettingsTarget.HeadsetMultiPress)
+    item(key = "headset-primary") {
         SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
-            SettingsSearchAnchor(SettingsTarget.ResumeOnReconnect, request) {
-                if (supportsHeadphones) SettingsToggleRow(stringResource(Res.string.settings_resume_wired), preferences.headphones.resumeWired,
-                    settings::setResumeWired)
-                else ListRow(stringResource(Res.string.settings_resume_wired), subtitle = stringResource(if (preferences.headphones.resumeWired) Res.string.eq_on else Res.string.eq_off))
-            }
-            SettingsSearchAnchor(SettingsTarget.ResumeBluetooth, request) {
-                if (supportsHeadphones) SettingsToggleRow(stringResource(Res.string.settings_resume_bluetooth), preferences.headphones.resumeBluetooth,
-                    settings::setResumeBluetooth)
-                else ListRow(stringResource(Res.string.settings_resume_bluetooth), subtitle = stringResource(if (preferences.headphones.resumeBluetooth) Res.string.eq_on else Res.string.eq_off))
-            }
             SettingsSearchAnchor(SettingsTarget.PauseOnDisconnect, request) {
                 SettingsToggleRow(stringResource(Res.string.settings_pause_disconnect), preferences.pauseOnDisconnect,
                     settings::setPauseOnDisconnect)
@@ -1052,18 +1146,37 @@ private fun SettingsItems.playerSettings(
                 SettingsToggleRow(stringResource(Res.string.settings_headset_multi), preferences.headsetMultiPress,
                     settings::setHeadsetMultiPress, subtitle = stringResource(Res.string.settings_headset_multi_hint))
             }
-            SettingsSearchAnchor(SettingsTarget.BluetoothCommandDelay, request) {
-                Column(Modifier.padding(vertical = 16.dp)) {
-                    AppText(stringResource(Res.string.settings_bluetooth_command_filter), AppTheme.typography.body, modifier = Modifier.padding(horizontal = LocalSettingsGroupContentInset))
-                    val choices = HeadphoneSettings.delayChoicesMs
-                    if (supportsHeadphones) FilterChips(choices.map { bluetoothCommandDelayLabel(it) },
-                        choices.indexOf(preferences.headphones.bluetoothCommandDelayMs), { settings.setBluetoothCommandDelay(choices[it]) },
-                        Modifier.padding(horizontal = LocalSettingsGroupContentInset))
-                    else ListRow(bluetoothCommandDelayLabel(preferences.headphones.bluetoothCommandDelayMs))
+        }
+    }
+    if (supportsAmll || supportsOnline) {
+        item { SettingsSection(stringResource(Res.string.settings_online_lyrics)) }
+        mark(SettingsTarget.AmllLyrics, SettingsTarget.LrclibLyrics, SettingsTarget.LyricsKeepScreenOn)
+        item {
+            SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
+                if (supportsAmll) SettingsSearchAnchor(SettingsTarget.AmllLyrics, request) {
+                    SettingsToggleRow(stringResource(Res.string.settings_amll), preferences.amllEnabled,
+                        settings::setAmllEnabled, subtitle = stringResource(Res.string.settings_amll_hint))
+                }
+                if (supportsOnline) SettingsSearchAnchor(SettingsTarget.LrclibLyrics, request) {
+                    SettingsToggleRow(stringResource(Res.string.settings_lrclib), preferences.lrclibEnabled,
+                        settings::setLrclibEnabled, subtitle = stringResource(Res.string.settings_lrclib_hint))
+                }
+                SettingsSearchAnchor(SettingsTarget.LyricsKeepScreenOn, request) {
+                    SettingsToggleRow(stringResource(Res.string.lyrics_keep_screen_on), preferences.lyricsPresentation.keepScreenOn,
+                        settings::setLyricsKeepScreenOn, subtitle = stringResource(Res.string.lyrics_keep_screen_hint))
                 }
             }
-            SettingsGroupHint(stringResource(Res.string.settings_bluetooth_command_filter_hint))
-            if (!supportsHeadphones) SettingsGroupHint(stringResource(Res.string.settings_crossfade_unsupported))
+        }
+    } else {
+        item(key = "lyrics-keep-screen-title") { SettingsSection(stringResource(Res.string.lyrics_options)) }
+        mark(SettingsTarget.LyricsKeepScreenOn)
+        item(key = "lyrics-keep-screen") {
+            SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
+                SettingsSearchAnchor(SettingsTarget.LyricsKeepScreenOn, request) {
+                    SettingsToggleRow(stringResource(Res.string.lyrics_keep_screen_on), preferences.lyricsPresentation.keepScreenOn,
+                        settings::setLyricsKeepScreenOn, subtitle = stringResource(Res.string.lyrics_keep_screen_hint))
+                }
+            }
         }
     }
     item(key = "long-tracks-title") { SettingsSection(stringResource(Res.string.settings_long_section)) }
@@ -1091,38 +1204,70 @@ private fun SettingsItems.playerSettings(
                 modifier = Modifier.padding(horizontal = pageInset + 4.dp, vertical = 8.dp))
         }
     }
-    item(key = "lyrics-presentation-title") { SettingsSection(stringResource(Res.string.lyrics_options)) }
-    mark(SettingsTarget.LyricsOffset, SettingsTarget.LyricsSize, SettingsTarget.LyricsKeepScreenOn)
-    item(key = "lyrics-options") {
-        // One card per section: both adjustments and the screen-on toggle are lyrics options.
-        SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
-            SettingsSearchAnchor(SettingsTarget.LyricsOffset, request) {
-                LyricsAdjustment(SettingsTarget.LyricsOffset, settings, preferences.lyricsPresentation)
-            }
-            SettingsSearchAnchor(SettingsTarget.LyricsSize, request) {
-                LyricsAdjustment(SettingsTarget.LyricsSize, settings, preferences.lyricsPresentation)
-            }
-            SettingsSearchAnchor(SettingsTarget.LyricsKeepScreenOn, request) {
-                SettingsToggleRow(stringResource(Res.string.lyrics_keep_screen_on), preferences.lyricsPresentation.keepScreenOn,
-                    settings::setLyricsKeepScreenOn, subtitle = stringResource(Res.string.lyrics_keep_screen_hint))
-            }
-        }
-    }
-    if (supportsAmll || supportsOnline) {
-        item { SettingsSection(stringResource(Res.string.settings_online_lyrics)) }
-        mark(SettingsTarget.AmllLyrics, SettingsTarget.LrclibLyrics)
-        item {
+
+    advancedDisclosureRow(
+        key = "player-advanced",
+        open = advancedOpen,
+        hintRes = Res.string.settings_player_advanced_hint,
+        onToggle = onToggleAdvanced,
+    )
+    if (advancedOpen) {
+        item(key = "player-display-title") { SettingsSection(stringResource(Res.string.settings_player_display)) }
+        if (supportsPlayerImmersiveMode) mark(SettingsTarget.FullscreenPlayer)
+        mark(SettingsTarget.ShowPlayerRating)
+        item(key = "player-display") {
             SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
-                if (supportsAmll) SettingsSearchAnchor(SettingsTarget.AmllLyrics, request) {
-                    SettingsToggleRow(stringResource(Res.string.settings_amll), preferences.amllEnabled,
-                        settings::setAmllEnabled, subtitle = stringResource(Res.string.settings_amll_hint))
+                if (supportsPlayerImmersiveMode) SettingsSearchAnchor(SettingsTarget.FullscreenPlayer, request) {
+                    SettingsToggleRow(stringResource(Res.string.settings_fullscreen_player), preferences.fullscreenPlayer,
+                        settings::setFullscreenPlayer, subtitle = stringResource(Res.string.settings_fullscreen_player_hint))
                 }
-                if (supportsOnline) SettingsSearchAnchor(SettingsTarget.LrclibLyrics, request) {
-                    SettingsToggleRow(stringResource(Res.string.settings_lrclib), preferences.lrclibEnabled,
-                        settings::setLrclibEnabled, subtitle = stringResource(Res.string.settings_lrclib_hint))
+                SettingsSearchAnchor(SettingsTarget.ShowPlayerRating, request) {
+                    SettingsToggleRow(stringResource(Res.string.settings_show_player_rating), preferences.showPlayerRating,
+                        settings::setShowPlayerRating)
                 }
             }
         }
+        item(key = "headset-advanced-title") { SettingsSection(stringResource(Res.string.settings_headset)) }
+        mark(SettingsTarget.ResumeOnReconnect, SettingsTarget.ResumeBluetooth, SettingsTarget.BluetoothCommandDelay)
+        item(key = "headset-advanced") {
+            SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
+                SettingsSearchAnchor(SettingsTarget.ResumeOnReconnect, request) {
+                    if (supportsHeadphones) SettingsToggleRow(stringResource(Res.string.settings_resume_wired), preferences.headphones.resumeWired,
+                        settings::setResumeWired)
+                    else ListRow(stringResource(Res.string.settings_resume_wired), subtitle = stringResource(if (preferences.headphones.resumeWired) Res.string.eq_on else Res.string.eq_off))
+                }
+                SettingsSearchAnchor(SettingsTarget.ResumeBluetooth, request) {
+                    if (supportsHeadphones) SettingsToggleRow(stringResource(Res.string.settings_resume_bluetooth), preferences.headphones.resumeBluetooth,
+                        settings::setResumeBluetooth)
+                    else ListRow(stringResource(Res.string.settings_resume_bluetooth), subtitle = stringResource(if (preferences.headphones.resumeBluetooth) Res.string.eq_on else Res.string.eq_off))
+                }
+                SettingsSearchAnchor(SettingsTarget.BluetoothCommandDelay, request) {
+                    Column(Modifier.padding(vertical = 16.dp)) {
+                        AppText(stringResource(Res.string.settings_bluetooth_command_filter), AppTheme.typography.body, modifier = Modifier.padding(horizontal = LocalSettingsGroupContentInset))
+                        val choices = HeadphoneSettings.delayChoicesMs
+                        if (supportsHeadphones) FilterChips(choices.map { bluetoothCommandDelayLabel(it) },
+                            choices.indexOf(preferences.headphones.bluetoothCommandDelayMs), { settings.setBluetoothCommandDelay(choices[it]) },
+                            Modifier.padding(horizontal = LocalSettingsGroupContentInset))
+                        else ListRow(bluetoothCommandDelayLabel(preferences.headphones.bluetoothCommandDelayMs))
+                    }
+                }
+                SettingsGroupHint(stringResource(Res.string.settings_bluetooth_command_filter_hint))
+                if (!supportsHeadphones) SettingsGroupHint(stringResource(Res.string.settings_crossfade_unsupported))
+            }
+        }
+        item(key = "lyrics-presentation-title") { SettingsSection(stringResource(Res.string.lyrics_options)) }
+        mark(SettingsTarget.LyricsOffset, SettingsTarget.LyricsSize)
+        item(key = "lyrics-options") {
+            SettingsFormGroup(Modifier.padding(horizontal = pageInset)) {
+                SettingsSearchAnchor(SettingsTarget.LyricsOffset, request) {
+                    LyricsAdjustment(SettingsTarget.LyricsOffset, settings, preferences.lyricsPresentation)
+                }
+                SettingsSearchAnchor(SettingsTarget.LyricsSize, request) {
+                    LyricsAdjustment(SettingsTarget.LyricsSize, settings, preferences.lyricsPresentation)
+                }
+            }
+        }
+        queueSettings(settings, preferences, request)
     }
 }
 

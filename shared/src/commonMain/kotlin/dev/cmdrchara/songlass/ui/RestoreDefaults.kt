@@ -35,6 +35,7 @@ fun RestoreDefaultsSheet(state: AppState) {
                 // The Library page also owns the per-collection resumption exceptions.
                 if (it == SettingsArea.Library) state.controller.resumeOverrides.clearAll()
                 state.settings.resetToDefaults(it)
+                if (it == SettingsArea.Player) state.settings.resetToDefaults(SettingsArea.Queue)
             }
         }),
         cancelLabel = stringResource(Res.string.action_cancel),

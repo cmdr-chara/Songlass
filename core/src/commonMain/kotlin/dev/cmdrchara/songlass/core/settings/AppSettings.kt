@@ -95,7 +95,7 @@ class AppSettings(
         ),
         playCountRule = PlayCountRule.fromStorage(store.getString(PLAY_COUNT_RULE_KEY)),
         albumLayout = if (store.getString(ALBUM_LAYOUT_KEY) == "list") AlbumLayout.List else AlbumLayout.Grid,
-        showPlayerRating = store.getString(SHOW_PLAYER_RATING_KEY)?.toBooleanStrictOrNull() ?: true,
+        showPlayerRating = store.getString(SHOW_PLAYER_RATING_KEY)?.toBooleanStrictOrNull() ?: false,
         resumePerTrack = store.getString(PER_TRACK_KEY)?.toBooleanStrictOrNull() ?: false,
         longTrackThresholdMs = store.getString(LONG_THRESHOLD_KEY)?.toLongOrNull()?.takeIf { it in LONG_TRACK_CHOICES_MS } ?: 10 * 60_000L,
         trackClickAction = TrackClickAction.fromStorage(store.getString(TRACK_CLICK_KEY)),

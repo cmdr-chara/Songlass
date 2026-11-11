@@ -79,7 +79,6 @@ import org.jetbrains.compose.resources.stringResource
 fun NowPlayingContent(state: AppState, queue: PlaybackQueue, player: PlayerState, favoriteIds: StableList<String>, labels: PlaybackLabels, onArtworkTap: () -> Unit) {
     val track = queue.current?.track ?: return
     val trackArtwork = rememberTrackCoverView(track, state.library).artwork
-    val needsCover = rememberTrackNeedsCover(track)
     val controller = state.controller
     val preferences by state.settings.state.collectAsState()
     val durationForControls = player.durationMs.takeIf { it > 0 } ?: track.durationMs
@@ -264,10 +263,6 @@ fun NowPlayingContent(state: AppState, queue: PlaybackQueue, player: PlayerState
                                             RatingIndicator(rating = rating, onClick = { state.openMenu(track, page = TrackMenuPage.Rating) })
                                         }
                                     }
-                                    if (needsCover && LocalOnlineArtwork.current != null) {
-                                        ActionButton(stringResource(Res.string.feedback_find_cover),
-                                            { state.openArtworkSearch(track) }, Modifier.fillMaxWidth(), icon = AppIcons.Search)
-                                    }
                                 }
                             }
                         }
@@ -402,16 +397,18 @@ fun NowPlayingContent(state: AppState, queue: PlaybackQueue, player: PlayerState
                                     ),
                                 )
                             }
-                            add(
-                                PlayerUtilityAction(
-                                    label = stringResource(Res.string.player_bookmark_short),
-                                    icon = AppIcons.Bookmark,
-                                    selected = bookmarkCount > 0,
-                                    onClick = { state.openBookmarks(track) },
-                                    accessibilityLabel = bookmarkLabel,
-                                    badge = bookmarkBadge,
-                                ),
-                            )
+                            if (isLongTrack || bookmarkCount > 0) {
+                                add(
+                                    PlayerUtilityAction(
+                                        label = stringResource(Res.string.player_bookmark_short),
+                                        icon = AppIcons.Bookmark,
+                                        selected = bookmarkCount > 0,
+                                        onClick = { state.openBookmarks(track) },
+                                        accessibilityLabel = bookmarkLabel,
+                                        badge = bookmarkBadge,
+                                    ),
+                                )
+                            }
                             add(PlayerUtilityAction(stringResource(Res.string.playback_lyrics), AppIcons.Lyrics, state.playerPage == PlayerPage.Lyrics, state::toggleLyrics))
                             add(PlayerUtilityAction(stringResource(Res.string.player_queue_short), AppIcons.Queue, state.isQueueVisible, state::toggleQueue))
                             if (!isLongTrack && !tempoModified) {

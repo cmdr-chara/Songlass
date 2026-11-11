@@ -668,6 +668,13 @@ class AppState(graph: AppGraph) {
         library.artistOf(track)?.let(::showArtist)
     }
 
+    fun showFolderOf(track: Track) {
+        val folderId = track.folder?.trim('/')?.takeIf { it.isNotEmpty() } ?: return
+        val folder = library.folder(folderId) ?: return
+        closeNowPlaying()
+        open(Route.FolderDetail(folder))
+    }
+
     /** Primary and additional credits leave the player before revealing their destination. */
     fun showArtist(artist: Artist) {
         closeNowPlaying()

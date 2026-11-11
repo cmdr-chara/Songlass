@@ -4,7 +4,11 @@
     <string name="settings_sound_summary">Volume, transitions and calls</string>
     <string name="settings_headset">Headphones &amp; Bluetooth</string>
     <string name="settings_headset_summary">Reconnecting and buttons</string>
-    <string name="settings_player_summary">Headphones, resume and lyrics</string>
+    <string name="settings_player_summary">Headphones, lyrics and queue</string>
+    <string name="settings_appearance_advanced_hint">Finish, app icon, text size, blur, font, navigation and motion</string>
+    <string name="settings_sound_advanced_hint">Visualizer, effects, preamp, manual fades and audio focus</string>
+    <string name="settings_player_advanced_hint">Player display, auto-resume, Bluetooth filter, lyrics timing and queue</string>
+    <string name="settings_player_display">Player display</string>
     <string name="settings_interruptions">Interruptions</string>
     <string name="settings_audio_focus">Yield to calls and other apps</string>
     <string name="settings_audio_focus_hint">Allow other apps to pause or lower playback.</string>
