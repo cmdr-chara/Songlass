@@ -158,13 +158,22 @@ internal fun LiquidWelcome(model: WelcomeModel) {
     }
 }
 
-/** The app icon, large: the flat violet tile with its bars and heart. */
+/** The app icon, large: the matte noir glass tile with its 5-bar waveform heart. */
 @Composable
 private fun GlassMark(markSize: androidx.compose.ui.unit.Dp) {
     val tile = RoundedCornerShape(markSize * 0.24f)
-    Box(Modifier.size(markSize).welcomeEnter().shadow(28.dp, tile, ambientColor = Color(0xFF6C3BEE), spotColor = Color(0xFF6C3BEE))
-        .clip(tile).background(Color(0xFF6C3BEE)), contentAlignment = Alignment.Center) {
-        SonglassMark(markSize, bars = Color.White, heart = Color(0xFFFFD23F))
+    val bevel = Brush.linearGradient(listOf(
+        Color.White.copy(alpha = 0.44f),
+        Color.White.copy(alpha = 0.06f),
+        Color.White.copy(alpha = 0.17f),
+    ))
+    Box(
+        Modifier.size(markSize).welcomeEnter().shadow(28.dp, tile, ambientColor = Color(0xFF0D0D12), spotColor = Color(0xFF8B5CF6))
+            .clip(tile).background(Brush.verticalGradient(listOf(Color(0xFF1E1E26), Color(0xFF0D0D12))))
+            .border(BorderStroke(1.2.dp, bevel), tile),
+        contentAlignment = Alignment.Center,
+    ) {
+        SonglassMark(markSize, bars = Color(0xFFF4F4F7), heart = Color(0xFF8B5CF6))
     }
 }
 
