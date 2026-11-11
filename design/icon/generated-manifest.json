@@ -63,183 +63,183 @@
   "files": [
     {
       "path": "design/icon/styles/violet.svg",
-      "sha256": "3364aba1504e3d9d606899f4586f6f8669bc25ed9f61cb6bccecab906ef7b076",
-      "bytes": 1865
+      "sha256": "dee0d4fbc61959c26a470064a337f8a485d25937231dc700e3ad9f8b3a6bf67f",
+      "bytes": 1079
     },
     {
       "path": "design/icon/styles/violet-squircle.svg",
-      "sha256": "756a23e8fe8594684ee33aaa15143a64f579d75110359535df719ea6294094c6",
-      "bytes": 1893
+      "sha256": "e9671485d7dcab5218521d1f2c6ea41f76d7c22e110d1bee5acd6a077aafd75a",
+      "bytes": 1782
     },
     {
       "path": "design/icon/styles/violet-circle.svg",
-      "sha256": "8ef7240e7ea2a80d09650cf656f8708a7749b6e6f2e43ae10c126062e88ccaa9",
-      "bytes": 1865
+      "sha256": "4accbf269ff7adf9173b6db4faf9eb8a833077e943eaaf58010ddbb1912e1045",
+      "bytes": 1563
     },
     {
       "path": "design/icon/styles/night.svg",
-      "sha256": "22e38241b0fdf7a157bd6bc670a6638aaa680770003c267a19625268cbd89191",
-      "bytes": 1865
+      "sha256": "0da966c6ec5bd14383420b4db70e1d7ca3fe12c97bb54213f7029d47521429c5",
+      "bytes": 1079
     },
     {
       "path": "design/icon/styles/night-squircle.svg",
-      "sha256": "5ff4511ffd5e795217d9c7f8a4368f7dec083bb6c6df4d5f8da2d93c8e7ea834",
-      "bytes": 1893
+      "sha256": "3053ecf0b6f2acf3674afa4343525611797857c0a2026d9c628a264a1aba7b26",
+      "bytes": 1782
     },
     {
       "path": "design/icon/styles/night-circle.svg",
-      "sha256": "b75bcbb6f0a2501b674f028a75dcc140ccda7c42166aaad9fe388a1acc8744a7",
-      "bytes": 1865
+      "sha256": "e88acc15ff38a2a70837944d95e9b95a73597dfd1842ad054933412e9a359799",
+      "bytes": 1563
     },
     {
       "path": "design/icon/styles/liquid_light.svg",
-      "sha256": "585c0db368cafc811905455598a89c66b3bcaefbffe101bac254347381baee6f",
-      "bytes": 2147
+      "sha256": "5c8ed7c884ee6f693f4363ce2e4d4d9c5cac7f190a0158c4747013409413b039",
+      "bytes": 1079
     },
     {
       "path": "design/icon/styles/liquid_light-squircle.svg",
-      "sha256": "abf478a77b6d68ce51d1c84393078d3d002edd131d72721d3030c97fc1b1c385",
-      "bytes": 2175
+      "sha256": "eab1c98e4da203dca4dd81f19410add3f858310d2b14e28d3391ebfbe01ee39b",
+      "bytes": 1781
     },
     {
       "path": "design/icon/styles/liquid_light-circle.svg",
-      "sha256": "609f5bf4a2f5fa13c423be7c80307f5454762dbff1b4e126e3688d490784ee30",
-      "bytes": 2147
+      "sha256": "3ff56437ca11a52712b9a0b16088d5988de7ef36b5bfc542341139ec3a353ac2",
+      "bytes": 1562
     },
     {
       "path": "design/icon/styles/liquid_dark.svg",
-      "sha256": "c9faea8f7ef219bc4b84563f93187bf75db22f0371c75cdddba34815fdb18bc3",
-      "bytes": 2146
+      "sha256": "7cbb4d068a76e8e81b9c4ec851fc862a53d58d117919bb4d27a75dd7c238f363",
+      "bytes": 1079
     },
     {
       "path": "design/icon/styles/liquid_dark-squircle.svg",
-      "sha256": "cd60cafe3e87b2526e80a6d04ad6c0d7c4b618d9587a7027c86e54bb582f76fb",
-      "bytes": 2174
+      "sha256": "8d1877698c2f1046cc966829c9b4005b6cdbc5f9b49f64ff7b7825eb1af7a49b",
+      "bytes": 1782
     },
     {
       "path": "design/icon/styles/liquid_dark-circle.svg",
-      "sha256": "f1e0224c8b27e1df1400d79bc2106341d1fc8acad487ce397fff6dec5e291391",
-      "bytes": 2146
+      "sha256": "1060f076f2e5ec7fc21a2f3f2264f06eb013c4e659657c4c2007bd483cc6d88c",
+      "bytes": 1563
     },
     {
       "path": "design/icon/styles/material_light.svg",
-      "sha256": "9a045352f6049bd8e703da9a2ee6efaf00da608ac6ff6457521cf6955b4216e7",
-      "bytes": 1865
+      "sha256": "5e7b434b5c0bb20e03f8d7c549403f0207c7c4b02573ebd9ab34dc0539db0765",
+      "bytes": 1079
     },
     {
       "path": "design/icon/styles/material_light-squircle.svg",
-      "sha256": "7f809887f66cf0d0cc132901cdef9a8ef64bf0e47114f80300c4c0741330ead1",
-      "bytes": 1893
+      "sha256": "7974aa0e0e316ae29a29ee52a81a77d22663448554471e80b06d4913c8c1f5c9",
+      "bytes": 1781
     },
     {
       "path": "design/icon/styles/material_light-circle.svg",
-      "sha256": "1c62751e5f6e5ff51598c9509fc813066d53199539300c796c6c5afa457e5b45",
-      "bytes": 1865
+      "sha256": "d895abc74d6afc1d160b609bce524288370631332356eebcaefe3ca1c909300b",
+      "bytes": 1562
     },
     {
       "path": "design/icon/styles/material_dark.svg",
-      "sha256": "9aac74868c65635c3d9567f70199625065f5af4246daea3b2f02283ab8c58caf",
-      "bytes": 1865
+      "sha256": "db4cbd9072875b2ce98b9088ee3c2b398baa756afd20532dda7e96ef2670fe24",
+      "bytes": 1079
     },
     {
       "path": "design/icon/styles/material_dark-squircle.svg",
-      "sha256": "e22a18b0281dfce81dfae4866559e59d6f98d83daf1626cab5b0b07d5c39b35f",
-      "bytes": 1893
+      "sha256": "8f4e7973330835538dbc4b9c14986f6aa1aba35ae26e548a0cf80919a71309fc",
+      "bytes": 1782
     },
     {
       "path": "design/icon/styles/material_dark-circle.svg",
-      "sha256": "2582c8f2028fbb052e9c672e2bbfa47a386247cb416fd81b4463e50ccaedfbd3",
-      "bytes": 1865
+      "sha256": "cc893571024f9e397f127759b24e8f1a99faec23197e23405b89c2c7e8b755a2",
+      "bytes": 1563
     },
     {
       "path": "design/icon/styles/miuix_light.svg",
-      "sha256": "b9ac910d8b410c69d49bb5a645db8e22067b50c72134037716b5466f14e22ee7",
-      "bytes": 1865
+      "sha256": "07748ab501d28c38392fdfe547c986dd01fef8dc1e24db891233156ad7de15b8",
+      "bytes": 1079
     },
     {
       "path": "design/icon/styles/miuix_light-squircle.svg",
-      "sha256": "82838e6e6cd250d440b03d750ed167339ff3339cdf7af20ea7f3280c3b636cc7",
-      "bytes": 1893
+      "sha256": "5ae84cb9603dc06389e2d56e615dd26e11819871d2791878942b94b6d00cb886",
+      "bytes": 1782
     },
     {
       "path": "design/icon/styles/miuix_light-circle.svg",
-      "sha256": "6614165c7bb5d2f26994df1001d30163237da0229b17fc136684697d7d7f4ca8",
-      "bytes": 1865
+      "sha256": "31abbadde82ce86c7ea323bb2563a850bcb4fa9d0722fe3f938aaec6c6aead93",
+      "bytes": 1563
     },
     {
       "path": "design/icon/styles/miuix_dark.svg",
-      "sha256": "9633e524e4109b7c9460d17179a165d23a558751b8b6f57ff17bd11c97e8e4db",
-      "bytes": 1865
+      "sha256": "4c1f141bc7e60d328b96091f835f447eb929cba145ff3eedcddd2260e443620d",
+      "bytes": 1079
     },
     {
       "path": "design/icon/styles/miuix_dark-squircle.svg",
-      "sha256": "a059bafd19333e438d3f00ccf7560e054d24e5f92b17cfd7a758205f7166f7d7",
-      "bytes": 1893
+      "sha256": "7d8eba6e7e45a323a6f59119c4291aa07bc454322c469887c38893dd2dac9890",
+      "bytes": 1782
     },
     {
       "path": "design/icon/styles/miuix_dark-circle.svg",
-      "sha256": "a74228488748a7ca32d285bb315899b6561e5d47d2b651b182b89bcd3c82ac03",
-      "bytes": 1865
+      "sha256": "3b7701a944392ea43f01b804a44937d6ec37472e6f10afd8a01928c97e03f0bc",
+      "bytes": 1563
     },
     {
       "path": "androidApp/src/main/res/drawable/ic_launcher_violet_background.xml",
-      "sha256": "c8fdb1cc018163daf6f61b600c2aa32a91753ecdf52d9c81169046dfc5a64364",
-      "bytes": 441
+      "sha256": "a1adfbb66c906e19055946996b8c19eb7b91524339bd487a95785aa66668181b",
+      "bytes": 696
     },
     {
       "path": "androidApp/src/main/res/drawable/ic_launcher_violet_foreground.xml",
-      "sha256": "17aa5260643c336ce8d59f2b7abb06eafcfa5a5e2779fa53eb20f1ecc6f8055e",
-      "bytes": 2065
+      "sha256": "d97ae25371aa212a4c0d0b4057161abc4a4e11c2c4cdc5d28ff961e3ad9565e8",
+      "bytes": 996
     },
     {
       "path": "androidApp/src/main/res/drawable/ic_launcher_violet_monochrome.xml",
-      "sha256": "621b675cbb68dafd5fe767a5bfafb83dea819d0cc0440c5539b2e8a9c111c2ee",
-      "bytes": 2065
+      "sha256": "7f0cb0d39fe51cc298d2d9c8a0e3fdedd7314f837ff3309a891c123f458d7f2e",
+      "bytes": 996
     },
     {
       "path": "androidApp/src/main/res/drawable/ic_launcher_night_background.xml",
-      "sha256": "3872591b2066d3b976e6eeea529302632cdb6c0367f44e464ffb2af9f3a100bd",
-      "bytes": 441
+      "sha256": "be051d61ee3b6fefc88ca8c2a0e4f4012778575fdb29d5e883ac9ead9674a06c",
+      "bytes": 696
     },
     {
       "path": "androidApp/src/main/res/drawable/ic_launcher_night_foreground.xml",
-      "sha256": "39470be3f1b359fc39428f1bc8390528105f2c812a405aeb2b3dbe05bb3eea88",
-      "bytes": 2065
+      "sha256": "0afb1d737fd3f16c0be78ec8ce2aaa7b0a71935ff79b94fb63f9e795943e460a",
+      "bytes": 996
     },
     {
       "path": "androidApp/src/main/res/drawable/ic_launcher_night_monochrome.xml",
-      "sha256": "621b675cbb68dafd5fe767a5bfafb83dea819d0cc0440c5539b2e8a9c111c2ee",
-      "bytes": 2065
+      "sha256": "7f0cb0d39fe51cc298d2d9c8a0e3fdedd7314f837ff3309a891c123f458d7f2e",
+      "bytes": 996
     },
     {
       "path": "shared/src/androidMain/res/drawable/ic_launcher_liquid_light_background.xml",
-      "sha256": "275a965f620dc4d439377b879c8eddc73fdd197028f331c3d537fc4198e3b091",
-      "bytes": 814
+      "sha256": "93a106b0564b9643bef99f5dc8a4ed67bd6b2ebbb20795dde18d63d76dbb315b",
+      "bytes": 821
     },
     {
       "path": "shared/src/androidMain/res/drawable/ic_launcher_liquid_light_foreground.xml",
-      "sha256": "d473fee6f7b0dd0397939b7dba985121f15baac70c230213bb87665dbc3e657e",
-      "bytes": 2339
+      "sha256": "53203a27c6b061d4b16ac94218371200539f60d221ed1393ae9c7d6145a82bfc",
+      "bytes": 1120
     },
     {
       "path": "shared/src/androidMain/res/drawable/ic_launcher_liquid_light_monochrome.xml",
-      "sha256": "621b675cbb68dafd5fe767a5bfafb83dea819d0cc0440c5539b2e8a9c111c2ee",
-      "bytes": 2065
+      "sha256": "7f0cb0d39fe51cc298d2d9c8a0e3fdedd7314f837ff3309a891c123f458d7f2e",
+      "bytes": 996
     },
     {
       "path": "shared/src/androidMain/res/drawable/ic_launcher_liquid_dark_background.xml",
-      "sha256": "1cfae070a7c17288192859eba09d01cdbfce1ad80878ffd3ba4836b5887a1308",
-      "bytes": 817
+      "sha256": "dadd95ebc0895dd2c8f2f53405282171f3a7f6b1c25a924e242d98236e2fe721",
+      "bytes": 825
     },
     {
       "path": "shared/src/androidMain/res/drawable/ic_launcher_liquid_dark_foreground.xml",
-      "sha256": "c37a0522b287a253d1b62dd4bfc8e56d9a33886a3ab590e48a1b1073bd72d76e",
-      "bytes": 2329
+      "sha256": "014cd65e2640e988731d412442cba0190057950e96804abf539552f4a833c7dc",
+      "bytes": 1116
     },
     {
       "path": "shared/src/androidMain/res/drawable/ic_launcher_liquid_dark_monochrome.xml",
-      "sha256": "621b675cbb68dafd5fe767a5bfafb83dea819d0cc0440c5539b2e8a9c111c2ee",
-      "bytes": 2065
+      "sha256": "7f0cb0d39fe51cc298d2d9c8a0e3fdedd7314f837ff3309a891c123f458d7f2e",
+      "bytes": 996
     },
     {
       "path": "shared/src/androidMain/res/drawable/ic_launcher_material_light_background.xml",
@@ -248,13 +248,13 @@
     },
     {
       "path": "shared/src/androidMain/res/drawable/ic_launcher_material_light_foreground.xml",
-      "sha256": "8e09b826bc10edfa8f85ad817a0f47c5f7e87c92740a47781512ca063b6660a4",
-      "bytes": 2329
+      "sha256": "8253392f1f38946fcd3e17f623e823b469ba5bb1ce7c23d11b77fcf109f2bfad",
+      "bytes": 1116
     },
     {
       "path": "shared/src/androidMain/res/drawable/ic_launcher_material_light_monochrome.xml",
-      "sha256": "621b675cbb68dafd5fe767a5bfafb83dea819d0cc0440c5539b2e8a9c111c2ee",
-      "bytes": 2065
+      "sha256": "7f0cb0d39fe51cc298d2d9c8a0e3fdedd7314f837ff3309a891c123f458d7f2e",
+      "bytes": 996
     },
     {
       "path": "shared/src/androidMain/res/drawable/ic_launcher_material_dark_background.xml",
@@ -263,13 +263,13 @@
     },
     {
       "path": "shared/src/androidMain/res/drawable/ic_launcher_material_dark_foreground.xml",
-      "sha256": "6785513ab690c650e889874acb78a7e74e1925cb28117d9c4a5e991639475637",
-      "bytes": 2329
+      "sha256": "cf7d4aef27aa25d1ff3d0da04e461f1b6f5aa3fbe275ea29ceb8f19a0be287cd",
+      "bytes": 1116
     },
     {
       "path": "shared/src/androidMain/res/drawable/ic_launcher_material_dark_monochrome.xml",
-      "sha256": "621b675cbb68dafd5fe767a5bfafb83dea819d0cc0440c5539b2e8a9c111c2ee",
-      "bytes": 2065
+      "sha256": "7f0cb0d39fe51cc298d2d9c8a0e3fdedd7314f837ff3309a891c123f458d7f2e",
+      "bytes": 996
     },
     {
       "path": "shared/src/androidMain/res/drawable/ic_launcher_miuix_light_background.xml",
@@ -278,13 +278,13 @@
     },
     {
       "path": "shared/src/androidMain/res/drawable/ic_launcher_miuix_light_foreground.xml",
-      "sha256": "7b907e1a76565363a75f9c1ddb0363e180dc656c2052c93d8a2d6d9d7774d792",
-      "bytes": 2309
+      "sha256": "8f7be5e72de0b873c477003e3e9cd294d254fd43046138e6132878e3a6b31504",
+      "bytes": 1108
     },
     {
       "path": "shared/src/androidMain/res/drawable/ic_launcher_miuix_light_monochrome.xml",
-      "sha256": "621b675cbb68dafd5fe767a5bfafb83dea819d0cc0440c5539b2e8a9c111c2ee",
-      "bytes": 2065
+      "sha256": "7f0cb0d39fe51cc298d2d9c8a0e3fdedd7314f837ff3309a891c123f458d7f2e",
+      "bytes": 996
     },
     {
       "path": "shared/src/androidMain/res/drawable/ic_launcher_miuix_dark_background.xml",
@@ -293,13 +293,13 @@
     },
     {
       "path": "shared/src/androidMain/res/drawable/ic_launcher_miuix_dark_foreground.xml",
-      "sha256": "139cc2277e8535f0d24ab1ccd5c5ba7dce6fbb8d1e259264aecb2f25d29f9350",
-      "bytes": 2329
+      "sha256": "9d176add53b7861af031bf5f075c2f8fce92ecf30cad2c64907a0ae403330a37",
+      "bytes": 1116
     },
     {
       "path": "shared/src/androidMain/res/drawable/ic_launcher_miuix_dark_monochrome.xml",
-      "sha256": "621b675cbb68dafd5fe767a5bfafb83dea819d0cc0440c5539b2e8a9c111c2ee",
-      "bytes": 2065
+      "sha256": "7f0cb0d39fe51cc298d2d9c8a0e3fdedd7314f837ff3309a891c123f458d7f2e",
+      "bytes": 996
     },
     {
       "path": "androidApp/src/main/res/mipmap-anydpi/ic_launcher_violet.xml",
@@ -348,8 +348,8 @@
     },
     {
       "path": "androidApp/src/main/res/drawable/splash_icon.xml",
-      "sha256": "cecdbece1fdad0ec22244f3f2541d91c16bf859bae37cb59b88928eb88bb0be6",
-      "bytes": 10036
+      "sha256": "5d2b8ffa6c7e1ab4b7edcf337d27be4ac63dd7292df501837d0fde47b308ac52",
+      "bytes": 6026
     },
     {
       "path": "iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/Contents.json",
@@ -358,18 +358,18 @@
     },
     {
       "path": "iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
-      "sha256": "d3216e003f5eaa0f90491332e85bacca8e6962733757b81da289e0f4dbc1b77b",
-      "bytes": 31570
+      "sha256": "faa68f8ab03071a42a76933200aa4e9ed9195965cb0e25a7a2271776031f7835",
+      "bytes": 39540
     },
     {
       "path": "iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/AppIcon-dark.png",
-      "sha256": "8eba81dc6b400aee5f8743bf0f9f4d84992a521ab9ae7fed3d45f4b9eb8f80e7",
-      "bytes": 33338
+      "sha256": "412b89f71929afdad3577f7d389e0edccc3ae7c966f4c28904cb7ec5b0fb0c36",
+      "bytes": 39384
     },
     {
       "path": "iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/AppIcon-tinted.png",
-      "sha256": "d16cb40f56da02b590cb927bb7a7dfdb5ca1ac425739705b5f68ffbd4ffcafc7",
-      "bytes": 33041
+      "sha256": "ab8a80a3d69f333314f625038a3a54d245e75cbe4383ac48ec279a6121907f48",
+      "bytes": 39347
     },
     {
       "path": "iosApp/iosApp/Assets.xcassets/AppIconNight.appiconset/Contents.json",
@@ -378,18 +378,18 @@
     },
     {
       "path": "iosApp/iosApp/Assets.xcassets/AppIconNight.appiconset/AppIcon.png",
-      "sha256": "c63ccf363effc99e67d451d18dd53dd7fe657b750567988be55dc15d8fe9fdca",
-      "bytes": 31597
+      "sha256": "4a7d654d33f56c612c0557e0f40d89bef1efcd4bfeb55fef9871a3b1593f245e",
+      "bytes": 38728
     },
     {
       "path": "iosApp/iosApp/Assets.xcassets/AppIconNight.appiconset/AppIcon-dark.png",
-      "sha256": "c63ccf363effc99e67d451d18dd53dd7fe657b750567988be55dc15d8fe9fdca",
-      "bytes": 31597
+      "sha256": "4a7d654d33f56c612c0557e0f40d89bef1efcd4bfeb55fef9871a3b1593f245e",
+      "bytes": 38728
     },
     {
       "path": "iosApp/iosApp/Assets.xcassets/AppIconNight.appiconset/AppIcon-tinted.png",
-      "sha256": "d16cb40f56da02b590cb927bb7a7dfdb5ca1ac425739705b5f68ffbd4ffcafc7",
-      "bytes": 33041
+      "sha256": "ab8a80a3d69f333314f625038a3a54d245e75cbe4383ac48ec279a6121907f48",
+      "bytes": 39347
     },
     {
       "path": "iosApp/iosApp/Assets.xcassets/AppIconLiquidLight.appiconset/Contents.json",
@@ -398,18 +398,18 @@
     },
     {
       "path": "iosApp/iosApp/Assets.xcassets/AppIconLiquidLight.appiconset/AppIcon.png",
-      "sha256": "82f6012faf0e04b31fa0de3e55c7e6543d1bd78c46c16a6b3c70d4937ad4e870",
-      "bytes": 94332
+      "sha256": "9039ef51c428d6780d5651f5d3eb6366754395986e8a5642cfbf6bb59d68bec6",
+      "bytes": 27891
     },
     {
       "path": "iosApp/iosApp/Assets.xcassets/AppIconLiquidLight.appiconset/AppIcon-dark.png",
-      "sha256": "e848c1b8b87d3cbef4520a6f210a3c034cce50b2c00755b3ed192d112ddc678e",
-      "bytes": 94596
+      "sha256": "380e2fb330f5c01183dcb5bf745f8f46056d52c1ae8c46e3b6d0a1c6ab36459d",
+      "bytes": 40995
     },
     {
       "path": "iosApp/iosApp/Assets.xcassets/AppIconLiquidLight.appiconset/AppIcon-tinted.png",
-      "sha256": "d16cb40f56da02b590cb927bb7a7dfdb5ca1ac425739705b5f68ffbd4ffcafc7",
-      "bytes": 33041
+      "sha256": "ab8a80a3d69f333314f625038a3a54d245e75cbe4383ac48ec279a6121907f48",
+      "bytes": 39347
     },
     {
       "path": "iosApp/iosApp/Assets.xcassets/AppIconLiquidDark.appiconset/Contents.json",
@@ -418,18 +418,18 @@
     },
     {
       "path": "iosApp/iosApp/Assets.xcassets/AppIconLiquidDark.appiconset/AppIcon.png",
-      "sha256": "e848c1b8b87d3cbef4520a6f210a3c034cce50b2c00755b3ed192d112ddc678e",
-      "bytes": 94596
+      "sha256": "380e2fb330f5c01183dcb5bf745f8f46056d52c1ae8c46e3b6d0a1c6ab36459d",
+      "bytes": 40995
     },
     {
       "path": "iosApp/iosApp/Assets.xcassets/AppIconLiquidDark.appiconset/AppIcon-dark.png",
-      "sha256": "e848c1b8b87d3cbef4520a6f210a3c034cce50b2c00755b3ed192d112ddc678e",
-      "bytes": 94596
+      "sha256": "380e2fb330f5c01183dcb5bf745f8f46056d52c1ae8c46e3b6d0a1c6ab36459d",
+      "bytes": 40995
     },
     {
       "path": "iosApp/iosApp/Assets.xcassets/AppIconLiquidDark.appiconset/AppIcon-tinted.png",
-      "sha256": "d16cb40f56da02b590cb927bb7a7dfdb5ca1ac425739705b5f68ffbd4ffcafc7",
-      "bytes": 33041
+      "sha256": "ab8a80a3d69f333314f625038a3a54d245e75cbe4383ac48ec279a6121907f48",
+      "bytes": 39347
     },
     {
       "path": "iosApp/iosApp/Assets.xcassets/AppIconMaterialLight.appiconset/Contents.json",
@@ -438,18 +438,18 @@
     },
     {
       "path": "iosApp/iosApp/Assets.xcassets/AppIconMaterialLight.appiconset/AppIcon.png",
-      "sha256": "0dbbeeb5d97b64398d684e3569b76186289e65ca17524f4e9c313dc344314feb",
-      "bytes": 31954
+      "sha256": "7e4e91bda2cb6d7db4b2249982e3e4c736d12a33c80fd0e2900c8132bf538003",
+      "bytes": 31219
     },
     {
       "path": "iosApp/iosApp/Assets.xcassets/AppIconMaterialLight.appiconset/AppIcon-dark.png",
-      "sha256": "0c51f173ecb6911d2f0f533faff1317350c52527091d02f1abe313906644c942",
-      "bytes": 33313
+      "sha256": "1797d80091c0be1121852c1c04dce9fbd5eaa32e7a5865cba66e63d29cff21b4",
+      "bytes": 41262
     },
     {
       "path": "iosApp/iosApp/Assets.xcassets/AppIconMaterialLight.appiconset/AppIcon-tinted.png",
-      "sha256": "d16cb40f56da02b590cb927bb7a7dfdb5ca1ac425739705b5f68ffbd4ffcafc7",
-      "bytes": 33041
+      "sha256": "ab8a80a3d69f333314f625038a3a54d245e75cbe4383ac48ec279a6121907f48",
+      "bytes": 39347
     },
     {
       "path": "iosApp/iosApp/Assets.xcassets/AppIconMaterialDark.appiconset/Contents.json",
@@ -458,18 +458,18 @@
     },
     {
       "path": "iosApp/iosApp/Assets.xcassets/AppIconMaterialDark.appiconset/AppIcon.png",
-      "sha256": "0c51f173ecb6911d2f0f533faff1317350c52527091d02f1abe313906644c942",
-      "bytes": 33313
+      "sha256": "1797d80091c0be1121852c1c04dce9fbd5eaa32e7a5865cba66e63d29cff21b4",
+      "bytes": 41262
     },
     {
       "path": "iosApp/iosApp/Assets.xcassets/AppIconMaterialDark.appiconset/AppIcon-dark.png",
-      "sha256": "0c51f173ecb6911d2f0f533faff1317350c52527091d02f1abe313906644c942",
-      "bytes": 33313
+      "sha256": "1797d80091c0be1121852c1c04dce9fbd5eaa32e7a5865cba66e63d29cff21b4",
+      "bytes": 41262
     },
     {
       "path": "iosApp/iosApp/Assets.xcassets/AppIconMaterialDark.appiconset/AppIcon-tinted.png",
-      "sha256": "d16cb40f56da02b590cb927bb7a7dfdb5ca1ac425739705b5f68ffbd4ffcafc7",
-      "bytes": 33041
+      "sha256": "ab8a80a3d69f333314f625038a3a54d245e75cbe4383ac48ec279a6121907f48",
+      "bytes": 39347
     },
     {
       "path": "iosApp/iosApp/Assets.xcassets/AppIconMiuixLight.appiconset/Contents.json",
@@ -478,18 +478,18 @@
     },
     {
       "path": "iosApp/iosApp/Assets.xcassets/AppIconMiuixLight.appiconset/AppIcon.png",
-      "sha256": "9e7c48ae37d4ae1232495df0d50786f0019383ced46018ee4c9fdd2eb4ce876f",
-      "bytes": 31580
+      "sha256": "4442c35eff4104e820f36f1f70bd8b208a34ff1455aa0863b8121d0a524bf773",
+      "bytes": 38421
     },
     {
       "path": "iosApp/iosApp/Assets.xcassets/AppIconMiuixLight.appiconset/AppIcon-dark.png",
-      "sha256": "2f04b69fd8675afaec2738c7b4aa28234d3c51dd5ac5d2b64b653587b1f86655",
-      "bytes": 30792
+      "sha256": "236b963f245fed03723232c9235016dbb3778fd98d40c1c33d61a30e0849515a",
+      "bytes": 37892
     },
     {
       "path": "iosApp/iosApp/Assets.xcassets/AppIconMiuixLight.appiconset/AppIcon-tinted.png",
-      "sha256": "d16cb40f56da02b590cb927bb7a7dfdb5ca1ac425739705b5f68ffbd4ffcafc7",
-      "bytes": 33041
+      "sha256": "ab8a80a3d69f333314f625038a3a54d245e75cbe4383ac48ec279a6121907f48",
+      "bytes": 39347
     },
     {
       "path": "iosApp/iosApp/Assets.xcassets/AppIconMiuixDark.appiconset/Contents.json",
@@ -498,63 +498,63 @@
     },
     {
       "path": "iosApp/iosApp/Assets.xcassets/AppIconMiuixDark.appiconset/AppIcon.png",
-      "sha256": "2f04b69fd8675afaec2738c7b4aa28234d3c51dd5ac5d2b64b653587b1f86655",
-      "bytes": 30792
+      "sha256": "236b963f245fed03723232c9235016dbb3778fd98d40c1c33d61a30e0849515a",
+      "bytes": 37892
     },
     {
       "path": "iosApp/iosApp/Assets.xcassets/AppIconMiuixDark.appiconset/AppIcon-dark.png",
-      "sha256": "2f04b69fd8675afaec2738c7b4aa28234d3c51dd5ac5d2b64b653587b1f86655",
-      "bytes": 30792
+      "sha256": "236b963f245fed03723232c9235016dbb3778fd98d40c1c33d61a30e0849515a",
+      "bytes": 37892
     },
     {
       "path": "iosApp/iosApp/Assets.xcassets/AppIconMiuixDark.appiconset/AppIcon-tinted.png",
-      "sha256": "d16cb40f56da02b590cb927bb7a7dfdb5ca1ac425739705b5f68ffbd4ffcafc7",
-      "bytes": 33041
+      "sha256": "ab8a80a3d69f333314f625038a3a54d245e75cbe4383ac48ec279a6121907f48",
+      "bytes": 39347
     },
     {
       "path": "shared/src/commonMain/composeResources/drawable/songlass_brand_light.png",
-      "sha256": "6d18a3e0a5bef97d46512ffbec458f23ea58835452d913e9f6a5fe1c9cac0756",
-      "bytes": 6795
+      "sha256": "9f04f35bf01e8ca38ffda520c01df03d74c1be03070adb653e4a5c5d5d392f33",
+      "bytes": 8826
     },
     {
       "path": "shared/src/commonMain/composeResources/drawable/songlass_brand_dark.png",
-      "sha256": "20c18d63713c1dc0929d771074b831b3c5650444946302c437a3b669fb499a86",
-      "bytes": 7181
+      "sha256": "914f3a547ce9db4006b42ec58478853a366716d80c8d820a7235be6d3651d3ec",
+      "bytes": 8769
     },
     {
       "path": "shared/src/commonMain/composeResources/drawable/songlass_icon_night.png",
-      "sha256": "5733a9215847a40f18d8de0ac69fe7ad283566ad227728d37433fe1e5ebb6c74",
-      "bytes": 6856
+      "sha256": "28d2b1b3571db5bdc18e7a1daa661f143beb25ac8dfb0a06d904e7f7b096175b",
+      "bytes": 8692
     },
     {
       "path": "shared/src/commonMain/composeResources/drawable/songlass_icon_liquid_light.png",
-      "sha256": "8c1a661f25c0c5af01a03b8fa6d0d7dd402e4152e5f57e0c9e9467275bcd85b2",
-      "bytes": 15459
+      "sha256": "4427018e5934c725a2d71f3e6b2c20087efc90cefe72f55578ab3372c881303e",
+      "bytes": 6665
     },
     {
       "path": "shared/src/commonMain/composeResources/drawable/songlass_icon_liquid_dark.png",
-      "sha256": "7a24236a22e73fba47187a6b9b347c1f2e765688fb4a58b03c6d0ca02247f164",
-      "bytes": 15748
+      "sha256": "521fc635fc57b4b257a8df9bd35518a96d3fc47e69f1945894d31f1542985bf4",
+      "bytes": 9457
     },
     {
       "path": "shared/src/commonMain/composeResources/drawable/songlass_icon_material_light.png",
-      "sha256": "784c8615f9b25fd84475286012b6facfe6b97e6542b7fa78762aa48a82489a9e",
-      "bytes": 6913
+      "sha256": "d1ac3eea645b259d57170ec0357b56b1fb4845e5d850d8b31c19418c63051556",
+      "bytes": 7133
     },
     {
       "path": "shared/src/commonMain/composeResources/drawable/songlass_icon_material_dark.png",
-      "sha256": "9ab8161c2cdc6c94dbd8c5520193f1934a9ffc57047f021222ff9440943050c6",
-      "bytes": 7192
+      "sha256": "2e22b3c0e5ea71788f6692adead559048c704b4b456103e6efbb4e49929b0835",
+      "bytes": 9567
     },
     {
       "path": "shared/src/commonMain/composeResources/drawable/songlass_icon_miuix_light.png",
-      "sha256": "eb80778b0dd4b037f389ee65c62bb48cccf77116cd94e0e145f0fc204c5765ae",
-      "bytes": 6784
+      "sha256": "4790d72f7d5ccc8054e419dec26c72fa78af03d67592281770c75cf6cd2bc5c1",
+      "bytes": 8938
     },
     {
       "path": "shared/src/commonMain/composeResources/drawable/songlass_icon_miuix_dark.png",
-      "sha256": "247df682ab736a41c7de9df63fd33ac01aea90108b6533734ed9b071ea2af2b3",
-      "bytes": 6617
+      "sha256": "151e7b084bf0931047b6246ff3a8e51d8b5bd2dece04c225336ec24c66366761",
+      "bytes": 8692
     }
   ]
 }

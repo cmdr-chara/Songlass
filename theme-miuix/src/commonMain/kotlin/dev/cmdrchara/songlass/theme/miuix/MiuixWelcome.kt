@@ -125,10 +125,22 @@ internal fun MiuixWelcome(model: WelcomeModel) {
     )
 }
 
+/** The app icon tile on the welcome hero. */
 @Composable
 private fun BarTile(tile: androidx.compose.ui.unit.Dp) {
-    Box(Modifier.size(tile).welcomeEnter().clip(RoundedCornerShape(tile * 0.24f)).background(Color(0xFF6C3BEE)), contentAlignment = Alignment.Center) {
-        SonglassMark(tile, bars = Color.White, heart = Color(0xFFFFD23F))
+    val shape = RoundedCornerShape(tile * 0.24f)
+    val bevel = Brush.linearGradient(listOf(
+        Color.White.copy(alpha = 0.42f),
+        Color.White.copy(alpha = 0.05f),
+        Color.White.copy(alpha = 0.16f),
+    ))
+    Box(
+        Modifier.size(tile).welcomeEnter().clip(shape)
+            .background(Brush.verticalGradient(listOf(Color(0xFF1E1E26), Color(0xFF0D0D12))))
+            .border(1.1.dp, bevel, shape),
+        contentAlignment = Alignment.Center,
+    ) {
+        SonglassMark(tile, bars = Color(0xFFF4F4F7), heart = Color(0xFF8B5CF6))
     }
 }
 
