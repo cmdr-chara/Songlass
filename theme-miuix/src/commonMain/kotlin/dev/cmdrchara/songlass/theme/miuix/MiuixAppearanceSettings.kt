@@ -45,8 +45,10 @@ internal fun MiuixSettingsVisualChoices(
     val icon = when (kind) {
         SettingsVisualChoiceKind.InterfaceStyle -> AppIcons.Palette
         SettingsVisualChoiceKind.Artwork -> AppIcons.Album
+        SettingsVisualChoiceKind.ArtistPage -> AppIcons.Person
         SettingsVisualChoiceKind.AppIcon -> AppIcons.AppTile
     }
+    val showPreview = kind == SettingsVisualChoiceKind.AppIcon || kind == SettingsVisualChoiceKind.ArtistPage
     AppearancePreference(
         title = title,
         labels = choices.map { it.title },
@@ -58,7 +60,7 @@ internal fun MiuixSettingsVisualChoices(
         lastInGroup = lastInGroup,
         description = description,
         modifier = modifier,
-        optionPreview = if (kind == SettingsVisualChoiceKind.AppIcon) { index -> choices[index].preview() } else null,
+        optionPreview = if (showPreview) { index -> choices[index].preview() } else null,
     )
 }
 

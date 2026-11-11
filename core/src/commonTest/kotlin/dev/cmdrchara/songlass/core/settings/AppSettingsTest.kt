@@ -26,6 +26,23 @@ class AppSettingsTest {
     }
 
     @Test
+    fun artistPageStylePersistsResetsWithAppearanceAndKeepsSpotlightDefault() {
+        val store = InMemoryKeyValueStore()
+        val settings = AppSettings(store)
+        assertEquals(ArtistPageStyle.Spotlight, settings.state.value.artistPageStyle)
+        settings.setArtistPageStyle(ArtistPageStyle.Full)
+        assertEquals(ArtistPageStyle.Full, AppSettings(store).state.value.artistPageStyle)
+        settings.setArtistPageStyle(ArtistPageStyle.AlbumCover)
+        assertEquals(ArtistPageStyle.AlbumCover, AppSettings(store).state.value.artistPageStyle)
+        store.putString(AppSettings.ARTIST_PAGE_STYLE_KEY, "unknown")
+        settings.reload()
+        assertEquals(ArtistPageStyle.Spotlight, settings.state.value.artistPageStyle)
+        settings.setArtistPageStyle(ArtistPageStyle.Full)
+        settings.resetToDefaults(SettingsArea.Appearance)
+        assertEquals(ArtistPageStyle.Spotlight, settings.state.value.artistPageStyle)
+    }
+
+    @Test
     fun playCountingRulePersistsWithoutRewritingHistory() {
         val store = InMemoryKeyValueStore().apply { putString("history.counts", "existing history") }
         val settings = AppSettings(store)

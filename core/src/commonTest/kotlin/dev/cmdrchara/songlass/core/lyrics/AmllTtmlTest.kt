@@ -34,8 +34,22 @@ class AmllTtmlTest {
     @Test fun backgroundWordsRemainTimed() {
         val lyrics = assertNotNull(parse(xml("""<body><p begin="2" end="4"><span ttm:role="x-bg"><span begin="2.5" end="3">Echo</span></span></p></body>""")))
         assertEquals("Echo", lyrics.lines.first().text)
+        assertEquals(true, lyrics.lines.first().isBackgroundOnly)
         assertEquals(2_500L, lyrics.lines.first().words.single().startMs)
         assertEquals(3_000L, lyrics.lines.first().words.single().endMs)
+    }
+
+    @Test fun mixedLeadAndBackgroundVocalsStaySeparatedWithIndependentWordTimings() {
+        val lyrics = assertNotNull(parse(xml("""<body><p begin="10" end="14"><span begin="10" end="11">Lead</span> <span begin="11" end="12">line</span> <span ttm:role="x-bg"> <span begin="12" end="13.5">(Backing)</span> </span></p></body>""")))
+        val line = lyrics.lines.first()
+        assertEquals("Lead line", line.text.trimEnd())
+        assertEquals("(Backing)", line.backgroundText)
+        assertEquals(false, line.isBackgroundOnly)
+        assertEquals(listOf(10_000L, 11_000L), line.words.map { it.startMs })
+        val bgWord = line.backgroundWords.single()
+        assertEquals("(Backing)", line.backgroundText!!.substring(bgWord.start, bgWord.end))
+        assertEquals(12_000L, bgWord.startMs)
+        assertEquals(13_500L, bgWord.endMs)
     }
 
     @Test fun standardTtmlRemainsRelative() {

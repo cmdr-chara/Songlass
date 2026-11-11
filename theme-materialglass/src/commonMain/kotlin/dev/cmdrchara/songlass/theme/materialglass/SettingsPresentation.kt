@@ -162,10 +162,13 @@ internal fun MaterialSettingsVisualChoices(
             leadingIcon = when (kind) {
                 SettingsVisualChoiceKind.InterfaceStyle -> AppIcons.Palette
                 SettingsVisualChoiceKind.Artwork -> AppIcons.Album
+                SettingsVisualChoiceKind.ArtistPage -> AppIcons.Person
                 SettingsVisualChoiceKind.AppIcon -> AppIcons.AppTile
             },
             emphasized = kind == SettingsVisualChoiceKind.InterfaceStyle,
-            optionPreview = if (kind == SettingsVisualChoiceKind.AppIcon) { index -> choices[index].preview() } else null,
+            optionPreview = if (kind == SettingsVisualChoiceKind.AppIcon || kind == SettingsVisualChoiceKind.ArtistPage) {
+                { index -> choices[index].preview() }
+            } else null,
         )
     }
 }

@@ -40,6 +40,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -52,6 +53,7 @@ import dev.cmdrchara.songlass.core.library.ratedTracks
 import dev.cmdrchara.songlass.core.library.LibraryFilter
 import dev.cmdrchara.songlass.core.library.AlphabeticalIndex
 import dev.cmdrchara.songlass.core.settings.AlbumLayout
+import dev.cmdrchara.songlass.core.settings.ArtistPageStyle
 import dev.cmdrchara.songlass.core.library.PinnedItem
 import dev.cmdrchara.songlass.designsystem.CollectionTile
 import dev.cmdrchara.songlass.theme.liquidglass.LocalGlassLook
@@ -634,36 +636,49 @@ fun ArtistRow(artist: Artist, onClick: () -> Unit) {
 }
 
 
-/** An artist in their cover's colours: header, Play/Shuffle, their albums as a shelf, then every song. */
+/** Artist page supporting Spotlight Hero, Full edge-to-edge, and Album Cover card modes. */
 @Composable
 fun ArtistScreen(artist: Artist, state: AppState, currentTrackId: String?, backLabel: String, contentPadding: PaddingValues) {
+    val preferences by state.settings.state.collectAsState()
+    val artistStyle = preferences.artistPageStyle
+    if (artistStyle == ArtistPageStyle.Spotlight) {
+        ArtistSpotlightScreen(artist, state, currentTrackId, backLabel, contentPadding)
+        return
+    }
+    val forcedPresentation = if (artistStyle == ArtistPageStyle.AlbumCover) {
+        ArtworkPresentation.Square
+    } else {
+        ArtworkPresentation.FullBleed
+    }
     val context = PlayContext.Artist(artist.name)
     val albums = artist.albums
     val albumItems = albums.map { album ->
         ShelfItem(album.playContext().key, albumTitle(album.title), stringResource(Res.string.tag_album), album.artwork(), { state.open(Route.AlbumDetail(album)) })
     }
-    ArtworkCollectionPage(
-        artwork = albums.firstOrNull()?.artwork() ?: artist.tracks.first().artwork(),
-        kind = stringResource(Res.string.tag_artist),
-        title = artistName(artist.name),
-        subtitle = if (albums.isEmpty()) null else pluralStringResource(Res.plurals.albums_count, albums.size, albums.size),
-        onSubtitleClick = null,
-        tracks = artist.tracks.asStable(),
-        durationMs = artist.tracks.sumOf { it.durationMs },
-        context = context,
-        state = state,
-        backLabel = backLabel,
-        contentPadding = contentPadding,
-        extra = if (albums.isEmpty()) null else {
-            {
-                item { SectionTitle(stringResource(Res.string.library_albums)) }
-                item { ArtworkShelf(albumItems, ShelfStyle.Carousel, 150.dp) }
-                item { SectionTitle(stringResource(Res.string.library_songs)) }
+    CompositionLocalProvider(LocalArtworkPresentation provides forcedPresentation) {
+        ArtworkCollectionPage(
+            artwork = albums.firstOrNull()?.artwork() ?: artist.tracks.first().artwork(),
+            kind = stringResource(Res.string.tag_artist),
+            title = artistName(artist.name),
+            subtitle = if (albums.isEmpty()) null else pluralStringResource(Res.plurals.albums_count, albums.size, albums.size),
+            onSubtitleClick = null,
+            tracks = artist.tracks.asStable(),
+            durationMs = artist.tracks.sumOf { it.durationMs },
+            context = context,
+            state = state,
+            backLabel = backLabel,
+            contentPadding = contentPadding,
+            extra = if (albums.isEmpty()) null else {
+                {
+                    item { SectionTitle(stringResource(Res.string.library_albums)) }
+                    item { ArtworkShelf(albumItems, ShelfStyle.Carousel, 150.dp) }
+                    item { SectionTitle(stringResource(Res.string.library_songs)) }
+                }
+            },
+        ) { index, track ->
+            TrackRow(track, highlighted = track.id == currentTrackId, onMore = { state.openMenu(track) }) {
+                state.tapTrack(artist.tracks, index, context)
             }
-        },
-    ) { index, track ->
-        TrackRow(track, highlighted = track.id == currentTrackId, onMore = { state.openMenu(track) }) {
-            state.tapTrack(artist.tracks, index, context)
         }
     }
 }

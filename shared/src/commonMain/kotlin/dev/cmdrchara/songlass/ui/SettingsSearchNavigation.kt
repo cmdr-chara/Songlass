@@ -75,7 +75,7 @@ class SettingsFocusRequest(val target: SettingsTarget, val id: Int) {
 
 internal val SettingsTarget.settingsPane: SettingsPane?
     get() = when (this) {
-        SettingsTarget.CustomFont, SettingsTarget.InterfaceStyle, SettingsTarget.Appearance, SettingsTarget.ArtworkStyle, SettingsTarget.AppIcon,
+        SettingsTarget.CustomFont, SettingsTarget.InterfaceStyle, SettingsTarget.Appearance, SettingsTarget.ArtworkStyle, SettingsTarget.ArtistPageStyle, SettingsTarget.AppIcon,
         SettingsTarget.SearchInNavigationBar, SettingsTarget.LiquidMaterial,
         SettingsTarget.ReduceMotion, SettingsTarget.ReduceTransparency, SettingsTarget.TextScale,
         SettingsTarget.BlurIntensity, SettingsTarget.OnlineArtworkEnabled, SettingsTarget.OnlineArtworkWifiOnly -> SettingsPane.Appearance

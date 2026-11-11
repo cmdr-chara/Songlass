@@ -207,6 +207,7 @@ internal fun MiuixSeek(positionMs: Long, durationMs: Long, quality: String?, onS
     val shownPosition = (fraction.toDouble() * duration).toLong().coerceIn(0L, duration)
     val timeStyle = AppTheme.typography.caption1.copy(fontFeatureSettings = "tnum")
     val secondary = AppTheme.colors.secondaryLabel
+    val markers = LocalSeekBarMarkers.current
     val density = LocalDensity.current
     val textMeasurer = rememberTextMeasurer()
     val qualityText = rememberSourceQualityLabel(quality).value
@@ -219,15 +220,27 @@ internal fun MiuixSeek(positionMs: Long, durationMs: Long, quality: String?, onS
         with(density) { maxOf(48.dp, time.toDp()) to qualityWidth.toDp() }
     }
     Column(modifier.fillMaxWidth()) {
-        NativeSlider(fraction, { value ->
-            if (duration > 0L && value.isFinite()) dragging = value.coerceIn(0f, 1f)
-        }, Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            enabled = duration > 0, onValueChangeFinished = {
-                dragging?.let { value ->
-                    if (duration > 0L) currentOnSeek((value.toDouble() * duration).toLong().coerceIn(0L, duration))
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            NativeSlider(fraction, { value ->
+                if (duration > 0L && value.isFinite()) dragging = value.coerceIn(0f, 1f)
+            }, Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                enabled = duration > 0, onValueChangeFinished = {
+                    dragging?.let { value ->
+                        if (duration > 0L) currentOnSeek((value.toDouble() * duration).toLong().coerceIn(0L, duration))
+                    }
+                    dragging = null
+                }, height = 10.dp)
+            if (markers.isNotEmpty()) {
+                val markerColor = AppTheme.colors.background
+                androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(10.dp).clearAndSetSemantics {}) {
+                    val tickW = 2.5.dp.toPx()
+                    markers.forEach { m ->
+                        val mx = (size.width * m.coerceIn(0f, 1f)).coerceIn(tickW, (size.width - tickW).coerceAtLeast(tickW))
+                        drawCircle(markerColor.copy(alpha = 0.85f), radius = tickW, center = androidx.compose.ui.geometry.Offset(mx, size.height / 2f))
+                    }
                 }
-                dragging = null
-            }, height = 10.dp)
+            }
+        }
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val timeWidth = textWidths.first.coerceAtMost(maxWidth / 2)
             val stacked = qualityText != null &&

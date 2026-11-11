@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import dev.cmdrchara.songlass.designsystem.Artwork
 import dev.cmdrchara.songlass.designsystem.foundation.GenerativeCover
 import dev.cmdrchara.songlass.designsystem.foundation.LARGE_ARTWORK_PX
+import dev.cmdrchara.songlass.designsystem.foundation.rememberArtworkHeaderIsDark
 import dev.cmdrchara.songlass.designsystem.foundation.rememberArtworkHeaderScrimAlpha
 import dev.cmdrchara.songlass.designsystem.foundation.rememberArtworkImage
 import dev.cmdrchara.songlass.designsystem.icons.AppIcons
@@ -102,7 +103,8 @@ internal fun PlayerArtworkHero(
     val image = rememberArtworkImage(artwork, LARGE_ARTWORK_PX)
     val reduceMotion = AppTheme.accessibility.reduceMotion
     val reduceTransparency = AppTheme.accessibility.reduceTransparency
-    val headerScrim = rememberArtworkHeaderScrimAlpha(artwork)
+    val headerIsDark = rememberArtworkHeaderIsDark(artwork, fallbackDark = surface.luminance() < 0.45f)
+    val headerScrim = if (headerIsDark) rememberArtworkHeaderScrimAlpha(artwork) else 0f
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     var dragging by remember { mutableStateOf(false) }

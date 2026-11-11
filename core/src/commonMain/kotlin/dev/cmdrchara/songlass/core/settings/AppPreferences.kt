@@ -28,6 +28,17 @@ enum class ArtworkStyle {
     Square,
 }
 
+enum class ArtistPageStyle(val storageKey: String) {
+    Full("full"),
+    AlbumCover("square"),
+    Spotlight("spotlight");
+
+    companion object {
+        fun fromStorageKey(key: String?): ArtistPageStyle =
+            entries.firstOrNull { it.storageKey == key } ?: Spotlight
+    }
+}
+
 /** The interface style ("UI Style"); screens are the same, the look of every component changes. */
 enum class InterfaceStyle {
     /** Apple-inspired iOS 26 Liquid Glass (default). */
@@ -98,6 +109,7 @@ data class AppPreferences(
     val reduceMotion: Boolean = false,
     val reduceTransparency: Boolean = false,
     val artworkStyle: ArtworkStyle = ArtworkStyle.FullBleed,
+    val artistPageStyle: ArtistPageStyle = ArtistPageStyle.Spotlight,
     val interfaceStyle: InterfaceStyle = InterfaceStyle.LiquidGlass,
     /**
      * Liquid Glass: keep Search inside the tab bar instead of its own circle. Off by default so

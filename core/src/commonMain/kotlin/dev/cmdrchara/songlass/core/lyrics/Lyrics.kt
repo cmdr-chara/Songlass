@@ -13,7 +13,14 @@ data class LyricsWord(val start: Int, val end: Int, val startMs: Long, val endMs
     }
 }
 
-data class LyricsLine(val timeMs: Long?, val text: String, val words: List<LyricsWord> = emptyList())
+data class LyricsLine(
+    val timeMs: Long?,
+    val text: String,
+    val words: List<LyricsWord> = emptyList(),
+    val backgroundText: String? = null,
+    val backgroundWords: List<LyricsWord> = emptyList(),
+    val isBackgroundOnly: Boolean = false,
+)
 
 /** Timed lines are ordered by timestamp; untimed lyrics retain their paragraph breaks. */
 data class Lyrics(

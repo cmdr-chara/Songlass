@@ -46,6 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import dev.cmdrchara.songlass.designsystem.LocalSeekBarMarkers
 import dev.cmdrchara.songlass.designsystem.foundation.AppText
 import dev.cmdrchara.songlass.designsystem.foundation.SourceQualityText
 import dev.cmdrchara.songlass.designsystem.foundation.rememberSourceQualityLabel
@@ -102,6 +103,8 @@ internal fun WavySeekBar(
 
     val timeStyle = AppTheme.typography.footnote.copy(fontWeight = FontWeight.Medium, fontFeatureSettings = "tnum")
     val secondary = content.copy(alpha = 0.72f)
+    val markers = LocalSeekBarMarkers.current
+    val markerBg = AppTheme.colors.background
     val textMeasurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val quality = rememberSourceQualityLabel(qualityLabel).value
@@ -166,6 +169,14 @@ internal fun WavySeekBar(
                     wave.lineTo(px, y + height * sin(px / wavelength * 2f * PI.toFloat() - phase))
                 }
                 drawPath(wave, content.copy(alpha = 0.92f), style = Stroke(stroke, cap = StrokeCap.Round))
+            }
+            if (markers.isNotEmpty() && size.width > 0f) {
+                val dotRadius = 2.5.dp.toPx()
+                markers.forEach { m ->
+                    val mx = (size.width * m.coerceIn(0f, 1f)).coerceIn(dotRadius, (size.width - dotRadius).coerceAtLeast(dotRadius))
+                    drawCircle(markerBg.copy(alpha = 0.9f), radius = dotRadius + 1.dp.toPx(), center = Offset(mx, y))
+                    drawCircle(content.copy(alpha = 0.75f), radius = dotRadius, center = Offset(mx, y))
+                }
             }
             drawRoundRect(content, Offset(x - thumbWidth / 2f, y - thumbHeight / 2f), Size(thumbWidth, thumbHeight), CornerRadius(thumbWidth / 2f))
         }

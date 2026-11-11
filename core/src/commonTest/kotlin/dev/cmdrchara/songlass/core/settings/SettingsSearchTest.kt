@@ -18,6 +18,8 @@ class SettingsSearchTest {
         }
         assertEquals(listOf(SettingsTarget.MinimumDuration), index.search("durata minima", true))
         assertEquals(listOf(SettingsTarget.ExcludedFolders), index.search("cartelle escluse", true))
+        assertEquals(SettingsTarget.ArtistPageStyle, index.search("artist page", true).first())
+        assertEquals(SettingsTarget.ArtistPageStyle, index.search("pagina artista", true).first())
     }
 
     @Test

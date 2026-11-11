@@ -373,12 +373,39 @@ private fun SettingsItems.appearanceSettings(
             }
             LocalGlassLook.current.SettingsVisualChoices(SettingsVisualChoiceKind.Artwork,
                 stringResource(Res.string.settings_artwork), choices, stringResource(Res.string.action_cancel),
-                stringResource(Res.string.settings_artwork_hint), lastInGroup = !supportsAppIconChoice,
+                stringResource(Res.string.settings_artwork_hint), lastInGroup = false,
                 modifier = Modifier.padding(horizontal = pageInset))
         }
     }
     item {
         val hint = stringResource(Res.string.settings_artwork_hint)
+        LocalGlassLook.current.SettingsAppearanceHint(hint) { SettingsHint(hint) }
+    }
+    item { LocalGlassLook.current.SettingsAppearanceSectionTitle(stringResource(Res.string.settings_artist_page)) }
+    mark(SettingsTarget.ArtistPageStyle)
+    item {
+        SettingsSearchAnchor(SettingsTarget.ArtistPageStyle, request) {
+            val order = listOf(ArtistPageStyle.Spotlight, ArtistPageStyle.Full, ArtistPageStyle.AlbumCover)
+            val choices = order.map { style ->
+                SettingsVisualChoice(
+                    title = artistPageStyleLabel(style),
+                    selected = preferences.artistPageStyle == style,
+                    onClick = { settings.setArtistPageStyle(style) },
+                ) { ArtistPagePreview(style) }
+            }
+            LocalGlassLook.current.SettingsVisualChoices(
+                SettingsVisualChoiceKind.ArtistPage,
+                stringResource(Res.string.settings_artist_page),
+                choices,
+                stringResource(Res.string.action_cancel),
+                stringResource(Res.string.settings_artist_page_hint),
+                lastInGroup = !supportsAppIconChoice,
+                modifier = Modifier.padding(horizontal = pageInset),
+            )
+        }
+    }
+    item {
+        val hint = stringResource(Res.string.settings_artist_page_hint)
         LocalGlassLook.current.SettingsAppearanceHint(hint) { SettingsHint(hint) }
     }
     if (supportsAppIconChoice) {
@@ -566,6 +593,66 @@ internal fun StylePreview(style: InterfaceStyle) {
                 }
             }
             if (style == InterfaceStyle.LiquidGlass) Box(Modifier.size(18.dp).background(colors.fill, RoundedCornerShape(9.dp)))
+        }
+    }
+}
+
+@Composable
+internal fun artistPageStyleLabel(style: ArtistPageStyle): String = stringResource(when (style) {
+    ArtistPageStyle.Spotlight -> Res.string.settings_artist_spotlight
+    ArtistPageStyle.Full -> Res.string.settings_artist_full
+    ArtistPageStyle.AlbumCover -> Res.string.settings_artist_square
+})
+
+@Composable
+private fun ArtistPagePreview(style: ArtistPageStyle) {
+    val colors = AppTheme.colors
+    Box(
+        Modifier
+            .fillMaxSize()
+            .clearAndSetSemantics { }
+            .clip(RoundedCornerShape(8.dp))
+            .background(colors.background),
+        contentAlignment = Alignment.Center,
+    ) {
+        when (style) {
+            ArtistPageStyle.AlbumCover -> {
+                Box(
+                    Modifier
+                        .size(20.dp)
+                        .clip(RoundedCornerShape(5.dp))
+                        .background(colors.accent.copy(alpha = 0.75f)),
+                )
+            }
+            ArtistPageStyle.Full -> {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .background(Brush.verticalGradient(listOf(colors.accent.copy(alpha = 0.75f), colors.background))),
+                )
+                Row(
+                    Modifier.align(Alignment.BottomCenter).padding(bottom = 5.dp),
+                    horizontalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
+                    Box(Modifier.size(width = 11.dp, height = 4.dp).background(colors.accent, RoundedCornerShape(2.dp)))
+                    Box(Modifier.size(width = 11.dp, height = 4.dp).background(colors.label.copy(alpha = 0.35f), RoundedCornerShape(2.dp)))
+                }
+            }
+            ArtistPageStyle.Spotlight -> {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .background(Brush.verticalGradient(listOf(colors.accent.copy(alpha = 0.80f), colors.background))),
+                )
+                Column(
+                    Modifier.align(Alignment.BottomCenter).padding(bottom = 3.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Box(Modifier.size(7.dp).background(colors.accent, RoundedCornerShape(percent = 50)))
+                    Box(Modifier.size(width = 24.dp, height = 5.dp).background(colors.label.copy(alpha = 0.25f), RoundedCornerShape(2.dp)))
+                }
+            }
         }
     }
 }

@@ -3,13 +3,16 @@ package dev.cmdrchara.songlass.ui
 import dev.cmdrchara.songlass.designsystem.foundation.StableList
 import dev.cmdrchara.songlass.core.player.presentationPositionAt
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -38,13 +41,16 @@ import androidx.compose.ui.unit.dp
 import dev.cmdrchara.songlass.core.library.Ratings
 import dev.cmdrchara.songlass.core.playback.SleepTimerState
 import dev.cmdrchara.songlass.core.model.Track
+import dev.cmdrchara.songlass.core.player.AudioEffect
 import dev.cmdrchara.songlass.core.player.AudioFormatInfo
 import dev.cmdrchara.songlass.core.player.PlayerState
 import dev.cmdrchara.songlass.core.queue.PlaybackQueue
 import dev.cmdrchara.songlass.core.queue.RepeatMode
+import dev.cmdrchara.songlass.core.settings.SettingsTarget
 import dev.cmdrchara.songlass.designsystem.ActionButton
 import dev.cmdrchara.songlass.designsystem.AlbumArt
 import dev.cmdrchara.songlass.designsystem.IconButton
+import dev.cmdrchara.songlass.designsystem.LocalSeekBarMarkers
 import dev.cmdrchara.songlass.designsystem.PlaybackLabels
 import dev.cmdrchara.songlass.designsystem.PlayerUtilityAction
 import dev.cmdrchara.songlass.designsystem.PlayerUtilityBar
@@ -82,6 +88,15 @@ fun NowPlayingContent(state: AppState, queue: PlaybackQueue, player: PlayerState
     val isFavorite = track.id in favoriteIds
     val storedRatings by state.ratings.values.collectAsState()
     val rating = storedRatings[track.id] ?: 0
+    val markersState by state.trackMarkers.state.collectAsState()
+    val markersRevision by state.trackMarkers.libraryRevision.collectAsState()
+    val trackBookmarks = remember(markersState.bookmarks, track, markersRevision) {
+        state.trackMarkers.bookmarksForDisplay(track).sortedBy { it.positionMs }
+    }
+    val seekMarkers = remember(trackBookmarks, durationForControls) {
+        if (durationForControls <= 0L) emptyList()
+        else trackBookmarks.map { (it.positionMs.toDouble() / durationForControls).toFloat().coerceIn(0f, 1f) }.distinct()
+    }
     val quality = remember(player.audioFormat) { audioQualityLabel(player.audioFormat) }
     val artworkLabel = stringResource(Res.string.playback_artwork)
     val expandArtworkLabel = stringResource(Res.string.playback_expand_artwork)
@@ -187,15 +202,39 @@ fun NowPlayingContent(state: AppState, queue: PlaybackQueue, player: PlayerState
                                 ) {
                                     Row(
                                         Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
+                                        if (trackBookmarks.isNotEmpty()) {
+                                            IconButton(
+                                                icon = AppIcons.ChevronLeft,
+                                                contentDescription = stringResource(Res.string.player_previous_marker),
+                                                onClick = {
+                                                    val prev = trackBookmarks.lastOrNull { it.positionMs < player.positionMs - 1_500L }
+                                                        ?: trackBookmarks.first()
+                                                    controller.seekTo(prev.positionMs)
+                                                },
+                                                filled = true,
+                                            )
+                                        }
                                         AppText(
                                             track.title,
                                             AppTheme.typography.title1.copy(fontWeight = FontWeight.Bold),
                                             modifier = Modifier.weight(1f).semantics { heading() },
                                             maxLines = 2,
                                         )
+                                        if (trackBookmarks.isNotEmpty()) {
+                                            IconButton(
+                                                icon = AppIcons.ChevronRight,
+                                                contentDescription = stringResource(Res.string.player_next_marker),
+                                                onClick = {
+                                                    val next = trackBookmarks.firstOrNull { it.positionMs > player.positionMs + 500L }
+                                                        ?: trackBookmarks.last()
+                                                    controller.seekTo(next.positionMs)
+                                                },
+                                                filled = true,
+                                            )
+                                        }
                                         IconButton(
                                             icon = if (isFavorite) AppIcons.StarFilled else AppIcons.Star,
                                             contentDescription = stringResource(if (isFavorite) Res.string.action_unfavorite else Res.string.action_favorite),
@@ -264,18 +303,8 @@ fun NowPlayingContent(state: AppState, queue: PlaybackQueue, player: PlayerState
                             selected = queue.repeatMode != RepeatMode.Off, filled = queue.repeatMode != RepeatMode.Off,
                         )
                     }
-                    // Keep the timeline beside the track context, before the transport controls.
-                    SeekBar(player.positionMs, durationForControls, controller::seekTo, qualityLabel = quality, isPlaying = player.isPlaying)
-                    if (isLongTrack) {
-                        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            val rewindLabel = stringResource(Res.string.bookmark_seek_back_accessible)
-                            val forwardLabel = stringResource(Res.string.bookmark_seek_forward_accessible)
-                            ActionButton(stringResource(Res.string.bookmark_seek_back), { controller.skipBy(-10_000L) },
-                                Modifier.weight(1f).semantics { contentDescription = rewindLabel })
-                            ActionButton(stringResource(Res.string.bookmark_seek_forward), { controller.skipBy(10_000L) },
-                                Modifier.weight(1f).semantics { contentDescription = forwardLabel })
-                        }
+                    CompositionLocalProvider(LocalSeekBarMarkers provides seekMarkers) {
+                        SeekBar(player.positionMs, durationForControls, controller::seekTo, qualityLabel = quality, isPlaying = player.isPlaying)
                     }
                     Spacer(Modifier.height(controlGap))
                     if (compact) {
@@ -286,6 +315,16 @@ fun NowPlayingContent(state: AppState, queue: PlaybackQueue, player: PlayerState
                             IconButton(AppIcons.Next, labels.next, controller::skipToNext)
                             repeat()
                         }
+                    } else if (isLongTrack) {
+                        LongFormTransportRow(
+                            isPlaying = player.isPlaying,
+                            labels = labels,
+                            onSkipBack = { controller.skipBy(-15_000L) },
+                            onPlayPause = controller::togglePlayPause,
+                            onSkipForward = { controller.skipBy(30_000L) },
+                            onPrevious = controller::skipToPrevious,
+                            onNext = controller::skipToNext,
+                        )
                     } else {
                         BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                             val inlineTransport = maxWidth >= 312.dp && LocalDensity.current.fontScale <= 1.3f
@@ -319,17 +358,66 @@ fun NowPlayingContent(state: AppState, queue: PlaybackQueue, player: PlayerState
                         sleepTimer == SleepTimerState.EndOfTrack -> stringResource(Res.string.player_timer_track_end)
                         else -> stringResource(Res.string.player_timer_short)
                     }
+                    val bookmarkCount = trackBookmarks.size
+                    val bookmarkBadge = bookmarkCount.takeIf { it > 0 }?.toString()
+                    val tempoPercent = preferences.audioEffects.tempoPercent
+                    val tempoModified = tempoPercent != AudioEffect.Tempo.default
+                    val speedFormatted = remember(tempoPercent) {
+                        val hundredths = tempoPercent.coerceIn(AudioEffect.Tempo.minimum, AudioEffect.Tempo.maximum)
+                        val whole = hundredths / 100
+                        val frac = hundredths % 100
+                        when {
+                            frac == 0 -> "$whole.0"
+                            frac % 10 == 0 -> "$whole.${frac / 10}"
+                            else -> "$whole.${frac.toString().padStart(2, '0')}"
+                        }
+                    }
+                    val speedBadge = stringResource(Res.string.player_speed_value, speedFormatted)
+                    val bookmarkLabel = if (bookmarkCount > 0) {
+                        stringResource(Res.string.player_bookmark_count, bookmarkCount)
+                    } else {
+                        stringResource(Res.string.player_bookmark_short)
+                    }
                     PlayerUtilityBar(
-                        actions = listOf(
-                            PlayerUtilityAction(stringResource(Res.string.player_timer_short), AppIcons.Timer, sleepTimer != SleepTimerState.Off, state::openSleepMenu,
-                                accessibilityLabel = if (sleepTimer == SleepTimerState.Off) stringResource(Res.string.sleep_title)
-                                    else "${stringResource(Res.string.sleep_title)}, $timerLabel",
-                                badge = timerLabel.takeIf { sleepTimer != SleepTimerState.Off }),
-                            PlayerUtilityAction(stringResource(Res.string.playback_lyrics), AppIcons.Lyrics, state.playerPage == PlayerPage.Lyrics, state::toggleLyrics),
-                            PlayerUtilityAction(stringResource(Res.string.player_queue_short), AppIcons.Queue, state.isQueueVisible, state::toggleQueue),
-                            PlayerUtilityAction(stringResource(Res.string.audio_tools_title), AppIcons.Equalizer, false, state::showSongInfo),
-                            PlayerUtilityAction(stringResource(Res.string.action_more), AppIcons.More, false, onClick = { state.openMenu(track) }),
-                        ),
+                        actions = buildList {
+                            add(
+                                PlayerUtilityAction(
+                                    label = stringResource(Res.string.player_timer_short),
+                                    icon = AppIcons.Timer,
+                                    selected = sleepTimer != SleepTimerState.Off,
+                                    onClick = state::openSleepMenu,
+                                    accessibilityLabel = if (sleepTimer == SleepTimerState.Off) stringResource(Res.string.sleep_title)
+                                        else "${stringResource(Res.string.sleep_title)}, $timerLabel",
+                                    badge = timerLabel.takeIf { sleepTimer != SleepTimerState.Off },
+                                ),
+                            )
+                            if (isLongTrack || tempoModified) {
+                                add(
+                                    PlayerUtilityAction(
+                                        label = stringResource(Res.string.settings_tempo),
+                                        icon = AppIcons.Equalizer,
+                                        selected = tempoModified,
+                                        onClick = { state.openPlayerSettings(SettingsTarget.Tempo) },
+                                        badge = speedBadge,
+                                    ),
+                                )
+                            }
+                            add(
+                                PlayerUtilityAction(
+                                    label = stringResource(Res.string.player_bookmark_short),
+                                    icon = AppIcons.Bookmark,
+                                    selected = bookmarkCount > 0,
+                                    onClick = { state.openBookmarks(track) },
+                                    accessibilityLabel = bookmarkLabel,
+                                    badge = bookmarkBadge,
+                                ),
+                            )
+                            add(PlayerUtilityAction(stringResource(Res.string.playback_lyrics), AppIcons.Lyrics, state.playerPage == PlayerPage.Lyrics, state::toggleLyrics))
+                            add(PlayerUtilityAction(stringResource(Res.string.player_queue_short), AppIcons.Queue, state.isQueueVisible, state::toggleQueue))
+                            if (!isLongTrack && !tempoModified) {
+                                add(PlayerUtilityAction(stringResource(Res.string.audio_tools_title), AppIcons.Equalizer, false, state::showSongInfo))
+                            }
+                        },
                         modifier = Modifier.padding(bottom = if (relaxedControlSpacing) 16.dp else 12.dp),
                     )
                 }
@@ -418,5 +506,74 @@ private fun RatingIndicator(rating: Int, onClick: () -> Unit) {
             modifier = Modifier.clearAndSetSemantics {},
             maxLines = 1,
         )
+    }
+}
+
+@Composable
+private fun LongFormTransportRow(
+    isPlaying: Boolean,
+    labels: PlaybackLabels,
+    onSkipBack: () -> Unit,
+    onPlayPause: () -> Unit,
+    onSkipForward: () -> Unit,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+) {
+    val content = LocalContentColor.current
+    val colors = AppTheme.colors
+    val backText = stringResource(Res.string.player_skip_back_15)
+    val forwardText = stringResource(Res.string.player_skip_forward_30)
+    val backAccessible = stringResource(Res.string.player_skip_back_15_accessible)
+    val forwardAccessible = stringResource(Res.string.player_skip_forward_30_accessible)
+
+    @Composable
+    fun skipCircle(text: String, accessible: String, onClick: () -> Unit) {
+        Box(
+            modifier = Modifier
+                .size(50.dp)
+                .clip(CircleShape)
+                .background(content.copy(alpha = 0.14f))
+                .clickable(role = Role.Button, onClickLabel = accessible, onClick = onClick)
+                .semantics { contentDescription = accessible },
+            contentAlignment = Alignment.Center,
+        ) {
+            AppText(
+                text = text,
+                style = AppTheme.typography.footnote.copy(fontWeight = FontWeight.Bold, fontFeatureSettings = "tnum"),
+                color = content,
+                maxLines = 1,
+            )
+        }
+    }
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconButton(AppIcons.Previous, labels.previous, onPrevious)
+        skipCircle(backText, backAccessible, onSkipBack)
+        Box(
+            modifier = Modifier
+                .size(72.dp)
+                .clip(CircleShape)
+                .background(content)
+                .clickable(
+                    role = Role.Button,
+                    onClickLabel = if (isPlaying) labels.pause else labels.play,
+                    onClick = onPlayPause,
+                )
+                .semantics { contentDescription = if (isPlaying) labels.pause else labels.play },
+            contentAlignment = Alignment.Center,
+        ) {
+            AppIcon(
+                icon = if (isPlaying) AppIcons.Pause else AppIcons.Play,
+                contentDescription = null,
+                size = 30.dp,
+                tint = colors.background,
+            )
+        }
+        skipCircle(forwardText, forwardAccessible, onSkipForward)
+        IconButton(AppIcons.Next, labels.next, onNext)
     }
 }

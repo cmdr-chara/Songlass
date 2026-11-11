@@ -1,0 +1,40 @@
+<resources>
+    <string name="settings_artist_page">Artist Page</string>
+    <string name="settings_artist_spotlight">Spotlight</string>
+    <string name="settings_artist_full">Full</string>
+    <string name="settings_artist_square">Album Cover</string>
+    <string name="settings_artist_page_hint">Choose how artist pages present artwork, featured releases and top songs.</string>
+
+    <string name="artist_top_songs">Top Songs</string>
+    <string name="artist_all_songs">All Songs</string>
+    <string name="artist_spotlight_pinned">Pinned by you</string>
+    <string name="artist_spotlight_most_played">Most played release</string>
+    <string name="artist_spotlight_latest">Featured release · %1$d</string>
+    <string name="artist_spotlight_featured">Featured release</string>
+    <string name="artist_info_title">Artist Overview</string>
+    <string name="artist_info_plays">Total plays</string>
+    <string name="artist_info_time">Catalog duration</string>
+    <plurals name="artist_song_plays">
+        <item quantity="one">%1$d play</item>
+        <item quantity="other">%1$d plays</item>
+    </plurals>
+
+    <string name="player_up_next_count">UP NEXT · %1$d</string>
+    <string name="player_skip_back_15">-15s</string>
+    <string name="player_skip_forward_30">+30s</string>
+    <string name="player_skip_back_15_accessible">Rewind 15 seconds</string>
+    <string name="player_skip_forward_30_accessible">Skip forward 30 seconds</string>
+    <string name="player_previous_marker">Previous bookmark</string>
+    <string name="player_next_marker">Next bookmark</string>
+    <string name="player_bookmark_short">Bookmark</string>
+    <string name="player_bookmark_count">Bookmark · %1$d</string>
+    <string name="player_speed_value">%1$s×</string>
+
+    <string name="lyrics_share_video">Share video clip</string>
+    <string name="lyrics_video_rendering">Rendering synced lyrics video clip…</string>
+    <string name="lyrics_video_ready">Your clip is saved</string>
+    <string name="lyrics_video_ready_hint">15 s animated MP4 with synced word sweep.</string>
+    <string name="lyrics_video_watch">Preview clip</string>
+    <string name="lyrics_video_retake">Choose another excerpt</string>
+    <string name="lyrics_video_done">Done</string>
+</resources>

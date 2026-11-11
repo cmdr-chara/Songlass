@@ -1,0 +1,40 @@
+<resources>
+    <string name="settings_artist_page">Pagina artista</string>
+    <string name="settings_artist_spotlight">In evidenza</string>
+    <string name="settings_artist_full">A tutta larghezza</string>
+    <string name="settings_artist_square">Copertina album</string>
+    <string name="settings_artist_page_hint">Scegli come le pagine artista mostrano copertina, uscita in evidenza e brani popolari.</string>
+
+    <string name="artist_top_songs">Brani popolari</string>
+    <string name="artist_all_songs">Tutti i brani</string>
+    <string name="artist_spotlight_pinned">Fissato da te</string>
+    <string name="artist_spotlight_most_played">Uscita più ascoltata</string>
+    <string name="artist_spotlight_latest">Uscita in evidenza · %1$d</string>
+    <string name="artist_spotlight_featured">Uscita in evidenza</string>
+    <string name="artist_info_title">Panoramica artista</string>
+    <string name="artist_info_plays">Ascolti totali</string>
+    <string name="artist_info_time">Durata catalogo</string>
+    <plurals name="artist_song_plays">
+        <item quantity="one">%1$d ascolto</item>
+        <item quantity="other">%1$d ascolti</item>
+    </plurals>
+
+    <string name="player_up_next_count">IN CODA · %1$d</string>
+    <string name="player_skip_back_15">-15s</string>
+    <string name="player_skip_forward_30">+30s</string>
+    <string name="player_skip_back_15_accessible">Indietro di 15 secondi</string>
+    <string name="player_skip_forward_30_accessible">Avanti di 30 secondi</string>
+    <string name="player_previous_marker">Segnalibro precedente</string>
+    <string name="player_next_marker">Segnalibro successivo</string>
+    <string name="player_bookmark_short">Segnalibro</string>
+    <string name="player_bookmark_count">Segnalibro · %1$d</string>
+    <string name="player_speed_value">%1$s×</string>
+
+    <string name="lyrics_share_video">Condividi clip video</string>
+    <string name="lyrics_video_rendering">Creazione clip video con testi sincronizzati…</string>
+    <string name="lyrics_video_ready">La tua clip è pronta</string>
+    <string name="lyrics_video_ready_hint">MP4 animato da 15 s con testi sincronizzati.</string>
+    <string name="lyrics_video_watch">Anteprima clip</string>
+    <string name="lyrics_video_retake">Scegli altri versi</string>
+    <string name="lyrics_video_done">Fatto</string>
+</resources>

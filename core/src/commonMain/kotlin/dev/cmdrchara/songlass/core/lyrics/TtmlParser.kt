@@ -68,12 +68,34 @@ internal object TtmlParser {
             }
             if (node.isTag("p")) {
                 ttmlCheck(cues.size < LyricsParser.MAX_LINES)
-                val builder = LineBuilder()
-                collect(node, interval, keep, null, builder)
-                wordCount += builder.words.size
+                val leadBuilder = LineBuilder()
+                val bgBuilder = LineBuilder()
+                collect(node, interval, keep, null, leadBuilder, bgBuilder, inBackground = false)
+                wordCount += leadBuilder.words.size + bgBuilder.words.size
                 ttmlCheck(wordCount <= LyricsParser.MAX_WORD_ENTRIES)
-                cues += Cue(LyricsLine(interval.begin, builder.text.toString(), builder.words), interval.end,
-                    interval.timed || builder.words.isNotEmpty())
+                val hasLead = leadBuilder.text.any { !it.isWhitespace() }
+                val hasBg = bgBuilder.text.any { !it.isWhitespace() }
+                val line = when {
+                    hasLead && hasBg -> LyricsLine(
+                        timeMs = interval.begin,
+                        text = leadBuilder.text.toString(),
+                        words = leadBuilder.words,
+                        backgroundText = bgBuilder.text.toString().trim(),
+                        backgroundWords = shiftTrimmedWords(bgBuilder.text.toString(), bgBuilder.words),
+                    )
+                    !hasLead && hasBg -> LyricsLine(
+                        timeMs = interval.begin,
+                        text = bgBuilder.text.toString(),
+                        words = bgBuilder.words,
+                        isBackgroundOnly = true,
+                    )
+                    else -> LyricsLine(
+                        timeMs = interval.begin,
+                        text = leadBuilder.text.toString(),
+                        words = leadBuilder.words,
+                    )
+                }
+                cues += Cue(line, interval.end, interval.timed || leadBuilder.words.isNotEmpty() || bgBuilder.words.isNotEmpty())
                 return interval.end
             }
             val sequential = sequential(node)
@@ -93,15 +115,25 @@ internal object TtmlParser {
             return interval.end ?: if (sequential) sequentialEnd else null
         }
 
-        private fun collect(node: TtmlElement, parent: Interval, preserve: Boolean, word: Interval?, builder: LineBuilder) {
+        private fun collect(
+            node: TtmlElement,
+            parent: Interval,
+            preserve: Boolean,
+            word: Interval?,
+            leadBuilder: LineBuilder,
+            bgBuilder: LineBuilder,
+            inBackground: Boolean,
+        ) {
             val sequential = sequential(node)
             var cursor = parent.begin
+            val target = if (inBackground) bgBuilder else leadBuilder
             for (child in node.children) when (child) {
-                is TtmlText -> builder.append(child.value, preserve, word)
+                is TtmlText -> target.append(child.value, preserve, word)
                 is TtmlElement -> {
                     if (child.name.namespace != namespace || child.isTag("metadata")) continue
-                    if (internalApple && child.attribute("role", TTML_METADATA_NS)?.trim()?.split(Regex("\\s+"))
-                            ?.any { it == "x-translation" || it == "x-roman" } == true) continue
+                    val roles = child.attribute("role", TTML_METADATA_NS)?.trim()?.split(Regex("\\s+")).orEmpty()
+                    if (internalApple && roles.any { it == "x-translation" || it == "x-roman" }) continue
+                    val childBg = inBackground || ("x-bg" in roles)
                     ttmlCheck(child.isTag("span") || child.isTag("br"))
                     val interval = interval(child, parent, if (sequential) cursor else parent.begin)
                     val keep = when (child.attribute("space", XML_NS)) {
@@ -111,12 +143,30 @@ internal object TtmlParser {
                         else -> throw InvalidTtml()
                     }
                     if (interval.active) {
-                        if (child.isTag("br")) builder.newline()
-                        else collect(child, interval, keep,
-                            if (hasTiming(child)) interval else word?.let { interval }, builder)
+                        if (child.isTag("br")) (if (childBg) bgBuilder else leadBuilder).newline()
+                        else collect(
+                            child,
+                            interval,
+                            keep,
+                            if (hasTiming(child)) interval else word?.let { interval },
+                            leadBuilder,
+                            bgBuilder,
+                            childBg,
+                        )
                     }
                     if (sequential) { cursor = interval.end ?: throw InvalidTtml() }
                 }
+            }
+        }
+
+        private fun shiftTrimmedWords(raw: String, words: List<LyricsWord>): List<LyricsWord> {
+            val leading = raw.indexOfFirst { !it.isWhitespace() }.coerceAtLeast(0)
+            val trimmedLength = raw.trim().length
+            if (leading == 0 && trimmedLength == raw.length) return words
+            return words.mapNotNull { w ->
+                val s = (w.start - leading).coerceAtLeast(0)
+                val e = (w.end - leading).coerceAtMost(trimmedLength)
+                if (e > s) w.copy(start = s, end = e) else null
             }
         }
 

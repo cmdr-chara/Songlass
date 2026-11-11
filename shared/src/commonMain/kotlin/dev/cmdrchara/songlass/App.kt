@@ -47,6 +47,8 @@ import dev.cmdrchara.songlass.designsystem.theme.UiAccessibility
 import dev.cmdrchara.songlass.designsystem.NavigationDirection
 import dev.cmdrchara.songlass.designsystem.ScreenTransition
 import dev.cmdrchara.songlass.designsystem.AppScaffold
+import dev.cmdrchara.songlass.designsystem.LocalNowPlayingHeader
+import dev.cmdrchara.songlass.designsystem.NowPlayingHeaderModel
 import dev.cmdrchara.songlass.designsystem.MiniPlayer
 import dev.cmdrchara.songlass.designsystem.MiniPlayerState
 import dev.cmdrchara.songlass.designsystem.NowPlayingSheet
@@ -61,6 +63,10 @@ import dev.cmdrchara.songlass.shared.resources.playback_close
 import dev.cmdrchara.songlass.shared.resources.playback_artwork
 import dev.cmdrchara.songlass.shared.resources.playback_expand_artwork
 import dev.cmdrchara.songlass.shared.resources.playback_close_artwork
+import dev.cmdrchara.songlass.shared.resources.playback_song_info
+import dev.cmdrchara.songlass.shared.resources.player_up_next_count
+import dev.cmdrchara.songlass.shared.resources.output_mode_title
+import dev.cmdrchara.songlass.shared.resources.action_more
 import dev.cmdrchara.songlass.ui.LocalMusicLibrary
 import dev.cmdrchara.songlass.ui.PlayerPage
 import dev.cmdrchara.songlass.ui.SongInformation
@@ -431,20 +437,47 @@ private fun AppContent(graph: AppGraph, onRequestLibraryAccess: (() -> Unit)?, p
                 }
             }
             Box(Modifier.fillMaxSize().then(if (state.hasOverlay) Modifier.clearAndSetSemantics {} else Modifier)) {
-                NowPlayingSheet(
-                    visible = nowPlayingVisible,
-                    artwork = currentArtwork,
-                    artworkVisible = state.playerPage == PlayerPage.Artwork,
-                    artworkExpanded = state.isArtworkExpanded,
-                    artworkLabel = stringResource(Res.string.playback_artwork),
-                    expandArtworkLabel = stringResource(Res.string.playback_expand_artwork),
-                    closeArtworkLabel = stringResource(Res.string.playback_close_artwork),
-                    onArtworkExpandedChange = state::updateArtworkExpansion,
-                    dismissLabel = stringResource(Res.string.playback_close),
-                    onDismiss = state::closeNowPlaying,
-                    onStatusBarAppearanceChange = { playerStatusBarLightIcons = it },
-                ) { onArtworkTap ->
-                    NowPlayingContent(state, queue, player, favoriteIds.asStable(), labels, onArtworkTap)
+                val castPicker = dev.cmdrchara.songlass.ui.rememberCastPicker()
+                val headerModel = current?.let { activeTrack ->
+                    val upcoming = queue.upNext
+                    val nextEntry = upcoming.firstOrNull { it.isAvailable } ?: upcoming.firstOrNull()
+                    val outputAction: (() -> Unit)? = when {
+                        castPicker != null -> castPicker
+                        graph.player.supportsAdvancedOutput || graph.player.isCasting -> { { state.openPlayerTool(Route.AudioOutput) } }
+                        else -> null
+                    }
+                    NowPlayingHeaderModel(
+                        upNextTitle = if (upcoming.isNotEmpty()) {
+                            stringResource(Res.string.player_up_next_count, upcoming.size)
+                        } else null,
+                        upNextSubtitle = nextEntry?.track?.title,
+                        queueActive = state.isQueueVisible,
+                        onUpNextClick = state::toggleQueue,
+                        infoLabel = stringResource(Res.string.playback_song_info),
+                        onInfoClick = state::showSongInfo,
+                        outputLabel = if (outputAction != null) stringResource(Res.string.output_mode_title) else null,
+                        outputActive = graph.player.isCasting,
+                        onOutputClick = outputAction,
+                        moreLabel = stringResource(Res.string.action_more),
+                        onMoreClick = { state.openMenu(activeTrack) },
+                    )
+                }
+                CompositionLocalProvider(LocalNowPlayingHeader provides headerModel) {
+                    NowPlayingSheet(
+                        visible = nowPlayingVisible,
+                        artwork = currentArtwork,
+                        artworkVisible = state.playerPage == PlayerPage.Artwork,
+                        artworkExpanded = state.isArtworkExpanded,
+                        artworkLabel = stringResource(Res.string.playback_artwork),
+                        expandArtworkLabel = stringResource(Res.string.playback_expand_artwork),
+                        closeArtworkLabel = stringResource(Res.string.playback_close_artwork),
+                        onArtworkExpandedChange = state::updateArtworkExpansion,
+                        dismissLabel = stringResource(Res.string.playback_close),
+                        onDismiss = state::closeNowPlaying,
+                        onStatusBarAppearanceChange = { playerStatusBarLightIcons = it },
+                    ) { onArtworkTap ->
+                        NowPlayingContent(state, queue, player, favoriteIds.asStable(), labels, onArtworkTap)
+                    }
                 }
             }
             // Sheets take the tint of the screen they open from (player, album or playlist page).

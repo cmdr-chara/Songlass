@@ -63,19 +63,22 @@ internal fun LiquidAppearanceChoices(
     val icon = when (kind) {
         SettingsVisualChoiceKind.InterfaceStyle -> AppIcons.Palette
         SettingsVisualChoiceKind.Artwork -> AppIcons.Album
+        SettingsVisualChoiceKind.ArtistPage -> AppIcons.Person
         SettingsVisualChoiceKind.AppIcon -> AppIcons.AppTile
     }
     val iconColor = when (kind) {
         SettingsVisualChoiceKind.InterfaceStyle -> AppTheme.colors.accent
         SettingsVisualChoiceKind.Artwork -> Color(0xFFB56E2E)
+        SettingsVisualChoiceKind.ArtistPage -> Color(0xFFC94B6D)
         SettingsVisualChoiceKind.AppIcon -> Color(0xFF7B65AD)
     }
+    val showPreview = kind == SettingsVisualChoiceKind.AppIcon || kind == SettingsVisualChoiceKind.ArtistPage
     key(kind) {
         LiquidAppearanceOptionRow(title, choices.map { it.title }, choices.indexOfFirst { it.selected },
             { index -> choices[index].onClick() }, closeLabel, description, icon, iconColor,
             firstInGroup = kind == SettingsVisualChoiceKind.InterfaceStyle, lastInGroup = lastInGroup,
             accentValue = kind == SettingsVisualChoiceKind.InterfaceStyle, modifier = modifier,
-            optionPreview = if (kind == SettingsVisualChoiceKind.AppIcon) { index -> choices[index].preview() } else null)
+            optionPreview = if (showPreview) { index -> choices[index].preview() } else null)
     }
 }
 

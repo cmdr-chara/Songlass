@@ -2,7 +2,7 @@ package dev.cmdrchara.songlass.core.settings
 
 /** Stable destinations, independent of translated labels and the UI's navigation stack. */
 enum class SettingsTarget {
-    CustomFont, FullscreenPlayer, InterfaceStyle, LiquidMaterial, Appearance, ArtworkStyle, TextScale, BlurIntensity, SearchInNavigationBar, ResumeOnReconnect, ReplayGain, Crossfade,
+    CustomFont, FullscreenPlayer, InterfaceStyle, LiquidMaterial, Appearance, ArtworkStyle, ArtistPageStyle, TextScale, BlurIntensity, SearchInNavigationBar, ResumeOnReconnect, ReplayGain, Crossfade,
     CrossfadeDuration, ManualCrossfadeDuration, AmllLyrics, ReduceMotion, ReduceTransparency, Equalizer,
     EqualizerPresets, OutputProfiles, HeadphoneCorrection, MinimumDuration, MinimumRating, ExcludedFolders,
     HomeCustomization, Backup, About, ResumePerTrack, LongTrackThreshold, PlayCountRule, AlbumLayout, SleepTimer,
@@ -172,6 +172,8 @@ private fun SettingsTarget.searchTerms(): SearchTerms = when (this) {
         aliases = "dark mode|modalità scura|light mode|modalità chiara|automatic|automatico|system|sistema|colori|colours|colors")
     SettingsTarget.ArtworkStyle -> terms("Artwork style", "Cover layout", "Stile copertina",
         aliases = "album art|artwork|cover|copertine|full bleed|tutto schermo|square|quadrata")
+    SettingsTarget.ArtistPageStyle -> terms("Artist page", "Artist style", "Pagina artista", "Stile artista",
+        aliases = "artist hero|spotlight|profilo artista|artist screen|brani popolari|top songs")
     SettingsTarget.ResumeOnReconnect -> terms("Resume on reconnect", "Riprendi al ricollegamento", "Resume on wired headset", "Riprendi con cuffie cablate",
         aliases = "headphones|cuffie|wired|cavo|usb|reconnect|ricollega|ripresa|disconnessione|jack")
     SettingsTarget.ResumeBluetooth -> terms("Resume on Bluetooth", "Riprendi con Bluetooth",

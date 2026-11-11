@@ -19,6 +19,25 @@ data class LyricWordTiming(val start: Int, val end: Int, val startMs: Long, val 
     }
 }
 
+@Immutable
+data class LyricBackgroundVocal(
+    val text: String,
+    val words: List<LyricWordTiming> = emptyList(),
+)
+
+@Immutable
+data class LyricLineFocus(
+    val distanceFromActive: Int = 0,
+    val autoFollowing: Boolean = true,
+    val isInstrumentalGap: Boolean = false,
+    val gapStartMs: Long = 0L,
+    val gapEndMs: Long = 0L,
+    val isBackgroundOnly: Boolean = false,
+    val backgroundVocal: LyricBackgroundVocal? = null,
+)
+
+val LocalLyricLineFocus = staticCompositionLocalOf { LyricLineFocus() }
+
 /** Pixel tokens for the fixed-size export, supplied by each look. */
 @Immutable
 data class LyricsCardStyle(

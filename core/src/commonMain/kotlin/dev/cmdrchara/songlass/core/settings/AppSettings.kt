@@ -40,6 +40,7 @@ class AppSettings(
             "square" -> ArtworkStyle.Square
             else -> ArtworkStyle.FullBleed
         },
+        artistPageStyle = ArtistPageStyle.fromStorageKey(store.getString(ARTIST_PAGE_STYLE_KEY)),
         interfaceStyle = when (store.getString(INTERFACE_STYLE_KEY)) {
             "material_glass" -> InterfaceStyle.MaterialGlass
             "miuix" -> InterfaceStyle.Miuix
@@ -246,6 +247,12 @@ class AppSettings(
             },
         )
         _state.update { it.copy(artworkStyle = style) }
+    }
+
+    fun setArtistPageStyle(style: ArtistPageStyle) {
+        if (!mutations.canMutate || _state.value.artistPageStyle == style) return
+        store.putString(ARTIST_PAGE_STYLE_KEY, style.storageKey)
+        _state.update { it.copy(artistPageStyle = style) }
     }
 
     fun setInterfaceStyle(style: InterfaceStyle) {
@@ -585,7 +592,7 @@ class AppSettings(
     fun resetToDefaults(area: SettingsArea) {
         if (!mutations.canMutate) return
         val keys = when (area) {
-            SettingsArea.Appearance -> setOf(INTERFACE_STYLE_KEY, LIQUID_MATERIAL_KEY, SEARCH_IN_NAV_KEY, APPEARANCE_KEY, ARTWORK_STYLE_KEY, APP_ICON_KEY, REDUCE_MOTION_KEY, REDUCE_TRANSPARENCY_KEY,
+            SettingsArea.Appearance -> setOf(INTERFACE_STYLE_KEY, LIQUID_MATERIAL_KEY, SEARCH_IN_NAV_KEY, APPEARANCE_KEY, ARTWORK_STYLE_KEY, ARTIST_PAGE_STYLE_KEY, APP_ICON_KEY, REDUCE_MOTION_KEY, REDUCE_TRANSPARENCY_KEY,
                 TEXT_SCALE_KEY, CUSTOM_FONT_KEY, BLUR_INTENSITY_KEY, ONLINE_ARTWORK_KEY, ONLINE_ARTWORK_WIFI_KEY)
             SettingsArea.Sound -> setOf(REPLAY_GAIN_KEY, CROSSFADE_KEY, MANUAL_CROSSFADE_KEY, AUDIO_FOCUS_KEY, PAUSE_FADE_KEY, STOP_FADE_KEY, SEEK_FADE_KEY, RG_PROCESSING_KEY, RG_PREAMP_KEY, RG_MISSING_PREAMP_KEY, RG_LIMITER_KEY, BALANCE_KEY, STEREO_EXPAND_KEY, TEMPO_KEY, REVERB_KEY,
                 dev.cmdrchara.songlass.core.equalizer.EqualizerTuning.BASS_KEY, dev.cmdrchara.songlass.core.equalizer.EqualizerTuning.TREBLE_KEY,
@@ -600,7 +607,8 @@ class AppSettings(
             when (area) {
                 SettingsArea.Appearance -> current.copy(interfaceStyle = defaults.interfaceStyle,
                     searchInNavigationBar = defaults.searchInNavigationBar, liquidMaterial = defaults.liquidMaterial,
-                    appearance = defaults.appearance, artworkStyle = defaults.artworkStyle, appIcon = defaults.appIcon,
+                    appearance = defaults.appearance, artworkStyle = defaults.artworkStyle,
+                    artistPageStyle = defaults.artistPageStyle, appIcon = defaults.appIcon,
                     reduceMotion = defaults.reduceMotion, reduceTransparency = defaults.reduceTransparency,
                     textScale = defaults.textScale, customFont = defaults.customFont, blurIntensity = defaults.blurIntensity,
                     onlineArtworkEnabled = defaults.onlineArtworkEnabled,
@@ -659,6 +667,7 @@ class AppSettings(
         const val REDUCE_MOTION_KEY = "settings.reduce_motion"
         const val REDUCE_TRANSPARENCY_KEY = "settings.reduce_transparency"
         const val ARTWORK_STYLE_KEY = "settings.artwork_style"
+        const val ARTIST_PAGE_STYLE_KEY = "settings.artist_page_style"
         const val INTERFACE_STYLE_KEY = "settings.interface_style"
         const val LIQUID_MATERIAL_KEY = "settings.liquid_material"
         const val SEARCH_IN_NAV_KEY = "settings.search_in_navigation_bar"

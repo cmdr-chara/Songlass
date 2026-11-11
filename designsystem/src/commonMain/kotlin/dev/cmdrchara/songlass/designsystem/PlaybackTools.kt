@@ -2,6 +2,7 @@ package dev.cmdrchara.songlass.designsystem
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -47,6 +48,24 @@ data class PlayerUtilityAction(
     /** The allocator and every style reserve the same extra space for a live value. */
     val layoutWeight: Float get() = if (badge != null) 1.8f else 1f
 }
+
+@Immutable
+data class NowPlayingHeaderModel(
+    val upNextTitle: String?,
+    val upNextSubtitle: String?,
+    val queueActive: Boolean,
+    val onUpNextClick: () -> Unit,
+    val infoLabel: String,
+    val onInfoClick: () -> Unit,
+    val outputLabel: String?,
+    val outputActive: Boolean,
+    val onOutputClick: (() -> Unit)?,
+    val moreLabel: String,
+    val onMoreClick: () -> Unit,
+)
+
+val LocalNowPlayingHeader = staticCompositionLocalOf<NowPlayingHeaderModel?> { null }
+val LocalSeekBarMarkers = staticCompositionLocalOf<List<Float>> { emptyList() }
 
 /** A single sheet owns both overview and detail pages; changing the page does not stack overlays. */
 @Composable

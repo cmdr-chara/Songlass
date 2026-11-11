@@ -64,7 +64,10 @@ import dev.cmdrchara.songlass.designsystem.ActionButton
 import dev.cmdrchara.songlass.designsystem.AlbumArt
 import dev.cmdrchara.songlass.designsystem.IconButton
 import dev.cmdrchara.songlass.designsystem.ListRow
+import dev.cmdrchara.songlass.designsystem.LyricBackgroundVocal
 import dev.cmdrchara.songlass.designsystem.LyricLine
+import dev.cmdrchara.songlass.designsystem.LyricLineFocus
+import dev.cmdrchara.songlass.designsystem.LocalLyricLineFocus
 import dev.cmdrchara.songlass.designsystem.LocalLyricsPlaybackPosition
 import dev.cmdrchara.songlass.designsystem.LocalLyricsTextScale
 import dev.cmdrchara.songlass.designsystem.LyricWordTiming
@@ -220,10 +223,9 @@ private fun LyricsLines(lyrics: Lyrics, positionMs: Long, durationMs: Long, isPl
     }
     val listState = rememberLazyListState()
     val active by remember(lyrics) { derivedStateOf { lyrics.activeLineAt(framePosition) } }
+    val scrollTarget by remember(lyrics, durationMs) { derivedStateOf { lyrics.scrollLineAt(framePosition, durationMs) } }
     var following by remember { mutableStateOf(true) }
     val reduceMotion = AppTheme.accessibility.reduceMotion
-    // Scroll and emphasis use the same sampled native clock; never anticipate a phrase.
-    val scrollTarget = active
     // A user's drag pauses following; it never fights them while they read another verse.
     LaunchedEffect(listState) {
         listState.interactionSource.interactions.collect { interaction ->
@@ -255,19 +257,41 @@ private fun LyricsLines(lyrics: Lyrics, positionMs: Long, durationMs: Long, isPl
                 contentPadding = PaddingValues(top = 16.dp, bottom = 120.dp),
             ) {
                 itemsIndexed(lyrics.lines) { index, line ->
-                    CompositionLocalProvider(LocalLyricsTextScale provides textScale) {
-                    LyricLine(
-                        text = if (lyrics.isSynced && line.text.isBlank()) "···" else line.text,
-                        active = lyrics.isSynced && index == active,
-                        subdued = lyrics.isSynced,
-                        progress = if (index == active) lyrics.lineProgressAt(index, positionMs, durationMs) else null,
-                        isPlaying = isPlaying,
-                        words = remember(line) { line.words.map { LyricWordTiming(it.start, it.end, it.startMs, it.endMs) } },
-                        positionMs = positionMs,
-                        seekLabel = seekLabel,
-                        onSeek = line.timeMs?.let { timestamp -> { following = true; onSeek(timestamp) } },
-                        modifier = if (lyrics.isSynced && line.text.isBlank()) Modifier.semantics { contentDescription = breakLabel } else Modifier,
+                    val isGap = lyrics.isSynced && line.text.isBlank()
+                    val nextTime = lyrics.lines.drop(index + 1).firstOrNull { it.timeMs != null }?.timeMs ?: durationMs
+                    val bgVocal = remember(line.backgroundText, line.backgroundWords) {
+                        line.backgroundText?.takeIf { it.isNotBlank() }?.let { bgText ->
+                            LyricBackgroundVocal(
+                                text = bgText,
+                                words = line.backgroundWords.map { LyricWordTiming(it.start, it.end, it.startMs, it.endMs) },
+                            )
+                        }
+                    }
+                    val focus = LyricLineFocus(
+                        distanceFromActive = if (active >= 0) index - active else index,
+                        autoFollowing = following,
+                        isInstrumentalGap = isGap,
+                        gapStartMs = line.timeMs ?: 0L,
+                        gapEndMs = nextTime,
+                        isBackgroundOnly = line.isBackgroundOnly,
+                        backgroundVocal = bgVocal,
                     )
+                    CompositionLocalProvider(
+                        LocalLyricsTextScale provides textScale,
+                        LocalLyricLineFocus provides focus,
+                    ) {
+                        LyricLine(
+                            text = if (isGap) "···" else line.text,
+                            active = lyrics.isSynced && index == active,
+                            subdued = lyrics.isSynced,
+                            progress = if (index == active) lyrics.lineProgressAt(index, positionMs, durationMs) else null,
+                            isPlaying = isPlaying,
+                            words = remember(line) { line.words.map { LyricWordTiming(it.start, it.end, it.startMs, it.endMs) } },
+                            positionMs = positionMs,
+                            seekLabel = seekLabel,
+                            onSeek = line.timeMs?.let { timestamp -> { following = true; onSeek(timestamp) } },
+                            modifier = if (isGap) Modifier.semantics { contentDescription = breakLabel } else Modifier,
+                        )
                     }
                 }
             }

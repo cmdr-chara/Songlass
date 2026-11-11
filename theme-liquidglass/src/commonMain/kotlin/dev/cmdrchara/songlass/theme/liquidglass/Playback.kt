@@ -100,6 +100,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.cmdrchara.songlass.designsystem.Artwork
 import dev.cmdrchara.songlass.designsystem.PlaybackLabels
+import dev.cmdrchara.songlass.designsystem.LocalNowPlayingHeader
+import dev.cmdrchara.songlass.designsystem.LocalSeekBarMarkers
 import dev.cmdrchara.songlass.designsystem.LocalWindowLayout
 import dev.cmdrchara.songlass.designsystem.WindowLayout
 import dev.cmdrchara.songlass.designsystem.WindowPoint
@@ -109,6 +111,7 @@ import dev.cmdrchara.songlass.designsystem.foundation.SourceQualityText
 import dev.cmdrchara.songlass.designsystem.foundation.rememberSourceQualityLabel
 import dev.cmdrchara.songlass.designsystem.foundation.ArtworkPresentation
 import dev.cmdrchara.songlass.designsystem.foundation.LocalArtworkPresentation
+import dev.cmdrchara.songlass.designsystem.foundation.rememberArtworkHeaderIsDark
 import dev.cmdrchara.songlass.designsystem.foundation.rememberArtworkTint
 import dev.cmdrchara.songlass.designsystem.theme.ArtworkTint
 import dev.cmdrchara.songlass.designsystem.foundation.formatDuration
@@ -147,6 +150,8 @@ internal fun LiquidGlassSeekBar(
         fontFeatureSettings = "tnum",
     )
     val secondary = content.copy(alpha = 0.72f)
+    val markers = LocalSeekBarMarkers.current
+    val markerBg = AppTheme.colors.background
     val textMeasurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val quality = rememberSourceQualityLabel(qualityLabel).value
@@ -192,6 +197,19 @@ internal fun LiquidGlassSeekBar(
             val radius = CornerRadius(railHeight / 2f)
             drawRoundRect(content.copy(alpha = 0.25f), Offset(0f, y - railHeight / 2f), Size(size.width, railHeight), radius)
             drawRoundRect(content.copy(alpha = 0.85f), Offset(0f, y - railHeight / 2f), Size(size.width * fraction, railHeight), radius)
+            if (markers.isNotEmpty() && size.width > 0f) {
+                val tickW = 2.5.dp.toPx()
+                val tickH = (railHeight + 4.dp.toPx())
+                markers.forEach { m ->
+                    val mx = (size.width * m.coerceIn(0f, 1f)).coerceIn(tickW, (size.width - tickW).coerceAtLeast(tickW))
+                    drawRoundRect(
+                        color = markerBg.copy(alpha = 0.85f),
+                        topLeft = Offset(mx - tickW / 2f, y - tickH / 2f),
+                        size = Size(tickW, tickH),
+                        cornerRadius = CornerRadius(tickW / 2f),
+                    )
+                }
+            }
             val thumbWidth = if (dragFraction != null) 8.dp.toPx() else 6.dp.toPx()
             val thumbHeight = if (dragFraction != null) 24.dp.toPx() else 18.dp.toPx()
             val x = (size.width * fraction).coerceIn(thumbWidth / 2f, maxOf(thumbWidth / 2f, size.width - thumbWidth / 2f))
@@ -533,18 +551,22 @@ internal fun LiquidGlassNowPlayingSheet(
         return if (target != null) squarePlayerArtworkFrame(localThumbnail(size), size, target.bounds, t)
         else playerArtworkFrame(localThumbnail(size), size, t)
     }
-    LaunchedEffect(reduceMotion, screenHeight, statusBarHeight, fullBleed, artworkVisible, artworkExpanded, darkAppearance) {
+    val hero = artworkVisible && fullBleed
+    val rawTint = rememberArtworkTint(artwork, AppTheme.colors.isDark, followArtwork = fullBleed)
+    val tint = animateArtworkTint(look.playerTint(rawTint))
+    val headerIsDark = rememberArtworkHeaderIsDark(artwork, fallbackDark = tint.isDark)
+    val headerTint = rememberArtworkTint(artwork, dark = headerIsDark)
+
+    LaunchedEffect(reduceMotion, screenHeight, statusBarHeight, fullBleed, artworkVisible, artworkExpanded, tint.isDark, headerIsDark) {
         snapshotFlow {
             val t = fraction()
             val top = ((sourceAnchor?.top ?: fallbackTop) - origin.y) * (1f - t)
-            // The receding page leaves a black gap above it. Status icons must stay white
-            // over that gap even after the sheet itself has moved below the status row.
             val pageTop = screenHeight * 0.04f * t
             val sheetCoversStatus = if (reduceMotion) t > 0.5f else t > 0f && top <= statusBarHeight * 0.25f
             val lightIcons = when {
-                sheetCoversStatus -> if (fullBleed && artworkVisible && !artworkExpanded) true else darkAppearance
+                sheetCoversStatus -> if (fullBleed && artworkVisible && !artworkExpanded) headerIsDark else tint.isDark
                 !reduceMotion && pageTop > statusBarHeight * 0.5f -> true
-                else -> null // Uncovered: this route owns system chrome.
+                else -> null
             }
             t to lightIcons
         }.collect { (t, lightIcons) ->
@@ -553,12 +575,6 @@ internal fun LiquidGlassNowPlayingSheet(
         }
     }
     DisposableEffect(morph) { onDispose { morph.recede = 0f; currentOnStatusBarAppearanceChange(null) } }
-
-    // Keep the original full-bleed cover and fade, with controls in the selected appearance.
-    // Only header chrome adapts to the image behind it; it must not recolor the whole player.
-    val hero = artworkVisible && fullBleed
-    val tint = animateArtworkTint(look.playerTint(rememberArtworkTint(artwork, AppTheme.colors.isDark)))
-    val headerTint = rememberArtworkTint(artwork, dark = true)
     // Animation frames belong to layout/drawing. Composition only needs to know when
     // the outgoing sheet has fully left, not every intermediate spring value.
     val sheetPresent by remember(visible) { derivedStateOf { visible || progress.value > 0f } }
@@ -782,29 +798,44 @@ internal fun LiquidGlassNowPlayingSheet(
                         contentAlignment = if (hero) Alignment.CenterStart else Alignment.Center,
                     ) {
                         val safeHeader = if (adaptiveWindow) headerPane else null
+                        val headerModel = LocalNowPlayingHeader.current
                         if (!adaptiveWindow || safeHeader != null) Box(
-                            modifier = if (safeHeader == null) Modifier else Modifier
+                            modifier = if (safeHeader == null) Modifier.fillMaxSize() else Modifier
                                 .align(AbsoluteAlignment.TopLeft)
                                 .absoluteOffset { androidx.compose.ui.unit.IntOffset(safeHeader.left.dp.roundToPx(), safeHeader.top.dp.roundToPx()) }
                                 .size(safeHeader.width.dp, safeHeader.height.dp),
-                            contentAlignment = if (hero) Alignment.CenterStart else Alignment.Center,
-                        ) {
-                        if (hero) ProvideArtworkTint(headerTint) {
-                            FloatingCircleButton(AppIcons.ChevronDown, dismissLabel, currentOnDismiss, Modifier.padding(start = 12.dp))
-                        } else Box(
-                            Modifier
-                                .size(width = 64.dp, height = 48.dp)
-                                .clickable(
-                                    interactionSource = remember { MutableInteractionSource() },
-                                    indication = null,
-                                    enabled = visible,
-                                    onClick = currentOnDismiss,
-                                )
-                                .semantics { onClick(label = dismissLabel) { currentOnDismiss(); true } },
                             contentAlignment = Alignment.Center,
                         ) {
-                            Box(Modifier.size(width = 36.dp, height = 5.dp).clip(CircleShape).background(LocalContentColor.current.copy(alpha = 0.5f)))
-                        }
+                            val renderHeader: @Composable () -> Unit = {
+                                if (headerModel != null) {
+                                    NowPlayingChromeHeader(
+                                        dismissLabel = dismissLabel,
+                                        onDismiss = currentOnDismiss,
+                                        model = headerModel,
+                                        translucentHero = hero,
+                                    )
+                                } else if (hero) {
+                                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
+                                        FloatingCircleButton(AppIcons.ChevronDown, dismissLabel, currentOnDismiss, Modifier.padding(start = 12.dp))
+                                    }
+                                } else {
+                                    Box(
+                                        Modifier
+                                            .size(width = 64.dp, height = 48.dp)
+                                            .clickable(
+                                                interactionSource = remember { MutableInteractionSource() },
+                                                indication = null,
+                                                enabled = visible,
+                                                onClick = currentOnDismiss,
+                                            )
+                                            .semantics { onClick(label = dismissLabel) { currentOnDismiss(); true } },
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Box(Modifier.size(width = 36.dp, height = 5.dp).clip(CircleShape).background(LocalContentColor.current.copy(alpha = 0.5f)))
+                                    }
+                                }
+                            }
+                            if (hero) ProvideArtworkTint(headerTint) { renderHeader() } else renderHeader()
                         }
                     }
                     CompositionLocalProvider(LocalPlayerArtworkTransition provides squareTransition) {
@@ -848,4 +879,117 @@ private fun ArtworkBackdrop(tint: ArtworkTint, modifier: Modifier, flat: Boolean
 private fun smoothstep(edge0: Float, edge1: Float, x: Float): Float {
     val t = ((x - edge0) / (edge1 - edge0)).coerceIn(0f, 1f)
     return t * t * (3f - 2f * t)
+}
+
+@Composable
+private fun NowPlayingChromeHeader(
+    dismissLabel: String,
+    onDismiss: () -> Unit,
+    model: dev.cmdrchara.songlass.designsystem.NowPlayingHeaderModel,
+    translucentHero: Boolean,
+) {
+    val colors = AppTheme.colors
+    val pillFill = if (translucentHero) {
+        colors.background.copy(alpha = 0.72f)
+    } else {
+        colors.fill
+    }
+    val ink = colors.label
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        HeaderCircleAction(AppIcons.ChevronDown, dismissLabel, pillFill, ink, selected = false, onClick = onDismiss)
+        HeaderCircleAction(AppIcons.InfoCircle, model.infoLabel, pillFill, ink, selected = false, onClick = model.onInfoClick)
+
+        if (model.upNextTitle != null) {
+            val activeFill = if (model.queueActive) colors.accent else pillFill
+            val activeInk = if (model.queueActive) colors.background else ink
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(40.dp)
+                    .clip(CircleShape)
+                    .background(activeFill)
+                    .clickable(role = Role.Button, onClick = model.onUpNextClick)
+                    .padding(horizontal = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                AppText(
+                    text = model.upNextTitle!!,
+                    style = AppTheme.typography.caption2.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
+                    color = activeInk,
+                    maxLines = 1,
+                )
+                model.upNextSubtitle?.takeIf(String::isNotBlank)?.let { sub ->
+                    AppText(
+                        text = sub,
+                        style = AppTheme.typography.caption2,
+                        color = activeInk.copy(alpha = 0.74f),
+                        maxLines = 1,
+                    )
+                }
+            }
+        } else {
+            Spacer(Modifier.weight(1f))
+        }
+
+        if (model.onOutputClick != null && model.outputLabel != null) {
+            HeaderCircleAction(
+                icon = AppIcons.AudioOutput,
+                description = model.outputLabel!!,
+                fill = pillFill,
+                ink = ink,
+                selected = model.outputActive,
+                onClick = model.onOutputClick!!,
+            )
+        }
+        HeaderCircleAction(AppIcons.More, model.moreLabel, pillFill, ink, selected = false, onClick = model.onMoreClick)
+    }
+}
+
+@Composable
+private fun HeaderCircleAction(
+    icon: ImageVector,
+    description: String,
+    fill: Color,
+    ink: Color,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val reduceMotion = AppTheme.accessibility.reduceMotion
+    val scale by animateFloatAsState(
+        targetValue = if (pressed && !reduceMotion) 0.9f else 1f,
+        animationSpec = if (reduceMotion) snap() else spring(dampingRatio = 0.75f, stiffness = 700f),
+        label = "headerCircleScale",
+    )
+    val circleColor = if (selected) AppTheme.colors.accent else fill
+    val iconColor = if (selected) AppTheme.colors.background else ink
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .clickable(interaction, indication = null, role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                }
+                .clip(CircleShape)
+                .background(circleColor),
+            contentAlignment = Alignment.Center,
+        ) {
+            AppIcon(icon, null, size = 19.dp, tint = iconColor)
+        }
+    }
 }
