@@ -54,7 +54,6 @@ class BackupException(val error: BackupError, cause: Throwable? = null) : Except
 /** The newly validated plan must be shown and explicitly confirmed before any store change. */
 class BackupPreviewChangedException(val preview: BackupPreview) : Exception("Backup preview changed")
 
-/** How much of each kind of data a backup holds. */
 data class BackupCounts(
     val favorites: Int = 0,
     val pins: Int = 0,

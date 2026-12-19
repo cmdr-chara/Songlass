@@ -122,7 +122,6 @@ fun Modifier.trackSwipe(offset: Animatable<Float, AnimationVector1D>, onNext: ()
     }
 }
 
-/** Moves and fades the swiped content with [offset]. */
 fun Modifier.followTrackSwipe(offset: Animatable<Float, AnimationVector1D>): Modifier = graphicsLayer {
     translationX = offset.value
     alpha = if (size.width > 0f) (1f - abs(offset.value) / size.width * 1.6f).coerceIn(0f, 1f) else 1f

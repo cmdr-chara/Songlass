@@ -35,10 +35,7 @@ internal fun Modifier.navigationInkCutout(bounds: () -> Rect?, opacity: () -> Fl
     }
 }
 
-/**
- * Sharp accent ink is recorded separately from the blurred page. A single local effect
- * bends that recording inside the moving lens; it never feeds back into the page capture.
- */
+/** Bends the accent-ink recording inside the lens. */
 @Composable
 internal fun Modifier.navigationInkScene(bounds: () -> Rect?, pressure: () -> Float, opacity: () -> Float): Modifier {
     val layer = rememberGraphicsLayer()
@@ -59,7 +56,7 @@ internal fun Modifier.navigationInkScene(bounds: () -> Rect?, pressure: () -> Fl
     }
 }
 
-// Original Songlass ink-only optical model. A bounded monotonic bend avoids repeated glyphs.
+// Bend grows inward from the contour so the two painted halves meet without a seam.
 internal const val NavigationInkProgram = """
     uniform shader ink;
     uniform float4 lens;
@@ -79,8 +76,7 @@ internal const val NavigationInkProgram = """
         float2 center = lens.xy;
         float2 uv = center + (p-center)/(1.0+0.12*pressure);
         uv -= normal*(1.8*px*pressure*edge*edge);
-        // Match the unfiltered icon at the lens contour; bend it progressively
-        // farther inside so the two painted halves meet without a spatial seam.
+        // Bend increases inward from the rim.
         float rimBlend = smoothstep(0.0, 8.0*px, max(-distance, 0.0));
         uv = mix(p, uv, rimBlend);
         half4 color = ink.eval(uv);

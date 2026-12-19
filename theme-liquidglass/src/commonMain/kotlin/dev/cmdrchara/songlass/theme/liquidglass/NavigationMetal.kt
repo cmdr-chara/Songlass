@@ -70,13 +70,7 @@ internal fun Modifier.navigationMetalRing(): Modifier {
     }
 }
 
-/**
- * Paper's shape=none reflection path, with Vengeance's repetition=4, distortion=.15,
- * softness=0, shiftRed=.3, shiftBlue=-.3, angle=45 and Paper's default contour=.4.
- * point is in the capsule's local coordinates; center is its half-size and radius
- * is max(center.x, center.y), retaining Paper's isotropic larger-dimension mapping.
- * Call only for ring pixels: the neutral interior does not need noise or reflection work.
- */
+/** Capsule rim reflection; call only for ring pixels. */
 internal val NavigationMetalFunctions = """
     float3 navMetalPermute(float3 x) {
         return mod(((x * 34.0) + 1.0) * x, 289.0);

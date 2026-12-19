@@ -26,17 +26,10 @@ import kotlin.math.abs
 /** Press lift that inflates and deflates where the pill lands, instead of shrinking mid-flight. */
 private const val PillLiftStiffness = 740f
 
-/** How much the held bubble inflates: 78/56 of its rest width. */
-private const val PressedBubbleScale = 78f / 56f
+/** Held bubble inflates to 1.06x; the lift supplies the rest of the motion. */
+private const val PressedBubbleScale = 1.06f
 
-/**
- * Shared dock-pursuit state for the Liquid tab pill — the Gesteur pattern.
- *
- * One press depth, one width/height press pair and one follower per bar. The pill
- * follows its destination via a frame-by-frame spring follower, so the finger can
- * retarget every frame without restarting the spring from rest. All values are
- * read from graphicsLayer and draw callbacks, so motion never recomposes the bar.
- */
+/** Pill position state: one follower per bar, read from draw callbacks so motion never recomposes. */
 @Stable
 internal class DockPillMotion(
     private val scope: CoroutineScope,
@@ -62,63 +55,26 @@ internal class DockPillMotion(
     val lastIndex: Int get() = (tabCount - 1).coerceAtLeast(0)
     val location: Float get() = pill.value
     val velocity: Float get() = pill.velocity
-    val pressProgress: Float get() = pressAnimation.value
-    val settledDestination: Int get() = destination.toInt().coerceIn(0, lastIndex)
 
-    /**
-     * Retarget the pill to a slot without starting any intermediate or retarget
-     * spring. The shared critically-damped follower in [followDestination] reads
-     * [destination] on every frame, so the pill attaches directly to the new
-     * destination and settles without first swinging left. [keepVelocity]
-     * preserves the momentum born with a strong swipe; otherwise any stale
-     * pointer velocity is dropped in place (position unchanged).
-     */
+    /** Sets the destination; unless [keepVelocity] is set, stale velocity is dropped. */
     fun moveTo(index: Int, keepVelocity: Boolean = false) {
         destination = index.toFloat().coerceIn(0f, lastIndex.toFloat())
         if (!keepVelocity) {
-            // Direct in-place retarget: clear stale velocity so the pure follower
-            // does not carry the pill leftward before the destination applies.
             pill.snapTo(pill.value, velocity = 0f)
         }
-        // Keep-velocity path preserves the momentum born with the press.
     }
 
-    /**
-     * Directly attaches a released drag to its destination: sets [destination]
-     * and re-arms the pure follower without an intermediate spring bounce.
-     * The pill continues from its current position and velocity, so no
-     * retarget spring oscillates it left before it settles right.
-     */
+    /** Sets the destination without touching position or velocity. */
     fun attachToDestination(index: Int) {
         destination = index.toFloat().coerceIn(0f, lastIndex.toFloat())
     }
 
-    /** Jumps the pill to an index without a spring, used by the reduced-motion path. */
     fun snapTo(index: Float) {
         pill.snapTo(index)
     }
 
-    fun dragBySlots(delta: Float) {
-        destination = (destination + delta).coerceIn(0f, lastIndex.toFloat())
-    }
-
-    /** Continuous drag: destination follows the finger in slot units, clamped to the range. */
     fun dragTo(slotsFloat: Float) {
         destination = slotsFloat.coerceIn(0f, lastIndex.toFloat())
-    }
-
-    /** Horizontal scale including the speed-based stretch applied to the pill. */
-    fun stretchedScaleX(): Float {
-        if (reducedMotion) return 1f
-        val stretch = (normalizedVelocity() * 0.75f).coerceIn(-0.2f, 0.2f)
-        return scaleXAnimation.value / (1f - stretch)
-    }
-
-    /** Vertical scale including the speed-based squash applied to the pill. */
-    fun stretchedScaleY(): Float {
-        if (reducedMotion) return 1f
-        val stretch = (normalizedVelocity() * 0.25f).coerceIn(-0.2f, 0.2f)
-        return scaleYAnimation.value * (1f - stretch)
     }
 
     /** Deepens the press while the finger is down and inflates the pill. */
@@ -136,10 +92,7 @@ internal class DockPillMotion(
         }
     }
 
-    /**
-     * Releases the press after the pill has essentially arrived. The pill therefore travels
-     * inflated and deflates where it lands, instead of shrinking while still in flight.
-     */
+    /** Deflates the press only after the pill reaches its destination. */
     fun releaseAfterTravel() {
         releaseJob?.cancel()
         releaseJob = scope.launch {
@@ -161,12 +114,7 @@ internal class DockPillMotion(
         }
     }
 
-    /**
-     * Pure critically-damped pursuit: the pill follows its destination frame by
-     * frame with no intervening retarget spring. Damping 1.0 with stiffness 1000
-     * and threshold 0.001 settles without oscillation, so a fast swipe right from
-     * Library never overshoots left before arriving.
-     */
+    /** Critically-damped follower: settles without oscillation. */
     suspend fun followDestination() {
         pill.follow(
             target = { destination },
@@ -176,15 +124,14 @@ internal class DockPillMotion(
         )
     }
 
-    private fun normalizedVelocity(): Float {
-        val span = lastIndex.coerceAtLeast(1).toFloat()
-        return pill.velocity / span / 10f
-    }
+    fun pressedScaleX(): Float = if (reducedMotion) 1f else scaleXAnimation.value
+
+    fun pressedScaleY(): Float = if (reducedMotion) 1f else scaleYAnimation.value
 
     companion object {
         fun applyInitialScale(modifier: Modifier, motion: DockPillMotion) = modifier.graphicsLayer {
-            scaleX = motion.stretchedScaleX()
-            scaleY = motion.stretchedScaleY()
+            scaleX = motion.pressedScaleX()
+            scaleY = motion.pressedScaleY()
         }
     }
 }

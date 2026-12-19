@@ -33,7 +33,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sign
 
-/** The reference lifts the selection to 78/56 while it is held. */
+/** The held pill grows from 56 dp to 78 dp. */
 private const val PressedPillScale = 78f / 56f
 
 /** Fraction of the pill radius the trailing glass grows by at full speed. */
@@ -41,15 +41,7 @@ private const val PillStretchX = 0.75f
 private const val PillStretchY = 0.25f
 private const val StretchLimit = 0.2f
 
-/**
- * The dock's pursuit state.
- *
- * The pill position is a frame-by-frame spring follower rather than a retargeted animation: a
- * finger that updates the destination every frame must not restart the spring from rest. Press
- * depth, the pill's two-axis scale and the rubber-band drift are ordinary [Animatable]s, because
- * they only change at gesture boundaries. All values are read from draw or graphics-layer
- * callbacks, so pointer movement does not recompose the bar.
- */
+/** Pill position state: one follower per bar, read from draw callbacks so motion never recomposes. */
 @Stable
 internal class DockMotion(
     private val scope: CoroutineScope,
@@ -81,7 +73,7 @@ internal class DockMotion(
     val driftPx: Float get() = driftAnimation.value
     val settledDestination: Int get() = destination.roundToInt().coerceIn(0, lastIndex)
 
-    /** Damped travel of the glass plate. A held finger leaves the plate shifted by up to 4 dp. */
+    /** Plate shifts by up to rubber-band limit under the finger. */
     fun plateOffsetPx(barWidthPx: Float, rubberBandPx: Float): Float {
         if (reducedMotion || barWidthPx <= 0f) return 0f
         val fraction = (driftAnimation.value / barWidthPx).coerceIn(-1f, 1f)
@@ -92,7 +84,6 @@ internal class DockMotion(
         destination = index.toFloat().coerceIn(0f, lastIndex.toFloat())
     }
 
-    /** Jumps the pill to an index without a spring, used by the reduced-motion path. */
     fun snapTo(index: Float) {
         pill.snapTo(index)
     }
@@ -101,14 +92,12 @@ internal class DockMotion(
         destination = (destination + delta).coerceIn(0f, lastIndex.toFloat())
     }
 
-    /** Horizontal scale including the speed-based lateral stretch applied to the pill. */
     fun stretchedScaleX(): Float {
         if (reducedMotion) return 1f
         val stretch = (normalizedVelocity() * PillStretchX).coerceIn(-StretchLimit, StretchLimit)
         return scaleXAnimation.value / (1f - stretch)
     }
 
-    /** Vertical scale including the speed-based squash applied to the pill. */
     fun stretchedScaleY(): Float {
         if (reducedMotion) return 1f
         val stretch = (normalizedVelocity() * PillStretchY).coerceIn(-StretchLimit, StretchLimit)
@@ -207,12 +196,7 @@ internal fun rememberDockMotion(selected: Int, tabCount: Int, reducedMotion: Boo
     return motion
 }
 
-/**
- * Additive light under the finger, recorded into the accent layer and seen through the pill.
- *
- * The flat wash is the reference's 6% lift; the radial spot peaks at 12% and fades to zero at
- * 1.2 times the bar's short side, with additive blending so it can only brighten the glass.
- */
+/** Brightens the glass around the pill while the dock is held (additive, so it can only lighten). */
 @Stable
 internal class DockHighlight(
     private val scope: CoroutineScope,
@@ -220,20 +204,11 @@ internal class DockHighlight(
 ) {
     private val glow = Animatable(0f, 0.001f)
     private val glowSpring = spring<Float>(0.5f, 300f, 0.001f)
-    private var fingerX by mutableFloatStateOf(0f)
-    private var fingerY by mutableFloatStateOf(0f)
 
-    fun start(at: Offset) {
-        fingerX = at.x
-        fingerY = at.y
+    fun start() {
         scope.launch {
             if (reducedMotion) glow.snapTo(1f) else glow.animateTo(1f, glowSpring)
         }
-    }
-
-    fun track(at: Offset) {
-        fingerX = at.x
-        fingerY = at.y
     }
 
     fun stop() {
@@ -242,26 +217,18 @@ internal class DockHighlight(
         }
     }
 
-    /**
-     * Additive glow for a node whose top edge sits [yOffsetPx] below the dock's top edge.
-     * Two copies are drawn from the same state: one on the visible dock and one in the
-     * recorded accent layer, which is what the selection pill samples.
-     */
-    fun drawModifier(yOffsetPx: Float): Modifier = Modifier.drawWithContent {
+    /** [spotX] maps the node width to the horizontal centre of the light; it is centred vertically. */
+    fun drawModifier(spotX: (width: Float) -> Float): Modifier = Modifier.drawWithContent {
         val strength = glow.value
         if (strength > 0.001f) {
             drawRect(Color.White.copy(alpha = 0.06f * strength), blendMode = BlendMode.Plus)
-            val center = Offset(
-                fingerX.coerceIn(0f, size.width),
-                (fingerY + yOffsetPx).coerceIn(0f, size.height),
-            )
             val spot = Color.White.copy(alpha = 0.12f * strength)
             drawRect(
                 brush = Brush.radialGradient(
                     0f to spot,
                     0.5f to spot,
                     1f to Color.Transparent,
-                    center = center,
+                    center = Offset(spotX(size.width).coerceIn(0f, size.width), size.height / 2f),
                     radius = (size.minDimension * 1.2f).coerceAtLeast(1f),
                 ),
                 blendMode = BlendMode.Plus,
@@ -283,8 +250,8 @@ internal suspend fun PointerInputScope.detectDockGestures(
     barWidthPx: Float,
     insetPx: Float,
     isLtr: Boolean,
-    onPress: (index: Int, position: Offset) -> Unit,
-    onMove: (deltaX: Float, position: Offset) -> Unit,
+    onPress: (index: Int) -> Unit,
+    onMove: (deltaX: Float) -> Unit,
     onRelease: () -> Unit,
     onCancel: () -> Unit,
 ) {
@@ -298,7 +265,7 @@ internal suspend fun PointerInputScope.detectDockGestures(
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
         down.consume()
-        onPress(indexAt(down.position.x), down.position)
+        onPress(indexAt(down.position.x))
         var pointer = down.id
         var previousX = down.position.x
         var released = false
@@ -322,7 +289,7 @@ internal suspend fun PointerInputScope.detectDockGestures(
             change.consume()
             if (x != previousX) {
                 if (x in 0f..barWidthPx && previousX in 0f..barWidthPx) {
-                    onMove(x - previousX, change.position)
+                    onMove(x - previousX)
                 }
                 previousX = x
             }

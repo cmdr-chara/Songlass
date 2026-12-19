@@ -59,7 +59,6 @@ internal fun materialNavigationBarHeight() = with(LocalDensity.current) {
     else maxOf(72.dp, 48.dp + 20.sp.toDp())
 }
 
-/** A movable filled destination bubble in Songlass's compact Material enclosure. */
 @Composable
 internal fun MaterialNavigationBar(tabs: List<TabItem>, selectedTab: Int, onTabSelected: (Int) -> Unit, modifier: Modifier) {
     if (tabs.isEmpty()) return

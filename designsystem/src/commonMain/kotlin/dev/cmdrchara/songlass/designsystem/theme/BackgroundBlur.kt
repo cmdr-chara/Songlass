@@ -19,7 +19,7 @@ enum class BlurStrength(val radiusScale: Float) {
     /** False when no blur layer must be allocated at all. */
     val blurred: Boolean get() = radiusScale > 0f
 
-    /** Scales one reference blur radius; every other optic (tint, refraction) stays untouched. */
+    /** Scales the blur radius only; other optics are untouched. */
     fun scale(radius: Dp): Dp = if (blurred) radius * radiusScale else 0.dp
 }
 

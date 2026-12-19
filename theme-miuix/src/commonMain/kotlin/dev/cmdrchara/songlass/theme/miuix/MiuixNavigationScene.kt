@@ -22,11 +22,7 @@ import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-/**
- * Paints an ordered set of backdrop planes as one scene. The selection pill reads the page and
- * the recorded accent-ink row together, so the accent copy and the page share the same coordinate
- * space and one lens pass can refract both.
- */
+/** Paints multiple backdrop planes into one scene so a single lens pass refracts all of them. */
 internal class NavigationScene(private val planes: List<Backdrop>) : Backdrop {
     override val isCoordinatesDependent get() = planes.any { it.isCoordinatesDependent }
     override val offsetResidualX get() = planes.firstOrNull()?.offsetResidualX ?: 0f
@@ -45,7 +41,7 @@ internal class NavigationScene(private val planes: List<Backdrop>) : Backdrop {
     }
 }
 
-/** Reference dual-peak specular: a key light and a low fill light on one glass rim. */
+/** Dual-peak rim (key light + fill), rotated by device tilt in 3° steps. */
 private val SpecularBase = Highlight(
     width = 1.dp,
     alpha = 1f,
@@ -73,13 +69,7 @@ private val TiltStepRadians = (3.0 * PI / 180.0).toFloat()
 private val RestingLightAngle = (-PI / 2).toFloat()
 private val DegreesToRadians = (PI / 180.0).toFloat()
 
-/**
- * The bar and the pill share one specular recipe, rotated by the device's screen-plane gravity.
- *
- * The angle is quantized to 3 degrees so sensor noise cannot rebuild the rim every frame, and a
- * nearly flat phone falls back to the reference's upright key light. [extraDegrees] biases the
- * key light per surface: the dock uses -45, the pill 90, exactly as the reference does.
- */
+/** Rim highlight rotated by device tilt (quantized to 3°); flat phone falls back to upright. */
 @Composable
 internal fun rememberTiltedSpecular(extraDegrees: Float): State<Highlight> {
     val tilt = rememberDeviceTilt()

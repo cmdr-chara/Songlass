@@ -47,11 +47,6 @@ import dev.cmdrchara.songlass.designsystem.rememberWelcomeBeat
 import dev.cmdrchara.songlass.designsystem.theme.AppTheme
 import dev.cmdrchara.songlass.designsystem.welcomeEnter
 
-/**
- * Material 3 Expressive welcome: a big shape that turns slowly and changes with each page, the mark
- * inside it moving like a level meter, left-aligned text, choices as tonal cards with a small drawing
- * of the style. On the last page the shape gives way to three of the person's covers, each in its own shape.
- */
 @Composable
 internal fun MaterialWelcome(model: WelcomeModel, palette: SeaPalette) {
     val reduceMotion = AppTheme.accessibility.reduceMotion

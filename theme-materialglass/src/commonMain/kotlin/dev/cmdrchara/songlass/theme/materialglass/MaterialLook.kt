@@ -187,8 +187,7 @@ internal class MaterialLook(private val base: SeaPalette) : GlassLook {
             if (palette.dark) 0.80f else 0.86f
         }
         val rim = if (palette.dark) Highlight.GlassStrokeMiddleDark else Highlight.GlassStrokeMiddleLight
-        // The dock vessel uses the same 6.5 dp backdrop blur as the Liquid dock;
-        // the mini player keeps its denser, more opaque 20 dp recipe.
+        // Bar blur 6.5 dp; mini player 20 dp.
         val materialDensity = LocalDensity.current
         val backdropBlur = with(materialDensity) {
             if (navigationBar) blur.scale(6.5.dp).toPx() else blur.scale(20.dp).toPx()

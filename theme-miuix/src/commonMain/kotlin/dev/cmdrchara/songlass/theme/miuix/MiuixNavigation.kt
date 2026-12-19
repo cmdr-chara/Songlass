@@ -7,10 +7,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
@@ -76,18 +79,7 @@ private val SelectionHeight = 56.dp
 /** Scale applied to the accent ink while the pill is held; 1 at rest, 1.2 at full press. */
 private val LocalAccentInkScale = staticCompositionLocalOf<() -> Float> { { 1f } }
 
-/**
- * SukiSU Ultra's Miuix floating bar, rebuilt against Songlass navigation.
- *
- * Geometry from the reference: a content-hugging capsule of 76 dp per tab plus 4 dp on each
- * side, 64 dp tall, with a 56 dp selection pill one slot wide. The dock glass is one blurred,
- * refracted and saturated sample of the page with a 40% surface container and a dual-light rim.
- * The selected tab is drawn as accent ink recorded into the same layer the pill samples, so the
- * pill carries the selected glyph rather than painting a tinted capsule behind it.
- *
- * Content differences are deliberate: Songlass has three tabs (Home, Library, Search), no badge
- * data and its own icons. The reference's fourth tab and badges are out of scope.
- */
+/** Miuix floating bar (SukiSU Ultra geometry). Three tabs, no badges — Songlass content, not the reference's four tabs. */
 @Composable
 internal fun MiuixNavigation(
     tabs: List<TabItem>,
@@ -157,8 +149,14 @@ internal fun MiuixNavigation(
     }
 
     BoxWithConstraints(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        // Reference outer margins: 28 dp on each side, or 8 dp plus the bottom
+        // navigation inset when the system supplies one. The bar hugs its
+        // content between the margins instead of stretching full-width.
+        val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        val sideMargin = 28.dp
+        val availableWidth = maxWidth - sideMargin * 2
         val requestedWidth = SlotWidth * tabs.size + DockInset * 2
-        val barWidth = minOf(requestedWidth, maxWidth)
+        val barWidth = minOf(requestedWidth, availableWidth)
         val slotWidth = ((barWidth - DockInset * 2) / tabs.size).coerceAtLeast(1.dp)
         val contentWidth = slotWidth * tabs.size
         val density = LocalDensity.current
@@ -227,8 +225,8 @@ internal fun MiuixNavigation(
                                     liquidVibrancy()
                                     blur(blurStrength.scale(4.dp).toPx(), blurStrength.scale(4.dp).toPx())
                                     liquidLens(
-                                        refractionHeight = 20.dp.toPx(),
-                                        refractionAmount = 18.dp.toPx(),
+                                        refractionHeight = 24.dp.toPx(),
+                                        refractionAmount = 24.dp.toPx(),
                                     )
                                 },
                                 highlight = { barSpecular.value.copy(alpha = 0.6f) },
@@ -298,10 +296,12 @@ internal fun MiuixNavigation(
                                     refractionHeight = 10.dp.toPx() * press,
                                     refractionAmount = 14.dp.toPx() * press,
                                     depthEffect = true,
-                                    chromaticAberration = 0.5f,
+                                    chromaticAberration = 0.10f,
                                 )
                             },
-                            highlight = { pillSpecular.value.copy(alpha = motion.pressProgress * 0.8f) },
+                            // A resting rim keeps the pill readable over flat pages,
+                            // where there is no backdrop detail to refract.
+                            highlight = { pillSpecular.value.copy(alpha = 0.45f + 0.35f * motion.pressProgress) },
                             layerBlock = {
                                 // Held pill thickness plus the trailing stretch that reads the
                                 // spring velocity; scale is centred on the slot.
@@ -310,12 +310,11 @@ internal fun MiuixNavigation(
                             },
                             onDrawSurface = {
                                 val press = motion.pressProgress
-                                // Rest: opaque surface so the page below cannot form a dark band.
-                                // Press: fades back so the glass lens reads the page.
-                                drawRect(surfaceContainer.copy(alpha = 1f - 0.55f * press))
+                                // Reference recipe: a dark/light wash at rest that fades as
+                                // the lens opens onto the page.
                                 drawRect(
-                                    color = if (dark) Color.White.copy(alpha = 0.08f)
-                                    else Color.Black.copy(alpha = 0.08f),
+                                    color = if (dark) Color.White.copy(alpha = 0.10f)
+                                    else Color.Black.copy(alpha = 0.13f),
                                     alpha = 1f - press,
                                 )
                                 drawRect(Color.Black.copy(alpha = 0.03f * press))

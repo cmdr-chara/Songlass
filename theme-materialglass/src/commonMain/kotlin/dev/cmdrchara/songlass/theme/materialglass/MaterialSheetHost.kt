@@ -44,7 +44,6 @@ import dev.cmdrchara.songlass.designsystem.theme.LocalContentColor
 import dev.cmdrchara.songlass.designsystem.theme.LocalSheetTint
 import dev.cmdrchara.songlass.theme.liquidglass.SheetWindowHost
 
-/** A modal window keeps this surface above app chrome; the host preserves nested Back. */
 @Composable
 internal fun MaterialSheetHost(
     visible: Boolean,

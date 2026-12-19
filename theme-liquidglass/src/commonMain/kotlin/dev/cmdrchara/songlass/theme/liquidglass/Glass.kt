@@ -28,29 +28,16 @@ import top.yukonga.miuix.kmp.blur.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.blur.runtimeShaderEffect
 import kotlin.math.min
 
-/**
- * The content layer that glass elements refract. Set by the scaffold; `null` outside it,
- * in which case glass falls back to an opaque surface.
- */
+/** The recorded content layer glass samples; null outside the scaffold. */
 val LocalGlassSource = staticCompositionLocalOf<LayerBackdrop?> { null }
 
-/**
- * Same backdrop as the page, shared by the glass surfaces. Unlike
- * [LocalGlassSource], [LocalAccentBackdrop] is also read by the recording
- * pass, which cannot observe the glass surfaces themselves.
- */
+/** Same backdrop as the page; also read by the recording pass. */
 val LocalAccentBackdrop = staticCompositionLocalOf<LayerBackdrop?> { null }
 
-/** When true, surfaces sample the accent recording; false, the page itself. */
+/** When true, surfaces sample the accent recording. */
 val LocalAccentRecording = staticCompositionLocalOf<Boolean> { false }
 
-/**
- * Regular Liquid Glass background for navigation-layer elements (tab bar, mini player).
- * Per the HIG, never use it for content-layer elements.
- *
- * This is the only place that touches the glass backend, so swapping the
- * implementation (or library) only changes this function.
- */
+/** Navigation-layer glass (tab bar, mini player). Never for content-layer elements. */
 @Composable
 internal fun Modifier.liquidGlass(
     shape: RoundedCornerShape,
@@ -107,31 +94,30 @@ internal fun Modifier.appleGlass(
             0.55f to Color.Transparent,
         )
     }
-    val tintAlpha = if (navigationBar) { if (colors.isDark) 0.44f else 0.55f } else { if (colors.isDark) 0.44f else 0.60f }
+    val tintAlpha = if (navigationBar) { if (colors.isDark) 0.52f else 0.34f } else { if (colors.isDark) 0.44f else 0.60f }
     val rim = if (colors.isDark) Highlight.GlassStrokeMiddleDark else Highlight.GlassStrokeMiddleLight
-    // Dock vessel and pill share the unified optics' 12 dp backdrop blur: one
-    // diffuse sample of the page under the capsule, with the pill lens picking
-    // up the specimen. Mini player keeps its own 20 dp diffuse recipe below.
+    // Nav bar uses the shared 12 dp blur; the mini player keeps 20 dp below.
     val density = LocalDensity.current
     val backdropBlur = with(density) {
         if (navigationBar) blur.scale(NavigationBackdropBlurDp.dp).toPx() else blur.scale(20.dp).toPx()
     }
+    val tintColor = if (navigationBar) colors.secondaryBackground else colors.background
     val glass = clip(shape).drawBackdrop(
         backdrop = requireNotNull(source),
         shape = { shape },
         effects = {
             blur(backdropBlur)
-            // True edge refraction (F1): the capsule bends the backdrop at its contour,
-            // Miuix-style lens port, 16 dp tall / 12 dp amount on the nav capsule.
+            // Bends the backdrop at the shape contour; applied only near the edge.
             if (navigationBar) {
+                // Behind the selected icon: centred disc with a label-free lane below.
                 liquidLens(
-                    refractionHeight = with(density) { 16.dp.toPx() },
+                    refractionHeight = with(density) { 14.dp.toPx() },
                     refractionAmount = with(density) { 12.dp.toPx() },
                 )
             }
             colorControls(saturation = if (colors.isDark) 1.20f else 1.30f)
         },
-        onDrawSurface = { drawRect(colors.background.copy(alpha = tintAlpha)) },
+        onDrawSurface = { drawRect(tintColor.copy(alpha = tintAlpha)) },
         highlight = { rim },
     ).background(sheen, shape)
     return if (edges) glass.border(0.5.dp, rimBrush, shape) else glass
@@ -145,15 +131,11 @@ internal fun liquidNavigationRim(isDark: Boolean): Brush = Brush.verticalGradien
     1f to Color.White.copy(alpha = if (isDark) 0.08f else 0.12f),
 )
 
-/** Independent lens over the same page source, never a blur of the bar or its labels. */
+/** Travelling lens pill: small refractive disc behind the icon, label outside it. */
 @Composable
 internal fun Modifier.navigationLens(shape: RoundedCornerShape): Modifier {
     val colors = AppTheme.colors
     val pageSource = LocalGlassSource.current
-    // The pill refracts the page and the recorded accent ink together: one
-    // drawBackdrop pass over the combined scene carries the accent glyph
-    // through the lens, exactly like the retired unified shader. Without a
-    // recording the lens falls back to the page alone.
     val accentSource = LocalAccentBackdrop.current
     val source: top.yukonga.miuix.kmp.blur.Backdrop? = when {
         pageSource == null -> null
@@ -163,50 +145,57 @@ internal fun Modifier.navigationLens(shape: RoundedCornerShape): Modifier {
     val blur = LocalBlurStrength.current
     if (AppTheme.accessibility.reduceTransparency || !blur.blurred || source == null) {
         return clip(shape).background(
-            androidx.compose.ui.graphics.lerp(colors.secondaryBackground, colors.label, 0.10f),
-        ).border(0.75.dp, colors.label.copy(alpha = 0.14f), shape)
+            androidx.compose.ui.graphics.lerp(colors.secondaryBackground, colors.accent, 0.18f),
+        )
     }
+    // The pill is brighter and more saturated than the capsule so it lifts off it:
+    // same 12 dp blur, stronger rim, restrained tint.
     val rim = if (colors.isDark) Highlight.GlassStrokeSmallDark else Highlight.GlassStrokeSmallLight
-    val sheen = Brush.verticalGradient(listOf(
-        Color.White.copy(alpha = if (colors.isDark) 0.06f else 0.11f),
-        Color.Transparent,
-        Color.Black.copy(alpha = if (colors.isDark) 0.10f else 0.035f),
-    ))
-    // Pill artifacts share the dock vessel's 12 dp backdrop blur, so the moving
-    // bubble samples the same filtered page as the capsule it slides over.
     val lensDensity = LocalDensity.current
-    return shadow(6.dp, shape, clip = false,
+    return shadow(4.dp, shape, clip = false,
         ambientColor = Color.Black.copy(alpha = 0.10f),
-        spotColor = Color.Black.copy(alpha = 0.16f))
+        spotColor = Color.Black.copy(alpha = 0.14f))
         .clip(shape).drawBackdrop(
             backdrop = requireNotNull(source),
             shape = { shape },
             effects = {
                 blur(with(lensDensity) { blur.scale(NavigationBackdropBlurDp.dp).toPx() })
-                // Stronger refraction than the capsule makes the rim bend visible,
-                // exactly like the Miuix pill lens in press.
                 liquidLens(
-                    refractionHeight = with(lensDensity) { 14.dp.toPx() },
-                    refractionAmount = with(lensDensity) { 20.dp.toPx() },
+                    refractionHeight = with(lensDensity) { 10.dp.toPx() },
+                    refractionAmount = with(lensDensity) { 10.dp.toPx() },
                     depthEffect = true,
                 )
-                colorControls(saturation = if (colors.isDark) 1.20f else 1.30f)
+                colorControls(saturation = if (colors.isDark) 1.25f else 1.35f)
             },
-            onDrawSurface = { drawRect(colors.secondaryBackground.copy(alpha = if (colors.isDark) 0.50f else 0.58f)) },
+            onDrawSurface = {
+                drawRect(colors.secondaryBackground.copy(alpha = if (colors.isDark) 0.30f else 0.38f))
+                // Accent wash concentrated toward the disc centre so the icon reads tinted.
+                drawCircle(
+                    colors.accent.copy(alpha = if (colors.isDark) 0.22f else 0.16f),
+                    radius = (size.minDimension / 2f) * 0.62f,
+                )
+            },
             highlight = { rim },
         )
-        .background(sheen, shape)
-        .border(0.75.dp, colors.label.copy(alpha = 0.14f), shape)
+        .background(
+            Brush.verticalGradient(listOf(
+                Color.White.copy(alpha = if (colors.isDark) 0.10f else 0.16f),
+                Color.Transparent,
+                Color.Black.copy(alpha = if (colors.isDark) 0.08f else 0.03f),
+            )), shape)
+        .border(1.dp, colors.label.copy(alpha = if (colors.isDark) 0.22f else 0.16f), shape)
+}
+
+/** Flat wash behind the selected slot; used when the pill is not glass. */
+@Composable
+internal fun Modifier.navigationWash(shape: RoundedCornerShape): Modifier {
+    val colors = AppTheme.colors
+    return background(colors.accent.copy(alpha = if (colors.isDark) 0.26f else 0.20f), shape)
 }
 
 /**
- * True edge refraction for the live Liquid Glass path (F1), internal port of the
- * Miuix-style lens in theme-miuix (Kyant0/AndroidLiquidGlass, Apache-2.0): the
- * near edge of the shape bends the backdrop inward along the SDF gradient with a
- * circular falloff, so the rim never folds the page back onto itself. The
- * [depthEffect] variant adds an inner gradient toward the centre for the pill.
- * Values are backdrop-sample pixels (dp.toPx() at the call site), unaffected by
- * Miuix downscaling because the effect divides by the downscale factor.
+ * Edge refraction: bends the backdrop inward near the contour. Parameters are in
+ * backdrop-sample pixels (dp.toPx() at the call site).
  */
 internal fun BackdropEffectScope.liquidLens(
     refractionHeight: Float,

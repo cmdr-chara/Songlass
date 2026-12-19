@@ -125,7 +125,6 @@ internal fun MiuixWelcome(model: WelcomeModel) {
     )
 }
 
-/** The app icon as a flat tile. */
 @Composable
 private fun BarTile(tile: androidx.compose.ui.unit.Dp) {
     Box(Modifier.size(tile).welcomeEnter().clip(RoundedCornerShape(tile * 0.24f)).background(Color(0xFF6C3BEE)), contentAlignment = Alignment.Center) {
@@ -133,7 +132,6 @@ private fun BarTile(tile: androidx.compose.ui.unit.Dp) {
     }
 }
 
-/** Six covers in two tidy rows. */
 @Composable
 private fun CoverGrid(covers: List<Artwork>, cell: androidx.compose.ui.unit.Dp) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

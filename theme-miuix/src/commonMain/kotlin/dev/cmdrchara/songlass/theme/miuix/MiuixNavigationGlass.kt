@@ -10,17 +10,7 @@ import top.yukonga.miuix.kmp.blur.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.blur.runtimeShaderEffect
 import kotlin.math.min
 
-/**
- * Rounded-rectangle lens optics for the floating dock and its selection pill.
- *
- * The near edge of a glass shape bends the backdrop inward: the first [refractionHeight] pixels
- * of the shape are sampled along an SDF gradient, and the bend follows a circular falloff so the
- * rim never folds the page back onto itself. A pill can additionally ask for a stronger inner
- * gradient ([depthEffect]) and a seven-tap spectral split ([chromaticAberration]).
- *
- * Values are set in backdrop-sample pixels, so the same dp recipe stays consistent at every
- * device scale and after Miuix downscales the source layer.
- */
+/** Edge refraction: bends the backdrop inward near the contour. Parameters are in backdrop-sample pixels. */
 internal fun BackdropEffectScope.liquidLens(
     refractionHeight: Float,
     refractionAmount: Float,
@@ -52,7 +42,7 @@ internal fun BackdropEffectScope.liquidLens(
     }
 }
 
-/** Saturation boost over the sampled page, the reference's vibrancy recipe. */
+/** Saturation boost (1.5x) over the sampled page. */
 internal fun BackdropEffectScope.liquidVibrancy() {
     colorControls(
         brightness = 0f,
@@ -61,7 +51,6 @@ internal fun BackdropEffectScope.liquidVibrancy() {
     )
 }
 
-/** Corner radii in pixels, clamped so a capsule reports a true half-height radius. */
 private fun BackdropEffectScope.cornerRadiiPx(): FloatArray? {
     val rounded = shape as? CornerBasedShape ?: return null
     val bounds = size

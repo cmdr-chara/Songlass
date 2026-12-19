@@ -44,14 +44,8 @@ import kotlin.math.sin
 import kotlin.math.tanh
 
 /**
- * The touch response of interactive Liquid Glass, kept restrained as the HIG asks ("use Liquid
- * Glass effects sparingly", motion that looks purposeful): on touch the element grows slightly,
- * leans a little toward the finger; on release it settles back. The material renderer owns
- * lighting so no post-composition wash reduces ink contrast. Glass and content move together. Gestures are only
- * observed, never consumed, so clicks work as before. Disabled with Reduce Motion.
- *
- * @param grow extra scale while pressed (0.04 = 4% bigger).
- * @param reach farthest the element leans toward the finger.
+ * Press response: the element grows slightly and leans toward the finger;
+ * releasing settles it back. Gestures are observed, never consumed.
  */
 @Composable
 internal fun Modifier.liquidPress(
@@ -181,7 +175,6 @@ internal enum class LinkSide(val towardNeighbour: Float) {
 @Stable
 internal class LiquidLink {
     internal val bodies = mutableStateMapOf<LinkSide, LiquidBody>()
-    internal val lenses = mutableStateMapOf<LinkSide, LiquidLens>()
 
     /** 0..1 strength of the bridge. */
     fun merge(): Float = maxOf(
@@ -250,6 +243,3 @@ internal fun metaballNeck(c1: Offset, r1: Float, c2: Offset, r2: Float, spread: 
 }
 
 private const val HANDLE_SIZE = 2.4f
-
-/** Live draw-time lens geometry, local to its pressable body before body transforms. */
-internal class LiquidLens(val bounds: () -> Rect, val opacity: () -> Float, val pressure: () -> Float = { 0f })

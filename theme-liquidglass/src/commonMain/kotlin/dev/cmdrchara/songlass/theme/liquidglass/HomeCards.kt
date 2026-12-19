@@ -91,7 +91,7 @@ internal fun LiquidGlassPosterCard(label: String, title: String, subtitle: Strin
             ) {
                 Box(Modifier.fillMaxWidth().aspectRatio(1f)) {
                     LiquidGlassAlbumArt(artwork, cornerRadius = 0.dp, modifier = Modifier.fillMaxSize())
-                    // The cover melts into the band below, so the card reads as one piece.
+                    // Fade the cover into the band below.
                     Box(
                         Modifier
                             .align(Alignment.BottomCenter)

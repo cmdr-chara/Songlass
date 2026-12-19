@@ -162,14 +162,15 @@ interface GlassLook {
     fun navigationBarSurface(modifier: Modifier, shape: RoundedCornerShape, interactionSource: InteractionSource?, edges: Boolean): Modifier =
         modifier.appleGlass(shape, interactionSource, edges, navigationBar = true)
 
-    /** Raised, refracting selection lens. Material overrides it with a tonal surface. */
+    /** Selection glass: a travelling lens pill behind the selected icon. */
     @Composable
     fun navigationSelectionSurface(modifier: Modifier, shape: RoundedCornerShape): Modifier {
-        // The pill refracts the recorded accent ink through drawBackdrop
-        // (see navigationLens); Metal adds its animated rim and ink guard on
-        // top of this surface in Navigation.kt.
-        return modifier.navigationLens(shape)
+        return if (navigationPillUsesGlass()) modifier.navigationLens(shape) else modifier.navigationWash(shape)
     }
+
+    /** Whether the look renders the pill as refractive glass; false uses a flat wash. */
+    @Composable
+    fun navigationPillUsesGlass(): Boolean = true
 
     /** Keep icon and label clear at larger system text sizes. */
     @Composable
@@ -183,7 +184,6 @@ interface GlassLook {
     @Composable
     fun controlSurface(modifier: Modifier, shape: Shape, color: Color, prominent: Boolean): Modifier
 
-    /** Fill of the bubble that marks the selected tab. */
     @Composable
     fun selection(): Color
 
@@ -282,7 +282,6 @@ interface GlassLook {
     @Composable
     fun SettingsPage(content: @Composable () -> Unit) = LiquidSettingsPage(content)
 
-    /** Auxiliary tools retain their legacy composition unless a look supplies a settings frame. */
     @Composable
     fun SettingsToolPage(content: @Composable () -> Unit) = content()
 
