@@ -5,6 +5,7 @@
 - [Roadmap](ROADMAP.md)
 - [Audio output, Chromecast, visualizations and bulk tag editing](AUDIO_CAST_AND_TOOLS.md)
 - [Audio and UI patch verification](VERIFICATION_2026-11-03.md)
+- [October 2026 archive: playback, library, interface and device checks](history/2026-10/README.md)
 - [Android builds and draft releases](android-builds.md)
 - [iOS packaging](build-ios-ipa.md)
 - [Contributing](../CONTRIBUTING.md)

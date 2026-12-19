@@ -116,7 +116,7 @@ gli artefatti, la firma e la procedura di rilascio.
 Per eseguire i test Android sull'host e lint:
 
 ```bash
-./gradlew :core:testAndroidHostTest :designsystem:testAndroidHostTest :androidApp:lintDebug
+./gradlew :core:testAndroidHostTest :designsystem:testAndroidHostTest :shared:testAndroidHostTest :androidApp:lintDebug
 ```
 
 Per creare il pacchetto iOS, segui la [guida di compilazione iOS](docs/build-ios-ipa.md).

@@ -120,7 +120,7 @@ signing and the release process.
 Run Android host tests and lint:
 
 ```bash
-./gradlew :core:testAndroidHostTest :designsystem:testAndroidHostTest :androidApp:lintDebug
+./gradlew :core:testAndroidHostTest :designsystem:testAndroidHostTest :shared:testAndroidHostTest :androidApp:lintDebug
 ```
 
 For iOS packaging, use the [iOS build guide](docs/build-ios-ipa.md).

@@ -1,0 +1,22 @@
+{
+  "baseline": {
+    "Total frames rendered": "320",
+    "Janky frames": "21 (6.56%)",
+    "50th percentile": "28ms",
+    "90th percentile": "32ms",
+    "95th percentile": "117ms",
+    "50th gpu percentile": "15ms",
+    "90th gpu percentile": "21ms",
+    "95th gpu percentile": "23ms"
+  },
+  "unified": {
+    "Total frames rendered": "321",
+    "Janky frames": "25 (7.79%)",
+    "50th percentile": "25ms",
+    "90th percentile": "32ms",
+    "95th percentile": "48ms",
+    "50th gpu percentile": "15ms",
+    "90th gpu percentile": "21ms",
+    "95th gpu percentile": "23ms"
+  }
+}

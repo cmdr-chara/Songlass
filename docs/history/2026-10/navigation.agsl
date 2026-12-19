@@ -1,0 +1,123 @@
+uniform shader backdrop;
+uniform float4 pill;
+uniform float4 search;
+uniform float4 pillLens;
+uniform float4 searchLens;
+uniform float2 lensOpacity;
+uniform float2 lensPressure;
+uniform float smoothing;
+uniform float px;
+uniform float dark;
+
+// Distance and its analytic gradient: only two lengths per surface evaluation.
+float3 capsule(float2 p, float4 body) {
+    float2 q = p - body.xy;
+    q.x -= clamp(q.x, -body.z, body.z);
+    float lengthQ = length(q);
+    return float3(lengthQ - body.w, q / max(lengthQ, 0.001));
+}
+float3 surface(float2 p) {
+    float3 a = capsule(p, pill);
+    float3 b = capsule(p, search);
+    float k = max(smoothing, 0.001);
+    float overlap = max(1.0 - abs(a.x-b.x)/k, 0.0);
+    float weightA = clamp(0.5 + (b.x-a.x)/(2.0*k), 0.0, 1.0);
+    return float3(min(a.x,b.x) - k * overlap * overlap * 0.25,
+                  mix(b.yz, a.yz, weightA));
+}
+// Same filtered page input for the body, lifted lens and nearby-colour response.
+float3 material(float2 p, float3 geometry, float lifted, float bodyEdge) {
+    float2 normal = geometry.yz / max(length(geometry.yz), 0.001);
+    float depth = max(-geometry.x, 0.0) / px;
+    float band = 1.0 - smoothstep(0.0, mix(10.0, 13.0, lifted), depth);
+    float2 ray = normal * (mix(3.8, 9.0, lifted) * px * band * band);
+    half4 sample = backdrop.eval(p - ray);
+    float3 rgb = float3(sample.rgb) / max(float(sample.a), 0.001);
+    if (lifted > 0.01 && band > 0.01) {
+        float2 fringe = normal * (0.65 * px * lifted * band);
+        half4 red = backdrop.eval(p - ray + fringe);
+        half4 blue = backdrop.eval(p - ray - fringe);
+        rgb.r = float(red.r) / max(float(red.a),0.001);
+        rgb.b = float(blue.b) / max(float(blue.a),0.001);
+    }
+    float luminance = dot(rgb, float3(0.2126,0.7152,0.0722));
+    rgb = mix(float3(luminance), rgb, 1.04);
+    // A restrained smoked base gives dark glass definition even over black content.
+    float3 base = mix(float3(0.98 + lifted*0.02), float3(0.12 + lifted*0.10), dark);
+    // Regular glass adapts to the same blurred sample it refracts. A fixed tint lets
+    // bright artwork wash out light labels in dark appearance (and vice versa).
+    // Preserve colour on compatible backgrounds; add diffusion only where needed.
+    // Pressure changes the lens depth, but never removes this legibility response.
+    float contrastRisk = mix(1.0-smoothstep(0.18,0.72,luminance),
+                             smoothstep(0.15,0.70,luminance), dark);
+    float restingTint = mix(0.56,0.48,dark) - lifted*0.12;
+    float protectiveTint = mix(0.72,0.78,dark);
+    float tint = mix(restingTint,protectiveTint,contrastRisk*(1.0-lifted*0.15));
+    rgb = mix(rgb, base, tint);
+    // One nearby-colour sample at the contour; no second blur or spectral tap loop.
+    if (depth < 8.0) {
+        half4 reflected = backdrop.eval(p + normal * (7.0 * px));
+        float3 nearby = float3(reflected.rgb) / max(float(reflected.a), 0.001);
+        rgb = mix(rgb, nearby, exp(-depth / 3.0) * 0.10);
+    }
+    float topLight = max(-normal.y, 0.0);
+    float bottomLight = max(normal.y, 0.0) * 0.45;
+    float rim = exp(-depth / 0.65);
+    float soft = exp(-depth / 4.0);
+    // A slightly clearer directional rim keeps dark glass visible on black pages.
+    // Keep the light appearance and the raised lens highlight unchanged.
+    float restingRim = mix(0.055,0.085,dark);
+    rgb += (topLight + bottomLight) * (rim * mix(restingRim,0.23,lifted) + soft * 0.012);
+    rgb -= (1.0-abs(normal.y)) * rim * 0.035;
+    // Define light glass on a white page without restoring an exterior shadow.
+    rgb -= rim * (1.0-dark) * 0.07 * bodyEdge;
+    return clamp(rgb, 0.0, 1.0);
+}
+half4 lensLayer(float2 p, float4 body, float opacity, float pressure, half4 behind) {
+    if (opacity <= 0.001) return behind;
+    float3 geometry = capsule(p, body);
+    float aa = max(px * 0.35, 0.65);
+    if (geometry.x > 5.0 * px) return behind;
+    float coverage = (1.0-smoothstep(-aa,aa,geometry.x)) * opacity;
+    float shadow = 0.0;
+    if (geometry.x > -aa) {
+        float depth = max(capsule(p-float2(0.0,px),body).x / px, 0.0);
+        shadow = exp(-depth/1.5) * 0.025 * opacity;
+    }
+    half4 under = half4(behind.rgb * half(1.0-shadow), behind.a + half(shadow)*(half(1.0)-behind.a));
+    if (coverage <= 0.0) return under;
+    // A shallow neutral lens keeps the indicator inside the capsule visually.
+    // Retain the shared refracted input without the raised-button white rim.
+    float3 rgb = material(p,geometry,pressure,0.0);
+    float3 selectionTint = mix(float3(0.0),float3(1.0),dark);
+    rgb = mix(rgb,selectionTint,mix(0.10,0.12,dark)*(1.0-pressure));
+    // Protect the accent ink in the core, including over black/white artwork.
+    // These bounds derive from Songlass's own light/dark accent colours. Keep
+    // the thin optical contour free to reflect colour and reveal the lens depth.
+    float3 bounded;
+    if (dark > 0.5) {
+        float peak = max(rgb.r,max(rgb.g,rgb.b));
+        bounded = rgb * min(1.0,0.18/max(peak,0.001));
+    } else {
+        float trough = min(rgb.r,min(rgb.g,rgb.b));
+        float whiteWeight = clamp((0.89-trough)/max(1.0-trough,0.001),0.0,1.0);
+        bounded = mix(rgb,float3(1.0),whiteWeight);
+    }
+    float core = smoothstep(1.5,5.0,max(-geometry.x,0.0)/px);
+    rgb = mix(rgb,bounded,core);
+    return half4(half3(rgb*coverage),half(coverage)) + under * half(1.0-coverage);
+}
+half4 main(float2 p) {
+    float3 geometry = surface(p);
+    float d = geometry.x;
+    float aa = max(px * 0.35, 0.65);
+    float coverage = 1.0-smoothstep(-aa,aa,d);
+    // The capsule reads from its illuminated contour rather than a dark halo.
+    half4 color = half4(0.0);
+    if (coverage > 0.0) {
+        float3 rgb = material(p,geometry,0.0,1.0);
+        color = half4(half3(rgb*coverage),half(coverage));
+    }
+    color = lensLayer(p,pillLens,lensOpacity.x,lensPressure.x,color);
+    return lensLayer(p,searchLens,lensOpacity.y,lensPressure.y,color);
+}

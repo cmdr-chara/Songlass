@@ -36,7 +36,7 @@ of truth for dependency and toolchain versions. Do not change them incidentally.
 Run the checks relevant to the change with the repository's existing tasks:
 
 ```bash
-./gradlew :core:testAndroidHostTest :designsystem:testAndroidHostTest :androidApp:assembleDebug :androidApp:lintDebug
+./gradlew :core:testAndroidHostTest :designsystem:testAndroidHostTest :shared:testAndroidHostTest :androidApp:assembleDebug :androidApp:lintDebug
 python3 -B tools/check_repository_hygiene.py
 python3 -B -m unittest discover -s tools/tests -v
 ```
