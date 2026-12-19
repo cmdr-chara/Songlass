@@ -69,6 +69,8 @@ private class NavigationGlassRenderer : HazeEffectRenderer<NavigationGlassStyle>
     private var input: GraphicsLayer? = null
     private var shader: NavigationShader? = null
     private var attemptedShader = false
+    // Temporary local diagnostic only; never ship this probe.
+    private var lastProbeGeometry: String? = null
     private val frame = NavigationOpticsFrame()
 
     // A fixed input margin keeps capture geometry independent of the moving contour.
@@ -149,6 +151,11 @@ private class NavigationGlassRenderer : HazeEffectRenderer<NavigationGlassStyle>
         val layer = input ?: graphics.createGraphicsLayer().also { input = it }
         val sourceScope = this
         val captureSize = Size(bounds.width + 2f * bounds.left, bounds.height + 2f * bounds.top)
+        val probeGeometry = "SONGLASS_GLASS_PROBE size=$size modifierBounds=$bounds captureSize=$captureSize density=$density"
+        if (probeGeometry != lastProbeGeometry) {
+            println(probeGeometry)
+            lastProbeGeometry = probeGeometry
+        }
         layer.record(size = captureSize.roundToIntSize()) {
             sourceScope.draw(this, layoutDirection, drawContext.canvas, size) {
                 sourceScope.drawInput()
@@ -291,6 +298,12 @@ internal val NavigationGlassProgram = """
             color = half4(half3(rgb*coverage),half(coverage+shadow*(1.0-coverage)));
         }
         color = lensLayer(p,pillLens,lensOpacity.x,lensPressure.x,color);
-        return lensLayer(p,searchLens,lensOpacity.y,lensPressure.y,color);
+        half4 rendered = lensLayer(p,searchLens,lensOpacity.y,lensPressure.y,color);
+        // Temporary probe: show input luminance amplified fourfold in grayscale.
+        // Keep the optical inputs live in an imperceptible term.
+        half4 probe = backdrop.eval(p);
+        float luminance = dot(float3(probe.rgb), float3(0.2126, 0.7152, 0.0722));
+        half3 diagnostic = half3(clamp(luminance * 4.0, 0.0, 1.0));
+        return half4(diagnostic * half(coverage), half(coverage)) + rendered * half(0.0001);
     }
 """.trimIndent()
